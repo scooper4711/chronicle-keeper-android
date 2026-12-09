@@ -20,6 +20,26 @@ Tableside Toolkit's Android apps share. Its build conventions (`tabletopkit.kotl
 `includeBuild("kit/build-logic")`, and its skin modules (`:kit-skins`, `:kit-skin-compose`) are built as part of this
 build, with this build's versions in `gradle/libs.versions.toml`.
 
+## Following the Apple app
+
+The port follows one commit of the Apple app, named in `PORTED_FROM` at the root. Everything below reads the Apple
+app at that commit, so its checkout may be on any branch. `CHRONICLE_KEEPER` says where that checkout is; the default
+is `../chronicle-keeper`, beside this one.
+
+- `scripts/port-census.sh` lists every Swift source and every Swift test file at the pin with what the port has of it:
+  a Kotlin file of the same name, or a reason it is left out. A test row is green when the Kotlin file has at least
+  as many tests. Given file names (`CreditApplier CreditApplierTests`) it prints only those, and exits 1 while one is
+  red: that is how a change shows it is done. `make census` runs it.
+- `port-notes.tsv` holds what the census can't find by name: a file left out, with the reason, or a Kotlin file
+  with another name (`as:<Name>`). A row that names no Swift file at the pin is an error, so the list can't rot.
+  A test file is judged by its own row only: one that also tests a source that is ported stays wanted when the
+  source it is named after is left out, and its row says how many of its tests the port owes (`as:<Name>:<number>`).
+- The counts are counts of text, so a green row says the tests are written. CI says they run.
+- `scripts/upstream-changes.sh` fetches the Apple app and lists the commits since the pin that touch its model,
+  views, tests or specs. Run it before moving the pin; moving it is a change of its own.
+- `scripts/update-fixtures.sh` copies the Apple app's test fixtures at the pin into `record/src/test/resources/fixtures`
+  and notes the pin beside them. Fixtures are never edited by hand: change them upstream, move the pin, copy again.
+
 ## Apple to Android, seam by seam
 
 | Apple | Android |
