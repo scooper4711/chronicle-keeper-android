@@ -49,6 +49,10 @@ is `../chronicle-keeper`, beside this one.
   adds of its own counts for nothing. Given names (`CreditApplier`, `CreditApplierTests`, or one suite as
   `MoneyTests/RewardTablesTests`) it prints only those, names each missing test, and exits 1 while one is red: that
   is how a change shows it is done.
+  - A few test names occur in two Swift suites (`savesAndFindsAFile` in `ChronicleLibraryTests` and in
+    `BoonLibraryTests`). A Kotlin test of such a name stands for the Swift test whose suite or file its own file
+    is named after (`BoonLibraryTest.kt` or `BoonTest.kt`), so keep those Kotlin files' names in step with the
+    suites'. In a file of another name it goes to the first Swift test of that name, in the files' order.
 - `port-notes.tsv` holds what the census can't work out: a source, a test file, a suite or a single test that is
   left out, with the reason; a test that comes `later`, with what it waits for; a Kotlin file with another name
   (`as:<Name>`). A row that names nothing at the pin is an error, so the list can't rot. Leaving a source out leaves
@@ -79,5 +83,12 @@ is `../chronicle-keeper`, beside this one.
 | The faction emblems | This repository's own copies |
 | `-demo` | A "Try the demo" button on the sign-in screen, and an intent extra for tests |
 
-How a PDF is read for its text is still to be decided. Nothing is recognized in a picture (A1.4): a paper sheet
-is a photo the device's camera app hands back, and the user types its values (A2.2).
+Nothing is read from a chronicle sheet (A1.4), so the Apple app's `PDFTextLines`, `SheetReader`,
+`SheetInterpreter` and what only serves them are not ported. The change that ports the sheets gives each of
+them, and each of their test suites, its row in `port-notes.tsv`; until then the census counts them as missing.
+A sheet is a PDF, or a photo the device's camera app hands back, and the user types its values (A2.2). What the
+Apple app does with a read value (`SheetReading`, `SheetDraft`, `SheetChecker`) is ported and fed with the typed
+ones.
+
+The app's manifest turns Android's backup off, and its extraction rules leave everything out of a transfer to a
+new device (A2.3). Android's backup holds 25 MB per app and nothing above that, which chronicle sheets pass.
