@@ -15,7 +15,7 @@ git -C "$apple" cat-file -e "$pin:$source_folder" 2>/dev/null ||
     die "Copying fixtures: $source_folder doesn't exist at $pin"
 rm -rf "$target"
 mkdir -p "$target"
-git -C "$apple" archive "$pin" "$source_folder" | tar -x -C "$target" --strip-components=3
+git -C "$apple" archive "$pin" "$source_folder" | tar -x -f - -C "$target" --strip-components=3
 echo "$pin" > "$target/PORTED_FROM"
 count=$(find "$target" -type f | wc -l | tr -d ' ')
 echo "Copied $count files from $pin into record/src/test/resources/fixtures"

@@ -47,7 +47,7 @@ count_kotlin_tests() {
 
 wanted() {
     [ -s "$work/wanted" ] || return 0
-    grep -qx "$1" "$work/wanted"
+    grep -qxF "$1" "$work/wanted"
 }
 
 bump() {
@@ -120,12 +120,12 @@ print_tests() {
 check_names() {
     cat "$work/sources" "$work/tests" | sed 's|.*/||; s|\.swift$||' | sort > "$work/known"
     for name in "$@"; do
-        grep -qx "$name" "$work/known" || die "Reading the arguments: no Swift file named $name at $pin"
+        grep -qxF "$name" "$work/known" || die "Reading the arguments: no Swift file named $name at $pin"
     done
     [ -f "$notes" ] || return 0
     grep -v '^#' "$notes" | cut -f1 > "$work/noted"
     while read -r name; do
-        grep -qx "$name" "$work/known" || die "Reading port-notes.tsv: $name is no Swift file at $pin"
+        grep -qxF "$name" "$work/known" || die "Reading port-notes.tsv: $name is no Swift file at $pin"
     done < "$work/noted"
 }
 
