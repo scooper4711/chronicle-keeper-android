@@ -7,8 +7,8 @@ import java.util.Locale
 
 /** What a campaign pays in: Pathfinder in gold, silver and copper; Starfinder in credits. */
 enum class Currency {
-    GOLD,
-    CREDITS,
+    Gold,
+    Credits
 }
 
 /**
@@ -38,8 +38,8 @@ object Money {
         val sign = if (copper < 0) MINUS_SIGN else ""
         val amount = BigDecimal.valueOf(copper).abs()
         return when (currency) {
-            Currency.GOLD -> sign + decimal(amount, COPPER_PER_GOLD, locale) + " gp"
-            Currency.CREDITS -> sign + decimal(amount, COPPER_PER_CREDIT, locale) + " credits"
+            Currency.Gold -> sign + decimal(amount, COPPER_PER_GOLD, locale) + " gp"
+            Currency.Credits -> sign + decimal(amount, COPPER_PER_CREDIT, locale) + " credits"
         }
     }
 
@@ -57,8 +57,8 @@ object Money {
         )
         if (cleaned.isEmpty()) return null
         return when (currency) {
-            Currency.GOLD -> parseGold(cleaned)
-            Currency.CREDITS -> copper(cleaned, COPPER_PER_CREDIT)
+            Currency.Gold -> parseGold(cleaned)
+            Currency.Credits -> copper(cleaned, COPPER_PER_CREDIT)
         }
     }
 

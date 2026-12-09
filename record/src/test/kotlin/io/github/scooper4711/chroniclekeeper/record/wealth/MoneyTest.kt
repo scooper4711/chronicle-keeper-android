@@ -15,7 +15,7 @@ class MoneyTest {
             -350L to "−3.5 gp", 150_000L to "1,500 gp",
         )
         for ((copper, text) in cases) {
-            assertEquals(text, Money.format(copper, Currency.GOLD, english), "$copper")
+            assertEquals(text, Money.format(copper, Currency.Gold, english), "$copper")
         }
     }
 
@@ -25,7 +25,7 @@ class MoneyTest {
             1_120L to "112 credits", 27_000L to "2,700 credits", 125L to "12.5 credits", 0L to "0 credits",
         )
         for ((copper, text) in cases) {
-            assertEquals(text, Money.format(copper, Currency.CREDITS, english), "$copper")
+            assertEquals(text, Money.format(copper, Currency.Credits, english), "$copper")
         }
     }
 
@@ -35,34 +35,34 @@ class MoneyTest {
             "11.2" to 1_120L, "11 gp 2 sp" to 1_120L, "11gp, 2sp" to 1_120L, "5 sp" to 50L, "3 cp" to 3L,
             "1,500" to 150_000L, "0.05" to 5L, " 14 " to 1_400L, "14 GP" to 1_400L,
         )
-        assertParses(cases, Currency.GOLD, english)
+        assertParses(cases, Currency.Gold, english)
     }
 
     @Test
     fun rejectsWhatIsNotGold() {
         for (text in listOf("", "abc", "-5", "1.234", "5 gold", "5 gp 3", ".", "1.2.3", "11,5", "1,50")) {
-            assertNull(Money.parse(text, Currency.GOLD, english), "\"$text\"")
+            assertNull(Money.parse(text, Currency.Gold, english), "\"$text\"")
         }
     }
 
     @Test
     fun parsesCredits() {
         val cases = listOf("112" to 1_120L, "2,700 credits" to 27_000L, "12.5" to 125L, "150 cr" to 1_500L)
-        assertParses(cases, Currency.CREDITS, english)
+        assertParses(cases, Currency.Credits, english)
     }
 
     @Test
     fun rejectsAFractionOfACopperInCredits() {
-        assertNull(Money.parse("1.25", Currency.CREDITS, english))
+        assertNull(Money.parse("1.25", Currency.Credits, english))
     }
 
     @Test
     fun parsesGoldWithACommaDecimalMark() {
         val cases = listOf(
-            "11,5" to 1_150L, "11.5" to 1_150L, "1 500" to 150_000L, "1 500 gp" to 150_000L,
+            "11,5" to 1_150L, "11.5" to 1_150L, "1 500" to 150_000L, "1\u00A0500 gp" to 150_000L,
             "11 gp, 2 sp" to 1_120L,
         )
-        assertParses(cases, Currency.GOLD, Locale.forLanguageTag("nb-NO"))
+        assertParses(cases, Currency.Gold, Locale.forLanguageTag("nb-NO"))
     }
 
     @Test
@@ -70,7 +70,7 @@ class MoneyTest {
         val german = Locale.forLanguageTag("de-DE")
         val cases = listOf("11,5" to 1_150L, "11.5" to 1_150L, "1.500" to 150_000L, "2.700 credits" to 27_000L)
         for ((text, copper) in cases) {
-            val currency = if (text.contains("credits")) Currency.CREDITS else Currency.GOLD
+            val currency = if (text.contains("credits")) Currency.Credits else Currency.Gold
             assertEquals(copper, Money.parse(text, currency, german), "\"$text\"")
         }
     }
@@ -88,11 +88,11 @@ class MoneyTest {
 
     @Test
     fun theLargestAmountThatFitsIsReadAndShown() {
-        assertEquals(Long.MAX_VALUE, Money.parse("92233720368547758.07", Currency.GOLD, english))
-        assertEquals(Long.MAX_VALUE, Money.parse("922337203685477580.7 credits", Currency.CREDITS, english))
-        assertEquals(Long.MAX_VALUE, Money.parse("92233720368547758 gp 7 cp", Currency.GOLD, english))
-        assertEquals("92,233,720,368,547,758.07 gp", Money.format(Long.MAX_VALUE, Currency.GOLD, english))
-        assertEquals("922,337,203,685,477,580.7 credits", Money.format(Long.MAX_VALUE, Currency.CREDITS, english))
+        assertEquals(Long.MAX_VALUE, Money.parse("92233720368547758.07", Currency.Gold, english))
+        assertEquals(Long.MAX_VALUE, Money.parse("922337203685477580.7 credits", Currency.Credits, english))
+        assertEquals(Long.MAX_VALUE, Money.parse("92233720368547758 gp 7 cp", Currency.Gold, english))
+        assertEquals("92,233,720,368,547,758.07 gp", Money.format(Long.MAX_VALUE, Currency.Gold, english))
+        assertEquals("922,337,203,685,477,580.7 credits", Money.format(Long.MAX_VALUE, Currency.Credits, english))
         assertReadsBack(Long.MAX_VALUE, english)
     }
 
@@ -103,24 +103,24 @@ class MoneyTest {
             "99999999999999999999999999999999999999999",
         )
         for (text in gold) {
-            assertNull(Money.parse(text, Currency.GOLD, english), "\"$text\"")
+            assertNull(Money.parse(text, Currency.Gold, english), "\"$text\"")
         }
-        assertNull(Money.parse("922337203685477580.8", Currency.CREDITS, english))
+        assertNull(Money.parse("922337203685477580.8", Currency.Credits, english))
     }
 
     @Test
     fun aNegativeAmountIsShownButNeverRead() {
-        assertEquals("−92,233,720,368,547,758.08 gp", Money.format(Long.MIN_VALUE, Currency.GOLD, english))
-        assertEquals("−12.5 credits", Money.format(-125L, Currency.CREDITS, english))
+        assertEquals("−92,233,720,368,547,758.08 gp", Money.format(Long.MIN_VALUE, Currency.Gold, english))
+        assertEquals("−12.5 credits", Money.format(-125L, Currency.Credits, english))
         for (text in listOf("−3.5 gp", "−5", "-5 gp", "+5")) {
-            assertNull(Money.parse(text, Currency.GOLD, english), "\"$text\"")
+            assertNull(Money.parse(text, Currency.Gold, english), "\"$text\"")
         }
-        assertNull(Money.parse("−12.5 credits", Currency.CREDITS, english))
+        assertNull(Money.parse("−12.5 credits", Currency.Credits, english))
     }
 
     @Test
     fun anEmptyOrBlankTextIsRefused() {
-        for (text in listOf("", "   ", "\t", "  ", "credits", "gp")) {
+        for (text in listOf("", "   ", "\t", "\u00A0\u202F", "credits", "gp")) {
             for (currency in Currency.entries) {
                 assertNull(Money.parse(text, currency, english), "\"$text\" in $currency")
             }
@@ -129,11 +129,11 @@ class MoneyTest {
 
     @Test
     fun aNumberWithTwoDecimalMarksIsRefused() {
-        assertNull(Money.parse("1.2.3", Currency.CREDITS, english))
-        assertNull(Money.parse("1..2", Currency.GOLD, english))
-        assertNull(Money.parse("1,2,3", Currency.GOLD, Locale.forLanguageTag("de-DE")))
-        assertNull(Money.parse("1,5,0", Currency.GOLD, english))
-        assertNull(Money.parse("1,2 gp 3,4", Currency.GOLD, Locale.forLanguageTag("sv-SE")))
+        assertNull(Money.parse("1.2.3", Currency.Credits, english))
+        assertNull(Money.parse("1..2", Currency.Gold, english))
+        assertNull(Money.parse("1,2,3", Currency.Gold, Locale.forLanguageTag("de-DE")))
+        assertNull(Money.parse("1,5,0", Currency.Gold, english))
+        assertNull(Money.parse("1,2 gp 3,4", Currency.Gold, Locale.forLanguageTag("sv-SE")))
     }
 
     @Test
@@ -150,10 +150,10 @@ class MoneyTest {
     @Test
     fun everyKindOfSpaceGroupsThousands() {
         for (identifier in listOf("sv-SE", "fr-FR", "nb-NO", "en-US")) {
-            for (space in listOf(" ", " ", " ")) {
+            for (space in listOf(" ", "\u00A0", "\u202F")) {
                 val locale = Locale.forLanguageTag(identifier)
-                assertEquals(150_000L, Money.parse("1${space}500", Currency.GOLD, locale), "$identifier \"$space\"")
-                assertEquals(15_000L, Money.parse("1${space}500 credits", Currency.CREDITS, locale), identifier)
+                assertEquals(150_000L, Money.parse("1${space}500", Currency.Gold, locale), "$identifier \"$space\"")
+                assertEquals(15_000L, Money.parse("1${space}500 credits", Currency.Credits, locale), identifier)
             }
         }
     }
@@ -163,8 +163,8 @@ class MoneyTest {
         val before = Locale.getDefault(Locale.Category.FORMAT)
         try {
             Locale.setDefault(Locale.Category.FORMAT, Locale.GERMANY)
-            assertEquals("1.500 gp", Money.format(150_000L, Currency.GOLD))
-            assertEquals(150_000L, Money.parse("1.500", Currency.GOLD))
+            assertEquals("1.500 gp", Money.format(150_000L, Currency.Gold))
+            assertEquals(150_000L, Money.parse("1.500", Currency.Gold))
         } finally {
             Locale.setDefault(Locale.Category.FORMAT, before)
         }
