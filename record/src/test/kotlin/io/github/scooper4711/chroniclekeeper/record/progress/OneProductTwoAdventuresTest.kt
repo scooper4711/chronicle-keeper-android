@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
  * asks the catalog entry's `isSameAdventure` there, and is run here through the history, which is what counts.
  */
 class OneProductTwoAdventuresTest {
-    private val box = "Sample Starter Box (Remastered Edition) - Sample Starter Box: Menace Under Sample Town"
+    private val box = "Sample Starter Box (Remastered Edition) - Sample Starter Box: Trouble Under Sample Town"
 
     private fun half(title: String, day: Int) = session(title, day, isGameMaster = true, productID = "sample-box")
 

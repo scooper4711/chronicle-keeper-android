@@ -38,8 +38,8 @@ class AdventureTitleTest {
     @Test
     fun oneAdventureGoesByDifferentTitles() {
         val cases = listOf(
-            "Intro to the Year of Sample\u2019s Spark\u2014Enough is Enough" to
-                "#7-01: Intro: Year of Sample's Spark\u2014Enough is Enough",
+            "Intro to the Year of Sample\u2019s Spark\u2014Sample Start" to
+                "#7-01: Intro: Year of Sample's Spark\u2014Sample Start",
             "Intro #2: Sample Purpose" to "Intro #2: Sample Purpose",
             "Starfinder Free RPG Day: Battle for Sample Port" to "Adventure: Battle for Sample Port",
             "Pathfinder Society Scenario #3: Murder on the Sample Caravan" to "#0-03: Murder on the Sample Caravan"

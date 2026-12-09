@@ -74,8 +74,8 @@ class DuplicateCreditTest {
     fun aNumberedAndAnUnnumberedTitleAreOneAdventure() {
         val record = record(
             listOf(
-                session("Pathfinder Quest (Series 2) #19: The Sample Moonlight Feast", day = 1),
-                session("The Sample Moonlight Feast", day = 2, isGameMaster = true)
+                session("Pathfinder Quest (Series 2) #19: The Sample Harvest Feast", day = 1),
+                session("The Sample Harvest Feast", day = 2, isGameMaster = true)
             )
         )
         assertEquals(false, progress(2, record)?.counts)
