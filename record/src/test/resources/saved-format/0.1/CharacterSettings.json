@@ -1,0 +1,16 @@
+{
+    "defaultTrack": "slow",
+    "startingLevel": 5,
+    "overrides": {
+        "1234#1": {
+            "track": "slow",
+            "xp": 2.5
+        },
+        "1234#2": {
+            "track": "normal"
+        }
+    },
+    "notes": "Made up.",
+    "portraitFileName": "123456-2001.png",
+    "characterSheetLink": "https://example.com/sample-sheet"
+}

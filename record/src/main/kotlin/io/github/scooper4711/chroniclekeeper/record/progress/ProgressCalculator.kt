@@ -1,0 +1,184 @@
+package io.github.scooper4711.chroniclekeeper.record.progress
+
+import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
+import io.github.scooper4711.chroniclekeeper.record.models.Track
+import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
+import io.github.scooper4711.chroniclekeeper.record.roster.EventDates
+import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
+import java.time.Instant
+import kotlin.math.floor
+
+/** Turns a character's sessions into XP and a level, inferring slow track where the site doesn't say. */
+class ProgressCalculator(
+    campaign: Campaign,
+    /** Dates for the sessions paizo.com gave none, worked out from the whole account's sessions. */
+    val eventDates: EventDates = EventDates()
+) {
+    val rules: CampaignRules = CampaignRules(campaign)
+
+    fun progress(session: PlayedSession, settings: CharacterSettings): SessionProgress {
+        val kind = AdventureClassifier.kind(session.adventure)
+        val override = settings.overrideFor(session) ?: SessionOverride()
+        // The user's own correction beats the sheet, whichever of the two it sets (R2.11).
+        val sheet = if (override == SessionOverride()) sheetCredit(session, kind, settings) else null
+        var (track, trackSource) = trackOf(session, kind, override, settings)
+        val sheetTrack = sheet?.track
+        if (sheetTrack != null) {
+            track = sheetTrack
+            trackSource = TrackSource.Chronicle
+        }
+        var (xp, xpSource) = normalXP(session, kind)
+        xp *= track.rewardFactor
+        if (sheet != null) {
+            xp = sheet.xp
+            xpSource = XPSource.Chronicle
+        }
+        val entered = override.xp
+        if (entered != null) {
+            xp = entered
+            xpSource = XPSource.Override
+        }
+        return SessionProgress(
+            session = session, date = eventDates.date(session), kind = kind, track = track,
+            trackSource = trackSource, xp = xp, xpSource = xpSource
+        )
+    }
+
+    /**
+     * Every session, newest first, each with the level it was credited at and where that fell in the order
+     * credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest, in the site's
+     * order. Within a day, a date inferred from the event's last day comes after the sessions really played that
+     * day, as the convention's Chronicles apply when it ends; then adventures for lower levels come first, then
+     * the site's order (newest first). Held sessions of one day apply in that order too (#54).
+     */
+    fun history(sessions: List<PlayedSession>, settings: CharacterSettings): List<SessionProgress> {
+        val oldestFirst = sessions.withIndex()
+            .map { Numbered(it.index, progress(it.value, settings)) }
+            .sortedWith { first, second -> compareByAge(first, second) }
+            .map { it.progress }
+        val applier = CreditApplier(rules, settings.startingLevel) { xp -> level(xp, settings.startingLevel) }
+        val marked = DuplicateCredits.mark(oldestFirst, settings.wealth.replays)
+        return applier.apply(marked).reversed()
+    }
+
+    /** A session's progress with its place in the site's list, which is newest first. */
+    private class Numbered(val offset: Int, val progress: SessionProgress)
+
+    /** The order of `isEarlier`, as a comparison: `isEarlier` is a strict order, so this never returns 0 for two. */
+    private fun compareByAge(first: Numbered, second: Numbered): Int = when {
+        isEarlier(first, second) -> -1
+        isEarlier(second, first) -> 1
+        else -> 0
+    }
+
+    /**
+     * `offset` is the session's place in the site's list, which is newest first. paizo.com gives no time of day,
+     * and lists one day's sessions in the order they were reported, not played (#54). So within a day an
+     * adventure for lower levels counts first: a level only rises during a day, so that order holds back no
+     * session another order would apply (R2.6). The site's order decides the rest.
+     */
+    private fun isEarlier(first: Numbered, second: Numbered): Boolean {
+        val one = first.progress.date
+        val two = second.progress.date
+        if (one.day != two.day) return (one.day ?: Instant.MIN) < (two.day ?: Instant.MIN)
+        if (one.isInferred != two.isInferred) return two.isInferred
+        val low = lowestLevel(first.progress)
+        val high = lowestLevel(second.progress)
+        if (one.day != null && low != high) return low < high
+        return first.offset > second.offset
+    }
+
+    /** An adventure without a known range sorts as level 1: it is never held. */
+    private fun lowestLevel(progress: SessionProgress): Int =
+        AdventureClassifier.levelRange(progress.session.adventure)?.lowest ?: 1
+
+    /** The level a character reaches with this much XP, counting up from the level they began play at. */
+    fun level(xp: Double, startingLevel: Int = 1): CharacterLevel {
+        val start = rules.startingLevel(startingLevel)
+        val earned = floor(maxOf(xp, 0.0) / rules.xpPerLevel).toInt()
+        val level = minOf(start + earned, rules.maximumLevel)
+        val intoLevel = maxOf(xp, 0.0) - (level - start).toDouble() * rules.xpPerLevel
+        return CharacterLevel(level = level, xp = xp, xpIntoLevel = intoLevel, xpPerLevel = rules.xpPerLevel)
+    }
+
+    // MARK: Track
+
+    internal fun trackOf(
+        session: PlayedSession,
+        kind: AdventureKind,
+        override: SessionOverride,
+        settings: CharacterSettings
+    ): Pair<Track, TrackSource> {
+        override.track?.let { return it to TrackSource.Override }
+        if (!rules.allowsSlowTrack(eventDates.date(session).day)) return Track.Normal to TrackSource.CampaignRule
+        inferredTrack(session, kind)?.let { return it to TrackSource.Inferred }
+        return settings.defaultTrack to TrackSource.CharacterDefault
+    }
+
+    /**
+     * Slow track halves the reputation, so half the normal reputation means slow and the full amount
+     * (or more, with a bonus) means normal. Anything else is ambiguous.
+     */
+    private fun inferredTrack(session: PlayedSession, kind: AdventureKind): Track? {
+        val earned = session.reputation
+        val normal = rules.normalReputation(kind)
+        if (!rules.hasFactions || earned == null || normal == null || normal <= 0) return null
+        if (earned >= normal) return Track.Normal
+        return if (earned == normal / 2) Track.Slow else null
+    }
+
+    // MARK: The chronicle sheet
+
+    /**
+     * What a session's chronicle sheet says it gave, when that is XP the adventure can give (R2.11); null without
+     * a sheet, without XP read from it, or when the XP read is impossible, which `SheetChecker` reports.
+     */
+    internal fun sheetCredit(session: PlayedSession, kind: AdventureKind, settings: CharacterSettings): SheetCredit? {
+        val xp = settings.wealth.sheetReadings[session.keyWithinCharacter]?.xp ?: return null
+        val allowsSlow = rules.allowsSlowTrack(eventDates.date(session).day)
+        val normal = rules.normalXP(kind)
+        if (normal == null) {
+            // No rule for this kind: the amounts adventures give, with no way to tell the track from them.
+            val amounts = XP_AWARDS + (if (allowsSlow) XP_AWARDS.map { it / 2 } else emptyList())
+            return if (amounts.contains(xp)) SheetCredit(xp = xp, track = null) else null
+        }
+        if (xp == normal) return SheetCredit(xp = xp, track = Track.Normal)
+        return if (allowsSlow && xp == normal / 2) SheetCredit(xp = xp, track = Track.Slow) else null
+    }
+
+    // MARK: XP
+
+    private fun normalXP(session: PlayedSession, kind: AdventureKind): Pair<Double, XPSource> {
+        rules.normalXP(kind)?.let { return it to XPSource.Rules }
+        return estimatedXP(session.points, session.isGameMaster) to XPSource.Estimated
+    }
+
+    /**
+     * Achievement Points are the adventure's XP times the event's multiplier (1 to 2), doubled for the GM,
+     * and slow track doesn't change them. Scenario-sized XP is tried first, being the most common.
+     */
+    internal fun estimatedXP(points: SessionPoints, isGameMaster: Boolean): Double {
+        val base = points.achievementPoints / (if (isGameMaster) 2 else 1)
+        return XP_AWARDS.firstOrNull { EVENT_MULTIPLIERS.contains(base / it) } ?: 0.0
+    }
+
+    private companion object {
+        /** The XP an adventure can give on normal track: a scenario's, a long adventure's, a quest's and a bounty's. */
+        val XP_AWARDS: List<Double> = listOf(4.0, 12.0, 2.0, 1.0)
+
+        val EVENT_MULTIPLIERS: Set<Double> = setOf(1.0, 1.25, 1.5, 1.75, 2.0)
+    }
+}
+
+/** What a chronicle sheet's XP means for its session: the XP, and the track where the adventure's kind tells it. */
+internal data class SheetCredit(val xp: Double, val track: Track?)
+
+/** A character's level and how far it is through it. */
+data class CharacterLevel(val level: Int, val xp: Double, val xpIntoLevel: Double, val xpPerLevel: Double) {
+    val fractionIntoLevel: Double
+        get() = minOf(xpIntoLevel / xpPerLevel, 1.0)
+}
