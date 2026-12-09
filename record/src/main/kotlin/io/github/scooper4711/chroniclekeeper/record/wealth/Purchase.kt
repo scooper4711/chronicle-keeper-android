@@ -73,8 +73,8 @@ data class Purchase private constructor(
 
     companion object {
         /**
-         * The date of a purchase saved without one, which is the first moment `Instant.parse` can read back
-         * ("0001-01-01T00:00:00Z"), so it survives a save and a read unchanged.
+         * The date of a purchase saved without one: the Apple app's distant past ("0001-01-01T00:00:00Z"), which
+         * survives a save and a read unchanged.
          */
         val DISTANT_PAST: Instant = Instant.parse("0001-01-01T00:00:00Z")
 
