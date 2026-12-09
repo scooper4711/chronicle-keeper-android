@@ -125,6 +125,14 @@ class ProgressCalculatorTest {
     }
 
     @Test
+    fun anAbsurdAmountOfXPGivesTheHighestLevelNotAWrappedOne() {
+        val highest = pathfinder.rules.maximumLevel
+        assertEquals(highest, pathfinder.level(1e12).level)
+        assertEquals(highest, pathfinder.level(Double.MAX_VALUE, startingLevel = 3).level)
+        assertEquals(highest, pathfinder.level(Double.POSITIVE_INFINITY).level)
+    }
+
+    @Test
     fun levels() {
         val cases = listOf(
             Triple(0.0, 1, 0.0), Triple(11.5, 1, 11.5), Triple(12.0, 2, 0.0), Triple(30.0, 3, 6.0),
