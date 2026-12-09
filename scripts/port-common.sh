@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Shared by port-census.sh, upstream-changes.sh and update-fixtures.sh: finds the Apple app and the commit
 # the port follows. Source it; it sets root, pin and apple, or stops the script with exit status 2.
 
