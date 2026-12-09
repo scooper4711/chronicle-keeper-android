@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chronicle Keeper</string>
+    <string name="being_written">Chronicle Keeper for Android is being written.</string>
+</resources>

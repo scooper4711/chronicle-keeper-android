@@ -10,6 +10,19 @@ iPhone. This repository is the same app for Android phones and tablets.
 
 The app is unofficial, free and open source, and reads only your own account.
 
+## Building
+
+```sh
+git submodule update --init   # tabletop-kit-android, in kit/
+brew install openjdk@21
+brew install --cask android-commandlinetools
+sdkmanager "platform-tools" "platforms;android-37.2"
+
+make test   # the record's and the screens' unit tests, on this Mac
+make check  # what CI runs: tests, coverage, Lint and a debug and a release build
+make app    # build the debug APK
+```
+
 ## Licenses
 
 Chronicle Keeper for Android is under the [MIT License](LICENSE).

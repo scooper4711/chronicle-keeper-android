@@ -1,0 +1,30 @@
+// The Android side of the seams the Apple app has as protocols: credentials, files, PDFs and the clipboard.
+plugins {
+    alias(libs.plugins.android.library)
+}
+
+android {
+    namespace = "io.github.scooper4711.chroniclekeeper.device"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        minSdk = 29
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        warningsAsErrors = true
+        // Dependabot proposes newer versions; a release elsewhere mustn't fail a build here.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
+}
+
+dependencies {
+    implementation(project(":record"))
+}

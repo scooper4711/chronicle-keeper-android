@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test, lint and build
+    # GitHub's own Linux runner: nothing here needs a Mac or an emulator.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The build's number is the number of commits.
+          fetch-depth: 0
+          # tabletop-kit-android, at the commit this repository pins.
+          submodules: true
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The wrapper's jar runs before anything else does: it has to be the one Gradle published for this version.
+      - name: Check the Gradle wrapper
+        run: scripts/check-gradle-wrapper.sh
+
+      # The kit's skins are built with this build's versions of Kotlin and its libraries, so their tests run here
+      # too; their coverage gate is the kit's own business.
+      - name: Test the record and the screens, with coverage, and the kit's skins
+        run: ./gradlew :record:check :screens:check :kit-skins:test --console=plain
+
+      - name: Lint and build the app
+        run: ./gradlew :device:lintDebug :app:lintDebug :app:assembleDebug --console=plain
+
+      # Unsigned: R8 shrinks the app the way a release does, and fails here on what it would break.
+      - name: Build a release
+        run: ./gradlew :app:assembleRelease --console=plain
+
+      - name: Keep the reports of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            record/build/reports
+            screens/build/reports
+            device/build/reports
+            app/build/reports
+          if-no-files-found: ignore
