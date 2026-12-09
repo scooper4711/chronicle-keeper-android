@@ -1,0 +1,11 @@
+{
+    "id": "purchase-1",
+    "itemID": "sample-sword",
+    "name": "Sample Sword",
+    "level": 3,
+    "rarity": "uncommon",
+    "unitPrice": 3000000000,
+    "quantity": 2,
+    "boughtAfter": "1234#1",
+    "addedAt": "2026-01-16T10:00:00Z"
+}

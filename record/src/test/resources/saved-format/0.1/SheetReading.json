@@ -1,0 +1,21 @@
+{
+    "code": "1-01",
+    "playerNumber": "123456",
+    "characterPart": "2001",
+    "xp": 4.0,
+    "funds": 4500,
+    "eventCode": "1234",
+    "source": "recognized",
+    "clearedWarnings": [
+        "funds",
+        "xp"
+    ],
+    "title": "Sample Scenario #1-01",
+    "levels": {
+        "lowest": 1,
+        "highest": 4
+    },
+    "playedOn": "2026-11-21",
+    "addedAt": "2026-11-22T08:15:00Z",
+    "pendingFile": "123456-2001/sheet-1"
+}
