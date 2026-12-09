@@ -1,17 +1,19 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.jsoup.Jsoup
 
 /**
  * #40: a first-edition Pathfinder Society player's session, shaped as paizo.com showed one on 2026-12-07: 13 cells
  * and an empty Points cell. 1.2.0 skipped such rows and stopped with "Paizo's website has changed". The names and
  * numbers are made up.
- *
- * Not ported yet: `theSessionCountsForItsCharacter`, which needs `CharacterRoster` (Roster, package C1).
  */
 class FirstEditionSessionTest {
     @Test
@@ -26,6 +28,17 @@ class FirstEditionSessionTest {
         assertEquals("The Concordance", session.faction)
         assertEquals(0.0, session.points.achievementPoints)
         assertFalse(session.isGameMaster)
+    }
+
+    @Test
+    fun theSessionCountsForItsCharacter() {
+        val session = SessionsPageParser.page(pageStartingWithAFirstEditionSession()).sessions.first()
+        val summary = CharacterSummary("123456-1", Campaign.Pathfinder1, "Sample Hero", emptyList(), emptyList())
+        val roster = CharacterRoster(listOf(summary), listOf(session))
+        val record = roster.characters.first()
+        assertTrue(roster.unmatchedSessions.isEmpty())
+        assertEquals(1, record.sessions.size)
+        assertEquals(1.0, record.level.xp)
     }
 
     /** The first page of the Sessions tab, its first session row replaced by a first-edition player's session. */

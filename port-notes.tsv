@@ -28,21 +28,37 @@ PacedRequestsTests/RefreshProgressCountTests/aRefreshStartsTheBarOver	later	Runs
 BoonTests/BoonDownloadTests/demoBoonsAreRealPDFsExceptTheLockedOne	later	Reads DemoBoons, whose PDFs are drawn by the demo package (C7, with D4)
 WealthStorageTests/WealthFieldsTests/fieldsANewerVersionAddedSurviveASave	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 AccessLinkTests/AccessLinkTests/aPurchaseKeepsItsLinkThroughSavingAndWhatANewerVersionAddedToIt	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1); the link surviving a save is proved by aPurchaseKeepsItsLinkThroughASave
-AccessLinkTests/AccessLinkTests/aChronicleLinkNamesTheSessionByItsCharactersNumber	later	Makes the link from a CharacterRecord, which comes with the roster
-AccessLinkTests/AccessLinkTests/theKnownKindsNameThemselves	later	Makes a sheet's link from a CharacterRecord, which comes with the roster
 AccessLinkTests/AccessLinkTests/twoDevicesLinkingOneBoonBothKeepTheirLink	later	Merges two ledgers with WealthMerge, which comes with the storage
 CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatchesUpToLevelThree	left-out	HeldSessionsRegressionTest runs the same case on made-up sessions
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
-DuplicateCreditTests/DuplicateCreditTests/aGMCreditAfterPlayingIsADuplicate	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/playingAfterAGMCreditIsADuplicate	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/anIntroCountsOnce	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/aBountyCountsOnce	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/aNumberedAndAnUnnumberedTitleAreOneAdventure	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/aDatedCopyCountsAheadOfAnUndatedOne	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/aRepeatWithNoXPSaysItIsNotCounted	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/differentAdventuresAndOtherCharactersAreNoDuplicates	later	Builds a CharacterRoster, which comes with the roster
-DuplicateCreditTests/DuplicateCreditTests/anUnreportedSheetOfAnAdventureAlreadyCreditedIsADuplicate	later	Builds a CharacterRecord with CharacterRoster and the unreported sheets, which come with the roster
-DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount and CharacterRoster, which come with the roster
-FirstEditionSessionTests/FirstEditionSessionTests/theSessionCountsForItsCharacter	later	Counts the session through a CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount, which comes with the demo package (C7)
+DuplicateCreditTests/DuplicateWealthTests/theLedgerShowsADuplicatesGoldWithoutCountingIt	later	Builds a WealthLedger, which comes with the wealth package (C2)
+DuplicateCreditTests/DuplicateWealthTests/aDuplicateWithoutGoldIsntMissingAny	later	Builds a WealthLedger, which comes with the wealth package (C2)
+DuplicateCreditTests/DuplicateWealthTests/aDuplicatesSheetGivesNoAccess	later	Needs AccessLinkOptions and AccessLinkIndex, which come with the wealth package (C2)
+DuplicateCreditTests/OneProductTwoAdventuresTests/whoCanPlayListsTheHalvesApart	later	Builds an AdventureCatalog, which comes with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/catalogHasOneEntryPerAdventure	later	Builds an AdventureCatalog, which comes with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/finderPutsCharactersWhoPlayedItLast	later	Uses AdventureCatalog and AdventureFinder, which come with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/finderChecksTheLevelRange	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/aRepeatableAdventureTheCharacterHasCountsAsPlayed	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureStandsForTheSessionsThatPlayedIt	later	Merges AdventureCatalog entries, which come with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/listsCampaignsInTheSidebarsOrderAndTitlesByNumber	later	Merges AdventureCatalog entries, which come with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/aRostersCatalogHoldsItsSessionsAdventures	later	Builds an AdventureCatalog from a roster, which comes with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureIsPlayedByItsCodeOrItsName	later	Asks AdventureEntry.matches, which comes with the catalog package (C5)
+RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureTheCharacterPlayedCountsAsPlayed	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
+UnreportedSessionTests/UnreportedSessionTests/itCountsAsPlayedInWhoCanPlay	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
+UnreportedSessionTests/UnreportedSessionTests/itEarnsNoRewardToClaim	later	Uses RewardEligibility, which comes with the rewards package (C3)
+UnreportedSessionTests/UnreportedSessionTests/itsGoldAndThePurchasesAfterItAreInTheLedger	later	Builds a WealthLedger and a Purchase, which come with the wealth package (C2)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
+AccessLinkTests/LinkedLegalityTests/aWarningGivesEachReason	later	Asks PurchaseLegality, which comes with the ledger
+AccessLinkTests/LinkedLegalityTests/aLinkSaysWhatItWaivesAndWhoseItIs	later	Asks PurchaseLegality, which comes with the ledger
+AccessLinkTests/LinkedLegalityTests/aLinkOnAPurchaseWithoutMarksOnlyNamesItself	later	Asks PurchaseLegality, which comes with the ledger
+AccessLinkTests/AccessLinkIndexTests/itFindsABoonsPurchaseOnAnyCharacter	later	Builds an AccessLinkIndex, which comes with the ledger
+AccessLinkTests/AccessLinkIndexTests/aBoonLinkedTwiceSaysSoOnBothPurchases	later	Builds an AccessLinkIndex, which comes with the ledger
+AccessLinkTests/AccessLinkIndexTests/aBoonLinkedOnceAndASharedChronicleSheetHaveNoNote	later	Builds an AccessLinkIndex, which comes with the ledger
+BoonTests/BoonLibraryTests/filesGoInAFolderPerCharacterNamedAfterTheBoon	later	Uses the boon library's folders, which come with the storage
+BoonTests/BoonLibraryTests/boonsWithTheSameNameGetTheirRewardKey	later	Uses the boon library's folders, which come with the storage
+BoonTests/BoonLibraryTests/namesAreSafeForFiles	later	Uses the boon library's file names, which come with the storage
+BoonTests/BoonLibraryTests/savesAndFindsAFile	later	Uses the boon library's folders, which come with the storage
+BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	later	Uses the boon library's folders, which come with the storage
+BoonTests/BoonLibraryTests/standardFallsBackToALocalFolderWithoutICloud	later	Uses the boon library's folders, which come with the storage
