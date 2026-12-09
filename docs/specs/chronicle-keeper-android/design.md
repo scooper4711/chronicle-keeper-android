@@ -40,8 +40,11 @@ is `../chronicle-keeper`, beside this one.
 - A test counts when it is written, so a green row says the tests are there. CI says they run.
 - `scripts/upstream-changes.sh` fetches the Apple app and lists the commits since the pin that touch its model,
   views, tests or specs. Run it before moving the pin; moving it is a change of its own.
-- `scripts/update-fixtures.sh` copies the Apple app's test fixtures at the pin into `record/src/test/resources/fixtures`
-  and notes the pin beside them. Fixtures are never edited by hand: change them upstream, move the pin, copy again.
+- `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `record/src/test/resources` and notes
+  the pin beside each copy: `fixtures` (the pages and tables its tests read) and `port-vectors` (what it computes
+  for its demo account: each character's progress, wealth and rewards, and who can play what). The port's tests
+  read the same fixtures, and must arrive at the same vectors. Neither is ever edited by hand: change them
+  upstream, move the pin, copy again.
 
 ## Apple to Android, seam by seam
 
