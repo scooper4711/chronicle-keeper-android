@@ -24,3 +24,6 @@ ModelNamesTests/FactionArtTests/everyAvailableSymbolIsShipped	later	Compares the
 PortVectorsTests	later	Compares the whole record with the vectors, so it waits for the store (design, "Following the Apple app")
 WealthStorageTests/WealthFieldsTests/fieldsANewerVersionAddedSurviveASave	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 AccessLinkTests/AccessLinkTests/aPurchaseKeepsItsLinkThroughSavingAndWhatANewerVersionAddedToIt	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1); the link surviving a save is proved by aPurchaseKeepsItsLinkThroughASave
+AccessLinkTests/AccessLinkTests/aChronicleLinkNamesTheSessionByItsCharactersNumber	later	Makes the link from a CharacterRecord, which comes with the roster
+AccessLinkTests/AccessLinkTests/theKnownKindsNameThemselves	later	Makes a sheet's link from a CharacterRecord, which comes with the roster
+AccessLinkTests/AccessLinkTests/twoDevicesLinkingOneBoonBothKeepTheirLink	later	Merges two ledgers with WealthMerge, which comes with the storage

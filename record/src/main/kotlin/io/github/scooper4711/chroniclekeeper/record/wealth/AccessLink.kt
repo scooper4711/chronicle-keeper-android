@@ -4,7 +4,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-// Not ported yet: the constructor `AccessLink(session, of: character)`, which needs `CharacterRecord` (C-wave roster).
+// Not ported yet: the constructor `AccessLink(session, of: character)`, which needs `CharacterRecord` (the roster, package C1).
 
 /**
  * What the user says makes a marked purchase Society legal (R5.10): a boon or a Chronicle Sheet, of the buyer or of
