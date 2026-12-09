@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -9,9 +10,7 @@ import java.util.Locale
  * The words that mark a session paizo.com doesn't list yet, and the totals that include one (R1.14): an
  * unreported session must never pass for a reported one.
  *
- * The words are ported as the Swift has them; they move to string resources with the screens. The Swift's
- * `adventuresTitle(of: CharacterRecord)` is left out: it reads the record's session count and `unreportedCount`,
- * and `CharacterRecord` comes with the roster package.
+ * The words are ported as the Swift has them; they move to string resources with the screens.
  */
 object UnreportedText {
     const val BADGE = "Unreported"
@@ -26,6 +25,13 @@ object UnreportedText {
         if (added == null) return "Not reported yet"
         val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()).withZone(ZoneId.systemDefault())
         return "Not reported yet · added ${formatter.format(added)}"
+    }
+
+    /** The adventures section's title: "Adventures (12)", or "Adventures (12 · 2 not reported)". */
+    fun adventuresTitle(record: CharacterRecord): String {
+        val unreported = record.unreportedCount
+        val notReported = if (unreported == 0) "" else " \u00B7 $unreported not reported"
+        return "Adventures (${record.sessions.size}$notReported)"
     }
 
     /** Under a level or a balance that counts unreported sessions; empty when it counts none. */

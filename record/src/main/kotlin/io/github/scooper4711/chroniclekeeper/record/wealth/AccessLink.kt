@@ -1,10 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.wealth
 
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
-
-// Not ported yet: the constructor `AccessLink(session, of: character)`, which needs `CharacterRecord` (the roster, package C1).
 
 /**
  * What the user says makes a marked purchase Society legal (R5.10): a boon or a Chronicle Sheet, of the buyer or of
@@ -36,6 +36,14 @@ data class AccessLink(
     }
 
     constructor(boon: Boon) : this(Kind.Boon, boon.id, boon.name, boon.characterName)
+
+    /** The Chronicle Sheet of one of a character's sessions. */
+    constructor(session: PlayedSession, character: CharacterRecord) : this(
+        Kind.Chronicle,
+        chronicleID(characterNumber = character.id, sessionKey = session.keyWithinCharacter),
+        session.adventure.title,
+        character.name
+    )
 
     /** Names the source among boons and Chronicle Sheets alike. */
     val key: String
