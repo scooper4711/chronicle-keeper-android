@@ -33,9 +33,6 @@ CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatche
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
 DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount, which comes with the demo package (C7)
-DuplicateCreditTests/DuplicateWealthTests/theLedgerShowsADuplicatesGoldWithoutCountingIt	later	Builds a WealthLedger, which comes with the wealth package (C2)
-DuplicateCreditTests/DuplicateWealthTests/aDuplicateWithoutGoldIsntMissingAny	later	Builds a WealthLedger, which comes with the wealth package (C2)
-DuplicateCreditTests/DuplicateWealthTests/aDuplicatesSheetGivesNoAccess	later	Needs AccessLinkOptions and AccessLinkIndex, which come with the wealth package (C2)
 DuplicateCreditTests/OneProductTwoAdventuresTests/whoCanPlayListsTheHalvesApart	later	Builds an AdventureCatalog, which comes with the catalog package (C5)
 RosterAndFinderTests/RosterAndFinderTests/catalogHasOneEntryPerAdventure	later	Builds an AdventureCatalog, which comes with the catalog package (C5)
 RosterAndFinderTests/RosterAndFinderTests/finderPutsCharactersWhoPlayedItLast	later	Uses AdventureCatalog and AdventureFinder, which come with the catalog package (C5)
@@ -48,17 +45,12 @@ RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureIsPlayedByItsCodeOr
 RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureTheCharacterPlayedCountsAsPlayed	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
 UnreportedSessionTests/UnreportedSessionTests/itCountsAsPlayedInWhoCanPlay	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
 UnreportedSessionTests/UnreportedSessionTests/itEarnsNoRewardToClaim	later	Uses RewardEligibility, which comes with the rewards package (C3)
-UnreportedSessionTests/UnreportedSessionTests/itsGoldAndThePurchasesAfterItAreInTheLedger	later	Builds a WealthLedger and a Purchase, which come with the wealth package (C2)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
-AccessLinkTests/LinkedLegalityTests/aWarningGivesEachReason	later	Asks PurchaseLegality, which comes with the ledger
-AccessLinkTests/LinkedLegalityTests/aLinkSaysWhatItWaivesAndWhoseItIs	later	Asks PurchaseLegality, which comes with the ledger
-AccessLinkTests/LinkedLegalityTests/aLinkOnAPurchaseWithoutMarksOnlyNamesItself	later	Asks PurchaseLegality, which comes with the ledger
-AccessLinkTests/AccessLinkIndexTests/itFindsABoonsPurchaseOnAnyCharacter	later	Builds an AccessLinkIndex, which comes with the ledger
-AccessLinkTests/AccessLinkIndexTests/aBoonLinkedTwiceSaysSoOnBothPurchases	later	Builds an AccessLinkIndex, which comes with the ledger
-AccessLinkTests/AccessLinkIndexTests/aBoonLinkedOnceAndASharedChronicleSheetHaveNoNote	later	Builds an AccessLinkIndex, which comes with the ledger
 BoonTests/BoonLibraryTests/filesGoInAFolderPerCharacterNamedAfterTheBoon	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/boonsWithTheSameNameGetTheirRewardKey	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/namesAreSafeForFiles	later	Uses the boon library's file names, which come with the storage
 BoonTests/BoonLibraryTests/savesAndFindsAFile	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/standardFallsBackToALocalFolderWithoutICloud	later	Uses the boon library's folders, which come with the storage
+AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlink), which comes with the storage package (C8)
+DemoWealthTests	later	Needs DemoAccount, DemoWealth, DemoBoons and the store, which come with the demo package (C7)
