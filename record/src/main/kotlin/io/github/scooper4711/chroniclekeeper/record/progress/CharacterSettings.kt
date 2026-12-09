@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.progress
 
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
+import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.storage.SortedMapSerializer
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import java.util.Locale
@@ -39,7 +40,7 @@ data class CharacterSettings(
      */
     val characterSheetURL: String?
         get() {
-            val link = characterSheetLink.trim(::isBlankCharacter)
+            val link = PageText.trimmedOfSpaces(characterSheetLink)
             val scheme = schemePattern.find(link)?.groupValues?.get(1)?.lowercase(Locale.ROOT)
             return if (scheme in openableSchemes) link else null
         }
@@ -71,7 +72,3 @@ private val openableSchemes = setOf("http", "https", "file")
 
 /** A link's scheme: a letter, then letters, digits, "+", "-" or ".", up to the first colon. */
 private val schemePattern = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
-
-/** What Swift's `CharacterSet.whitespaces` holds: tab and the space separators, but no line break. */
-private fun isBlankCharacter(character: Char): Boolean =
-    character == '\t' || Character.getType(character) == Character.SPACE_SEPARATOR.toInt()

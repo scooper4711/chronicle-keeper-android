@@ -99,7 +99,8 @@ class ProgressCalculator(
     /** The level a character reaches with this much XP, counting up from the level they began play at. */
     fun level(xp: Double, startingLevel: Int = 1): CharacterLevel {
         val start = rules.startingLevel(startingLevel)
-        val earned = floor(maxOf(xp, 0.0) / rules.xpPerLevel).toInt()
+        // Capped before it becomes an Int: an XP correction with a slip of the finger would otherwise wrap the level.
+        val earned = minOf(floor(maxOf(xp, 0.0) / rules.xpPerLevel), rules.maximumLevel.toDouble()).toInt()
         val level = minOf(start + earned, rules.maximumLevel)
         val intoLevel = maxOf(xp, 0.0) - (level - start).toDouble() * rules.xpPerLevel
         return CharacterLevel(level = level, xp = xp, xpIntoLevel = intoLevel, xpPerLevel = rules.xpPerLevel)

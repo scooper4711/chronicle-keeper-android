@@ -9,6 +9,12 @@ import org.jsoup.nodes.Element
  * `<a href="/…/ajax/…" onclick="AUL.update('_2', {}, '…');return false;">`.
  */
 data class AjaxLink(val path: String, val containerID: String) {
+    /**
+     * The container only: the path is bound to the sign-in session, so it stays out of any text, also that of a
+     * `RewardListLink` or a `SessionsPage` holding this link.
+     */
+    override fun toString(): String = "AjaxLink(container $containerID)"
+
     companion object {
         private val updatePattern = Regex("AUL\\.update\\('([^']+)'")
 

@@ -42,7 +42,7 @@ class AdventureTitleTest {
                 "#7-01: Intro: Year of Sample's Spark\u2014Sample Start",
             "Intro #2: Sample Purpose" to "Intro #2: Sample Purpose",
             "Starfinder Free RPG Day: Battle for Sample Port" to "Adventure: Battle for Sample Port",
-            "Pathfinder Society Scenario #3: Murder on the Sample Caravan" to "#0-03: Murder on the Sample Caravan"
+            "Pathfinder Society Scenario #3: Trouble on the Sample Caravan" to "#0-03: Trouble on the Sample Caravan"
         )
         for ((played, published) in cases) {
             assertTrue(AdventureTitle.isSameName(played, published), "$played / $published")
