@@ -32,7 +32,7 @@ class SavedFormatTest {
     fun `every type of the models package has a saved file`() {
         val names = SavedFiles.all.map { it.name }
         assertTrue(names.size == names.toSet().size, "each file once")
-        assertEquals(20, names.size)
+        assertEquals(24, names.size)
     }
 
     @Test

@@ -13,6 +13,8 @@ import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
@@ -103,6 +105,18 @@ object SavedFiles {
         replays = mapOf("1234#2" to true, "1234#1" to false)
     )
 
+    private val settings = CharacterSettings(
+        defaultTrack = Track.Slow,
+        startingLevel = 5,
+        overrides = mapOf(
+            "1234#2" to SessionOverride(track = Track.Normal),
+            "1234#1" to SessionOverride(track = Track.Slow, xp = 2.5)
+        ),
+        notes = "Made up.",
+        portraitFileName = "123456-2001.png",
+        characterSheetLink = "https://example.com/sample-sheet"
+    )
+
     val all: List<SavedFile<*>> = listOf(
         file("AdventureKind", AdventureKind.entries.toList()),
         file("Boon", boon),
@@ -125,6 +139,8 @@ object SavedFiles {
             )
         ),
         file("AccessLink", link),
+        file("CharacterSettings", settings),
+        file("CharacterSettings.without-optionals", CharacterSettings()),
         file("CharacterWealth", wealth),
         file("CharacterWealth.without-optionals", CharacterWealth()),
         file("LevelRange", LevelRange(lowest = 3, highest = 7)),
@@ -139,6 +155,8 @@ object SavedFiles {
         file("Purchase.without-optionals", purchase.copy(soldAfter = null, accessLink = null)),
         file("Rarity", Rarity.entries.toList()),
         file("RewardCatalog", RewardCatalog(offers, Instant.parse("2026-01-20T08:00:00Z"))),
+        file("SessionOverride", SessionOverride(track = Track.Slow, xp = 2.5)),
+        file("SessionOverride.without-optionals", SessionOverride()),
         file("SheetReading", reading),
         file("SheetReading.without-optionals", SheetReading()),
         file("SheetReadingSource", SheetReading.Source.entries.toList()),
