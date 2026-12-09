@@ -1,0 +1,98 @@
+package io.github.scooper4711.chroniclekeeper.record.parsing
+
+import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import java.time.Instant
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.jsoup.Jsoup
+
+class SessionsPageParserTest {
+    @Test
+    fun readsTheFirstPage() {
+        val page = Fixture.sessionsPage1()
+        assertEquals(50, page.sessions.size)
+        assertEquals(PageRange(first = 1, last = 50, total = 77), page.range)
+        val next = assertNotNull(page.nextPage)
+        assertTrue(next.path.startsWith("/cgi-bin/WebObjects/Store.woa/1/ajax/"))
+        assertTrue(next.containerID.startsWith("auc_"))
+    }
+
+    @Test
+    fun readsTheLastPageFromTheAjaxFragment() {
+        val page = Fixture.sessionsPage2()
+        assertEquals(27, page.sessions.size)
+        assertEquals(true, page.range?.isLastPage)
+        assertNull(page.nextPage)
+    }
+
+    @Test
+    fun readsAGameMasterRow() {
+        val session = Fixture.sessionsPage1().sessions.first()
+        assertTrue(session.isGameMaster)
+        assertEquals(Campaign.Starfinder2, session.campaign)
+        assertEquals(8.0, session.points.achievementPoints)
+        assertEquals(1.0, session.points.gmCredits)
+        assertEquals(2.0, session.reputation)
+        assertTrue(session.faction.isEmpty())
+        assertNull(session.characterNumber)
+        assertEquals(5, session.sessionNumber)
+        assertEquals("Starfinder Society Scenario #1-10: Rites of Rekindling", session.adventure.title)
+        assertEquals("btq0e8yu", session.adventure.productID)
+        assertEquals(Instant.parse("2026-11-07T08:00:00Z"), session.date)
+    }
+
+    @Test
+    fun readsAPlayedRow() {
+        val sessions = Fixture.sessionsPage1().sessions
+        val played = assertNotNull(sessions.firstOrNull { it.campaign == Campaign.Pathfinder2 && !it.isGameMaster })
+        assertEquals(true, played.characterNumber?.startsWith("123456-20"))
+        assertTrue(played.reputation != null)
+        assertTrue(played.faction.isNotEmpty())
+        assertTrue(played.gameMaster.startsWith("Game Master"))
+    }
+
+    @Test
+    fun keepsRowsWithoutADate() {
+        val sessions = Fixture.sessionsPage2().sessions
+        assertEquals(4, sessions.count { it.date == null })
+    }
+
+    @Test
+    fun everyRowHasACampaignAndAnAdventure() {
+        val sessions = Fixture.sessionsPage1().sessions + Fixture.sessionsPage2().sessions
+        assertTrue(sessions.all { it.campaign !is Campaign.Other })
+        assertTrue(sessions.all { it.adventure.title.isNotEmpty() })
+        assertEquals(77, sessions.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun readsARowWhosePointsTheAppDoesNotKnow() {
+        for (points in listOf("", "—", "2 Fame", "0.00 Adventure Card Guild Points")) {
+            val page = SessionsPageParser.page(firstPage(withPointsOfFirstRow = points))
+            assertEquals(50, page.sessions.size, "\"$points\"")
+            val session = page.sessions.first()
+            assertEquals(0.0, session.points.achievementPoints, "\"$points\"")
+            assertEquals(0.0, session.points.gmCredits, "\"$points\"")
+            assertEquals("Starfinder Society Scenario #1-10: Rites of Rekindling", session.adventure.title)
+        }
+    }
+
+    @Test
+    fun rejectsANextLinkWithoutAnAjaxTarget() {
+        val html = """<a href="/next">next &gt;</a>"""
+        assertFailsWith<ParsingError> { SessionsPageParser.page(html) }
+    }
+
+    /** The first page, with the Points cell of its first session row replaced. */
+    private fun firstPage(withPointsOfFirstRow: String): String {
+        val document = Jsoup.parse(Fixture.text("sessions-page1"))
+        val row = document.select("tr").first { row -> row.children().count { it.tagName() == "td" } == 13 }
+        row.children().filter { it.tagName() == "td" }[3].html(withPointsOfFirstRow)
+        return document.html()
+    }
+}
