@@ -4,22 +4,18 @@ import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
-import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
 import java.time.Instant
-import kotlinx.serialization.Serializable
 
 /**
  * Everything the app reads from My Organized Play in one refresh. In the Swift it is in `OrganizedPlayClient.swift`.
  *
- * Saved in Android's own format (`SavedFormat`): a snapshot without boons, covers or card reads as having none, as
- * the Swift's own decoder does for a snapshot saved before the app read them.
+ * Not saved yet: the account's file, its saved form and its golden files come with the storage package. A snapshot
+ * made without boons, covers or a card has none.
  */
-@Serializable
 data class AccountSnapshot(
     val characters: List<CharacterSummary>,
     val sessions: List<PlayedSession>,
     val boons: List<Boon> = emptyList(),
-    @Serializable(with = SecondInstantSerializer::class)
     val fetchedAt: Instant,
     /** The Summary tab's button for the player's ID card; null in a snapshot saved before the app read it. */
     val card: OrganizedPlayCardLink? = null,

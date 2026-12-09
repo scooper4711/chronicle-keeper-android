@@ -33,7 +33,14 @@ class ModelBehaviorTest {
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf?character&reward=2").id)
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf").id)
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf#x?character=1&reward=2").id)
-        assertEquals("Sample Hero/Sample Boon", boon("https://example.com/?character=%zz&reward=2").id)
+    }
+
+    @Test
+    fun `a broken escape costs a boon's link none of its keys`() {
+        val named = boon("https://example.com/boon?character=17&reward=4&file=50% Off_1-1.pdf")
+        assertEquals("17/4", named.id)
+        assertEquals("%zz/2", boon("https://example.com/?character=%zz&reward=2").id)
+        assertEquals("17/100%", boon("https://example.com/?character=17&reward=100%").id)
     }
 
     @Test

@@ -3,7 +3,6 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.parsing.BoonsPageParser
-import io.github.scooper4711.chroniclekeeper.record.storage.SavedFormat
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFailsWith
@@ -51,13 +50,6 @@ class BoonDownloadTest {
         val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account))
         assertContentEquals(pdfBytes, client.pdf(fixtureBoons()[1]))
         assertTrue(stub.sentRequests.any { it.method == HttpMethod.Post })
-    }
-
-    /** The Swift's literal in Android's own format, which happens to be the same text. */
-    @Test
-    fun aSnapshotSavedBeforeBoonsHasNone() {
-        val json = """{"characters":[],"sessions":[],"fetchedAt":"2026-11-18T10:00:00Z"}"""
-        assertTrue(SavedFormat.json.decodeFromString(AccountSnapshot.serializer(), json).boons.isEmpty())
     }
 
     @Test
