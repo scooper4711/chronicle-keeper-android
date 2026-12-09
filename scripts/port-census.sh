@@ -3,6 +3,8 @@
 # With no arguments it prints everything and exits 0. With Swift base names (CreditApplier, CreditApplierTests)
 # it prints only those rows and exits 1 while one is red: that is how a package proves it is done.
 # Exits 2 when an argument or a row of port-notes.tsv names no Swift file at the pin, or the Apple app isn't there.
+# The test counts are counts of text: a test commented out or disabled still counts. Green says as many tests are
+# written; CI says they run.
 # shellcheck disable=SC2154 # root, pin and apple come from port-common.sh
 set -eu
 # shellcheck source=port-common.sh
@@ -39,10 +41,9 @@ count_swift_tests() {
 }
 
 count_kotlin_tests() {
-    files=$(grep "/$1Test\.kt\$" "$work/kotlin-test" || true)
-    [ -n "$files" ] || { echo none; return; }
-    # shellcheck disable=SC2086
-    cat $files | grep -c -E '@(Test|ParameterizedTest)([^[:alnum:]_]|$)' || true
+    grep "/$1\.kt\$" "$work/kotlin-test" > "$work/matched" || { echo none; return; }
+    while read -r file; do cat "$file"; done < "$work/matched" |
+        grep -c -E '@(Test|ParameterizedTest)([^[:alnum:]_]|$)' || true
 }
 
 wanted() {
@@ -74,27 +75,40 @@ judge_source() {
     fi
 }
 
-# Sets swift_count, kotlin_count and status for a test file, and counts it.
+# Sets target, the Kotlin test file's name, and owed, how many of the Swift file's tests the port must have.
+# A test file keeps its Swift name (FooTests becomes FooTest) whatever its source is called, unless a row of
+# its own in the notes says otherwise.
+owed_tests() {
+    target=${1%Tests}Test
+    owed=$swift_count
+    case $2 in
+        as:*:*) target=${2#as:}; owed=${target#*:}; target=${target%%:*} ;;
+        as:*) target=${2#as:} ;;
+    esac
+}
+
+# Sets swift_count, kotlin_count and status for a test file, and counts it. Only a row of its own leaves a test
+# file out: a test file may cover more sources than the one it is named after.
 judge_tests() {
     name=$1
-    noted=$name
-    [ -n "$(note_field "$name" 2)" ] || noted=${name%Tests}
-    kind=$(note_field "$noted" 2)
+    kind=$(note_field "$name" 2)
     swift_count=- kotlin_count=-
     if [ "$kind" = left-out ]; then
         bump 5
-        status="left out: $(note_field "$noted" 3)"
+        status="left out: $(note_field "$name" 3)"
         return
     fi
     swift_count=$(count_swift_tests "$2")
-    kotlin_count=$(count_kotlin_tests "${name%Tests}")
+    owed_tests "$name" "$kind"
+    kotlin_count=$(count_kotlin_tests "$target")
     if [ "$kotlin_count" = none ]; then
         bump 6; red=1; kotlin_count=-; status=MISSING
-    elif [ "$kotlin_count" -ge "$swift_count" ]; then
+    elif [ "$kotlin_count" -ge "$owed" ]; then
         bump 4; status=ok
     else
-        bump 6; red=1; status="SHORT $kotlin_count/$swift_count"
+        bump 6; red=1; status="SHORT $kotlin_count/$owed"
     fi
+    [ "$owed" = "$swift_count" ] || status="$status ($owed owed, in $target.kt)"
 }
 
 print_sources() {
@@ -123,10 +137,21 @@ check_names() {
         grep -qxF "$name" "$work/known" || die "Reading the arguments: no Swift file named $name at $pin"
     done
     [ -f "$notes" ] || return 0
-    grep -v '^#' "$notes" | cut -f1 > "$work/noted"
-    while read -r name; do
+    grep -v '^#' "$notes" | cut -f1,2 > "$work/noted"
+    while IFS='	' read -r name kind; do
         grep -qxF "$name" "$work/known" || die "Reading port-notes.tsv: $name is no Swift file at $pin"
+        check_kind "$name" "$kind"
     done < "$work/noted"
+}
+
+# A row says left-out or as:<KotlinName>; only a test file's row may end in :<number of tests owed>.
+check_kind() {
+    case $2 in
+        left-out) return ;;
+        as:*:*) echo "$1 $2" | grep -q -E '^[^ ]*Tests as:[A-Za-z0-9_]+:[1-9][0-9]*$' && return ;;
+        as:*) echo "$2" | grep -q -E '^as:[A-Za-z0-9_]+$' && return ;;
+    esac
+    die "Reading port-notes.tsv: $1 has \"$2\", which is neither left-out, as:<KotlinName> nor as:<KotlinName>:<tests>"
 }
 
 list_swift "$sources_dir" '\.swift$' > "$work/sources"
