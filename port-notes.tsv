@@ -22,3 +22,7 @@ PortraitSourcesTests/PortraitEditorTests/aFailedDemiplaneReadReportsTheError	lef
 UnknownFields	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 ModelNamesTests/FactionArtTests/everyAvailableSymbolIsShipped	later	Compares the names with the emblem files, which come with the app module
 PortVectorsTests	later	Compares the whole record with the vectors, so it waits for the store (design, "Following the Apple app")
+HTTPClient	as:HttpClient	Kotlin's capitals for an abbreviation
+PacedHTTPClient	as:PacedHttpClient	Kotlin's capitals for an abbreviation
+PacedRequestsTests/RefreshProgressCountTests/aRefreshStartsTheBarOver	later	Runs a refresh through AccountSession and the store (package C9)
+BoonTests/BoonDownloadTests/demoBoonsAreRealPDFsExceptTheLockedOne	later	Reads DemoBoons, whose PDFs are drawn by the demo package (C7, with D4)
