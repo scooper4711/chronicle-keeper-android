@@ -84,4 +84,18 @@ class SavedFormatTest {
         assertFailsWith<SerializationException> { SavedFormat.json.decodeFromString(Campaign.serializer(), "\"mars\"") }
         assertEquals("text", SavedFormat.json.decodeFromString(String.serializer(), "\"text\""))
     }
+
+    @Test
+    fun `a moment that is not a date is refused as unreadable saved text`() {
+        for (damaged in listOf("yesterday", "2026-11-21", "2026-13-40T09:30:00Z", "")) {
+            val error = assertFailsWith<SerializationException>(damaged) {
+                SavedFormat.json.decodeFromString(SecondInstantSerializer, "\"$damaged\"")
+            }
+            assertTrue(error.message.orEmpty().startsWith("Reading a moment: \"$damaged\""), error.message)
+        }
+        assertEquals(
+            Instant.parse("2026-11-21T09:30:00Z"),
+            SavedFormat.json.decodeFromString(SecondInstantSerializer, "\"2026-11-21T09:30:00Z\""),
+        )
+    }
 }
