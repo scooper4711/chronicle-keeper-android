@@ -1,9 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.sheets
 
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
-import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
-import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
+import io.github.scooper4711.chroniclekeeper.record.wealth.reportedSessionKeys
 
 /**
  * A session paizo.com moved to another of the user's characters, after a report for the wrong character was
@@ -31,7 +30,7 @@ internal object MovedSessions {
         val owners = listers(characters)
         return characters.flatMap { record ->
             val own = record.sessions.map { it.session.keyWithinCharacter }.toSet()
-            (keysKeptFor(record.settings) - own).sorted().mapNotNull { key ->
+            (record.settings.reportedSessionKeys - own).sorted().mapNotNull { key ->
                 val owner = owners[key]
                 if (owner == null || owner.first == record.id) {
                     null
@@ -51,16 +50,5 @@ internal object MovedSessions {
             }
         }
         return listed
-    }
-
-    /**
-     * The reported sessions' keys the user kept something for: a sheet, gold, a correction or a Replay. This is the
-     * Swift's `CharacterSettings.reportedSessionKeys` (in `SheetTransfer.swift`, which comes with the ledger's
-     * storage); it moves there with it.
-     */
-    private fun keysKeptFor(settings: CharacterSettings): Set<String> {
-        val wealth = settings.wealth
-        val keys = wealth.sheetReadings.keys + wealth.earned.keys + settings.overrides.keys + wealth.replays.keys
-        return keys.filter { UnreportedSheet.idOfKey(it) == null }.toSet()
     }
 }
