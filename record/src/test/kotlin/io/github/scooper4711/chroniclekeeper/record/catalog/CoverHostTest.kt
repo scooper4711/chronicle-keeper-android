@@ -49,12 +49,41 @@ class CoverHostTest {
     }
 
     @Test
-    fun aHostIsReadInLowerCaseWithoutItsPortOrLogin() {
+    fun aHostIsReadInLowerCaseWithoutItsPort() {
         assertTrue(CoverHost.isAllowed("https://CDN.Paizo.com:443/image.jpg"))
         assertTrue(CoverHost.isAllowed("https://paizo.com"))
         assertTrue(CoverHost.isAllowed("https://paizo.com?cover=1"))
-        // The login in front of the host is not the host.
-        assertFalse(CoverHost.isAllowed("https://paizo.com@example.net/image.jpg"))
-        assertTrue(CoverHost.isAllowed("https://sample@paizo.com/image.jpg"))
+        assertTrue(CoverHost.isAllowed("https://paizo.com#cover"))
+    }
+
+    @Test
+    fun anAddressTwoReadersCouldTakeDifferentlyIsLeftOut() {
+        val addresses = listOf(
+            // A login in front of the host, whichever side the allowed name is on.
+            "https://paizo.com@example.net/image.jpg", "https://sample@paizo.com/image.jpg",
+            // A backslash, which a browser's reader takes for a slash.
+            "https://example.net\\@paizo.com/image.jpg", "https://paizo.com\\image.jpg",
+            // Escapes, other alphabets and number forms in the host.
+            "https://paizo%2Ecom/image.jpg", "https://paizo.com%2F.example.net/image.jpg",
+            "https://p\u0430izo.com/image.jpg", "https://[::1]/image.jpg", "https://paizo.com:/image.jpg",
+            "https://paizo.com:44a/image.jpg", "https://:443/image.jpg"
+        )
+        for (address in addresses) {
+            assertFalse(CoverHost.isAllowed(address), address)
+        }
+    }
+
+    @Test
+    fun aPathThatStepsOutOfPaizosFolderIsLeftOut() {
+        val store = "https://cdn11.bigcommerce.com/${CoverHost.PAIZO_STORE}"
+        assertTrue(CoverHost.isAllowed("$store/images/cover.v2.png"))
+        assertTrue(CoverHost.isAllowed("$store/images/..cover.png"))
+        val addresses = listOf(
+            "$store/../s-other/cover.png", "$store/images/../../s-other/cover.png", "$store/%2e%2e/s-other/cover.png",
+            "$store/.%2E/s-other/cover.png", "$store/./cover.png", "$store/images/.."
+        )
+        for (address in addresses) {
+            assertFalse(CoverHost.isAllowed(address), address)
+        }
     }
 }
