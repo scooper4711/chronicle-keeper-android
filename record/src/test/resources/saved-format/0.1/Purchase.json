@@ -1,0 +1,18 @@
+{
+    "id": "purchase-1",
+    "itemID": "sample-sword",
+    "name": "Sample Sword",
+    "level": 3,
+    "rarity": "uncommon",
+    "unitPrice": 3000000000,
+    "quantity": 2,
+    "boughtAfter": "1234#1",
+    "soldAfter": "1234#2",
+    "addedAt": "2026-01-16T10:00:00Z",
+    "accessLink": {
+        "kind": "boon",
+        "sourceID": "17/4",
+        "sourceName": "Sample Boon",
+        "characterName": "Sample Hero"
+    }
+}

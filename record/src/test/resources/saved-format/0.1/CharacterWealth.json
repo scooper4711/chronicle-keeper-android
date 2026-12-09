@@ -1,0 +1,65 @@
+{
+    "startingFunds": 15000,
+    "earned": {
+        "1234#1": 4500,
+        "1234#2": 600
+    },
+    "purchases": {
+        "purchase-1": {
+            "id": "purchase-1",
+            "itemID": "sample-sword",
+            "name": "Sample Sword",
+            "level": 3,
+            "rarity": "uncommon",
+            "unitPrice": 3000000000,
+            "quantity": 2,
+            "boughtAfter": "1234#1",
+            "soldAfter": "1234#2",
+            "addedAt": "2026-01-16T10:00:00Z",
+            "accessLink": {
+                "kind": "boon",
+                "sourceID": "17/4",
+                "sourceName": "Sample Boon",
+                "characterName": "Sample Hero"
+            }
+        },
+        "purchase-2": {
+            "id": "purchase-2",
+            "itemID": "sample-sword",
+            "name": "Sample Sword",
+            "level": 3,
+            "rarity": "uncommon",
+            "unitPrice": 3000000000,
+            "quantity": 2,
+            "boughtAfter": "1234#1",
+            "addedAt": "2026-01-16T10:00:00Z"
+        }
+    },
+    "sheetReadings": {
+        "1234#1": {
+            "code": "1-01",
+            "playerNumber": "123456",
+            "characterPart": "2001",
+            "xp": 4.0,
+            "funds": 4500,
+            "eventCode": "1234",
+            "source": "recognized",
+            "clearedWarnings": [
+                "funds",
+                "xp"
+            ],
+            "title": "Sample Scenario #1-01",
+            "levels": {
+                "lowest": 1,
+                "highest": 4
+            },
+            "playedOn": "2026-11-21",
+            "addedAt": "2026-11-22T08:15:00Z",
+            "pendingFile": "123456-2001/sheet-1"
+        }
+    },
+    "replays": {
+        "1234#1": false,
+        "1234#2": true
+    }
+}
