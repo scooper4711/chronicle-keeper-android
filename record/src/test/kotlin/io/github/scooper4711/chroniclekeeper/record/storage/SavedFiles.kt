@@ -26,7 +26,7 @@ object SavedFiles {
     private inline fun <reified T> file(name: String, value: T) = SavedFile(name, serializer<T>(), value)
 
     private val boon = Boon(
-        characterName = "Valeros the Test",
+        characterName = "Sample Hero",
         name = "Sample Boon",
         summary = "A sample boon with two uses.",
         quantity = 2,
@@ -44,7 +44,7 @@ object SavedFiles {
         eventName = "Sample Game Day",
         sessionNumber = 7,
         playerNumber = "123456-2001",
-        characterName = "Valeros the Test",
+        characterName = "Sample Hero",
         faction = "Horizon Hunters",
         reputation = 4.0,
         isGameMaster = false,
@@ -73,7 +73,7 @@ object SavedFiles {
             CharacterSummary(
                 number = "123456-2001",
                 campaign = Campaign.Starfinder2,
-                name = "Valeros the Test",
+                name = "Sample Hero",
                 factions = listOf(NamedValue("Horizon Hunters", 68), NamedValue("Wayfinders", 12)),
                 standing = listOf(NamedValue("Fame", 89))
             )

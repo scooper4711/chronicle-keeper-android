@@ -25,7 +25,7 @@ object ModelSamples {
                 eventCode = "1234",
                 sessionNumber = 7,
                 playerNumber = "123456-2001",
-                characterName = "Valeros the Test"
+                characterName = "Sample Hero"
             )
         )
 

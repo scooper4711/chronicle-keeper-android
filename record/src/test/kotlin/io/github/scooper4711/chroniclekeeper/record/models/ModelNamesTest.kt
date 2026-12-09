@@ -68,12 +68,12 @@ class ModelNamesTest {
     }
 
     /**
-     * The Swift test compares the names with the pictures in the Apple app's resources folder. This repository has
-     * no emblems yet (they come with the app module), so for now it checks the names a picture file is looked up by:
-     * each is normalized, and each is found as it is. The comparison with the files belongs to the app module.
+     * Not the Swift test of this place, "every available symbol is shipped", which compares the names with the
+     * picture files: this repository has no emblems until the app module draws them, and that test comes with
+     * them (`port-notes.tsv` says so). This one checks what a picture file is looked up by.
      */
     @Test
-    fun `every available symbol is shipped`() {
+    fun `every symbol name is a plain file name`() {
         for (name in FactionArt.available) {
             assertTrue(name.all { it in 'a'..'z' || it in '0'..'9' }, "$name is lowercase letters and digits only")
             assertEquals(name, FactionArt.symbolName(name))
