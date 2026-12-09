@@ -12,3 +12,5 @@ SettingsSyncCore	left-out	iCloud glue: Android has no sync yet (requirement A1.6
 ICloudDocumentLibrary	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 ICloudDocumentsWatcher	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsSyncTests	as:SettingsMergeTest:4	Only its SettingsMergeTests suite applies; the rest test the iCloud glue (A1.6)
+DemiplanePortraitSource	left-out	The portrait from Demiplane waits; only the link is kept (requirement A1.3)
+PortraitSourcesTests	as:PortraitEditorTest:3	Only PortraitEditor's three tests that don't read Demiplane apply (A1.3)
