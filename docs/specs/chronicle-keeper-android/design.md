@@ -33,6 +33,10 @@ is `../chronicle-keeper`, beside this one.
   adds of its own counts for nothing. Given names (`CreditApplier`, `CreditApplierTests`, or one suite as
   `MoneyTests/RewardTablesTests`) it prints only those, names each missing test, and exits 1 while one is red: that
   is how a change shows it is done.
+  - A few test names occur in two Swift suites (`savesAndFindsAFile` in `ChronicleLibraryTests` and in
+    `BoonLibraryTests`). A Kotlin test of such a name stands for the Swift test whose suite or file its own file
+    is named after (`BoonLibraryTest.kt` or `BoonTest.kt`), so keep those Kotlin files' names in step with the
+    suites'. In a file of another name it goes to the first Swift test of that name, in the files' order.
 - `port-notes.tsv` holds what the census can't work out: a source, a test file, a suite or a single test that is
   left out, with the reason; a test that comes `later`, with what it waits for; a Kotlin file with another name
   (`as:<Name>`). A row that names nothing at the pin is an error, so the list can't rot. Leaving a source out leaves
