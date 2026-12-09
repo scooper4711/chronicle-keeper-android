@@ -1,16 +1,21 @@
-# What the port census can't find by name. Three tab-separated columns:
-#   1. the Swift file's base name, without its extension
-#   2. left-out, or as:<KotlinName> when the Kotlin file has another name. A test file's row may end in
-#      :<number> when the port owes only that many of its tests: as:<KotlinName>:<number>
+# What the port census can't work out by itself. Three tab-separated columns:
+#   1. what the row is about: a Swift source's base name (CreditApplier), a Swift test file (CreditApplierTests),
+#      one suite of a test file (MoneyTests/RewardTablesTests) or one test (TestFile/Suite/testName)
+#   2. left-out; or later, for a test that waits for something the port doesn't have yet; or, for a source only,
+#      as:<KotlinName> when the Kotlin file has another name
 #   3. the reason, in one sentence
-# A row that names no Swift file at the commit in PORTED_FROM is an error.
-# A test file is judged by its own row only, never by its source's: FooTests.swift is looked for as FooTest.kt
-# whatever Foo.swift became, and stays wanted when Foo.swift is left out, until a row here says otherwise.
+# A row that names nothing at the commit in PORTED_FROM is an error.
+# Tests are matched by their names, wherever the Kotlin test is, so a test file needs a row only for what the port
+# leaves out of it. Leaving a source out leaves none of its tests out.
 SettingsSync	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsRecord	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsSyncCore	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 ICloudDocumentLibrary	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 ICloudDocumentsWatcher	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
-SettingsSyncTests	as:SettingsMergeTest:4	Only its SettingsMergeTests suite applies; the rest test the iCloud glue (A1.6)
+SettingsSyncTests/SettingsRecordTests	left-out	Tests the iCloud glue (requirement A1.6)
+SettingsSyncTests/SettingsSyncCoreTests	left-out	Tests the iCloud glue (requirement A1.6)
+SettingsSyncTests/SettingsSyncRecoveryTests	left-out	Tests the iCloud glue (requirement A1.6)
 DemiplanePortraitSource	left-out	The portrait from Demiplane waits; only the link is kept (requirement A1.3)
-PortraitSourcesTests	as:PortraitEditorTest:3	Only PortraitEditor's three tests that don't read Demiplane apply (A1.3)
+PortraitSourcesTests/DemiplanePortraitSourceTests	left-out	The portrait from Demiplane waits (requirement A1.3)
+PortraitSourcesTests/PortraitEditorTests/aDemiplanePortraitIsSaved	left-out	Reads Demiplane (requirement A1.3)
+PortraitSourcesTests/PortraitEditorTests/aFailedDemiplaneReadReportsTheError	left-out	Reads Demiplane (requirement A1.3)
