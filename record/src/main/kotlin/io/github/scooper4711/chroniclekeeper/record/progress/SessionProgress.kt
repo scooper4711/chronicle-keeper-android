@@ -1,0 +1,105 @@
+package io.github.scooper4711.chroniclekeeper.record.progress
+
+import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.models.Track
+import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
+import kotlinx.serialization.Serializable
+
+/**
+ * Where a session's XP came from. Not saved: the Swift type is `Codable`, but no saved type holds it, so it has no
+ * serial names here.
+ */
+enum class XPSource {
+    /** The Guide's value for the adventure's kind. */
+    Rules,
+
+    /** Worked out from the Achievement Points, because the kind didn't fix it. */
+    Estimated,
+
+    /** The user entered it. */
+    Override,
+
+    /** Read from the session's chronicle sheet (R2.11). */
+    Chronicle
+}
+
+/**
+ * What a session contributed to a character: its kind, track and XP, with where each came from.
+ *
+ * The fields from `levelWhenPlayed` on are worked out by `CreditApplier` (and `DuplicateCredits` for the last two);
+ * they are `internal(set)` in Swift, and here a changed copy carries them.
+ */
+data class SessionProgress(
+    val session: PlayedSession,
+    /**
+     * When the session counts as played: paizo.com's date, or the last day of its convention where paizo.com gave
+     * none (see `EventDates`).
+     */
+    val date: SessionDate,
+    val kind: AdventureKind,
+    val track: Track,
+    val trackSource: TrackSource,
+    val xp: Double,
+    val xpSource: XPSource,
+    /**
+     * The character's level at the start of the session: their starting level plus the XP of every earlier session,
+     * each on its own track.
+     */
+    val levelWhenPlayed: Int = 1,
+    /**
+     * Whether that level was outside the adventure's level range. A Chronicle applied later than it was earned
+     * (a pregen, or a held Chronicle credited once the character catches up) can do this; see "Applying Credit"
+     * in the Guide to Organized Play. The level is still shown, marked, rather than hidden.
+     */
+    val isOutOfLevelRange: Boolean = false,
+    /**
+     * The level the credit is treated as applied at: `levelWhenPlayed`, or, when that falls outside the
+     * adventure's level range, the nearest level inside it. A held Chronicle isn't applied until the character
+     * reaches the pregen's level (Applying Credit), and this is our best stand-in for that level without
+     * Paizo's own record of when each held Chronicle was actually applied.
+     */
+    val creditLevel: Int = 1,
+    /**
+     * How far into `creditLevel` the character was when this session's credit landed, in XP (0 for a held
+     * session that was never applied).
+     */
+    val creditProgress: Double = 0.0,
+    /**
+     * XP this session would have given that didn't count, because the character's level was already at, or
+     * would have risen past, this adventure's own highest level: "a character's level cannot exceed the level
+     * of any Chronicle applied to them" (Applying Credit). 0 when nothing was lost.
+     */
+    val xpLost: Double = 0.0,
+    /** The character's total banked XP through and including this session (after any loss above is subtracted). */
+    val totalXP: Double = 0.0,
+    /**
+     * Where this session's credit falls in the order it was actually banked: sessions applied immediately keep
+     * their played order, but a held Chronicle (see `isOutOfLevelRange`) moves later, to when it was finally
+     * applied as part of a batch once the character caught up to it.
+     */
+    val applyOrder: Int = 0,
+    /**
+     * Set when the character had already earned this adventure's Chronicle (R2.12): a repeat. Unless a Replay
+     * covers it, its XP, gold, access and rewards don't count.
+     */
+    val duplicate: DuplicateCredit? = null,
+    /** Whether the user covered this repeat with a Replay, which lets the character earn its rewards normally. */
+    val isReplayed: Boolean = false
+) {
+    val id: String
+        get() = session.id
+
+    /** Whether paizo.com lists the session; false for one made from a chronicle sheet added ahead of it (R1.14). */
+    val isReported: Boolean
+        get() = session.isReported
+
+    /** Whether the session's Chronicle counts: false for a repeat no Replay covers (R2.12). */
+    val counts: Boolean
+        get() = duplicate == null || isReplayed
+}
+
+/** The user's corrections for one session. */
+@Serializable
+data class SessionOverride(val track: Track? = null, val xp: Double? = null)
