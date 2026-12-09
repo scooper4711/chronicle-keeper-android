@@ -21,6 +21,7 @@ val CampaignRules.currency: Currency
 fun CampaignRules.startingFunds(level: Int): Long {
     val table = if (campaign == Campaign.Starfinder2) starfinderStartingCredits else pathfinderStartingGold
     val unit = if (campaign == Campaign.Starfinder2) Money.COPPER_PER_CREDIT else Money.COPPER_PER_GOLD
+    // `startingLevel` gives only the levels both tables have.
     return table.getValue(startingLevel(level)) * unit
 }
 

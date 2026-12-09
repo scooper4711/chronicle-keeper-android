@@ -7,7 +7,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.Campaign
  * Guide to Organized Play on lorespire.paizo.com.
  */
 class ReputationLadder(steps: List<Step>) {
-    /** Lowest first, whatever order they are given in. */
+    /** Lowest first, whatever order they are given in. Empty for a campaign whose factions have no statuses. */
     val steps: List<Step> = steps.sortedBy { it.threshold }
 
     /** A status and the reputation it begins at. */

@@ -13,7 +13,7 @@ data class SocietyAccessItem(val name: String, val ids: List<String>)
 
 /**
  * The items, by book: their name, and their IDs in the item data (none for one the data doesn't price, which
- * is still found by name when typed by hand). `SocietyAccess` (a later package) reads this table.
+ * is still found by name when typed by hand). `SocietyAccess` reads this table.
  */
 internal object SocietyAccessTable {
     val table: List<SocietyAccessItem> = listOf(
