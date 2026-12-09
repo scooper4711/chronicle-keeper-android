@@ -57,4 +57,5 @@ is `../chronicle-keeper`, beside this one.
 | The faction emblems | This repository's own copies |
 | `-demo` | A "Try the demo" button on the sign-in screen, and an intent extra for tests |
 
-How PDFs are read for their text and how handwriting is recognized are still to be decided.
+How a PDF is read for its text is still to be decided. Nothing is recognized in a picture (A1.4): a paper sheet
+is a photo the device's camera app hands back, and the user types its values (A2.2).
