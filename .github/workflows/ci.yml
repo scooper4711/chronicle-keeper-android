@@ -36,6 +36,9 @@ jobs:
       - name: Check the Gradle wrapper
         run: scripts/check-gradle-wrapper.sh
 
+      - name: Test the port census
+        run: python3 -m unittest discover -s scripts
+
       # The kit's skins are built with this build's versions of Kotlin and its libraries, so their tests run here
       # too; their coverage gate is the kit's own business.
       - name: Test the record and the screens, with coverage, and the kit's skins
@@ -55,6 +58,7 @@ jobs:
           name: reports
           path: |
             record/build/reports
+            kit/skins/build/reports
             screens/build/reports
             device/build/reports
             app/build/reports
