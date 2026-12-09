@@ -19,3 +19,4 @@ DemiplanePortraitSource	left-out	The portrait from Demiplane waits; only the lin
 PortraitSourcesTests/DemiplanePortraitSourceTests	left-out	The portrait from Demiplane waits (requirement A1.3)
 PortraitSourcesTests/PortraitEditorTests/aDemiplanePortraitIsSaved	left-out	Reads Demiplane (requirement A1.3)
 PortraitSourcesTests/PortraitEditorTests/aFailedDemiplaneReadReportsTheError	left-out	Reads Demiplane (requirement A1.3)
+PortVectorsTests	later	Compares the whole record with the vectors, so it waits for the store (design, "Following the Apple app")

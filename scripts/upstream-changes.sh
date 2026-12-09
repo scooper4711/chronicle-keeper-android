@@ -7,7 +7,7 @@ set -eu
 # shellcheck source=port-common.sh
 . "$(dirname "$0")/port-common.sh"
 
-folders="Sources/ChronicleKeeperKit Sources/ChronicleKeeperUI Tests/ChronicleKeeperKitTests docs/specs"
+folders="Sources/ChronicleKeeperKit Sources/ChronicleKeeperUI Tests/ChronicleKeeperKitTests Tests/PortVectors docs/specs"
 short=$(git -C "$apple" rev-parse --short "$pin")
 
 git -C "$apple" fetch -q origin || die "Fetching origin in the Apple app failed"
