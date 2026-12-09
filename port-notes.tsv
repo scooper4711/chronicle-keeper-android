@@ -1,0 +1,10 @@
+# What the port census can't find by name. Three tab-separated columns:
+#   1. the Swift file's base name, without its extension
+#   2. left-out, or as:<KotlinName> when the Kotlin file has another name
+#   3. the reason, in one sentence
+# A row that names no Swift file at the commit in PORTED_FROM is an error.
+SettingsSync	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+SettingsRecord	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+SettingsSyncCore	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+ICloudDocumentLibrary	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+ICloudDocumentsWatcher	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
