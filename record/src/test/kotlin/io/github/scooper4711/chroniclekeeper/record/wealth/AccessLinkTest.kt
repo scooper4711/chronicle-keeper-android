@@ -35,6 +35,26 @@ class AccessLinkTest {
     }
 
     @Test
+    fun aChronicleLinkNamesTheSessionByItsCharactersNumber() {
+        val record = WealthFactory.record(sessions = 1)
+        val link = AccessLink(record.sessions[0].session, record)
+        assertTrue(link.kind == AccessLink.Kind.Chronicle && link.sourceID == "123456-2001/1234#1")
+        assertEquals("Sample Hero's Chronicle Sheet for #6-01: Scenario 1", link.sourceDescription)
+        assertNotEquals(link.key, AccessLink(AccessLink.Kind.Boon, link.sourceID, "", "").key)
+    }
+
+    @Test
+    fun theKnownKindsNameThemselves() {
+        val record = WealthFactory.record(sessions = 1)
+        val sheet = AccessLink(record.sessions[0].session, record)
+        assertTrue(boonLink.linkedLabel == "Linked to a boon" && boonLink.unlinkTitle == "Unlink Boon")
+        assertTrue(
+            sheet.linkedLabel == "Linked to a Chronicle Sheet" && sheet.unlinkTitle == "Unlink Chronicle Sheet"
+        )
+        assertEquals("\"boon\"", SavedFormat.json.encodeToString(AccessLink.Kind.serializer(), AccessLink.Kind.Boon))
+    }
+
+    @Test
     fun aLinkOfAKindANewerVersionAddedIsReadAndKept() {
         val json = """
             {"purchases":{"x":{"id":"x","name":"Sample Cannon","unitPrice":5,"accessLink":{"kind":"achievement",
