@@ -1,0 +1,17 @@
+{
+    "offers": [
+        {
+            "kind": "chronicleBoon",
+            "campaign": "pathfinder2",
+            "name": "Sample Boon",
+            "summary": "Free once played."
+        },
+        {
+            "kind": "gameReward",
+            "campaign": "other:XYZ",
+            "name": "Sample Reward",
+            "summary": "Free with 10 Fame."
+        }
+    ],
+    "fetchedAt": "2026-01-20T08:00:00Z"
+}

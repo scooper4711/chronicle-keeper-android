@@ -1,0 +1,21 @@
+{
+    "gameMaster": "A. Player",
+    "adventure": {
+        "productID": "abc123xy",
+        "title": "Sample Scenario #1-01",
+        "summary": "Designed for levels 1–4"
+    },
+    "points": {
+        "achievementPoints": 1.0,
+        "gmCredits": 0.5,
+        "campaign": "other:XYZ"
+    },
+    "eventCode": "1234",
+    "eventName": "Sample Game Day",
+    "sessionNumber": 7,
+    "playerNumber": "123456-2001",
+    "characterName": "Valeros the Test",
+    "faction": "Horizon Hunters",
+    "isGameMaster": false,
+    "notes": "Made up."
+}

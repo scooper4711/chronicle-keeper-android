@@ -1,0 +1,9 @@
+{
+    "characterName": "Valeros the Test",
+    "name": "Sample Boon",
+    "summary": "A sample boon with two uses.",
+    "quantity": 2,
+    "isConsumable": true,
+    "remainingUses": 1,
+    "downloadURL": "https://example.com/boon.pdf?character=17&reward=4"
+}

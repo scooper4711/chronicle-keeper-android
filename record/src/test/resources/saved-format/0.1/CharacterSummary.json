@@ -1,0 +1,21 @@
+{
+    "number": "123456-2001",
+    "campaign": "starfinder2",
+    "name": "Valeros the Test",
+    "factions": [
+        {
+            "name": "Horizon Hunters",
+            "value": 68
+        },
+        {
+            "name": "Wayfinders",
+            "value": 12
+        }
+    ],
+    "standing": [
+        {
+            "name": "Fame",
+            "value": 89
+        }
+    ]
+}
