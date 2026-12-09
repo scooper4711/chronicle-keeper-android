@@ -7,4 +7,5 @@ plugins {
 dependencies {
     // api: the saved types' serializers and `SavedFormat.json` are part of what this module shows.
     api(libs.serialization.json)
+    implementation(libs.jsoup)
 }

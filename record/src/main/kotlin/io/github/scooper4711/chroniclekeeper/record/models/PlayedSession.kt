@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
 import java.time.Instant
@@ -13,8 +14,17 @@ data class AdventureReference(
     val title: String,
     /** The product link's description, which says what kind of adventure it is and its levels. */
     val summary: String
-)
-// Not ported yet: `AdventureReference.titleWithLevels`, which needs `AdventureClassifier.levelRange` (Parsing, B3).
+) {
+    /**
+     * The title with the levels it is for after it, "#6-04: Sample Scenario (3–7)", or the plain title when its
+     * levels aren't known.
+     */
+    val titleWithLevels: String
+        get() {
+            val range = AdventureClassifier.levelRange(this) ?: return title
+            return "$title (${range.shortText})"
+        }
+}
 
 /** The Points column: Achievement Points and GM credit. */
 @Serializable

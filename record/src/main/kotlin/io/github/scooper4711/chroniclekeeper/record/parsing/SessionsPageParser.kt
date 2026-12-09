@@ -1,0 +1,58 @@
+package io.github.scooper4711.chroniclekeeper.record.parsing
+
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+
+/** "51 to 77 of 77": the rows a Sessions page shows. */
+data class PageRange(val first: Int, val last: Int, val total: Int) {
+    val isLastPage: Boolean
+        get() = last >= total
+}
+
+/** One page of the Sessions tab, or the Ajax fragment that replaces it. */
+data class SessionsPage(
+    val sessions: List<PlayedSession>,
+    val range: PageRange?,
+    /** The "next >" link, which is session-bound and comes from the page just loaded. */
+    val nextPage: AjaxLink?
+)
+
+/** Reads the Sessions tab of My Organized Play. */
+object SessionsPageParser {
+    private const val OPERATION = "Reading a Sessions page"
+    private val rangePattern = Regex("(\\d+)$SPACE+to$SPACE+(\\d+)$SPACE+of$SPACE+(\\d+)")
+
+    fun page(html: String): SessionsPage {
+        val document = parseDocument(html, OPERATION)
+        val rows = document.select("tr").filter(::isSessionRow)
+        return SessionsPage(
+            sessions = rows.map(SessionRowParser::session),
+            range = range(document),
+            nextPage = nextPage(document)
+        )
+    }
+
+    /**
+     * Session rows are the table's only rows of 13 cells. Their Points cell isn't checked: a session may earn
+     * nothing, or points the app doesn't know, and is still a session that the page's total counts (#40).
+     */
+    private fun isSessionRow(row: Element): Boolean = row.children().count { it.tagName() == "td" } == 13
+
+    private fun range(document: Document): PageRange? {
+        val match = rangePattern.find(document.text()) ?: return null
+        val (first, last, total) = match.destructured
+        return PageRange(
+            first = PageText.integer(first) ?: 0,
+            last = PageText.integer(last) ?: 0,
+            total = PageText.integer(total) ?: 0
+        )
+    }
+
+    private fun nextPage(document: Document): AjaxLink? {
+        val link = document.select("a").firstOrNull { it.text() == "next >" } ?: return null
+        return AjaxLink.from(link)
+            ?: throw ParsingError(OPERATION, "the next-page link has no Ajax target")
+    }
+}
