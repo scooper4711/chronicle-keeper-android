@@ -105,6 +105,15 @@ class RewardListParserTest {
         }
     }
 
+    @Test
+    fun aLinksTextLeavesOutItsSessionBoundPath() {
+        val links = RewardListParser.links(Fixture.text("boons"))
+        val page = SessionsPage(sessions = emptyList(), range = null, nextPage = links.first().link)
+        for (text in listOf(links.first().link.toString(), links.first().toString(), page.toString())) {
+            assertTrue("/" !in text && links.first().link.containerID in text, text)
+        }
+    }
+
     private fun rewardTable(price: String): String = """
         <table><tr><th>Name</th><th>Description</th><th>Price</th><th>Point Type</th></tr>
         <tr><td>Sample Reward</td><td>Is sample.</td><td>$price</td><td>Game Rewards - PFS(2ed)</td></tr>

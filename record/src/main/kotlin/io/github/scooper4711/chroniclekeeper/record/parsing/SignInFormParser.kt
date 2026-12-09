@@ -1,11 +1,12 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
+import io.github.scooper4711.chroniclekeeper.record.networking.FormField
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
 
 /**
- * The sign-in form: where it posts, its hidden fields, and the Ajax button that submits it.
- *
- * Not ported yet: `fields(for:)`, which pairs the hidden fields with a `Credentials` (Networking, package D1).
+ * The sign-in form: where it posts, its hidden fields, and the Ajax button that submits it. `toString` names the
+ * fields but none of their values and not the action, which is bound to the sign-in session.
  */
 data class SignInForm(
     val action: String,
@@ -15,6 +16,22 @@ data class SignInForm(
     val buttonName: String,
     val containerID: String
 ) {
+    /**
+     * The fields to post: the hidden ones in the order of their names, then the email address, the password and the
+     * button. Names compare by UTF-16 units here and by Unicode scalars in Swift, which is the same order for the
+     * ASCII names paizo.com uses.
+     */
+    fun fields(credentials: Credentials): List<FormField> =
+        hiddenFields.entries.sortedBy { it.key }.map { FormField(it.key, it.value) } + listOf(
+            FormField(emailField, credentials.email),
+            FormField(passwordField, credentials.password),
+            FormField("AJAX_SUBMIT_BUTTON_NAME", buttonName)
+        )
+
+    override fun toString(): String =
+        "SignInForm(hidden fields ${hiddenFields.keys.sorted()}, email field $emailField, password field " +
+            "$passwordField, container $containerID)"
+
     /** The Ajax form of the action: `/wo/` becomes `/ajax/`. */
     val ajaxActionPath: String
         get() = action.replace("/wo/", "/ajax/")

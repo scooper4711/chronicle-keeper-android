@@ -1,0 +1,67 @@
+package io.github.scooper4711.chroniclekeeper.record.networking
+
+import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import java.io.IOException
+
+/**
+ * What to tell the user when talking to paizo.com fails: one message for each kind of failure, so a change on Paizo's
+ * website is never shown as a wrong password, an empty list or a spinner that never stops.
+ *
+ * The texts are the Swift's, word for word, but for `remedy`; they move to string resources with the screens.
+ */
+object FailureMessage {
+    /**
+     * Where to find a version that follows a change. The Swift has one text for the App Store and one for its own
+     * GitHub releases; this app is released on GitHub too, so it is the second with this app's repository.
+     */
+    val remedy: String = "Look for a newer version at github.com/scooper4711/chronicle-keeper-android/releases."
+
+    /** The message for `error`, as the sign-in screen and the status bar show it. */
+    fun text(error: Throwable): String {
+        if (isSiteChange(error)) return siteChanged(detail(error))
+        if (error is IOException) return text(ConnectionError.from(error))
+        return when {
+            error is OrganizedPlayError.Http && error.status >= 500 ->
+                "${error.operation} failed: paizo.com isn't working right now (HTTP ${error.status}). Try again later."
+            error is OrganizedPlayError.SignInPageMissing ->
+                "paizo.com sent a page without its sign-in form, so it may be down. Try again later. If this " +
+                    "keeps happening, Paizo's website may have changed. " + remedy
+            error is OrganizedPlayError.SignInRejected && error.paizoSays.isEmpty() ->
+                "paizo.com didn't accept the email address and password. If they are right, Paizo's sign-in may " +
+                    "have changed. " + remedy
+            else -> descriptionOf(error)
+        }
+    }
+
+    /** True when Paizo's pages or answers no longer look the way the app reads them. */
+    fun isSiteChange(error: Throwable): Boolean = when (error) {
+        is ParsingError, is OrganizedPlayError.SignInChanged, is OrganizedPlayError.UnexpectedPage,
+        is OrganizedPlayError.IncompletePaging -> true
+        is OrganizedPlayError.Http -> error.status == 404 || error.status == 410
+        else -> false
+    }
+
+    /** Says what happened and where to find a version that follows the change. */
+    fun siteChanged(detail: String): String =
+        "Paizo's website has changed, and this version of Chronicle Keeper can't read it ($detail). " + remedy
+
+    /** A `ParsingError`'s message is the Swift's `description`: "operation failed: reason". */
+    private fun detail(error: Throwable): String = descriptionOf(error).trim('.', ' ')
+
+    /**
+     * A connection that failed. Any other `IOException` is first turned into a `ConnectionError`, so the library's
+     * own text, which can hold the address, is never shown.
+     */
+    private fun text(error: ConnectionError): String = when (error.code) {
+        ConnectionError.Code.NotConnectedToInternet, ConnectionError.Code.NetworkConnectionLost,
+        ConnectionError.Code.DataNotAllowed, ConnectionError.Code.InternationalRoamingOff ->
+            "You are not connected to the internet. Connect and try again."
+        ConnectionError.Code.TimedOut, ConnectionError.Code.CannotFindHost, ConnectionError.Code.CannotConnectToHost,
+        ConnectionError.Code.DnsLookupFailed ->
+            "paizo.com didn't answer. Check your connection, or try again later."
+        else -> error.code.description
+    }
+
+    /** Swift's `localizedDescription`: the error's own message, or its type's name when it has none. */
+    private fun descriptionOf(error: Throwable): String = error.message ?: error.javaClass.simpleName
+}
