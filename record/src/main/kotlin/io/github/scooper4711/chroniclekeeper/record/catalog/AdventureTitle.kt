@@ -15,7 +15,7 @@ import java.util.Locale
  * are folded away, so counting code points gives the same numbers.
  */
 internal object AdventureTitle {
-    private const val SHORTEST_NAME_INSIDE_ANOTHER = 12
+    internal const val SHORTEST_NAME_INSIDE_ANOTHER = 12
 
     /** Words that say what kind of product it is, or that one spelling has and another leaves out. */
     private val fillerWords: Set<String> = setOf(
