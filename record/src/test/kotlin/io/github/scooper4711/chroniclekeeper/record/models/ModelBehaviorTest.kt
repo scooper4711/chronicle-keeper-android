@@ -20,11 +20,19 @@ class ModelBehaviorTest {
     }
 
     @Test
+    fun `a boon's keys are read from a link a strict reader refuses`() {
+        assertEquals("17/2", boon("https://example.com/a boon.pdf?character=17&reward=2").id)
+        assertEquals("17/a|b", boon("https://example.com/boon.pdf?character=17&reward=a|b#top").id)
+        assertEquals("1+1/a b", boon("https://example.com/boon.pdf?character=1+1&reward=a%20b").id)
+        assertEquals("1+1/2", boon("https://example.com/boon.pdf?character=1%2B1&reward=2").id)
+    }
+
+    @Test
     fun `a boon falls back to its names when the link lacks a key`() {
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf?character=17").id)
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf?character&reward=2").id)
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf").id)
-        assertEquals("Sample Hero/Sample Boon", boon("not a link ?character=1&reward=2").id)
+        assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf#x?character=1&reward=2").id)
         assertEquals("Sample Hero/Sample Boon", boon("https://example.com/?character=%zz&reward=2").id)
     }
 

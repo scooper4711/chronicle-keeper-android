@@ -1,7 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
-import java.net.URI
-import java.net.URISyntaxException
 import java.net.URLDecoder
 import kotlinx.serialization.Serializable
 
@@ -42,20 +40,25 @@ data class Boon(
             return if (keys.size == 2) keys.joinToString("/") else "$characterName/$name"
         }
 
+    /**
+     * The link's query, read by hand. `java.net.URI` refuses a link with a space or a "|" in it, which the Apple
+     * app reads, and the id would then fall back to the name, which two boons can share. A query with a broken
+     * escape gives no items.
+     */
     private fun queryItems(link: String): List<Pair<String, String?>> {
+        val query = link.substringBefore("#").substringAfter("?", "")
         return try {
-            URI(link).rawQuery.orEmpty().split("&").filter { it.isNotEmpty() }.map { item ->
+            query.split("&").filter { it.isNotEmpty() }.map { item ->
                 val value = if ("=" in item) item.substringAfter("=") else null
                 decode(item.substringBefore("=")) to value?.let(::decode)
             }
-        } catch (_: URISyntaxException) {
-            emptyList()
         } catch (_: IllegalArgumentException) {
             emptyList()
         }
     }
 
-    private fun decode(text: String): String = URLDecoder.decode(text, "UTF-8")
+    /** Undoes the percent escapes and nothing else: a "+" stays a plus, as it does in the Apple app. */
+    private fun decode(text: String): String = URLDecoder.decode(text.replace("+", "%2B"), "UTF-8")
 }
 
 /** The values a `Boon` is made from, so it isn't built from a long argument list. */
