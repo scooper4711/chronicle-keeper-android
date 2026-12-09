@@ -27,3 +27,4 @@ AccessLinkTests/AccessLinkTests/aPurchaseKeepsItsLinkThroughSavingAndWhatANewerV
 AccessLinkTests/AccessLinkTests/aChronicleLinkNamesTheSessionByItsCharactersNumber	later	Makes the link from a CharacterRecord, which comes with the roster
 AccessLinkTests/AccessLinkTests/theKnownKindsNameThemselves	later	Makes a sheet's link from a CharacterRecord, which comes with the roster
 AccessLinkTests/AccessLinkTests/twoDevicesLinkingOneBoonBothKeepTheirLink	later	Merges two ledgers with WealthMerge, which comes with the storage
+FirstEditionSessionTests/FirstEditionSessionTests/theSessionCountsForItsCharacter	later	Counts the session through a CharacterRoster, which comes with the roster

@@ -13,7 +13,7 @@ data class AjaxLink(val path: String, val containerID: String) {
         private val updatePattern = Regex("AUL\\.update\\('([^']+)'")
 
         /** Null for a link that isn't an Ajax update. */
-        fun from(link: Element): AjaxLink? {
+        internal fun from(link: Element): AjaxLink? {
             val path = link.attr("href")
             if (path.isEmpty()) return null
             val match = updatePattern.find(link.attr("onclick")) ?: return null
