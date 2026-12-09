@@ -33,18 +33,8 @@ CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatche
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
 DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount, which comes with the demo package (C7)
-DuplicateCreditTests/DuplicateWealthTests/theLedgerShowsADuplicatesGoldWithoutCountingIt	later	Builds a WealthLedger, which comes with the wealth package (C2)
-DuplicateCreditTests/DuplicateWealthTests/aDuplicateWithoutGoldIsntMissingAny	later	Builds a WealthLedger, which comes with the wealth package (C2)
-DuplicateCreditTests/DuplicateWealthTests/aDuplicatesSheetGivesNoAccess	later	Needs AccessLinkOptions and AccessLinkIndex, which come with the wealth package (C2)
 UnreportedSessionTests/UnreportedSessionTests/itEarnsNoRewardToClaim	later	Uses RewardEligibility, which comes with the rewards package (C3)
-UnreportedSessionTests/UnreportedSessionTests/itsGoldAndThePurchasesAfterItAreInTheLedger	later	Builds a WealthLedger and a Purchase, which come with the wealth package (C2)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
-AccessLinkTests/LinkedLegalityTests/aWarningGivesEachReason	later	Asks PurchaseLegality, which comes with the ledger
-AccessLinkTests/LinkedLegalityTests/aLinkSaysWhatItWaivesAndWhoseItIs	later	Asks PurchaseLegality, which comes with the ledger
-AccessLinkTests/LinkedLegalityTests/aLinkOnAPurchaseWithoutMarksOnlyNamesItself	later	Asks PurchaseLegality, which comes with the ledger
-AccessLinkTests/AccessLinkIndexTests/itFindsABoonsPurchaseOnAnyCharacter	later	Builds an AccessLinkIndex, which comes with the ledger
-AccessLinkTests/AccessLinkIndexTests/aBoonLinkedTwiceSaysSoOnBothPurchases	later	Builds an AccessLinkIndex, which comes with the ledger
-AccessLinkTests/AccessLinkIndexTests/aBoonLinkedOnceAndASharedChronicleSheetHaveNoNote	later	Builds an AccessLinkIndex, which comes with the ledger
 BoonTests/BoonLibraryTests/filesGoInAFolderPerCharacterNamedAfterTheBoon	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/boonsWithTheSameNameGetTheirRewardKey	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/namesAreSafeForFiles	later	Uses the boon library's file names, which come with the storage
@@ -64,3 +54,23 @@ StoredCoverTests/StoredCoverTests/theSessionLooksCoversUpForTheUsersOwnAccount	l
 StoredCoverTests/StoredCoverTests/anAccountSavedBeforeCoversReadsAsHavingNone	later	Reads a saved account, which comes with the storage package (the snapshot's file and its golden files)
 WarhornCatalogTests/DemoAdventureSearchTests	later	Needs DemoAdventureSearch and DemoAccount, which come with the demo package (C7)
 CoverFinderTests/CoverTableTests/theShippedTableHasTheCoversOfUnnumberedSessions	later	Reads the table the app ships, which the app module bundles; this port's CoverTable.from takes its text
+PDFTextLines	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+SheetReader	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+SheetLabel	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+RecognizedLine	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+SheetInterpreter	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2); its SheetField is ported with SheetDraft
+SheetDraftTests/SheetPlaceTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests where a value was found on the page
+SheetInterpreterTests/SheetInterpreterTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the interpreter
+SheetInterpreterTests/SheetLabelTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the labels and the sheet's printing
+SheetInterpreterTests/SheetReadingTests/aReadingSurvivesSavingAndKeepsWhatItDoesNotKnow	left-out	Android refuses a file with a field it doesn't know instead of keeping it (requirement A1.1); the typed sheet's saving is proved by SheetReadingTest
+SheetInterpreterTests/SheetReadingTests/anUnknownSourceCountsAsRecognized	left-out	Android refuses a source it doesn't know instead of counting it as recognized (requirement A1.1); proved by aSourceThisBuildDoesNotKnowIsRefusedLikeEveryOtherUnknownValue
+SheetReaderTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests reading a PDF and a picture
+SheetCensusTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests reading every kind of sheet
+MovedSessionTests/MovedSessionTests/theSheetGoldAndCorrectionFollowTheSession	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/thePDFMovesToTheNewCharactersFolder	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/goldWithoutASheetFollowsToo	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/aSessionThatHasASheetThereKeepsIt	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/aDeviceWithAnOlderRosterMovesNothingBack	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/aSessionNobodyListsAnyMoreStaysWhereItWas	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlink), which comes with the storage package (C8)
+DemoWealthTests	later	Needs DemoAccount, DemoWealth, DemoBoons and the store, which come with the demo package (C7)

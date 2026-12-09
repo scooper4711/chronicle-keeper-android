@@ -49,12 +49,12 @@ class LedgerSavedFormatTest {
     }
 
     @Test
-    fun aSheetReadingWithoutOptionalsIsEmptyAndTrustsThePdfText() {
+    fun aSheetReadingWithoutOptionalsIsEmptyAndTyped() {
         val reading = SavedFormat.json.decodeFromString(
             SheetReading.serializer(), text("SheetReading.without-optionals")
         )
         assertEquals(SheetReading(), reading)
-        assertEquals(SheetReading.Source.PdfText, reading.source)
+        assertEquals(SheetReading.Source.Typed, reading.source)
         assertEquals(true, reading.isEmpty)
         assertEquals(false, reading.copy(funds = 1).isEmpty)
     }

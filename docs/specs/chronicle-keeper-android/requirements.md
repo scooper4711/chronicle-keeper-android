@@ -29,7 +29,12 @@ differs.
   sheet, which the user can zoom and turn, with the fields for the character number, the XP and the gold or
   credits empty for the user to fill in. From there on a typed value is treated as a read one is in the Apple
   app: the same warnings (R1.12), the same use in XP and the ledger (R2.11, R5.11). The app asks for no camera
-  permission.
+  permission. No adventure number is typed for a session paizo.com reported, so the adventure warning applies
+  only to a sheet added ahead of its report, whose scenario number is typed. No event code is known either, so
+  a waiting sheet is matched to the oldest session of its adventure. A reading made this way has the source
+  "typed". The Apple app's ways of reading a sheet are left out: the text in a PDF, text recognition on a picture,
+  the labels and boxes of each sheet format, the places where values were found (for marking them on the page)
+  and turning a page to read it again.
 - A2.3 What the user keeps in the app stays on the one device: the app takes no part in Android's backup to the
   user's account, nor in its transfer to a new device. An export of everything to one file, and its import, may
   come later.
