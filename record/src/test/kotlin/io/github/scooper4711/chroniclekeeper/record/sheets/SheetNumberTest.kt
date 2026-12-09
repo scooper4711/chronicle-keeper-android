@@ -57,15 +57,15 @@ class SheetNumberTest {
 
     @Test
     fun eventCodesLoseTheirSeparators() {
-        assertEquals("8538127", SheetNumber.eventCode("8,538,127"))
-        assertEquals("8538127", SheetNumber.eventCode("8 538 127"))
+        assertEquals("1234567", SheetNumber.eventCode("1,234,567"))
+        assertEquals("1234567", SheetNumber.eventCode("1 234 567"))
         assertNull(SheetNumber.eventCode("12"))
         assertNull(SheetNumber.eventCode("Sample Con"))
     }
 
     @Test
     fun digitRunsAreReadLeftToRight() {
-        assertEquals(listOf("2409341", "2702"), SheetNumber.digitRuns("2409341\u2022 2702"))
+        assertEquals(listOf("123456", "2001"), SheetNumber.digitRuns("123456\u2022 2001"))
         assertEquals(listOf("123456", "2001"), SheetNumber.digitRuns("123456-2001"))
         assertTrue(SheetNumber.digitRuns("none").isEmpty())
     }

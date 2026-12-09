@@ -44,10 +44,10 @@ internal object SheetNumber {
         return if (copperTimesHundred % 100 == 0L) copperTimesHundred / 100 else null
     }
 
-    /** The runs of digits in a line, left to right: "2409341 (a bullet) 2702" is 2409341 and 2702. */
+    /** The runs of digits in a line, left to right: "123456 (a bullet) 2001" is 123456 and 2702. */
     fun digitRuns(text: String): List<String> = notADigit.split(text).filter { it.isNotEmpty() }
 
-    /** An event code as paizo.com gives it, without the separators a GM or a program adds: "8,538,127". */
+    /** An event code as paizo.com gives it, without the separators a GM or a program adds: "1,234,567". */
     fun eventCode(text: String): String? {
         val cleaned = text.filter { it !in " ,." }
         return if (cleaned.length >= 3 && cleaned.all { it in '0'..'9' }) cleaned else null
