@@ -22,9 +22,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = "Sources/ChronicleKeeperKit"
 TESTS = "Tests/ChronicleKeeperKitTests"
 MODULES = ("record", "screens", "device", "app")
-SWIFT_TEST = re.compile(r"@Test(?![A-Za-z0-9_])")
-KOTLIN_TEST = re.compile(r"@(Test|ParameterizedTest)(?![A-Za-z0-9_])")
-SWIFT_SUITE = re.compile(r"^(?:@Suite\S*\s+)?(?:(?:private|fileprivate|public|final)\s+)*"
+ATTRIBUTES = r"(?:@\w+(?:\([^)]*\))?\s+)*"
+# A test's attribute starts its line, after other attributes at most: "@Test" in a comment or a string is none.
+SWIFT_TEST = re.compile(r"^\s*" + ATTRIBUTES + r"@Test(?![A-Za-z0-9_])")
+KOTLIN_TEST = re.compile(r"^\s*" + ATTRIBUTES + r"@(?:Test|ParameterizedTest)(?![A-Za-z0-9_])")
+SWIFT_SUITE = re.compile(r"^" + ATTRIBUTES + r"(?:(?:private|fileprivate|public|final)\s+)*"
                          r"(?:struct|class|actor|enum|extension)\s+([A-Za-z0-9_]+)")
 SWIFT_FUNCTION = re.compile(r"\bfunc\s+`?([^`(]+?)`?\s*[(<]")
 KOTLIN_FUNCTION = re.compile(r"\bfun\s+(?:`([^`]+)`|([A-Za-z0-9_]+))\s*\(")
@@ -49,7 +51,7 @@ def swift_tests(text):
         suite_line = SWIFT_SUITE.match(line)
         if suite_line:
             suite = suite_line.group(1)
-        test_at = SWIFT_TEST.search(line)
+        test_at = SWIFT_TEST.match(line)
         waiting = waiting or bool(test_at)
         function = SWIFT_FUNCTION.search(line, test_at.end() if test_at else 0)
         if waiting and function:
@@ -64,7 +66,7 @@ def kotlin_tests(text):
     for line in text.splitlines():
         if line.lstrip().startswith("//"):
             continue
-        test_at = KOTLIN_TEST.search(line)
+        test_at = KOTLIN_TEST.match(line)
         waiting = waiting or bool(test_at)
         function = KOTLIN_FUNCTION.search(line, test_at.end() if test_at else 0)
         if waiting and function:
@@ -112,12 +114,48 @@ def kotlin_files(kind):
             yield from (os.path.join(folder, name) for name in names if name.endswith(".kt"))
 
 
-def ported_test_names():
-    names = Counter()
+def ported_tests():
+    """The port's tests as {normalized name: Counter of the Kotlin files that have one}."""
+    found = {}
     for path in kotlin_files("test"):
         with open(path, encoding="utf-8") as file:
-            names.update(normalized(name) for name in kotlin_tests(file.read()))
-    return names
+            for name in kotlin_tests(file.read()):
+                found.setdefault(normalized(name), Counter())[base_name(path).lower()] += 1
+    return found
+
+
+def kotlin_home(swift_name):
+    """The Kotlin test file a Swift suite or test file is ported to by default: FooTests to FooTest."""
+    return (swift_name[:-1] if swift_name.endswith("Tests") else swift_name).lower()
+
+
+def take(kotlin, test, homes=None):
+    """Spends one Kotlin test called `test`, from one of the files `homes` or from any file; False if none."""
+    files = kotlin.get(normalized(test), Counter())
+    for home in (homes if homes is not None else list(files)):
+        if files[home] > 0:
+            files[home] -= 1
+            return True
+    return False
+
+
+def judge_tests(tests, noted, kotlin):
+    """The state of every Swift test, and the noted ones the port has by now.
+
+    `tests` is {file: [(suite, test)]}, `noted(file, suite, test)` gives "left-out", "later" or "". Each Kotlin
+    test stands for one Swift test. Where two Swift tests share a name, a Kotlin test goes first to the Swift
+    test whose suite or file it is named after, and only what is left is taken from anywhere.
+    """
+    keys = [(file, suite, test, index) for file in sorted(tests) for index, (suite, test) in enumerate(tests[file])]
+    states = {key: noted(*key[:3]) or "missing" for key in keys}
+    for at_home in (True, False):
+        for key in keys:
+            file, suite, test, _ = key
+            homes = [kotlin_home(suite), kotlin_home(file)] if at_home else None
+            if states[key] == "missing" and take(kotlin, test, homes):
+                states[key] = "ported"
+    stale = {key for key in keys if states[key] in ("left-out", "later") and take(kotlin, key[2])}
+    return states, stale
 
 
 def read_notes():
@@ -130,6 +168,8 @@ def read_notes():
         for line in file.read().splitlines():
             if line and not line.startswith("#"):
                 name, kind, reason = (line.split("\t") + ["", ""])[:3]
+                if name in notes:
+                    raise CensusError(f"Reading port-notes.tsv: {name} has two rows")
                 notes[name] = (kind, reason)
     return notes
 
@@ -141,7 +181,7 @@ class Census:
         self.tests = {base_name(path): swift_tests(apple.text(path))
                       for path in apple.swift_files(TESTS, "Tests.swift")}
         self.kotlin_sources = {base_name(path) for path in kotlin_files("main")}
-        self.states = self._judge_tests(ported_test_names())
+        self.states, self.stale = judge_tests(self.tests, self._noted, ported_tests())
         self._check_notes()
 
     def source_status(self, name):
@@ -154,21 +194,11 @@ class Census:
         return "ported" if target == name else f"ported as {target}.kt"
 
     def test_states(self, file, suite=None):
-        """The state of each test of a file, or of one of its suites: (place in the file, suite, test, state)."""
-        return [(index, found_suite, test, self.states[(file, found_suite, test, index)])
+        """Each test of a file, or of one of its suites: (place in the file, suite, test, state, stale)."""
+        return [(index, found_suite, test, self.states[(file, found_suite, test, index)],
+                 (file, found_suite, test, index) in self.stale)
                 for index, (found_suite, test) in enumerate(self.tests[file])
                 if suite is None or found_suite == suite]
-
-    def _judge_tests(self, kotlin):
-        states = {}
-        for file in sorted(self.tests):
-            for index, (suite, test) in enumerate(self.tests[file]):
-                noted = self._noted(file, suite, test)
-                if not noted and kotlin[normalized(test)] > 0:
-                    kotlin[normalized(test)] -= 1
-                    noted = "ported"
-                states[(file, suite, test, index)] = noted or "missing"
-        return states
 
     def _noted(self, file, suite, test):
         for name in (file, f"{file}/{suite}", f"{file}/{suite}/{test}"):
@@ -214,16 +244,18 @@ def print_tests(census, wanted):
     print(f"\n{'TESTS':<44} {'SWIFT':>5} {'PORTED':>6} {'OUT':>4} {'LATER':>5}  STATUS")
     for label, file, suite in test_rows(census, wanted):
         states = census.test_states(file, suite)
-        row = Counter(state for _, _, _, state in states)
-        counts.update(state for index, _, _, state in states if (file, index) not in counted)
-        counted.update((file, index) for index, _, _, _ in states)
+        row = Counter(state for _, _, _, state, _ in states)
+        counts.update(state for index, _, _, state, _ in states if (file, index) not in counted)
+        counted.update((file, state[0]) for state in states)
         owed = row["ported"] + row["missing"]
         status = "ok" if row["missing"] == 0 else ("MISSING" if row["ported"] == 0 else f"SHORT {row['ported']}/{owed}")
         print(f"{label:<44} {len(states):>5} {row['ported']:>6} {row['left-out']:>4} {row['later']:>5}  {status}")
         if wanted:
-            for _, found_suite, test, state in states:
+            for _, found_suite, test, state, stale in states:
                 if state == "missing":
                     print(f"    missing: {found_suite}.{test}")
+                elif stale:
+                    print(f"    noted {state}, but a Kotlin test of this name exists: {found_suite}.{test}")
     return counts
 
 
