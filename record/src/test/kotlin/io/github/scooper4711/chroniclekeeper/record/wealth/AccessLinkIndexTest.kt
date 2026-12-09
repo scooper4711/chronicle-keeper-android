@@ -45,8 +45,8 @@ class AccessLinkIndexTest {
 
     @Test
     fun aBoonLinkedOnceAndASharedChronicleSheetHaveNoNote() {
-        val ryo = WealthFactory.record(sessions = 1)
-        val sheet = AccessLink(ryo.sessions[0].session, ryo)
+        val buyer = WealthFactory.record(sessions = 1)
+        val sheet = AccessLink(buyer.sessions[0].session, buyer)
         val roster = LinkFactory.roster(
             mapOf(
                 HERO to listOf(
