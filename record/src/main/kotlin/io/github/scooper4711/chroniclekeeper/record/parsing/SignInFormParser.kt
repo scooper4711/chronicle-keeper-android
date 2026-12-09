@@ -33,12 +33,11 @@ object SignInFormParser {
 
     fun form(html: String): SignInForm {
         val document = parseDocument(html, OPERATION)
-        val noForm = ParsingError(OPERATION, "there is no sign-in form")
         val form = document.select("form").firstOrNull { it.select("input[type=password]").isNotEmpty() }
-            ?: throw noForm
-        val password = form.select("input[type=password]").firstOrNull() ?: throw noForm
-        val email = form.select("input[type=text], input[type=email]").firstOrNull() ?: throw noForm
-        val button = form.select("button").firstOrNull { it.text() == "Sign In" } ?: throw noForm
+            ?: throw noForm()
+        val password = form.select("input[type=password]").firstOrNull() ?: throw noForm()
+        val email = form.select("input[type=text], input[type=email]").firstOrNull() ?: throw noForm()
+        val button = form.select("button").firstOrNull { it.text() == "Sign In" } ?: throw noForm()
         val container = buttonTargetPattern.find(button.attr("onclick"))
             ?: throw ParsingError(OPERATION, "the Sign In button has no Ajax target")
         // A later field of the same name wins, as it does in the Swift dictionary that is filled in order.
@@ -52,4 +51,6 @@ object SignInFormParser {
             containerID = container.groupValues[1]
         )
     }
+
+    private fun noForm(): ParsingError = ParsingError(OPERATION, "there is no sign-in form")
 }
