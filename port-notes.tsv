@@ -36,17 +36,6 @@ DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs Dem
 DuplicateCreditTests/DuplicateWealthTests/theLedgerShowsADuplicatesGoldWithoutCountingIt	later	Builds a WealthLedger, which comes with the wealth package (C2)
 DuplicateCreditTests/DuplicateWealthTests/aDuplicateWithoutGoldIsntMissingAny	later	Builds a WealthLedger, which comes with the wealth package (C2)
 DuplicateCreditTests/DuplicateWealthTests/aDuplicatesSheetGivesNoAccess	later	Needs AccessLinkOptions and AccessLinkIndex, which come with the wealth package (C2)
-DuplicateCreditTests/OneProductTwoAdventuresTests/whoCanPlayListsTheHalvesApart	later	Builds an AdventureCatalog, which comes with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/catalogHasOneEntryPerAdventure	later	Builds an AdventureCatalog, which comes with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/finderPutsCharactersWhoPlayedItLast	later	Uses AdventureCatalog and AdventureFinder, which come with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/finderChecksTheLevelRange	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/aRepeatableAdventureTheCharacterHasCountsAsPlayed	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureStandsForTheSessionsThatPlayedIt	later	Merges AdventureCatalog entries, which come with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/listsCampaignsInTheSidebarsOrderAndTitlesByNumber	later	Merges AdventureCatalog entries, which come with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/aRostersCatalogHoldsItsSessionsAdventures	later	Builds an AdventureCatalog from a roster, which comes with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureIsPlayedByItsCodeOrItsName	later	Asks AdventureEntry.matches, which comes with the catalog package (C5)
-RosterAndFinderTests/RosterAndFinderTests/aPublishedAdventureTheCharacterPlayedCountsAsPlayed	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
-UnreportedSessionTests/UnreportedSessionTests/itCountsAsPlayedInWhoCanPlay	later	Uses AdventureFinder and AdventureEntry, which come with the catalog package (C5)
 UnreportedSessionTests/UnreportedSessionTests/itEarnsNoRewardToClaim	later	Uses RewardEligibility, which comes with the rewards package (C3)
 UnreportedSessionTests/UnreportedSessionTests/itsGoldAndThePurchasesAfterItAreInTheLedger	later	Builds a WealthLedger and a Purchase, which come with the wealth package (C2)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
@@ -62,3 +51,16 @@ BoonTests/BoonLibraryTests/namesAreSafeForFiles	later	Uses the boon library's fi
 BoonTests/BoonLibraryTests/savesAndFindsAFile	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/standardFallsBackToALocalFolderWithoutICloud	later	Uses the boon library's folders, which come with the storage
+StoredCoverTests/StoredCoverTests/aRefreshLooksCoversUpAndSavesThemWithTheAccount	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/aLaterRefreshKeepsTheCoversAndAsksOnlyForTheMissingOnes	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/coversAreLookedUpForTheAccountAlreadySaved	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/anUnreachableCatalogLeavesTheAccountAsItIsWithoutAMessage	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/aRefreshDoesNotWaitForTheCovers	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/signingOutStopsThePassAndKeepsNothing	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/coversFoundWhileTheAccountIsLoadedAgainAreKept	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/aLongHistoryIsLookedUpAFewAtATime	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/withoutAFinderOrAfterSigningOutThereAreNoCovers	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/theSessionLooksCoversUpForTheUsersOwnAccount	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
+StoredCoverTests/StoredCoverTests/anAccountSavedBeforeCoversReadsAsHavingNone	later	Reads a saved account, which comes with the storage package (the snapshot's file and its golden files)
+WarhornCatalogTests/DemoAdventureSearchTests	later	Needs DemoAdventureSearch and DemoAccount, which come with the demo package (C7)
+CoverFinderTests/CoverTableTests/theShippedTableHasTheCoversOfUnnumberedSessions	later	Reads the table the app ships, which the app module bundles; this port's CoverTable.from takes its text
