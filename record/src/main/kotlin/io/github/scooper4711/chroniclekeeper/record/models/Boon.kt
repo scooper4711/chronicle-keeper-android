@@ -42,23 +42,27 @@ data class Boon(
 
     /**
      * The link's query, read by hand. `java.net.URI` refuses a link with a space or a "|" in it, which the Apple
-     * app reads, and the id would then fall back to the name, which two boons can share. A query with a broken
-     * escape gives no items.
+     * app reads, and the id would then fall back to the name, which two boons can share.
      */
     private fun queryItems(link: String): List<Pair<String, String?>> {
         val query = link.substringBefore("#").substringAfter("?", "")
-        return try {
-            query.split("&").filter { it.isNotEmpty() }.map { item ->
-                val value = if ("=" in item) item.substringAfter("=") else null
-                decode(item.substringBefore("=")) to value?.let(::decode)
-            }
-        } catch (_: IllegalArgumentException) {
-            emptyList()
+        return query.split("&").filter { it.isNotEmpty() }.map { item ->
+            val value = if ("=" in item) item.substringAfter("=") else null
+            decode(item.substringBefore("=")) to value?.let(::decode)
         }
     }
 
-    /** Undoes the percent escapes and nothing else: a "+" stays a plus, as it does in the Apple app. */
-    private fun decode(text: String): String = URLDecoder.decode(text.replace("+", "%2B"), "UTF-8")
+    /**
+     * Undoes the percent escapes and nothing else: a "+" stays a plus, as it does in the Apple app. Text with a
+     * broken escape stays as it is, so a boon's file name with a percent sign in it ("50% Off") doesn't cost the
+     * link its other keys.
+     */
+    private fun decode(text: String): String =
+        try {
+            URLDecoder.decode(text.replace("+", "%2B"), "UTF-8")
+        } catch (_: IllegalArgumentException) {
+            text
+        }
 }
 
 /** The values a `Boon` is made from, so it isn't built from a long argument list. */
