@@ -20,6 +20,22 @@ Tableside Toolkit's Android apps share. Its build conventions (`tabletopkit.kotl
 `includeBuild("kit/build-logic")`, and its skin modules (`:kit-skins`, `:kit-skin-compose`) are built as part of this
 build, with this build's versions in `gradle/libs.versions.toml`.
 
+## Saved files
+
+The files Android saves are its own: the format is what kotlinx.serialization writes for the ported types, and no
+file travels between this app and the Apple app. Every saved type is `@Serializable`, and every file is read and
+written through one `Json`, `SavedFormat` in `record/`: pretty-printed, nulls left out, defaults written. It refuses
+unknown keys, because a file this build can't fully read must fail loudly: read leniently, it would be saved again
+without what it didn't understand, and that data would be lost.
+
+An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
+text to the second in UTC, and a sheet's day stays the text it is.
+
+**Golden files** prove it. Each version that is released has a folder under
+`record/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
+file and writes it back byte for byte. Those files are never edited: a later version adds its own folder and must
+still read the old ones, because users' data has to survive an update.
+
 ## Following the Apple app
 
 The port follows one commit of the Apple app, named in `PORTED_FROM` at the root. Everything below reads the Apple
