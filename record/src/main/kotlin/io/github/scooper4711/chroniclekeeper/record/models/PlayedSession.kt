@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
+import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
 import java.time.Instant
 import kotlinx.serialization.Serializable
@@ -72,8 +73,19 @@ data class PlayedSession(
         unreportedID = fields.unreportedID
     )
 
-    // Not ported yet: `id` and `keyWithinCharacter`, which file an unreported session under
-    // `UnreportedSheet.key(unreportedID)` (Roster, C1). The rest of the Swift struct is here.
+    val id: String
+        get() = unreportedKey ?: "$eventCode#$sessionNumber#$characterName"
+
+    /**
+     * Names the session among its own character's sessions, without the character's name: the player can rename
+     * a character on paizo.com, so anything the user keeps for a session (a chronicle sheet, a correction) is
+     * filed under this and the character number.
+     */
+    val keyWithinCharacter: String
+        get() = unreportedKey ?: "$eventCode#$sessionNumber"
+
+    private val unreportedKey: String?
+        get() = unreportedID?.let(UnreportedSheet::key)
 
     /** Whether paizo.com lists the session. */
     val isReported: Boolean

@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 class ModelBehaviorTest {
     private fun boon(link: String, uses: Int? = null) = Boon(
-        BoonFields(characterName = "Valeros the Test", name = "Sample Boon", remainingUses = uses, downloadURL = link)
+        BoonFields(characterName = "Sample Hero", name = "Sample Boon", remainingUses = uses, downloadURL = link)
     )
 
     @Test
@@ -21,11 +21,11 @@ class ModelBehaviorTest {
 
     @Test
     fun `a boon falls back to its names when the link lacks a key`() {
-        assertEquals("Valeros the Test/Sample Boon", boon("https://example.com/boon.pdf?character=17").id)
-        assertEquals("Valeros the Test/Sample Boon", boon("https://example.com/boon.pdf?character&reward=2").id)
-        assertEquals("Valeros the Test/Sample Boon", boon("https://example.com/boon.pdf").id)
-        assertEquals("Valeros the Test/Sample Boon", boon("not a link ?character=1&reward=2").id)
-        assertEquals("Valeros the Test/Sample Boon", boon("https://example.com/?character=%zz&reward=2").id)
+        assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf?character=17").id)
+        assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf?character&reward=2").id)
+        assertEquals("Sample Hero/Sample Boon", boon("https://example.com/boon.pdf").id)
+        assertEquals("Sample Hero/Sample Boon", boon("not a link ?character=1&reward=2").id)
+        assertEquals("Sample Hero/Sample Boon", boon("https://example.com/?character=%zz&reward=2").id)
     }
 
     @Test
@@ -52,6 +52,20 @@ class ModelBehaviorTest {
         assertTrue(played.isReported)
         val unreported = ModelSamples.session(fields = PlayedSessionFields(playerNumber = "", unreportedID = "x1"))
         assertFalse(unreported.isReported)
+    }
+
+    @Test
+    fun `a session is filed under its event, its number and the character's name`() {
+        val played = ModelSamples.session()
+        assertEquals("1234#7#Sample Hero", played.id)
+        assertEquals("1234#7", played.keyWithinCharacter)
+    }
+
+    @Test
+    fun `a session made from a sheet is filed under the sheet's key`() {
+        val unreported = ModelSamples.session(fields = PlayedSessionFields(unreportedID = "x1"))
+        assertEquals("unreported/x1", unreported.id)
+        assertEquals("unreported/x1", unreported.keyWithinCharacter)
     }
 
     @Test
