@@ -27,4 +27,17 @@ AccessLinkTests/AccessLinkTests/aPurchaseKeepsItsLinkThroughSavingAndWhatANewerV
 AccessLinkTests/AccessLinkTests/aChronicleLinkNamesTheSessionByItsCharactersNumber	later	Makes the link from a CharacterRecord, which comes with the roster
 AccessLinkTests/AccessLinkTests/theKnownKindsNameThemselves	later	Makes a sheet's link from a CharacterRecord, which comes with the roster
 AccessLinkTests/AccessLinkTests/twoDevicesLinkingOneBoonBothKeepTheirLink	later	Merges two ledgers with WealthMerge, which comes with the storage
+CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatchesUpToLevelThree	left-out	HeldSessionsRegressionTest runs the same case on made-up sessions
+SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
+SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
+DuplicateCreditTests/DuplicateCreditTests/aGMCreditAfterPlayingIsADuplicate	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/playingAfterAGMCreditIsADuplicate	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/anIntroCountsOnce	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/aBountyCountsOnce	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/aNumberedAndAnUnnumberedTitleAreOneAdventure	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/aDatedCopyCountsAheadOfAnUndatedOne	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/aRepeatWithNoXPSaysItIsNotCounted	later	Builds a CharacterRecord with CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/differentAdventuresAndOtherCharactersAreNoDuplicates	later	Builds a CharacterRoster, which comes with the roster
+DuplicateCreditTests/DuplicateCreditTests/anUnreportedSheetOfAnAdventureAlreadyCreditedIsADuplicate	later	Builds a CharacterRecord with CharacterRoster and the unreported sheets, which come with the roster
+DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount and CharacterRoster, which come with the roster
 FirstEditionSessionTests/FirstEditionSessionTests/theSessionCountsForItsCharacter	later	Counts the session through a CharacterRoster, which comes with the roster
