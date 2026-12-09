@@ -57,5 +57,10 @@ is `../chronicle-keeper`, beside this one.
 | The faction emblems | This repository's own copies |
 | `-demo` | A "Try the demo" button on the sign-in screen, and an intent extra for tests |
 
-How a PDF is read for its text is still to be decided. Nothing is recognized in a picture (A1.4): a paper sheet
-is a photo the device's camera app hands back, and the user types its values (A2.2).
+Nothing is read from a chronicle sheet (A1.4), so the Apple app's `PDFTextLines`, `SheetReader`,
+`SheetInterpreter` and what only serves them are not ported: `port-notes.tsv` lists each. A sheet is a PDF, or a
+photo the device's camera app hands back, and the user types its values (A2.2). What the Apple app does with a
+read value (`SheetReading`, `SheetDraft`, `SheetChecker`) is ported and fed with the typed ones.
+
+The app's manifest turns Android's backup off, and its extraction rules leave everything out of a transfer to a
+new device (A2.3). Android's backup holds 25 MB per app and nothing above that, which chronicle sheets pass.
