@@ -36,7 +36,7 @@ enum class Rarity {
  * that no purchase holds a fraction of a second the saved file would lose. `copy` is private too: a purchase is
  * changed through the named functions below, and `addedOn` keeps the date it is given.
  */
-@ExposedCopyVisibility
+@ConsistentCopyVisibility
 @Serializable
 data class Purchase private constructor(
     val id: String,
