@@ -7,7 +7,6 @@ import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 /** How far the boon downloads have come, for the status bar. */
 data class BoonDownloadCount(val done: Int, val total: Int)
@@ -42,9 +41,9 @@ internal fun CharacterStore.startBoonDownloads() {
     if (missing.isEmpty()) return
     val signOutsBefore = signOuts
     mutableBoonDownload.value = BoonDownloadCount(done = 0, total = missing.size)
-    boonFetch = scope.launch {
+    scope.launchKept({ boonFetch = it }) {
         val finished = download(missing, downloads, signOutsBefore)
-        if (signOuts != signOutsBefore) return@launch
+        if (signOuts != signOutsBefore) return@launchKept
         boonFetch = null
         mutableBoonDownload.value = null
         // Only after a run that got through: one that failed leaves the rest to the next refresh.

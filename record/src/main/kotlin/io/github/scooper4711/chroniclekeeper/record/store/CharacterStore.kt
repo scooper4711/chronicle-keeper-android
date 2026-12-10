@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 /**
  * What the app shows: the roster, built from the saved site data and the user's settings.
@@ -37,9 +36,10 @@ import kotlinx.coroutines.launch
  * **One thread.** The Swift class is `@MainActor`, and every read and write of its state happens on that one thread,
  * which is what makes the refresh, the boon downloads, the cover pass, the reward reading and signing out safe to
  * race. This class is confined the same way: every function must be called on `scope`'s dispatcher, which must be
- * single-threaded, and must dispatch, as the main dispatcher does (not `Dispatchers.Main.immediate`, not
- * `Unconfined`), so a job the store launches starts after the code that launched it, as a Swift `Task` does. The
- * app passes the main dispatcher; tests pass a test dispatcher. Its jobs are launched in `scope`.
+ * single-threaded. The app passes a main dispatcher; tests pass a test dispatcher. Its jobs are launched in `scope`
+ * through `launchKept`, so they are kept before they run, also on a dispatcher that runs a new job at once
+ * (`Dispatchers.Main.immediate`). On such a dispatcher a job's work up to its first wait runs inside the call that
+ * started it, where a Swift `Task` starts later: nothing here depends on which.
  *
  * Each `public private(set)` or `public internal(set)` property of the Swift is a read-only `StateFlow` here. Its
  * `MutableStateFlow` is private, or internal where the Swift's setter is internal for its extensions. `covers`,
@@ -122,7 +122,7 @@ class CharacterStore(
     internal var cardSource: OrganizedPlayCardSource? = null
 
     /** Trims the card's PDF to the card; the app module's, as it needs a PDF library (see `useCardSource`). */
-    internal var cardTrimmer: (ByteArray) -> ByteArray = { it }
+    internal var cardTrimmer: suspend (ByteArray) -> ByteArray = { it }
 
     /** How far a refresh has read paizo.com (R1.18); null for an account that reads nothing, such as the demo. */
     internal val mutableRefreshProgress = MutableStateFlow<RefreshProgress?>(null)
@@ -310,7 +310,7 @@ class CharacterStore(
         if (coverPass != null) return
         val adventures = adventuresWithoutCover().take(COVERS_PER_PASS)
         if (adventures.isEmpty()) return
-        coverPass = scope.launch {
+        scope.launchKept({ coverPass = it }) {
             keep(finder.covers(adventures))
         }
     }

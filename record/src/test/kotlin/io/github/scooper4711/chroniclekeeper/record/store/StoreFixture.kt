@@ -16,6 +16,8 @@ import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import java.time.Duration
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -28,9 +30,12 @@ import kotlinx.coroutines.test.runTest
 /**
  * Runs a store test. The store's jobs run in a scope of their own, a child of the test's, on the test's dispatcher:
  * a job that fails fails the test, and the scope is canceled when the body ends, so a job left waiting (a held
- * search, a gated download) doesn't keep the test from ending.
+ * search, a gated download) doesn't keep the test from ending. `context` can name another test dispatcher.
  */
-fun storeTest(body: suspend TestScope.(CoroutineScope) -> Unit) = runTest {
+fun storeTest(
+    context: CoroutineContext = EmptyCoroutineContext,
+    body: suspend TestScope.(CoroutineScope) -> Unit
+) = runTest(context) {
     val storeScope = CoroutineScope(coroutineContext + Job(coroutineContext.job))
     try {
         body(storeScope)

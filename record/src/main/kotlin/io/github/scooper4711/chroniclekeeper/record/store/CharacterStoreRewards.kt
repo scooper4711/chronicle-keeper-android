@@ -7,7 +7,6 @@ import io.github.scooper4711.chroniclekeeper.record.rewards.RewardEligibility
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 // The free reward lists, and what each character may claim from them (R1.9, R3.9).
 
@@ -42,7 +41,7 @@ internal fun CharacterStore.startRewardFetch() {
     val source = rewardSource ?: return
     if (rewardFetch != null || lastRefresh.value == null) return
     if (!(rewardCatalog?.isStale(clock.instant()) ?: true)) return
-    rewardFetch = scope.launch {
+    scope.launchKept({ rewardFetch = it }) {
         val fresh = try {
             source.rewardCatalog()
         } catch (error: CancellationException) {
@@ -50,7 +49,7 @@ internal fun CharacterStore.startRewardFetch() {
         } catch (error: Exception) {
             null
         }
-        if (!isActive) return@launch
+        if (!isActive) return@launchKept
         rewardFetch = null
         if (fresh != null) keep(fresh)
     }
