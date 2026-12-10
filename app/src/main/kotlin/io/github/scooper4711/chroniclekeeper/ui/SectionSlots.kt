@@ -6,11 +6,6 @@ import io.github.scooper4711.chroniclekeeper.screens.CharacterPageState
 // The parts of a character's page that later packages draw. Each shows nothing yet and is named after the Swift view
 // it stands for, so that the page's layout (`PageColumns`) already has its place for it.
 
-/** The adventures table (`AdventuresTable`): package D7 replaces this. */
-@Composable
-@Suppress("UNUSED_PARAMETER") // The slot's input, which D7 reads.
-fun AdventuresTable(page: CharacterPageState) = Unit
-
 /** The gold and purchases ledger (`WealthSection`), only where the campaign has one: package E2 replaces this. */
 @Composable
 @Suppress("UNUSED_PARAMETER") // The slot's input, which E2 reads.

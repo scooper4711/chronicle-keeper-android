@@ -78,7 +78,8 @@ private fun Section(section: PageSection, page: CharacterPageState, context: Pag
     when (section) {
         PageSection.Header -> CharacterHeader(page, context)
         PageSection.Reputation -> page.reputation?.let { ReputationGrid(it) }
-        PageSection.Adventures -> AdventuresTable(page)
+        // D8: a title will open the session's details (`SessionDetailView`); until then it does nothing.
+        PageSection.Adventures -> AdventuresTable(page, context, onOpenSession = {})
         PageSection.Ledger -> WealthSection(page)
         PageSection.Boons -> BoonsSection(page)
         PageSection.Settings -> CharacterSettingsForm(page, context)

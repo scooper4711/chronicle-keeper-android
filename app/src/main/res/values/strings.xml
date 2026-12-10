@@ -87,4 +87,16 @@
     <string name="remove_file">Remove&#8230;</string>
     <string name="more_for_character_sheet">More for the character sheet</string>
     <string name="cancel">Cancel</string>
+
+    <!-- The adventures table (AdventuresTable, AdventureRows, AdventureCells). The Swift's words. -->
+    <string name="sort">Sort</string>
+    <string name="column_date">Date</string>
+    <string name="column_level">Lv</string>
+    <string name="column_level_help">The character\'s level when they played it</string>
+    <string name="column_adventure">Adventure</string>
+    <string name="column_track">Track</string>
+    <string name="column_progress">Progress</string>
+    <string name="reputation_short">Rep</string>
+    <string name="xp_short">XP</string>
+    <string name="shows_session_details">Shows the session\'s details</string>
 </resources>
