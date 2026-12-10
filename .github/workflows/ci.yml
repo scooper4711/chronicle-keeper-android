@@ -54,8 +54,8 @@ jobs:
             screens/build/reports/jacoco/test/jacocoTestReport.xml
           if-no-files-found: error
 
-      - name: Test the network client of the device module
-        run: ./gradlew :device:testDebugUnitTest --console=plain
+      - name: Test the device module and the app on the JVM
+        run: ./gradlew :device:testDebugUnitTest :app:testDebugUnitTest --console=plain
 
       - name: Lint and build the app
         run: ./gradlew :device:lintDebug :app:lintDebug :app:assembleDebug --console=plain
