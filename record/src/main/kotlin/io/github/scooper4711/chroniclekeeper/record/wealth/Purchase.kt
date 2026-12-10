@@ -36,6 +36,9 @@ enum class Rarity {
  * that no purchase holds a fraction of a second the saved file would lose. `copy` is private too: a purchase is
  * changed through the named functions below, and `addedOn` keeps the date it is given.
  */
+/** What a purchase is: the item's ID in the item data (empty for one typed by hand), its name, level and rarity. */
+data class PurchaseItem(val id: String, val name: String, val level: Int, val rarity: Rarity)
+
 @ConsistentCopyVisibility
 @Serializable
 data class Purchase private constructor(
@@ -93,6 +96,19 @@ data class Purchase private constructor(
 
     /** The purchase with its sale taken back. */
     fun unsold(): Purchase = copy(soldAfter = null)
+
+    /** What the purchase is: the item, as the editor shows it. */
+    val item: PurchaseItem
+        get() = PurchaseItem(itemID, name, level, rarity)
+
+    /**
+     * The purchase as the editor leaves it: another item, price or quantity. Its ID, its group, its sale and its
+     * link are kept.
+     */
+    fun described(item: PurchaseItem, unitPrice: Long, quantity: Int): Purchase = copy(
+        itemID = item.id, name = item.name, level = item.level, rarity = item.rarity, unitPrice = unitPrice,
+        quantity = quantity
+    )
 
     /** The purchase made legal by a boon or Chronicle Sheet. */
     fun linked(to: AccessLink): Purchase = copy(accessLink = to)
