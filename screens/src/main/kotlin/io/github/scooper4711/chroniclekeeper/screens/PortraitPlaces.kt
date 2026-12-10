@@ -9,6 +9,11 @@ import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
  * the demo, so its pictures are cleared each time it starts. Not in the Swift, which keeps both in one folder.
  */
 class PortraitPlaces(val own: PortraitStore, val demo: PortraitStore) {
+    init {
+        // `clearDemo` empties the demo's folder: were it the user's, a wiring mistake would delete their pictures.
+        require(own.folder != demo.folder) { "The demo's portraits need a folder of their own" }
+    }
+
     /** The pictures of the account `mode` shows. */
     fun of(mode: AccountSession.Mode): PortraitStore = if (mode == AccountSession.Mode.Demo) demo else own
 
