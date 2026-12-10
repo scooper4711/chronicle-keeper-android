@@ -29,4 +29,13 @@
     <string name="downloading_boons">Downloading boons: %1$d of %2$d</string>
     <string name="read_at">Read %1$s</string>
     <string name="demo_account">Demo account</string>
+
+    <!-- The PDF viewer (PdfViewer, PdfPages). -->
+    <string name="open">Open</string>
+    <string name="share">Share</string>
+    <string name="print">Print</string>
+    <string name="open_description">Open in another app</string>
+    <string name="share_description">Send this PDF</string>
+    <string name="print_description">Print this PDF</string>
+    <string name="page_of">Page %1$d of %2$d</string>
 </resources>

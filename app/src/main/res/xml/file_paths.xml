@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folders a PDF is handed on from (FileProvider): see files/PdfFolders.kt, which a test matches to this. -->
+<paths>
+    <files-path name="boons" path="Account/Boons/" />
+    <files-path name="chronicles" path="Account/Chronicles/" />
+    <cache-path name="demo_boons" path="Demo Boons/" />
+    <cache-path name="demo_chronicles" path="Demo Chronicles/" />
+</paths>

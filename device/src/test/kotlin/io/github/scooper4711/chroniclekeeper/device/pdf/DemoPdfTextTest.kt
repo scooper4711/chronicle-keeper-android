@@ -12,4 +12,33 @@ class DemoPdfTextTest {
             DemoPdfText.boon("Sample Boon", "A made-up boon.")
         )
     }
+
+    private val page = "Chronicle Sheet\n\nSample Scenario\n\nDemo chronicle: not a real Organized Play document."
+
+    @Test
+    fun theNoteIsTheLastLine() {
+        assertEquals("Demo chronicle: not a real Organized Play document.", DemoPdfText.note(page))
+    }
+
+    @Test
+    fun aTextOfOneLineIsAllNote() {
+        assertEquals("Only a line", DemoPdfText.note("Only a line"))
+        assertEquals("", DemoPdfText.aboveNote("Only a line"))
+    }
+
+    @Test
+    fun theTextAboveTheNoteAndTheNoteMakeTheWholeText() {
+        assertEquals(page, DemoPdfText.aboveNote(page) + DemoPdfText.note(page))
+        assertEquals("Chronicle Sheet\n\nSample Scenario\n\n", DemoPdfText.aboveNote(page))
+    }
+
+    @Test
+    fun anOverflowKeepsTheNoteAtTheBottomOfTheSpace() {
+        assertEquals(600f, DemoPdfText.noteTop(24f, 624f))
+    }
+
+    @Test
+    fun aNoteTallerThanTheSpaceStartsAtTheTop() {
+        assertEquals(0f, DemoPdfText.noteTop(700f, 648f))
+    }
 }
