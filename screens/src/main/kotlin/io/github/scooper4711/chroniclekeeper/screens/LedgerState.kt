@@ -4,6 +4,7 @@ import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
+import io.github.scooper4711.chroniclekeeper.record.wealth.ItemGame
 import io.github.scooper4711.chroniclekeeper.record.wealth.WealthLedger
 import io.github.scooper4711.chroniclekeeper.record.wealth.hasLedger
 
@@ -28,6 +29,8 @@ data class LedgerNotes(
 data class LedgerState(
     /** What the ledger counts in, which the money fields read and write. */
     val currency: Currency,
+    /** The game whose items the purchase editor suggests (`ItemGame(campaign:)`); null where there is none. */
+    val game: ItemGame?,
     val title: String,
     val balance: Figure,
     /** What a screen reader says of the balance: "Balance: 12 gp". */
@@ -40,7 +43,7 @@ data class LedgerState(
     companion object {
         /** The section of a campaign without a ledger, which is never drawn. */
         val None = LedgerState(
-            Currency.Gold, "", Figure("", false), "", LedgerNotes(null, null), emptyList(), emptyList()
+            Currency.Gold, null, "", Figure("", false), "", LedgerNotes(null, null), emptyList(), emptyList()
         )
 
         /** The ledger of `record`, or `None` where its campaign has none. */
@@ -54,6 +57,7 @@ data class LedgerState(
             val balance = context.figure(ledger.balance)
             return LedgerState(
                 currency = ledger.currency,
+                game = ItemGame.of(record.campaign),
                 title = LedgerText.title(ledger.currency),
                 balance = balance,
                 balanceDescription = LedgerText.balanceDescription(balance.text),
