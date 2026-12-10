@@ -33,7 +33,6 @@ CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatche
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
 DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount, which comes with the demo package (C7)
-UnreportedSessionTests/UnreportedSessionTests/itEarnsNoRewardToClaim	later	Uses RewardEligibility, which comes with the rewards package (C3)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
 BoonTests/BoonLibraryTests/filesGoInAFolderPerCharacterNamedAfterTheBoon	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/boonsWithTheSameNameGetTheirRewardKey	later	Uses the boon library's folders, which come with the storage
@@ -74,3 +73,5 @@ MovedSessionTests/MovedSessionTests/aDeviceWithAnOlderRosterMovesNothingBack	lat
 MovedSessionTests/MovedSessionTests/aSessionNobodyListsAnyMoreStaysWhereItWas	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
 AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlink), which comes with the storage package (C8)
 DemoWealthTests	later	Needs DemoAccount, DemoWealth, DemoBoons and the store, which come with the demo package (C7)
+RewardCatalogTests/RewardCatalogTests/theFileRepositoryKeepsTheLists	later	Uses FileCharacterRepository, which comes with the storage package (C8)
+RewardCatalogTests/RewardCatalogTests/theInMemoryRepositoryKeepsTheLists	later	Uses InMemoryCharacterRepository, which comes with the storage package (C8)
