@@ -25,7 +25,8 @@ class ReplayTest {
     private val wheels = "#6-08: Sample Wheels"
 
     private fun settings(replaying: List<Int>, sessions: List<PlayedSession>): CharacterSettings {
-        val replays = sessions.filter { replaying.contains(it.sessionNumber) }.associate { it.keyWithinCharacter to true }
+        val covered = sessions.filter { replaying.contains(it.sessionNumber) }
+        val replays = covered.associate { it.keyWithinCharacter to true }
         return CharacterSettings(wealth = CharacterWealth(replays = replays))
     }
 
@@ -42,7 +43,7 @@ class ReplayTest {
     /** Three credits for one adventure need two Replays; one Replay leaves one repeat. */
     @Test
     fun oneReplayCoversOneSession() {
-        val intro = "Intro to the Year of Samples—Sample Start"
+        val intro = "Intro to the Year of Samples\u2014Sample Start"
         val sessions = (1..3).map { session(intro, day = it, isGameMaster = true) }
         val record = record(sessions, settings(listOf(2), sessions))
         assertEquals(listOf(3, 2, 1), record.sessions.map { it.session.sessionNumber })
