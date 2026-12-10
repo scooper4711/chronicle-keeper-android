@@ -96,7 +96,7 @@ private fun ReputationTile(
             .semantics(mergeDescendants = true) { if (tile.hint.isNotEmpty()) stateDescription = tile.hint },
         contentAlignment = Alignment.Center
     ) {
-        FactionSymbol(tile.mark, Modifier.size(MARK_SIZE).alpha(MARK_ALPHA))
+        FactionWatermark(tile.mark, Modifier.size(MARK_SIZE).alpha(MARK_ALPHA))
         TileWords(tile)
         Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { sparkle(tile.name) }
     }
@@ -134,6 +134,19 @@ fun FactionSymbol(mark: FactionMark, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
+    }
+}
+
+/**
+ * The faded mark behind a tile's words: Fame's star, or for a faction the circle of its symbol without the letters,
+ * which would read as text clashing with the faction's name printed over it.
+ */
+@Composable
+private fun FactionWatermark(mark: FactionMark, modifier: Modifier) {
+    when (mark) {
+        FactionMark.Fame -> FactionSymbol(mark, modifier)
+        is FactionMark.Initials ->
+            Box(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer))
     }
 }
 
