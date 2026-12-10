@@ -4,6 +4,7 @@ import io.github.scooper4711.chroniclekeeper.record.networking.CredentialStore
 import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
 import io.github.scooper4711.chroniclekeeper.record.storage.AtomicFile
 import java.io.File
+import java.nio.charset.CharacterCodingException
 import java.nio.file.Files
 
 /**
@@ -31,10 +32,16 @@ class SealedCredentialFile(private val file: File, private val source: Credentia
         }
     }
 
-    /** Seals `credentials` and replaces the file in one step. Throws `CredentialStoreError` when either fails. */
+    /**
+     * Seals `credentials` and replaces the file in one step. Throws `CredentialStoreError` when either fails.
+     *
+     * A key that refuses to seal is forgotten and a new one tried, once: a Keystore can keep a key it can no longer
+     * use (after a system update, say), and without this nobody could sign in again, since only signing out removes
+     * the key and there is nothing to sign out of. The file the old key sealed is the one this save replaces.
+     */
     override fun save(credentials: Credentials) = synchronized(lock) {
         val sealed = try {
-            SealedAccount.seal(credentials, source)
+            sealedWithAKeyThatWorks(credentials)
         } catch (error: Exception) {
             throw CredentialStoreError.of(CredentialStoreError.SAVING, error)
         }
@@ -62,6 +69,21 @@ class SealedCredentialFile(private val file: File, private val source: Credentia
             // The file is what held the account, and it is gone.
         }
     }
+
+    private fun sealedWithAKeyThatWorks(credentials: Credentials): ByteArray =
+        try {
+            SealedAccount.seal(credentials, source)
+        } catch (refused: CharacterCodingException) {
+            // The password isn't text: no key is at fault, and the one there still opens the file.
+            throw refused
+        } catch (refused: Exception) {
+            try {
+                source.forget()
+            } catch (ignored: Exception) {
+                // The second try says what is wrong, if anything still is.
+            }
+            SealedAccount.seal(credentials, source)
+        }
 
     /** Names neither the account nor the file's path. */
     override fun toString(): String = "SealedCredentialFile"

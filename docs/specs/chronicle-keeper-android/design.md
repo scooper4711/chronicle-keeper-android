@@ -101,6 +101,9 @@ module's `SealedCredentialFile` keeps them in one small file, `paizo-account.sea
 - **A lost key** (a reset of the Keystore, a damaged or foreign file) makes `load` give no account: the user signs
   in again, and that save replaces the file. `load` never throws and never removes what it can't read.
 - **Signing out** removes the file, then the key.
+- **A key that no longer works.** A Keystore can keep a key it refuses to use. A save that the key refuses forgets
+  it and seals with a new one, once; the file the old key sealed is the one that save replaces. Without this
+  nobody could sign in again, since only signing out removes the key.
 - **It stays on the device.** The no-backup folder is never backed up, the app has `allowBackup="false"`, and both
   backup rule files exclude every domain from cloud backup and from transfer to a new device. A copied file
   wouldn't open anyway: the key can't leave the device it was made on.

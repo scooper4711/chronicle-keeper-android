@@ -54,6 +54,30 @@ class CredentialStoreErrorTest {
         assertFalse(place.file.exists(), "nothing is written")
     }
 
+    /** Otherwise nobody could sign in again: only signing out forgets the key, and nobody is signed in. */
+    @Test
+    fun aKeyThatRefusesToSealIsForgottenAndANewOneSealsTheAccount() {
+        val key = SpoiledKey(ProviderException("keystore said $SAMPLE_PASSWORD"))
+        place.store(key).save(SAMPLE_ACCOUNT)
+        assertFalse(key.isSpoiled)
+        assertEquals(SAMPLE_ACCOUNT, place.store(key).load())
+    }
+
+    @Test
+    fun aKeySourceThatKeepsRefusingIsAskedTwiceAndNoMore() {
+        var requests = 0
+        val refusing = object : CredentialKey {
+            override fun key(): javax.crypto.SecretKey {
+                requests += 1
+                throw ProviderException("no key")
+            }
+
+            override fun forget() = Unit
+        }
+        assertFailsWith<CredentialStoreError> { place.store(refusing).save(SAMPLE_ACCOUNT) }
+        assertEquals(2, requests)
+    }
+
     @Test
     fun aPasswordThatIsNotTextIsRefusedAndTheEarlierAccountStays() {
         val key = SoftwareKey()
@@ -61,6 +85,7 @@ class CredentialStoreErrorTest {
         val loneSurrogate = Credentials(SAMPLE_EMAIL, "sample-\ud83c-password")
         val error = assertFailsWith<CredentialStoreError> { place.store(key).save(loneSurrogate) }
         assertEquals(CredentialStoreError.SAVING, error.operation)
+        assertEquals(0, key.forgotten, "the key is not at fault and is kept")
         assertEquals(SAMPLE_ACCOUNT, place.store(key).load())
     }
 

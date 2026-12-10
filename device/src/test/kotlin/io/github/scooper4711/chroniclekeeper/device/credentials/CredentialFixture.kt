@@ -34,6 +34,20 @@ internal class SoftwareKey : CredentialKey {
     }
 }
 
+/** A key the source can't use until it is forgotten, as a Keystore's can be after a system update. */
+internal class SpoiledKey(private val failure: Exception) : CredentialKey {
+    private val fresh = SoftwareKey()
+    var isSpoiled = true
+        private set
+
+    override fun key(): SecretKey = if (isSpoiled) throw failure else fresh.key()
+
+    override fun forget() {
+        isSpoiled = false
+        fresh.forget()
+    }
+}
+
 /** A key source whose every call throws `failure`. */
 internal class FailingKey(private val failure: Exception) : CredentialKey {
     override fun key(): SecretKey = throw failure
