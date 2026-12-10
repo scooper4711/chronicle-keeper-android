@@ -52,5 +52,23 @@ BoonTests/BoonLibraryTests/namesAreSafeForFiles	later	Uses the boon library's fi
 BoonTests/BoonLibraryTests/savesAndFindsAFile	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/standardFallsBackToALocalFolderWithoutICloud	later	Uses the boon library's folders, which come with the storage
+PDFTextLines	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+SheetReader	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+SheetLabel	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+RecognizedLine	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+SheetInterpreter	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2); its SheetField is ported with SheetDraft
+SheetDraftTests/SheetPlaceTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests where a value was found on the page
+SheetInterpreterTests/SheetInterpreterTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the interpreter
+SheetInterpreterTests/SheetLabelTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the labels and the sheet's printing
+SheetInterpreterTests/SheetReadingTests/aReadingSurvivesSavingAndKeepsWhatItDoesNotKnow	left-out	Android refuses a file with a field it doesn't know instead of keeping it (requirement A1.1); the typed sheet's saving is proved by SheetReadingTest
+SheetInterpreterTests/SheetReadingTests/anUnknownSourceCountsAsRecognized	left-out	Android refuses a source it doesn't know instead of counting it as recognized (requirement A1.1); proved by aSourceThisBuildDoesNotKnowIsRefusedLikeEveryOtherUnknownValue
+SheetReaderTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests reading a PDF and a picture
+SheetCensusTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests reading every kind of sheet
+MovedSessionTests/MovedSessionTests/theSheetGoldAndCorrectionFollowTheSession	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/thePDFMovesToTheNewCharactersFolder	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/goldWithoutASheetFollowsToo	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/aSessionThatHasASheetThereKeepsIt	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/aDeviceWithAnOlderRosterMovesNothingBack	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
+MovedSessionTests/MovedSessionTests/aSessionNobodyListsAnyMoreStaysWhereItWas	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
 AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlink), which comes with the storage package (C8)
 DemoWealthTests	later	Needs DemoAccount, DemoWealth, DemoBoons and the store, which come with the demo package (C7)

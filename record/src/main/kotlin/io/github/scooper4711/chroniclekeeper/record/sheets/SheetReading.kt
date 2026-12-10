@@ -23,7 +23,7 @@ data class SheetReading(
     /** The gold or credits gained, in copper. */
     val funds: Long? = null,
     val eventCode: String? = null,
-    val source: Source = Source.PdfText,
+    val source: Source = Source.Typed,
     /** The warnings about this sheet the user has cleared, by `SheetMismatch.id`; saved in order. */
     @Serializable(with = SortedSetSerializer::class)
     val clearedWarnings: Set<String> = emptySet(),
@@ -45,14 +45,23 @@ data class SheetReading(
      */
     val pendingFile: String? = null
 ) {
-    /** Where the lines came from, which says how far they can be trusted. */
+    /**
+     * Where the lines came from, which says how far they can be trusted. Nothing but the confirmation screen's
+     * sentence branches on it.
+     */
     @Serializable
     enum class Source {
         /** The PDF's own text: a sheet a program filled in. It can't be misread. */
         @SerialName("pdfText") PdfText,
 
         /** Text recognition on a picture of the sheet, handwriting included. It can be misread. */
-        @SerialName("recognized") Recognized
+        @SerialName("recognized") Recognized,
+
+        /**
+         * The user typed the values: Android reads nothing from a sheet (requirement A2.2), so this is the source of
+         * a new reading. It is not in the Apple app.
+         */
+        @SerialName("typed") Typed
     }
 
     /** Whether nothing at all was read. */
