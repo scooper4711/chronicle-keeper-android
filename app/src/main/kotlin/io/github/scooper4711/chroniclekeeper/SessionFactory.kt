@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import io.github.scooper4711.chroniclekeeper.device.card.CardTrimmer
 import io.github.scooper4711.chroniclekeeper.device.credentials.DeviceCredentials
 import io.github.scooper4711.chroniclekeeper.device.network.OkHttpHttpClient
 import io.github.scooper4711.chroniclekeeper.device.pdf.DemoPdf
@@ -34,8 +35,7 @@ class SessionFactory(private val context: Context, private val lane: CoroutineSc
             temporaryFolder = context.cacheDir,
             drawBoon = DemoPdf::boon,
             drawPage = DemoPdf::page,
-            // The card's PDF as paizo.com hands it out, until the card is trimmed (D5).
-            trimCard = { it }
+            trimCard = CardTrimmer(context.cacheDir)::trim
         )
         return AccountSession(live, lane)
     }
