@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +62,7 @@ fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
     val browser = appScreen.browser
     var showsCard by rememberSaveable { mutableStateOf(false) }
     CardSheet(browser, showsCard) { showsCard = false }
+    AdventureFinderDialog(browser.finder, portraits)
     val detail by browser.detail.collectAsStateWithLifecycle()
     val isSessionOpen = browser.characterPage.sessionPage.collectAsStateWithLifecycle().value != null
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -104,8 +106,8 @@ private fun CardSheet(browser: BrowserScreen, isShown: Boolean, onDismiss: () ->
 }
 
 /**
- * "Characters", Back over a character on a phone, and the toolbar's buttons: the ID card, Refresh and the account
- * menu.
+ * "Characters", Back over a character on a phone, and the toolbar's buttons: "Who can play...?", the ID card,
+ * Refresh and the account menu.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,6 +123,9 @@ private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?, onShowCar
             }
         },
         actions = {
+            IconButton(onClick = appScreen.browser.finder::open, Modifier.testTag(OPEN_FINDER)) {
+                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.who_can_play))
+            }
             IconButton(onClick = onShowCard, enabled = toolbar.hasCard) {
                 Icon(Icons.Default.AccountBox, contentDescription = stringResource(R.string.show_organized_play_id))
             }
@@ -182,6 +187,9 @@ private fun EmptyPage(message: String, card: CardState) {
         )
     }
 }
+
+/** The tag of the toolbar's "Who can play...?" button, which the tests find. */
+const val OPEN_FINDER = "openFinder"
 
 /** The tag of the selected character's heading, which the tests find. */
 const val CHARACTER_HEADING = "characterHeading"
