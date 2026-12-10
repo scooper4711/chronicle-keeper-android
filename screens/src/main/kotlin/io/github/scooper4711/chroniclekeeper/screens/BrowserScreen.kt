@@ -1,0 +1,113 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
+import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
+import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+
+/**
+ * One account's characters beside the selected one (`CharacterBrowser`), with its status bar, toolbar and account
+ * menu. It follows whichever store the session shows, the user's own or the demo's, and every flow here changes
+ * with it.
+ *
+ * **A browser's life.** The Apple app makes its browser afresh for each store it shows, and whenever an account
+ * comes back after signing out: the selection starts empty, and a store that was never read is refreshed
+ * (`refreshIfNeverRead`). Here the browser stays, and its life is the store it shows while an account is shown:
+ * a new one clears the selection, but for the first, which keeps the one the app screen was made with.
+ */
+class BrowserScreen internal constructor(private val session: SessionLane, selected: String?) {
+    private val selection = MutableStateFlow(selected)
+
+    private val mutableSidebar = MutableStateFlow(SidebarState(selected = selected))
+    val sidebar: StateFlow<SidebarState> = mutableSidebar.asStateFlow()
+
+    private val mutableDetail = MutableStateFlow<DetailState>(DetailState.Empty(BrowserText.NO_CHARACTERS))
+    val detail: StateFlow<DetailState> = mutableDetail.asStateFlow()
+
+    private val mutableStatus = MutableStateFlow<StatusLine>(StatusLine.Quiet)
+    val status: StateFlow<StatusLine> = mutableStatus.asStateFlow()
+
+    private val mutableToolbar = MutableStateFlow(ToolbarState())
+    val toolbar: StateFlow<ToolbarState> = mutableToolbar.asStateFlow()
+
+    private val mutableIsDemo = MutableStateFlow(false)
+
+    /** The demo account is shown: the status bar offers to leave it (`DemoControls`). */
+    val isDemo: StateFlow<Boolean> = mutableIsDemo.asStateFlow()
+
+    private val mutableAccountMenu = MutableStateFlow(AccountMenuItem.SignOut)
+    val accountMenu: StateFlow<AccountMenuItem> = mutableAccountMenu.asStateFlow()
+
+    init {
+        session.show(mutableSidebar) { made -> made.store.followLatest(::sidebarOf) }
+        session.show(mutableDetail) { made -> made.store.followLatest(::detailOf) }
+        session.show(mutableStatus) { made -> made.store.followLatest(::statusOf) }
+        session.show(mutableToolbar) { made -> made.store.followLatest { toolbarOf(made, it) } }
+        session.show(mutableIsDemo) { made -> made.mode.map(AccountSession.Mode.Demo::equals) }
+        session.show(mutableAccountMenu) { made -> made.mode.map(AccountMenuItem.Companion::of) }
+        session.act(::followLives)
+    }
+
+    /** Shows the character with this number, or none; from any thread. */
+    fun select(id: String?) {
+        selection.value = id
+    }
+
+    /** Reads the account again, when the session allows it (the toolbar's Refresh). */
+    fun refresh() = session.act(::refreshIfAllowed)
+
+    private fun sidebarOf(store: CharacterStore): Flow<SidebarState> =
+        combine(store.roster, store.claimableRewards, selection, SidebarState.Companion::of)
+
+    private fun detailOf(store: CharacterStore): Flow<DetailState> =
+        combine(store.roster, selection, DetailState.Companion::of)
+
+    /** The status bar, again whenever one of the store's flows it reads changes. */
+    private fun statusOf(store: CharacterStore): Flow<StatusLine> = store.refreshProgress.followLatest { progress ->
+        val counts: Flow<RequestCount?> = progress?.state ?: flowOf(null)
+        val boons = store.boonDownload
+        combine(store.isRefreshing, store.errorMessage, boons, store.lastRefresh, counts) { _, _, _, _, _ ->
+            StatusLine.of(store)
+        }
+    }
+
+    private fun toolbarOf(made: AccountSession, store: CharacterStore): Flow<ToolbarState> =
+        combine(made.mode, store.isRefreshing, store.cardPDF) { _, _, _ -> ToolbarState.of(made, store) }
+
+    /**
+     * Each browser's life (see the class): the store shown, or null while signed out. The store is read when the
+     * mode or the store changes, not taken from what changed: the session sets the two one after the other, and the
+     * pair in between (the demo's mode with the user's own store) was never shown.
+     */
+    private suspend fun followLives(made: AccountSession) {
+        var isFirst = true
+        combine(made.mode, made.store) { _, _ -> shownStore(made) }
+            .distinctUntilChanged()
+            .collectLatest { store ->
+                if (store == null) return@collectLatest
+                if (!isFirst) selection.value = null
+                isFirst = false
+                refreshIfNeverRead(made, store)
+            }
+    }
+
+    private fun shownStore(made: AccountSession): CharacterStore? =
+        if (made.mode.value == AccountSession.Mode.SignedOut) null else made.store.value
+
+    private suspend fun refreshIfNeverRead(made: AccountSession, store: CharacterStore) {
+        if (store.lastRefresh.value != null || !made.canRefresh) return
+        store.refresh()
+    }
+
+    private suspend fun refreshIfAllowed(made: AccountSession) {
+        if (made.canRefresh) made.store.value.refresh()
+    }
+}
