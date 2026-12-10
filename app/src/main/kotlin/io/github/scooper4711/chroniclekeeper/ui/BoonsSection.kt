@@ -40,7 +40,7 @@ import java.io.File
 fun BoonsSection(page: CharacterPageState, context: PageContext, modifier: Modifier = Modifier) {
     val boons = page.boons
     CollapsibleSection(
-        boons.title, BOONS_SECTION, modifier, trailing = { ClaimSparkle(boons.claimable, BOONS_SPARKLE) }
+        boons.title, BOONS_SECTION, modifier, badge = { ClaimSparkle(boons.claimable, BOONS_SPARKLE) }
     ) {
         boons.readyTitle?.let { ReadyToClaim(it, boons) }
         boons.emptyNote?.let { Text(it, Modifier.testTag(NO_BOONS), color = quiet()) }
