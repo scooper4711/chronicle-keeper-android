@@ -104,7 +104,7 @@ private fun SortChoice(sort: AdventureSort, onChoose: (AdventureSort) -> Unit) {
 }
 
 @Composable
-private fun rememberDayFormats(): DayFormats =
+fun rememberDayFormats(): DayFormats =
     remember { DayFormats(DatePatterns.abbreviatedDay(), DatePatterns.monthAndDay()) }
 
 /** The section's id, which keeps whether it is folded. */

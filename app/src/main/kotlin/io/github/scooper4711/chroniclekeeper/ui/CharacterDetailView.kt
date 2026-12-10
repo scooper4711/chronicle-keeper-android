@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,14 +31,34 @@ import io.github.scooper4711.chroniclekeeper.screens.PageSection
 import java.io.File
 
 /**
- * One character: level and XP, reputation, the user's own notes and settings, and (in packages to come) every
- * adventure played (`CharacterDetailView`). Where the pane is wide the parts go in two columns (`PageColumns`); the
- * pane scrolls. Nothing is drawn while the store has no record for the selected number.
+ * One character: level and XP, reputation, the user's own notes and settings, and every adventure played
+ * (`CharacterDetailView`), a title of which opens the session's own page in its place. Where the pane is wide the
+ * parts go in two columns (`PageColumns`); the pane scrolls.
+ * Nothing is drawn while the store has no record for the selected number.
  */
 @Composable
 fun CharacterDetailView(screen: CharacterPageScreen, portraits: PortraitStore, modifier: Modifier = Modifier) {
     val page by screen.page.collectAsStateWithLifecycle()
+    val session by screen.sessionPage.collectAsStateWithLifecycle()
     val shown = page ?: return
+    val saved = rememberSaveableStateHolder()
+    val open = session
+    if (open != null) {
+        SessionDetailPane(open, screen, modifier)
+    } else {
+        // Keyed by the character: what the page remembers (the scroll, the folded sections) is kept while a session
+        // shows, so Back returns to the page as it was.
+        saved.SaveableStateProvider(shown.id) { CharacterPage(shown, screen, portraits, modifier) }
+    }
+}
+
+@Composable
+private fun CharacterPage(
+    shown: CharacterPageState,
+    screen: CharacterPageScreen,
+    portraits: PortraitStore,
+    modifier: Modifier
+) {
     var pdfPath by rememberSaveable { mutableStateOf<String?>(null) }
     val android = LocalContext.current
     val opener = remember(android, screen) { SheetOpener(android, screen) { pdfPath = it.path } }
@@ -78,8 +99,7 @@ private fun Section(section: PageSection, page: CharacterPageState, context: Pag
     when (section) {
         PageSection.Header -> CharacterHeader(page, context)
         PageSection.Reputation -> page.reputation?.let { ReputationGrid(it) }
-        // D8: a title will open the session's details (`SessionDetailView`); until then it does nothing.
-        PageSection.Adventures -> AdventuresTable(page, context, onOpenSession = {})
+        PageSection.Adventures -> AdventuresTable(page, context, onOpenSession = context.screen::openSession)
         PageSection.Ledger -> WealthSection(page)
         PageSection.Boons -> BoonsSection(page)
         PageSection.Settings -> CharacterSettingsForm(page, context)
