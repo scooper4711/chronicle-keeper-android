@@ -26,6 +26,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,9 +93,14 @@ private fun Controls(state: LinkPickerState, screen: LinkPickerScreen) {
             ) { Text(label) }
         }
     }
+    // The text is kept here, as it is typed: the screen's copy comes back through the store's lane, a beat late.
+    var search by rememberSaveable { mutableStateOf(state.picking.search) }
     OutlinedTextField(
-        value = state.picking.search,
-        onValueChange = screen::setSearch,
+        value = search,
+        onValueChange = {
+            search = it
+            screen.setSearch(it)
+        },
         modifier = Modifier.fillMaxWidth().testTag(LINK_PICKER_SEARCH),
         placeholder = { Text(LinkPickerText.SEARCH) },
         singleLine = true
