@@ -52,6 +52,16 @@ class SavedFileFormatTest {
     }
 
     @Test
+    fun aHigherFormatIsFromANewerVersionWhateverKeysItKeepsBesideIt() {
+        val newer = listOf(
+            """{"format": 2, "content": $content, "checked": "sample"}""",
+            """{"format": 2}""",
+            """{"format": 3, "pages": [$content]}"""
+        )
+        for (file in newer) assertTrue(refusal(file).isFromNewerVersion, file)
+    }
+
+    @Test
     fun aFileThatIsNotTheShapeOfASavedFileCantBeRead() {
         val wrong = listOf(
             "", "nonsense", "[]", "\"text\"", "null", "{}",
