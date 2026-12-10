@@ -80,6 +80,7 @@ CharacterStoreTests/UnreadableSettingsTests/remoteChangesWaitToo	left-out	Takes 
 ChronicleArrivalTests/ChronicleArrivalTests/anotherDevicesSettingsMakeTheStoreLookAgain	left-out	Takes another device's settings through applyRemote; Android has no sync (requirement A1.6)
 ChronicleArrivalTests/ICloudDocumentsWatcherTests	left-out	Tests the iCloud documents watcher (requirement A1.6)
 ChronicleArrivalTests/RemoteSheetAdoptionTests	left-out	A sheet that arrives from another device through syncing; Android has no sync (requirement A1.6)
+URLSessionHTTPClient	as:OkHttpHttpClient	OkHttp replaces URLSession
 CharacterStore+Unreported	as:CharacterStoreUnreported	Kotlin file names have no plus
 CharacterStore+Sheets	as:CharacterStoreSheets	Kotlin file names have no plus
 CharacterStore+CharacterSheets	as:CharacterStoreCharacterSheets	Kotlin file names have no plus

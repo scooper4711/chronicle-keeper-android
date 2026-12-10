@@ -8,11 +8,11 @@ PACKAGE := io.github.scooper4711.chroniclekeeper
 .PHONY: test check census app install run clean
 
 test: ## The unit tests of the record, the screens and the kit's skins, on this Mac (no emulator)
-	./gradlew :record:test :screens:test :kit-skins:test
+	./gradlew :record:test :screens:test :kit-skins:test :device:testDebugUnitTest
 
 check: ## What CI runs: tests, coverage, Lint and a debug and a release build
-	./gradlew :record:check :screens:check :kit-skins:test :device:lintDebug :app:lintDebug :app:assembleDebug \
-		:app:assembleRelease
+	./gradlew :record:check :screens:check :kit-skins:test :device:testDebugUnitTest :device:lintDebug \
+		:app:lintDebug :app:assembleDebug :app:assembleRelease
 
 census: ## What the port has of each Swift file of the Apple app, at the commit in PORTED_FROM
 	scripts/port-census.sh
