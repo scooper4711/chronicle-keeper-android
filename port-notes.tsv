@@ -94,3 +94,4 @@ ChroniclePDFTests	later	Draws pictures into a PDF, which the app module does wit
 ImagePasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 TextPasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 OrganizedPlayCardTests/SystemTextPasteboardTests	later	Tests the system pasteboard, which the app module's clipboard replaces (device)
+AccountSessionTests/DemoChroniclesTests/theDemosNewestSessionGetsAChronicleSheet	later	Saves the demo's sheet into the chronicle library and asks the store for its file, which come with storage and the store (C8, C9)
