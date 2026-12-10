@@ -1,0 +1,74 @@
+{
+    "format": 1,
+    "content": {
+        "characters": [
+            {
+                "number": "123456-2001",
+                "campaign": "starfinder2",
+                "name": "Sample Hero",
+                "factions": [
+                    {
+                        "name": "Horizon Hunters",
+                        "value": 68
+                    },
+                    {
+                        "name": "Wayfinders",
+                        "value": 12
+                    }
+                ],
+                "standing": [
+                    {
+                        "name": "Fame",
+                        "value": 89
+                    }
+                ]
+            }
+        ],
+        "sessions": [
+            {
+                "date": "2026-01-15T18:30:00Z",
+                "gameMaster": "A. Player",
+                "adventure": {
+                    "productID": "abc123xy",
+                    "title": "Sample Scenario #1-01",
+                    "summary": "Designed for levels 1–4"
+                },
+                "points": {
+                    "achievementPoints": 1.0,
+                    "gmCredits": 0.5,
+                    "campaign": "pathfinder2"
+                },
+                "eventCode": "1234",
+                "eventName": "Sample Game Day",
+                "sessionNumber": 7,
+                "playerNumber": "123456-2001",
+                "characterName": "Sample Hero",
+                "faction": "Horizon Hunters",
+                "reputation": 4.0,
+                "isGameMaster": false,
+                "notes": "Made up.",
+                "unreportedID": "sheet-1"
+            }
+        ],
+        "boons": [
+            {
+                "characterName": "Sample Hero",
+                "name": "Sample Boon",
+                "summary": "A sample boon with two uses.",
+                "quantity": 2,
+                "isConsumable": true,
+                "remainingUses": 1,
+                "downloadURL": "https://example.com/boon.pdf?character=17&reward=4"
+            }
+        ],
+        "fetchedAt": "2026-01-20T08:00:00Z",
+        "card": {
+            "title": "Organized Play",
+            "downloadURL": "https://example.com/card.pdf"
+        },
+        "covers": {
+            "sample-a": "https://example.com/a.jpg",
+            "sample-b": "https://example.com/b.jpg"
+        }
+    }
+}
