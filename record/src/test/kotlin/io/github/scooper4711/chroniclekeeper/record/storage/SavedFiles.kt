@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
+import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
@@ -13,6 +14,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
@@ -57,6 +59,25 @@ object SavedFiles {
         isGameMaster = false,
         notes = "Made up.",
         unreportedID = "sheet-1"
+    )
+
+    private val summary = CharacterSummary(
+        number = "123456-2001",
+        campaign = Campaign.Starfinder2,
+        name = "Sample Hero",
+        factions = listOf(NamedValue("Horizon Hunters", 68), NamedValue("Wayfinders", 12)),
+        standing = listOf(NamedValue("Fame", 89))
+    )
+
+    private val cardLink = OrganizedPlayCardLink("Organized Play", "https://example.com/card.pdf")
+
+    private val account = AccountSnapshot(
+        characters = listOf(summary),
+        sessions = listOf(session),
+        boons = listOf(boon),
+        fetchedAt = Instant.parse("2026-01-20T08:00:00Z"),
+        card = cardLink,
+        covers = mapOf("sample-b" to "https://example.com/b.jpg", "sample-a" to "https://example.com/a.jpg")
     )
 
     private val offers = listOf(
@@ -117,7 +138,15 @@ object SavedFiles {
         characterSheetLink = "https://example.com/sample-sheet"
     )
 
+    /** The value saved as the file of this name. */
+    fun value(name: String): Any? = all.first { it.name == name }.value
+
     val all: List<SavedFile<*>> = listOf(
+        file("AccountSnapshot", account),
+        file(
+            "AccountSnapshot.without-optionals",
+            AccountSnapshot(emptyList(), emptyList(), fetchedAt = Instant.parse("2026-01-20T08:00:00Z"))
+        ),
         file("AdventureKind", AdventureKind.entries.toList()),
         file("Boon", boon),
         file("Boon.without-optionals", boon.copy(remainingUses = null)),
@@ -128,22 +157,14 @@ object SavedFiles {
                 Campaign.Other("XYZ")
             )
         ),
-        file(
-            "CharacterSummary",
-            CharacterSummary(
-                number = "123456-2001",
-                campaign = Campaign.Starfinder2,
-                name = "Sample Hero",
-                factions = listOf(NamedValue("Horizon Hunters", 68), NamedValue("Wayfinders", 12)),
-                standing = listOf(NamedValue("Fame", 89))
-            )
-        ),
+        file("CharacterSummary", summary),
         file("AccessLink", link),
         file("CharacterSettings", settings),
         file("CharacterSettings.without-optionals", CharacterSettings()),
         file("CharacterWealth", wealth),
         file("CharacterWealth.without-optionals", CharacterWealth()),
         file("LevelRange", LevelRange(lowest = 3, highest = 7)),
+        file("OrganizedPlayCardLink", cardLink),
         file("PlayedSession", session),
         file(
             "PlayedSession.without-optionals",
