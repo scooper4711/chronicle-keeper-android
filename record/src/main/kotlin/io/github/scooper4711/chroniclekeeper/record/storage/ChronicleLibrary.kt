@@ -22,13 +22,22 @@ class ChronicleLibrary(val folder: File, internal val clock: Clock = Clock.syste
      * doesn't list yet waits in the pending folder (R1.14).
      */
     fun file(characterNumber: String, session: PlayedSession): File {
-        session.unreportedID?.let { return pendingSheet(pendingFile(characterNumber, it)) }
+        session.unreportedID?.let { return pendingPlace(pendingFile(characterNumber, it)) }
         val characterFolder = File(folder, DocumentFileName.of(characterNumber))
         return File(characterFolder, DocumentFileName.of(session.keyWithinCharacter) + PDF)
     }
 
-    /** Where a pending sheet's PDF is: "Pending/123456-2001/<id>.pdf". */
-    fun pendingSheet(pendingFile: String): File = File(File(folder, PENDING_FOLDER), "$pendingFile$PDF")
+    /**
+     * Where a pending sheet's PDF is: "Pending/123456-2001/<id>.pdf". The name is read back from the saved settings,
+     * so one that isn't a folder and a file as `pendingFile` makes them has no place: null, where the Swift builds
+     * whatever path the name says.
+     */
+    fun pendingSheet(pendingFile: String): File? {
+        val parts = pendingFile.split("/")
+        return if (parts.size == 2 && parts.all(DocumentFileName::isSafe)) pendingPlace(pendingFile) else null
+    }
+
+    private fun pendingPlace(pendingFile: String): File = File(File(folder, PENDING_FOLDER), "$pendingFile$PDF")
 
     /**
      * The sheets 1.0.0 filed by character name ("Name/1234567#2#Name.pdf"), by `PlayedSession.keyWithinCharacter`,
