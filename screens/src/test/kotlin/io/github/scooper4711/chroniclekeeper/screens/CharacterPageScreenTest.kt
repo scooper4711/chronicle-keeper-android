@@ -66,6 +66,22 @@ class CharacterPageScreenTest {
     }
 
     @Test
+    fun aChangeArrivingAfterTheDemoEndsLeavesTheUsersOwnStoreAlone() = storeTest { lane ->
+        val screens = demo(lane)
+        val page = screens.browser.characterPage
+        // As a page that goes saves its field, and its notes' last pause, after Leave the Demo.
+        screens.app.leaveDemo()
+        page.useSheetLink(valeria, "https://pathbuilder2e.com/sheet/1")
+        page.editNotes(valeria, "A made-up note")
+        page.flushNotes()
+        page.setStartingLevel(valeria, 3)
+        testScheduler.advanceUntilIdle()
+        val own = screens.session.store.value
+        assertFalse(screens.browser.isDemo.value)
+        assertNull(own.allSettings.value[valeria])
+    }
+
+    @Test
     fun theReputationShowsEachFactionWithItsStatusAndFameWithNone() = storeTest { lane ->
         val reputation = assertNotNull(demo(lane).pageNow().reputation)
         assertTrue(reputation.hasStatuses)

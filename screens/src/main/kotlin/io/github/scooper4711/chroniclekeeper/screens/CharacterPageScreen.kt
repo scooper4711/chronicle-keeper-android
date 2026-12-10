@@ -128,18 +128,16 @@ class CharacterPageScreen internal constructor(
     // The character sheet's row
 
     /** Makes a link the sheet when the character has no file; the link it has already changes nothing. */
-    fun useSheetLink(id: String, link: String) = session.act { made ->
-        val store = made.store.value
+    fun useSheetLink(id: String, link: String) = actOn(id) { store ->
         // The field shows only while there is no file; one that came meanwhile is not replaced without asking.
-        if (link == store.settings(id).characterSheetLink || store.characterSheetFiles.value[id] != null) return@act
+        if (link == store.settings(id).characterSheetLink || store.characterSheetFiles.value[id] != null) return@actOn
         store.useCharacterSheetLink(link, id)
     }
 
     fun removeSheetLink(id: String) = changeSettings(id) { it.copy(characterSheetLink = "") }
 
     /** The user chose a file for the sheet: asks first when it would replace one, otherwise keeps it at once. */
-    fun chooseSheetFile(id: String, name: String, data: ByteArray) = session.act { made ->
-        val store = made.store.value
+    fun chooseSheetFile(id: String, name: String, data: ByteArray) = actOn(id) { store ->
         if (CharacterSheetFile.Kind.of(name) == null) {
             store.reportFailure(PageFailure.NotASheet.error(name))
         } else {
@@ -148,13 +146,13 @@ class CharacterPageScreen internal constructor(
     }
 
     /** The user asked to remove the sheet file: asks first. */
-    fun proposeSheetRemoval(id: String) = session.act { made -> propose(made.store.value, id, SheetChange.Remove) }
+    fun proposeSheetRemoval(id: String) = actOn(id) { store -> propose(store, id, SheetChange.Remove) }
 
     /** The user said yes to the change that waits. */
-    fun confirm() = session.act { made ->
-        val waiting = mutablePending.value ?: return@act
+    fun confirm() {
+        val waiting = mutablePending.value ?: return
         mutablePending.value = null
-        apply(made.store.value, waiting.characterId, waiting.change)
+        actOn(waiting.characterId) { store -> apply(store, waiting.characterId, waiting.change) }
     }
 
     /** The user said no. */
@@ -165,11 +163,9 @@ class CharacterPageScreen internal constructor(
     // The portrait
 
     /** Keeps the PNG the app module scaled as the character's portrait, in place of the one it has. */
-    fun savePortrait(id: String, png: ByteArray) = session.act { made ->
-        PortraitEditor(id, made.store.value, portraits).save(png)
-    }
+    fun savePortrait(id: String, png: ByteArray) = actOn(id) { store -> PortraitEditor(id, store, portraits).save(png) }
 
-    fun removePortrait(id: String) = session.act { made -> PortraitEditor(id, made.store.value, portraits).remove() }
+    fun removePortrait(id: String) = actOn(id) { store -> PortraitEditor(id, store, portraits).remove() }
 
     /** Shows what went wrong with a picture or a file the user picked, as a failed change shows. */
     fun reportFailure(failure: PageFailure, name: String = "") = session.act { made ->
@@ -201,10 +197,23 @@ class CharacterPageScreen internal constructor(
             ?.sessions?.firstOrNull { it.id == sessionId }?.session
 
     private fun changeSettings(id: String, change: (CharacterSettings) -> CharacterSettings) =
-        session.act { made -> made.store.value.update(id, change) }
+        actOn(id) { store -> store.update(id, change) }
+
+    /**
+     * Runs `work` in the lane on the store shown now, only when it has the character `id`. A change that arrives late
+     * (a field saving as the page goes, the notes' last pause) may find another store shown: leaving the demo shows
+     * the user's own, and `update` would add the demo character's settings to it, kept and never shown.
+     */
+    private fun actOn(id: String, work: (CharacterStore) -> Unit) = session.act { made ->
+        val store = made.store.value
+        if (store.hasCharacter(id)) work(store)
+    }
+
+    private fun CharacterStore.hasCharacter(id: String): Boolean = roster.value.characters.any { it.id == id }
 
     private fun saveNotes(store: CharacterStore, edit: NotesEdit) {
-        if (store.settings(edit.characterId).notes == edit.text) return
+        // See `actOn`: notes typed just before leaving the demo stay out of the user's own store.
+        if (!store.hasCharacter(edit.characterId) || store.settings(edit.characterId).notes == edit.text) return
         store.update(edit.characterId) { it.copy(notes = edit.text) }
     }
 
