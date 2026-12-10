@@ -75,3 +75,4 @@ DemoWealthTests/DemoWealthTests/zixsLedgerIsInCreditsWithAnUncommonItemLinkedToH
 DemoWealthTests/DemoWealthTests/theRepositoryStartsWithTheSettingsItWasGiven	later	Uses InMemoryCharacterRepository, which comes with the store (C9)
 RewardCatalogTests/RewardCatalogTests/theFileRepositoryKeepsTheLists	later	Uses FileCharacterRepository, which comes with the storage package (C8)
 RewardCatalogTests/RewardCatalogTests/theInMemoryRepositoryKeepsTheLists	later	Uses InMemoryCharacterRepository, which comes with the storage package (C8)
+AccountSessionTests/DemoChroniclesTests/theDemosNewestSessionGetsAChronicleSheet	later	Saves the demo's sheet into the chronicle library and asks the store for its file, which come with storage and the store (C8, C9)
