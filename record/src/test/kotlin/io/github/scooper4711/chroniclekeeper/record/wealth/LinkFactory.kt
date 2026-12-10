@@ -48,8 +48,10 @@ object LinkFactory {
         return CharacterRoster(summaries, sessions, settings).attaching(listOf(cannon, gear, beacon))
     }
 
-    fun purchase(id: String, linkedTo: AccessLink? = null): Purchase =
-        WealthFactory.purchase(id, price = 100, rarity = Rarity.Uncommon).copy(accessLink = linkedTo)
+    fun purchase(id: String, linkedTo: AccessLink? = null): Purchase {
+        val purchase = WealthFactory.purchase(id, price = 100, rarity = Rarity.Uncommon)
+        return if (linkedTo == null) purchase else purchase.linked(linkedTo)
+    }
 
     private fun summary(number: String, name: String, campaign: Campaign): CharacterSummary =
         CharacterSummary(number, campaign, name, emptyList(), emptyList())

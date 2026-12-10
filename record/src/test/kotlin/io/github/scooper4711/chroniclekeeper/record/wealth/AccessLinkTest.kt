@@ -26,7 +26,7 @@ class AccessLinkTest {
     private fun wealthJson(link: AccessLink): String =
         SavedFormat.json.encodeToString(CharacterWealth.serializer(), CharacterWealth().add(linked(link)))
 
-    private fun linked(link: AccessLink): Purchase = WealthFactory.purchase("x", price = 5).copy(accessLink = link)
+    private fun linked(link: AccessLink): Purchase = WealthFactory.purchase("x", price = 5).linked(link)
 
     @Test
     fun aBoonLinkCopiesTheBoonsIDAndNames() {
