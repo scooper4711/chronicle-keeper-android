@@ -1,0 +1,86 @@
+package io.github.scooper4711.chroniclekeeper.record.store
+
+import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
+import io.github.scooper4711.chroniclekeeper.record.networking.CredentialStore
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpMethod
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
+import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
+import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
+import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
+import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
+import io.github.scooper4711.chroniclekeeper.record.networking.html
+import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
+import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import java.io.File
+
+/** A made-up password, which no state, message or log of the session may show. */
+const val SAMPLE_PASSWORD = "sample-password"
+
+/**
+ * paizo.com as the stub answers it: `acceptsSignIn` decides whether the account pages come back after signing in.
+ * The fixtures' account has 9 characters, and a card whose PDF the stub hands over.
+ */
+fun accountStub(acceptsSignIn: Boolean = true): StubHttpClient {
+    val stub = StubHttpClient()
+    val summary = Fixture.text("summary")
+    val signIn = Fixture.text("sign-in")
+    val accountPage = if (acceptsSignIn) summary else signIn
+    stub.on("myAccount/player") { html(accountPage) }
+    stub.on("myAccount/allsessions") { html(Fixture.text("sessions-page1")) }
+    stub.on("myAccount/rewards") { html(Fixture.text("boons")) }
+    stub.on("/ajax/") { html(Fixture.text("sessions-page2-ajax")) }
+    stub.on("DirectAction/signIn") { html(signIn) }
+    stub.on("downloadOrgPlayCard") { HttpResponse("%PDF-1.4 a card".toByteArray()) }
+    // A refused sign-in shows the form again; an accepted one answers with something else.
+    val reply = if (acceptsSignIn) "<html></html>" else signIn
+    stub.on("/ajax/", HttpMethod.Post) { html(reply) }
+    return stub
+}
+
+/** Holds the first request whose address holds `fragment` until the gate opens; answers the rest at once. */
+class HeldHttpClient(private val inner: HttpClient, private val fragment: String) : HttpClient {
+    val gate = Gate()
+    private var held = false
+
+    override suspend fun send(request: HttpRequest): HttpResponse {
+        if (!held && fragment in request.url) {
+            held = true
+            gate.pass()
+        }
+        return inner.send(request)
+    }
+}
+
+/** Counts the accounts saved. */
+class CountingRepository(private val inner: CharacterRepository = InMemoryCharacterRepository()) :
+    CharacterRepository by inner {
+    var snapshotSaves = 0
+        private set
+
+    override fun saveSnapshot(snapshot: AccountSnapshot) {
+        snapshotSaves += 1
+        inner.saveSnapshot(snapshot)
+    }
+}
+
+/** The parts of a session, for tests; the demo's drawings write a PDF's header and the text. */
+// Five arguments, all but two with defaults: what the tests change of the live account.
+fun liveAccount(
+    http: HttpClient,
+    folder: File,
+    credentials: CredentialStore = InMemoryCredentialStore(),
+    repository: CharacterRepository = InMemoryCharacterRepository(),
+    progress: RefreshProgress? = null
+): AccountSession.LiveAccount = AccountSession.LiveAccount(
+    client = OrganizedPlayClient(http, credentials, tally = progress),
+    credentials = credentials,
+    repository = repository,
+    progress = progress,
+    temporaryFolder = folder,
+    drawBoon = { boon -> "%PDF-1.4 ${boon.name}".toByteArray() },
+    drawPage = { text -> "%PDF-1.4 $text".toByteArray() },
+    trimCard = { it }
+)
