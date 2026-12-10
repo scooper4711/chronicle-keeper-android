@@ -37,8 +37,8 @@ typealias LinkPickerSlot = @Composable (characterId: String, purchaseId: String,
 val LocalLedgerCurrency = compositionLocalOf { Currency.Gold }
 
 /**
- * What the ledger's section leaves to package E2b: the editor, the money field and the picker that links a purchase.
- * Without a `linkPicker` the menus and the legality popovers offer no link. E2b passes its own in `App`'s place.
+ * What the ledger's section draws through slots: the editor, the money field and the picker that links a purchase,
+ * so the tests can draw placeholders. Without a `linkPicker` the menus and the legality popovers offer no link.
  */
 class LedgerSlots(
     val editor: PurchaseEditorSlot,
@@ -52,15 +52,15 @@ class LedgerSlots(
             moneyField = { label, amount, placeholder, _ -> ReadOnlyMoney(label, amount, placeholder) }
         )
 
-        /** What the app draws until E2b: the purchase's name with Cancel, and the amount as read-only text. */
+        /** What the app draws: the purchase editor and the money field. */
         val App = LedgerSlots(
-            editor = { initial, _, onCancel -> PurchaseNameAndCancel(initial, onCancel) },
-            moneyField = { label, amount, placeholder, _ -> ReadOnlyMoney(label, amount, placeholder) }
+            editor = { initial, onSave, onCancel -> PurchaseEditor(initial, onSave, onCancel) },
+            moneyField = { label, amount, placeholder, onCommit -> MoneyField(label, amount, placeholder, onCommit) }
         )
     }
 }
 
-/** The amount, or what could be typed in its place; for the gold of a repeat no Replay covers, and until E2b. */
+/** The amount, or what could be typed in its place: what the tests' placeholder slot draws. */
 @Composable
 private fun ReadOnlyMoney(label: String, amount: Long?, placeholder: String) {
     val currency = LocalLedgerCurrency.current
@@ -69,14 +69,6 @@ private fun ReadOnlyMoney(label: String, amount: Long?, placeholder: String) {
     } else {
         val figure = Figure(Money.format(amount, currency), isNegative = false)
         LedgerFigure(figure, Modifier.semantics { contentDescription = label })
-    }
-}
-
-@Composable
-private fun PurchaseNameAndCancel(purchase: Purchase, onCancel: () -> Unit) {
-    Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(purchase.name.ifEmpty { "New purchase" }, Modifier.weight(1f))
-        TextButton(onCancel) { Text("Cancel") }
     }
 }
 
