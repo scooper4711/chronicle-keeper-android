@@ -4,8 +4,8 @@ import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import io.github.scooper4711.chroniclekeeper.record.storage.BoonLibrary
 import java.io.File
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 
 /** How far the boon downloads have come, for the status bar. */
@@ -91,12 +91,9 @@ private suspend fun CharacterStore.download(
             mutableBoonFiles.value = boonFiles.value + (boon.id to file)
             mutableUnavailableBoons.value = unavailableBoons.value - boon.id
             countBoonDone()
-        } catch (error: CancellationException) {
-            throw error
         } catch (error: Exception) {
-            if (signOuts == signOutsBefore && currentCoroutineContext().isActive) {
-                mutableErrorMessage.value = FailureMessage.text(error)
-            }
+            currentCoroutineContext().ensureActive()
+            if (signOuts == signOutsBefore) mutableErrorMessage.value = FailureMessage.text(error)
             return false
         }
     }

@@ -16,7 +16,7 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.takeSession
  * (R5.8). The PDF follows when the library is next looked through (`locatedFiles`).
  */
 internal fun CharacterStore.followMovedSessions() {
-    if (!canSaveSettings) return
+    if (!canSaveSettings.value) return
     MovedSessions.find(roster.value.characters).forEach { follow(it) }
 }
 

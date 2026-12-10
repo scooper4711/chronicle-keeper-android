@@ -1,7 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.demo
 
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
+import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
+import io.github.scooper4711.chroniclekeeper.record.storage.saveCharacterSheet
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import java.time.Instant
 
@@ -10,9 +13,8 @@ import java.time.Instant
  * second character has one for a session paizo.com doesn't list yet, so the demo shows both without the user
  * attaching anything.
  *
- * The Swift's `addSheet(to:)` and `addCharacterSheet(to:)` are not ported: they save the sheets in the chronicle
- * library, which comes with the storage package (C8), and they draw the sheets' PDFs, which comes with the app
- * module.
+ * The sheets' PDFs are drawn by the app module, which hands `addSheet` its drawing of a page of text: the Swift's
+ * `DemoBoons.page` (CoreGraphics and CoreText) is not ported here.
  */
 object DemoChronicles {
     /** That session's key among its character's sessions (`PlayedSession.keyWithinCharacter`). */
@@ -49,4 +51,35 @@ object DemoChronicles {
         // A fixed day, not the device's reading of `added`: the same in every time zone (and in the port's vectors).
         playedOn = "2026-11-16"
     )
+
+    /**
+     * Puts the sheets in the library, where the store finds them like any the user attached. They go in before the
+     * store looks, as the demo account is read more than once while the demo starts. `page` draws a one-page PDF
+     * of the text it is given.
+     */
+    fun addSheet(library: ChronicleLibrary, page: (String) -> ByteArray) {
+        val account = DemoAccount.snapshot()
+        val roster = CharacterRoster(account.characters, account.sessions, DemoWealth.settings)
+        val newest = roster.characters.firstOrNull()?.let { record ->
+            record.sessions.firstOrNull()?.let { Pair(record, it.session) }
+        }
+        val unreported = roster.characters.flatMap { record ->
+            record.sessions.filter { !it.isReported }.map { Pair(record, it.session) }
+        }
+        for ((record, session) in listOfNotNull(newest) + unreported) {
+            val sheet = page(
+                "Chronicle Sheet\n\n${session.adventure.title}\n${record.name}\n\n" +
+                    "Demo chronicle: not a real Organized Play document."
+            )
+            library.save(sheet, library.file(record.id, session))
+        }
+        addCharacterSheet(library, page)
+    }
+
+    /** Morrow Ashgrove's character sheet is a PDF (R3.3), so the demo shows a sheet kept as a file. */
+    internal fun addCharacterSheet(library: ChronicleLibrary, page: (String) -> ByteArray) {
+        val number = "${DemoAccount.PLAYER_NUMBER}-2003"
+        val sheet = page("Character Sheet\n\nMorrow Ashgrove\n\nDemo character sheet: not a real character.")
+        library.saveCharacterSheet(sheet, "Morrow Ashgrove.pdf", number)
+    }
 }
