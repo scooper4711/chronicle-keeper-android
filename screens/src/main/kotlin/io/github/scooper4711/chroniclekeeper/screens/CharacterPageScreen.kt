@@ -19,7 +19,8 @@ import kotlinx.coroutines.flow.combine
 
 /**
  * The selected character's page (`CharacterDetailView`) and what the user does on it: the portrait, the settings
- * form, the character sheet's row and a session's track. Every change goes through the store, in its lane, as the other screens' do.
+ * form, the character sheet's row and a session's track. Every change goes through the store, in its lane, as the
+ * other screens' do.
  *
  * `selection` is the browser's: the character whose number it holds is the page, once the store has the record.
  */
