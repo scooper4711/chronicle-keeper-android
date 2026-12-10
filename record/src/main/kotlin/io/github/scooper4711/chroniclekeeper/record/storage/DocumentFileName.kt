@@ -11,12 +11,17 @@ object DocumentFileName {
     private const val LONGEST = 120
     private val space = Regex(PageText.SPACE)
 
+    /** No file name can hold this character: a path with one in it is refused with an unchecked exception. */
+    private const val NUL = "\u0000"
+
     /**
      * The name with "/" and ":" replaced by "-" and the whitespace and dots at both ends removed; "File" when
-     * nothing is left, and at most 120 characters (Swift counts characters, this counts code points).
+     * nothing is left, and at most 120 characters (Swift counts characters, this counts code points). A NUL
+     * character becomes "-" too, which the Swift doesn't do: the names come from a web page, and on Android a path
+     * with a NUL in it stops the app instead of failing as a file error.
      */
     fun of(name: String): String {
-        val cleaned = trimmed(name.replace("/", "-").replace(":", "-"))
+        val cleaned = trimmed(name.replace("/", "-").replace(":", "-").replace(NUL, "-"))
         if (cleaned.isEmpty()) return "File"
         val points = cleaned.codePointCount(0, cleaned.length)
         return if (points <= LONGEST) cleaned else cleaned.substring(0, cleaned.offsetByCodePoints(0, LONGEST))

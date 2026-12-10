@@ -53,6 +53,15 @@ class PortraitStoreTest {
     }
 
     @Test
+    fun aNumberThatNamesAFolderIsSavedInsideThePortraitsFolder() {
+        val name = store.save(png, "../123456/2001") { "sample" }
+
+        assertEquals("-123456-2001-sample.png", name)
+        assertEquals(listOf(name), store.list())
+        assertEquals(listOf("Portraits"), base.list()?.toList())
+    }
+
+    @Test
     fun aPortraitIsLoadedByItsNameAndOneThatIsMissingIsNot() {
         val store = store
         val name = store.save(png, "123456-2001")

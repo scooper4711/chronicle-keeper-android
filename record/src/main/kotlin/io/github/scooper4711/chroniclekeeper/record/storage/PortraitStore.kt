@@ -25,7 +25,8 @@ class PortraitStore(val folder: File) {
      * `suffix` makes the part after the character number: the first eight characters of a random ID, as in the Swift.
      */
     fun save(png: ByteArray, characterNumber: String, suffix: () -> String = ::randomSuffix): String {
-        val name = "$characterNumber-${suffix()}.png"
+        // The number comes from a web page: as a file name it holds no folder. A real number is unchanged by this.
+        val name = "${DocumentFileName.of(characterNumber)}-${suffix()}.png"
         try {
             AtomicFile.write(File(folder, name), png)
         } catch (error: IOException) {

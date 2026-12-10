@@ -76,4 +76,10 @@ class DocumentFileNameTest {
         assertNamed(face.repeat(120), face.repeat(121))
         assertNamed("a" + face.repeat(119), "a" + face.repeat(130))
     }
+
+    @Test
+    fun aNulCharacterBecomesADashSoThePathIsNeverRefused() {
+        assertNamed("Sample-Hero", "Sample\u0000Hero")
+        assertNamed("-", "\u0000")
+    }
 }
