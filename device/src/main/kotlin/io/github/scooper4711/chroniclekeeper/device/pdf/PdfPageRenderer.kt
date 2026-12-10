@@ -35,13 +35,13 @@ class PdfPageRenderer private constructor(
         get() = pageSizes.size
 
     /**
-     * Page `index`, counting from 0, in a bitmap `columnPixels` wide (at most `PdfPageSize.MAX_WIDTH`), filled white
-     * first: the renderer draws on transparency. A renderer already closed cancels the caller, as a screen that has
-     * gone away expects.
+     * Page `index`, counting from 0, in a bitmap `columnPixels` wide (at most `PdfPageSize.MAX_WIDTH`, and narrower
+     * for a very tall page: `PdfPageSize.bitmapWidthFor`), filled white first: the renderer draws on transparency. A
+     * renderer already closed cancels the caller, as a screen that has gone away expects.
      */
     suspend fun render(index: Int, columnPixels: Int): Bitmap = withContext(lane) {
         if (isClosed.get()) throw CancellationException("render page ${index + 1}: the renderer is closed")
-        val width = PdfPageSize.bitmapWidth(columnPixels)
+        val width = pageSizes[index].bitmapWidthFor(columnPixels)
         val bitmap = Bitmap.createBitmap(width, pageSizes[index].heightFor(width), Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(Color.WHITE)
         renderer.openPage(index).use { it.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }

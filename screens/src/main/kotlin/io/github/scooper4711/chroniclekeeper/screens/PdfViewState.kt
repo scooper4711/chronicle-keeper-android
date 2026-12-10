@@ -32,6 +32,13 @@ sealed interface PdfViewState {
     /** The file can't be shown; `message` says so to the user, without a path or the failure's own words. */
     data class Unreadable(val message: String) : PdfViewState
 
+    /**
+     * Whether Open, Share and Print may hand the file on: only once it has opened with pages. While it loads, or when
+     * it is damaged or missing, another app or the printer would get nothing it can read.
+     */
+    val canHandOn: Boolean
+        get() = this is Pages
+
     /** The page count where it is known, else `unknown` (what a print job is told). */
     fun pageCount(unknown: Int): Int = if (this is Pages) count else unknown
 

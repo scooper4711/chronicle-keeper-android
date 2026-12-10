@@ -45,6 +45,7 @@ import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import io.github.scooper4711.chroniclekeeper.screens.PdfViewState
 import io.github.scooper4711.chroniclekeeper.screens.PdfZoom
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -69,6 +70,8 @@ private fun messageOf(failed: LoadedPdf.Failed): String = (failed.state as? PdfV
 
 @Composable
 private fun rememberLoadedPdf(file: File): State<LoadedPdf> = produceState<LoadedPdf>(LoadedPdf.Loading, file) {
+    // A new file: the old one's renderer is closed already, so its pages must not show while this one opens.
+    value = LoadedPdf.Loading
     val loaded = LoadedPdf.open(file)
     value = loaded
     awaitDispose { (loaded as? LoadedPdf.Shown)?.renderer?.close() }
@@ -109,11 +112,14 @@ private fun ZoomablePages(renderer: PdfPageRenderer, modifier: Modifier) {
     }
 }
 
-/** One page: a white sheet of the page's proportions, with the drawn page in it once it is ready. */
+/**
+ * One page: a white sheet of the page's proportions, with the drawn page in it once it is ready. A page the device
+ * can't draw (too large a bitmap for the memory left, a page the renderer fails on) stays a white sheet.
+ */
 @Composable
 private fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
     val drawn by produceState<ImageBitmap?>(null, renderer, index, columnPixels) {
-        value = renderer.render(index, columnPixels).asImageBitmap()
+        value = drawnOrBlank(renderer, index, columnPixels)
     }
     Box(
         Modifier.fillMaxWidth().aspectRatio(renderer.pageSizes[index].aspectRatio).background(Color.White)
@@ -127,4 +133,15 @@ private fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
             )
         }
     }
+}
+
+// Any failure but a cancellation: a page that fails to draw must not take the viewer down with it.
+private suspend fun drawnOrBlank(renderer: PdfPageRenderer, index: Int, columnPixels: Int): ImageBitmap? = try {
+    renderer.render(index, columnPixels).asImageBitmap()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: RuntimeException) {
+    null
+} catch (_: OutOfMemoryError) {
+    null
 }

@@ -210,11 +210,11 @@ class AccountSession(
         )
         demo.useRewardSource(DemoRewards.Source { now() })
         show(Mode.Demo, demo)
-        val folder = File(live.temporaryFolder, "Demo Boons")
+        val folder = File(live.temporaryFolder, DemoBoons.FOLDER)
         // The Swift's `try?`: a folder that can't be removed is used as it is.
         folder.deleteRecursively()
         val downloads = BoonDownloads(BoonLibrary(folder), DemoBoons.Source(live.drawBoon))
-        val chronicleFolder = File(live.temporaryFolder, "Demo Chronicles")
+        val chronicleFolder = File(live.temporaryFolder, DemoChronicles.FOLDER)
         chronicleFolder.deleteRecursively()
         scope.launch {
             demo.refresh()

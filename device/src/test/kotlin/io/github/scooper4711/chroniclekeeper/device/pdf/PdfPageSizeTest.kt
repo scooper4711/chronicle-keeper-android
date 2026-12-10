@@ -19,6 +19,11 @@ class PdfPageSizeTest {
     }
 
     @Test
+    fun anImpossiblyTallPagesHeightStopsAtTheLargestIntInsteadOfWrapping() {
+        assertEquals(Int.MAX_VALUE, PdfPageSize(1, Int.MAX_VALUE).heightFor(2048))
+    }
+
+    @Test
     fun theBitmapIsAsWideAsTheColumnUpToTheLimit() {
         assertEquals(1080, PdfPageSize.bitmapWidth(1080))
         assertEquals(2048, PdfPageSize.bitmapWidth(2048))
@@ -29,6 +34,26 @@ class PdfPageSizeTest {
     fun theBitmapIsAtLeastOnePixelWide() {
         assertEquals(1, PdfPageSize.bitmapWidth(0))
         assertEquals(1, PdfPageSize.bitmapWidth(-5))
+    }
+
+    @Test
+    fun anOrdinaryPageKeepsTheColumnsWidth() {
+        assertEquals(1080, letter.bitmapWidthFor(1080))
+        assertEquals(2048, letter.bitmapWidthFor(5000))
+    }
+
+    @Test
+    fun aVeryTallPageIsMadeNarrowerToStayUnderThePixelLimit() {
+        val strip = PdfPageSize(612, 792 * 20)
+        val width = strip.bitmapWidthFor(2048)
+        assert(width < 2048) { "width $width" }
+        assert(width.toLong() * strip.heightFor(width) <= PdfPageSize.MAX_PIXELS) { "pixels at width $width" }
+        assert(width > 600) { "not narrower than needed: $width" }
+    }
+
+    @Test
+    fun anImpossiblyTallPageIsStillAtLeastOnePixelWide() {
+        assertEquals(1, PdfPageSize(1, Int.MAX_VALUE).bitmapWidthFor(2048))
     }
 
     @Test

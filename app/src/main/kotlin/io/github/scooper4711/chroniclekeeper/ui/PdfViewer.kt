@@ -68,6 +68,8 @@ fun PdfViewer(
         val message = PdfText.message(result)
         if (message.isNotEmpty()) scope.launch { snackbar.showSnackbar(message) }
     }
+    // Only a file shown as pages is handed on: another app or the printer would get nothing it can read.
+    val ready = state.canHandOn
     BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
@@ -79,9 +81,13 @@ fun PdfViewer(
                     }
                 },
                 actions = {
-                    ActionButton(stringResource(R.string.open), descriptions.open) { report(actions.open(file)) }
-                    ActionButton(stringResource(R.string.share), descriptions.share) { report(actions.share(file)) }
-                    ActionButton(stringResource(R.string.print), descriptions.print) {
+                    ActionButton(stringResource(R.string.open), descriptions.open, ready) {
+                        report(actions.open(file))
+                    }
+                    ActionButton(stringResource(R.string.share), descriptions.share, ready) {
+                        report(actions.share(file))
+                    }
+                    ActionButton(stringResource(R.string.print), descriptions.print, ready) {
                         report(actions.print(file, title, state.pageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)))
                     }
                 }
@@ -96,6 +102,6 @@ fun PdfViewer(
 }
 
 @Composable
-private fun ActionButton(label: String, description: String, onClick: () -> Unit) {
-    TextButton(onClick, Modifier.semantics { contentDescription = description }) { Text(label) }
+private fun ActionButton(label: String, description: String, isEnabled: Boolean, onClick: () -> Unit) {
+    TextButton(onClick, Modifier.semantics { contentDescription = description }, enabled = isEnabled) { Text(label) }
 }

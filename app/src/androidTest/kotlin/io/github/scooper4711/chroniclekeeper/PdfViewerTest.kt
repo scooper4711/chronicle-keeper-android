@@ -1,6 +1,9 @@
 package io.github.scooper4711.chroniclekeeper
 
+import io.github.scooper4711.chroniclekeeper.record.demo.DemoBoons
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -24,7 +27,7 @@ class PdfViewerTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val folder = File(AppLaunch.app.cacheDir, "Demo Boons")
+    private val folder = File(AppLaunch.app.cacheDir, DemoBoons.FOLDER)
     private val file = File(folder, "Sample Boon.pdf")
     private var backs = 0
 
@@ -72,12 +75,23 @@ class PdfViewerTest {
     }
 
     @Test
-    fun aDamagedPdfSaysItCantBeShownAndStillOffersTheActions() {
+    fun aDamagedPdfSaysItCantBeShownAndOffersNoActions() {
         show(ByteArray(64) { (it * 37).toByte() })
         compose.waitUntil(TIMEOUT_MILLIS) {
             compose.onAllNodesWithText("This PDF can't be shown.").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithContentDescription("Send this PDF").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Open in another app").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Send this PDF").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Print this PDF").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theActionsAreEnabledOnceThePagesShow() {
+        showDemoPdf()
+        compose.waitUntil(TIMEOUT_MILLIS) {
+            compose.onAllNodesWithContentDescription("Page 1 of 1").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("Send this PDF").assertIsEnabled()
     }
 
     private companion object {

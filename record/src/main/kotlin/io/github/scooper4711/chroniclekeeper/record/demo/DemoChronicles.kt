@@ -17,6 +17,12 @@ import java.time.Instant
  * `DemoBoons.page` (CoreGraphics and CoreText) is not ported here.
  */
 object DemoChronicles {
+    /**
+     * The demo's chronicle PDFs' folder in the session's temporary folder; read from here by the app's list of the
+     * folders it hands PDFs on from, as `DemoBoons.FOLDER` is.
+     */
+    const val FOLDER = "Demo Chronicles"
+
     /** That session's key among its character's sessions (`PlayedSession.keyWithinCharacter`). */
     const val SESSION_KEY = "9007#7"
 
