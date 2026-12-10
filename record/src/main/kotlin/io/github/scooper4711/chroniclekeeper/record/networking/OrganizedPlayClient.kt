@@ -15,6 +15,7 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPageParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /**
  * Signs in to paizo.com and reads the player's characters, sessions and boons, and the lists of free rewards. It only
@@ -58,7 +59,7 @@ class OrganizedPlayClient(
             characters = characters,
             sessions = sessions,
             boons = boons,
-            fetchedAt = Instant.now(),
+            fetchedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS),
             card = SummaryPageParser.cardLink(summary, endpoints.base)
         )
     }
@@ -91,7 +92,7 @@ class OrganizedPlayClient(
             val response = counted.ajaxGet(url, "Reading the list of ${list.title}")
             offers += RewardListParser.offers(response.text, list.title)
         }
-        return RewardCatalog(offers, Instant.now())
+        return RewardCatalog(offers, Instant.now().truncatedTo(ChronoUnit.SECONDS))
     }
 
     private suspend fun allSessions(): List<PlayedSession> {
