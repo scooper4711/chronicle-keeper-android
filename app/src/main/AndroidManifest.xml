@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission yet: this version contacts no one. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- For paizo.com, over https only: see network_security_config.xml. Nothing calls the network yet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"
@@ -8,8 +10,10 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ChronicleKeeper">
+        android:theme="@style/Theme.ChronicleKeeper"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true">
