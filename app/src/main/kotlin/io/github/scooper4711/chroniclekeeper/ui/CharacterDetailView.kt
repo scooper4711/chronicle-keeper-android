@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,8 +23,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayEndpoints
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.CharacterPageScreen
+import io.github.scooper4711.chroniclekeeper.screens.ClaimText
 import io.github.scooper4711.chroniclekeeper.screens.CharacterPageState
 import io.github.scooper4711.chroniclekeeper.screens.PageBlock
 import io.github.scooper4711.chroniclekeeper.screens.PageColumns
@@ -43,12 +46,16 @@ fun CharacterDetailView(screen: CharacterPageScreen, portraits: PortraitStore, m
     val shown = page ?: return
     val saved = rememberSaveableStateHolder()
     val open = session
-    if (open != null) {
-        SessionDetailPane(open, screen, modifier)
-    } else {
-        // Keyed by the character: what the page remembers (the scroll, the folded sections) is kept while a session
-        // shows, so Back returns to the page as it was.
-        saved.SaveableStateProvider(shown.id) { CharacterPage(shown, screen, portraits, modifier) }
+    val android = LocalContext.current
+    val claim = remember(android, screen) { { openInBrowser(android, screen, OrganizedPlayEndpoints().boonsPage) } }
+    CompositionLocalProvider(LocalClaimOpener provides claim) {
+        if (open != null) {
+            SessionDetailPane(open, screen, modifier)
+        } else {
+            // Keyed by the character: what the page remembers (the scroll, the folded sections) is kept while a
+            // session shows, so Back returns to the page as it was.
+            saved.SaveableStateProvider(shown.id) { CharacterPage(shown, screen, portraits, modifier) }
+        }
     }
 }
 
@@ -98,7 +105,11 @@ private fun Stack(sections: List<PageSection>, page: CharacterPageState, context
 private fun Section(section: PageSection, page: CharacterPageState, context: PageContext) {
     when (section) {
         PageSection.Header -> CharacterHeader(page, context)
-        PageSection.Reputation -> page.reputation?.let { ReputationGrid(it) }
+        PageSection.Reputation -> page.reputation?.let { reputation ->
+            ReputationGrid(reputation) { faction ->
+                ClaimSparkle(ClaimText.forFaction(page.claimable, faction), factionSparkleTag(faction))
+            }
+        }
         PageSection.Adventures -> AdventuresTable(page, context, onOpenSession = context.screen::openSession)
         PageSection.Ledger -> WealthSection(page)
         PageSection.Boons -> BoonsSection(page, context)

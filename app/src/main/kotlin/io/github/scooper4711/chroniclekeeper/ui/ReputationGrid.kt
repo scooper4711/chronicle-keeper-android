@@ -41,8 +41,7 @@ import io.github.scooper4711.chroniclekeeper.screens.ReputationTileState
 
 /**
  * Paizo's own reputation and Fame totals, as the Summary tab shows them (`ReputationGrid`): tiles in a grid that
- * wraps, three across a phone. `sparkle` is drawn in a tile's corner for the free rewards its faction earned: the
- * claimable rewards come with package E3, and nothing is drawn until then.
+ * wraps, three across a phone. `sparkle` is drawn in a tile's corner for the free rewards its faction earned.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

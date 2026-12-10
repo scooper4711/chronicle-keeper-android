@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -29,8 +30,8 @@ import io.github.scooper4711.chroniclekeeper.screens.CharacterPageState
 import java.io.File
 
 /**
- * The character's boons, each with its PDF to open, share or print (`BoonsSection`). Left for package E3: the free
- * rewards waiting to be claimed ("Ready to Claim") and the claim sparkle on the title's line.
+ * The character's boons, each with its PDF to open, share or print, under the free rewards waiting to be claimed
+ * (`BoonsSection`). The sparkle on the title's line shows those while the section is folded.
  *
  * The Swift's `whenOnDevice`, which brings an iCloud file down before it opens, has no counterpart: the app keeps
  * the PDFs in its own folder. A boon's row puts the buttons under its texts, as the section is a narrow column.
@@ -38,13 +39,25 @@ import java.io.File
 @Composable
 fun BoonsSection(page: CharacterPageState, context: PageContext, modifier: Modifier = Modifier) {
     val boons = page.boons
-    CollapsibleSection(boons.title, BOONS_SECTION, modifier) {
+    CollapsibleSection(
+        boons.title, BOONS_SECTION, modifier, trailing = { ClaimSparkle(boons.claimable, BOONS_SPARKLE) }
+    ) {
+        boons.readyTitle?.let { ReadyToClaim(it, boons) }
         boons.emptyNote?.let { Text(it, Modifier.testTag(NO_BOONS), color = quiet()) }
         boons.rows.forEachIndexed { position, row ->
             HorizontalDivider()
             BoonRow(position, row, context)
         }
         boons.libraryNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
+    }
+}
+
+/** "Ready to Claim (2)" over the rewards' list. */
+@Composable
+private fun ReadyToClaim(title: String, boons: BoonsState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+        ClaimableRewardsList(boons.claimable, BOONS_CLAIM)
     }
 }
 

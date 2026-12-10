@@ -35,18 +35,23 @@ import io.github.scooper4711.chroniclekeeper.R
  * kept per section `id` across a rotation. The Swift keeps it across launches too, in the user defaults; Android's
  * saved state does not outlive the task, which the brief for this package accepted.
  *
- * The title is one button for the screen reader, saying whether the section is expanded or collapsed.
+ * The title is one button for the screen reader, saying whether the section is expanded or collapsed. `trailing` is
+ * drawn right after it, on the title's line, and stays while the section is folded.
  */
 @Composable
 fun CollapsibleSection(
     title: String,
     id: String,
     modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isCollapsed by rememberSaveable(id) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionToggle(title, id, isCollapsed) { isCollapsed = !isCollapsed }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            SectionToggle(title, id, isCollapsed, Modifier.weight(1f, fill = false)) { isCollapsed = !isCollapsed }
+            trailing()
+        }
         if (!isCollapsed) content()
     }
 }
@@ -55,12 +60,12 @@ fun CollapsibleSection(
 fun sectionToggleTag(id: String): String = "section.$id.toggle"
 
 @Composable
-private fun SectionToggle(title: String, id: String, isCollapsed: Boolean, onToggle: () -> Unit) {
+private fun SectionToggle(title: String, id: String, isCollapsed: Boolean, modifier: Modifier, onToggle: () -> Unit) {
     val turn by animateFloatAsState(if (isCollapsed) 0f else OPEN_DEGREES, label = "chevron")
     val state = stringResource(if (isCollapsed) R.string.collapsed else R.string.expanded)
     val action = stringResource(if (isCollapsed) R.string.shows_section else R.string.hides_section)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(sectionToggleTag(id))
+        modifier.heightIn(min = 48.dp).testTag(sectionToggleTag(id))
             .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
             .semantics(mergeDescendants = true) { stateDescription = state },
         horizontalArrangement = Arrangement.spacedBy(6.dp),

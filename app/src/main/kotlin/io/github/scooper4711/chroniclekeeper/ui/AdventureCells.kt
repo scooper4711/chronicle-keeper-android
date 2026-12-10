@@ -113,6 +113,7 @@ fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actio
             row.status(formats)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
         }
         for (badge in row.badges) SessionBadge(badge)
+        ClaimSparkle(row.claimable, sessionSparkleTag(position))
     }
 }
 
