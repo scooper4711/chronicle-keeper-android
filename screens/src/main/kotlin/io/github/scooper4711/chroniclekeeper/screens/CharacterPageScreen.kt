@@ -13,6 +13,7 @@ import io.github.scooper4711.chroniclekeeper.record.store.removeCharacterSheet
 import io.github.scooper4711.chroniclekeeper.record.store.removeReplay
 import io.github.scooper4711.chroniclekeeper.record.store.useCharacterSheetLink
 import io.github.scooper4711.chroniclekeeper.record.store.useReplay
+import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLinkIndex
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -173,8 +174,18 @@ class CharacterPageScreen internal constructor(
     }
 
     private fun pageOf(store: CharacterStore, selection: Flow<String?>): Flow<CharacterPageState?> =
-        combine(store.roster, store.characterSheetFiles, selection) { roster, files, selected ->
-            roster.characters.firstOrNull { it.id == selected }?.let { CharacterPageState.of(it, files[it.id]) }
+        combine(store.roster, store.characterSheetFiles, selection, boonInputs(store)) { roster, files, id, boons ->
+            roster.characters.firstOrNull { it.id == id }?.let { record ->
+                val state = BoonsState.of(roster.boons(record.id), boons, AccessLinkIndex(roster.characters))
+                CharacterPageState.of(record, files[record.id], state)
+            }
+        }
+
+    /** What the store knows of the boons' PDFs, again whenever one of its flows changes. */
+    private fun boonInputs(store: CharacterStore): Flow<BoonInputs> =
+        combine(store.boonFiles, store.unavailableBoons, store.isDownloadingBoons, store.boonDownloads) {
+                files, unavailable, isDownloading, downloads ->
+            BoonInputs(files, unavailable, isDownloading, hasLibrary = downloads != null)
         }
 
     /**

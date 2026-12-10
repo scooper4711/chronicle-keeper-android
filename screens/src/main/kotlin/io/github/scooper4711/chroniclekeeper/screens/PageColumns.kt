@@ -17,9 +17,9 @@ sealed interface PageBlock {
  * the boons and the settings. A part whose partner is absent spans both columns, below everything above it. Narrow,
  * every part present stacks in one column in order.
  *
- * The Swift also lets an empty part (a character without boons) leave its partner to span; whether a part has
- * anything to show is not known here for the adventures, the ledger and the boons, which later packages draw, so
- * only the two the campaign decides are asked for.
+ * The Swift also lets an empty part leave its partner to span, and decides it by the part's height. Of the parts that
+ * can be absent only the reputation and the ledger are, and the campaign decides them. The boons are never empty
+ * in the Swift: a character without boons still has the section, saying so, so the boons keep their partner.
  */
 object PageColumns {
     /**
