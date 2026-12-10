@@ -24,7 +24,7 @@ object UnreportedText {
     fun caption(added: Instant?): String {
         if (added == null) return "Not reported yet"
         val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()).withZone(ZoneId.systemDefault())
-        return "Not reported yet · added ${formatter.format(added)}"
+        return "Not reported yet \u00B7 added ${formatter.format(added)}"
     }
 
     /** The adventures section's title: "Adventures (12)", or "Adventures (12 · 2 not reported)". */

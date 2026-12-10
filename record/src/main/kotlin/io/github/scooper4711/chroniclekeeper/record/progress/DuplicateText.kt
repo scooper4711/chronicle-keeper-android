@@ -38,7 +38,7 @@ object DuplicateText {
     /** The small line under the title: "Already played Mar 4, 2025 · needs a Replay", or "Replay of Mar 4, 2025". */
     fun caption(duplicate: DuplicateCredit, isReplayed: Boolean): String {
         val day = day(duplicate.earlierDate)
-        return if (isReplayed) "Replay of $day" else "Already played $day · needs a Replay"
+        return if (isReplayed) "Replay of $day" else "Already played $day \u00B7 needs a Replay"
     }
 
     /** Why the session counts or doesn't, for its details and the XP's help. */

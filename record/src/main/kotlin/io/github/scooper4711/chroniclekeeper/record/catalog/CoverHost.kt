@@ -20,16 +20,16 @@ object CoverHost {
 
     private const val SCHEME = "https://"
 
-    /**
-     * One of Warhorn's own S3 buckets, which imgix serves its uploads from: "warhorn-….s3.amazonaws.com" or
-     * "warhorn-….s3.us-east-1.amazonaws.com".
-     */
     /** A host and perhaps a port, with nothing a second reader could take differently. */
     private val authorityPattern = Regex("^([A-Za-z0-9.-]+)(:[0-9]{1,5})?$")
 
     /** A step out of a folder, or one that stays in it, written plainly or with escapes: "/../", "/%2E./", "/.". */
     private val dotSegmentPattern = Regex("(^|/)(\\.|%2[eE]){1,2}(/|$)")
 
+    /**
+     * One of Warhorn's own S3 buckets, which imgix serves its uploads from: "warhorn-….s3.amazonaws.com" or
+     * "warhorn-….s3.us-east-1.amazonaws.com".
+     */
     private val warhornBucketPattern = Regex("^warhorn[a-z0-9.-]*\\.s3[a-z0-9.-]*\\.amazonaws\\.com$")
 
     /** Whether the app may load a cover from this address. */

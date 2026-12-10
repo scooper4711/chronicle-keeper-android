@@ -12,7 +12,7 @@ class MoneyTest {
     fun formatsGold() {
         val cases = listOf(
             1_120L to "11.2 gp", 0L to "0 gp", 125L to "1.25 gp", 5L to "0.05 gp", 50L to "0.5 gp",
-            -350L to "−3.5 gp", 150_000L to "1,500 gp",
+            -350L to "\u22123.5 gp", 150_000L to "1,500 gp",
         )
         for ((copper, text) in cases) {
             assertEquals(text, Money.format(copper, Currency.Gold, english), "$copper")
@@ -110,12 +110,12 @@ class MoneyTest {
 
     @Test
     fun aNegativeAmountIsShownButNeverRead() {
-        assertEquals("−92,233,720,368,547,758.08 gp", Money.format(Long.MIN_VALUE, Currency.Gold, english))
-        assertEquals("−12.5 credits", Money.format(-125L, Currency.Credits, english))
-        for (text in listOf("−3.5 gp", "−5", "-5 gp", "+5")) {
+        assertEquals("\u221292,233,720,368,547,758.08 gp", Money.format(Long.MIN_VALUE, Currency.Gold, english))
+        assertEquals("\u221212.5 credits", Money.format(-125L, Currency.Credits, english))
+        for (text in listOf("\u22123.5 gp", "\u22125", "-5 gp", "+5")) {
             assertNull(Money.parse(text, Currency.Gold, english), "\"$text\"")
         }
-        assertNull(Money.parse("−12.5 credits", Currency.Credits, english))
+        assertNull(Money.parse("\u221212.5 credits", Currency.Credits, english))
     }
 
     @Test

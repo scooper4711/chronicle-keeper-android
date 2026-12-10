@@ -27,20 +27,20 @@ class SessionCaptionTest {
     @Test
     fun theCaptionNamesTheKindXPAndReputation() {
         val caption = SessionCaption.text(progress(reputation = 4.0), showsReputation = true)
-        assertEquals("Scenario · 4 XP · 4 Rep", caption)
+        assertEquals("Scenario \u00B7 4 XP \u00B7 4 Rep", caption)
     }
 
     @Test
     fun noReputationIsLeftOut() {
         val withoutReputation = progress(reputation = null, xp = 4.0)
-        assertEquals("Scenario · 4 XP", SessionCaption.text(withoutReputation, showsReputation = true))
-        assertEquals("Scenario · 4 XP", SessionCaption.text(progress(reputation = 4.0), showsReputation = false))
+        assertEquals("Scenario \u00B7 4 XP", SessionCaption.text(withoutReputation, showsReputation = true))
+        assertEquals("Scenario \u00B7 4 XP", SessionCaption.text(progress(reputation = 4.0), showsReputation = false))
     }
 
     @Test
     fun lostXPFollowsTheXP() {
         val caption = SessionCaption.text(progress(reputation = 4.0, xp = 50.0, held = true), showsReputation = true)
-        assertEquals("Scenario · 50 XP (50 lost) · 4 Rep", caption)
+        assertEquals("Scenario \u00B7 50 XP (50 lost) \u00B7 4 Rep", caption)
     }
 
     @Test

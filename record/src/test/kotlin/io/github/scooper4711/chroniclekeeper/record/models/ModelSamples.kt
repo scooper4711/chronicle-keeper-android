@@ -14,7 +14,7 @@ object ModelSamples {
     val adventure = AdventureReference(
         productID = "abc123xy",
         title = "Sample Scenario #1-01",
-        summary = "Designed for levels 1–4"
+        summary = "Designed for levels 1\u20134"
     )
 
     fun session(campaign: Campaign = Campaign.Pathfinder2, fields: PlayedSessionFields = PlayedSessionFields()) =

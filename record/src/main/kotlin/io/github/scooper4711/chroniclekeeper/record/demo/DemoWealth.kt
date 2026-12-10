@@ -30,8 +30,8 @@ object DemoWealth {
      */
     private fun valeria(): CharacterWealth {
         val gold = Money.COPPER_PER_GOLD
-        val potions = item("Healing Potion (Minor)", level = 1, price = 4 * gold, after = "").copy(quantity = 2)
-        val armor = item("Leather Armor", level = 0, price = 2 * gold, after = "").copy(soldAfter = "9004#4")
+        val potions = item("Healing Potion (Minor)", level = 1, price = 4 * gold, after = "").withQuantity(2)
+        val armor = item("Leather Armor", level = 0, price = 2 * gold, after = "").soldAt("9004#4")
         val wealth = ledger(
             earned = mapOf(
                 "9001#1" to 14 * gold, "9002#2" to 20 * gold, "9003#3" to 7 * gold, "9004#4" to 38 * gold,
@@ -59,12 +59,10 @@ object DemoWealth {
      */
     private fun zix(): CharacterWealth {
         val credit = Money.COPPER_PER_CREDIT
-        val medpatches = item("Medpatch", level = 0, price = 5 * credit, after = "").copy(quantity = 3)
+        val medpatches = item("Medpatch", level = 0, price = 5 * credit, after = "").withQuantity(3)
         val beacon = DemoBoons.boons.firstOrNull { it.name == "Drift Beacon" }
-        val drone = item("Holo-Skin Drone", level = 1, price = 120 * credit, after = "9009#9").copy(
-            rarity = Rarity.Uncommon,
-            accessLink = beacon?.let { AccessLink(it) }
-        )
+        val drone = item("Holo-Skin Drone", level = 1, price = 120 * credit, after = "9009#9").withRarity(Rarity.Uncommon)
+            .let { purchase -> beacon?.let { purchase.linked(AccessLink(it)) } ?: purchase }
         return ledger(
             earned = mapOf("9009#9" to 140 * credit),
             purchases = listOf(item("Laser Pistol", level = 0, price = 50 * credit, after = ""), medpatches, drone)
@@ -77,7 +75,7 @@ object DemoWealth {
     private fun ledger(earned: Map<String, Long>, purchases: List<Purchase>): CharacterWealth {
         var wealth = CharacterWealth(earned = earned)
         purchases.forEachIndexed { index, purchase ->
-            val added = purchase.copy(addedAt = Instant.ofEpochSecond(DemoAccount.READ_AT_SECONDS + index))
+            val added = purchase.addedOn(Instant.ofEpochSecond(DemoAccount.READ_AT_SECONDS + index))
             wealth = wealth.add(added)
         }
         return wealth

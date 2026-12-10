@@ -8,7 +8,7 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
  * one is found by the other.
  */
 object DocumentFileName {
-    private const val LONGEST = 120
+    internal const val LONGEST = 120
     private val space = Regex(PageText.SPACE)
 
     /** No file name can hold this character: a path with one in it is refused with an unchecked exception. */
@@ -26,6 +26,12 @@ object DocumentFileName {
         val points = cleaned.codePointCount(0, cleaned.length)
         return if (points <= LONGEST) cleaned else cleaned.substring(0, cleaned.offsetByCodePoints(0, LONGEST))
     }
+
+    /**
+     * Whether a name is one this object gives: a plain file name, which names no folder. A name read back from a
+     * saved file is asked this before it is used as a path, since a file brought in from elsewhere can say anything.
+     */
+    fun isSafe(name: String): Boolean = name.isNotEmpty() && of(name) == name
 
     /** Swift's `trimmingCharacters(in: .whitespacesAndNewlines + ".")`. */
     private fun trimmed(text: String): String {

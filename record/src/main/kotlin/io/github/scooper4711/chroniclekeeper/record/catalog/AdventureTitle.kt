@@ -23,10 +23,10 @@ internal object AdventureTitle {
         "pfs", "pfs1", "pfs2", "sfs", "sfs1", "sfs2", "2ed"
     )
 
-    private val apostrophePattern = Regex("['’]")
+    private val apostrophePattern = Regex("['\u2019]")
 
     /** "#7-01" or "7–01": the number is compared as the code, not as part of the name. */
-    private val seasonCodePattern = Regex("#?\\p{Nd}+[-–]\\p{Nd}+")
+    private val seasonCodePattern = Regex("#?\\p{Nd}+[-\u2013]\\p{Nd}+")
 
     /** " - [PaizoCon 2024] …" to the end of the title. */
     private val eventPattern = Regex("$SPACE+-$SPACE+\\[.*\$")

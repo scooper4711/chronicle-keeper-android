@@ -26,8 +26,8 @@ class HeldSessionsRegressionTest {
         assertEquals(
             listOf(
                 "#8-01: Sample Scenario A", "#8-03: Sample Scenario C",
-                "Intro to the Year of Samples—Sample Start (Day 1)",
-                "Intro to the Year of Samples—Sample Start (Day 2)",
+                "Intro to the Year of Samples\u2014Sample Start (Day 1)",
+                "Intro to the Year of Samples\u2014Sample Start (Day 2)",
                 "#8-05: Sample Scenario E", "#8-06: Sample Scenario F", "Quest #2: Sample Quest",
                 "Pathfinder Quest (Series 2) #11: Sample Feast", "#8-02: Sample Scenario B",
                 "#8-04: Sample Scenario D", "Pathfinder Quest (Series 2) #12: Sample Infiltration",
@@ -59,8 +59,8 @@ class HeldSessionsRegressionTest {
         session("#8-02: Sample Scenario B", ABOVE_RANGE, 4.0, week(1), 2),
         session("#8-03: Sample Scenario C", IN_RANGE, 2.0, week(2), 3),
         session("#8-04: Sample Scenario D", ABOVE_RANGE, 4.0, week(3), 4),
-        session("Intro to the Year of Samples—Sample Start (Day 1)", IN_RANGE, 4.0, week(3), 5),
-        session("Intro to the Year of Samples—Sample Start (Day 2)", IN_RANGE, 4.0, week(4), 6)
+        session("Intro to the Year of Samples\u2014Sample Start (Day 1)", IN_RANGE, 4.0, week(3), 5),
+        session("Intro to the Year of Samples\u2014Sample Start (Day 2)", IN_RANGE, 4.0, week(4), 6)
     )
 
     private fun secondHalf(): List<PlayedSession> = listOf(
@@ -84,7 +84,7 @@ class HeldSessionsRegressionTest {
     private companion object {
         const val IN_RANGE = "A Pathfinder Society Scenario designed for 1st- through 4th-level characters"
         const val ABOVE_RANGE = "A Pathfinder Society Scenario designed for 3rd- through 6th-level characters"
-        const val QUEST_1 = "A Pathfinder Society Quest designed for levels 1–4 (subtiers 1–2 and 3–4)"
+        const val QUEST_1 = "A Pathfinder Society Quest designed for levels 1\u20134 (subtiers 1\u20132 and 3\u20134)"
         const val QUEST_2 = "A Pathfinder Society Quest designed for 1st- through 4th-level characters"
     }
 }

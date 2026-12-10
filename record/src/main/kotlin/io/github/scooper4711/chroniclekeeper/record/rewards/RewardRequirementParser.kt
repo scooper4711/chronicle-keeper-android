@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
+import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.WORD
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.rules.reputationLadder
 
@@ -113,8 +114,6 @@ internal object RewardRequirementParser {
 
     // MARK: Patterns
 
-    /** Swift's `\w`: letters, marks, numbers and the underscore and its kin. */
-    private const val WORD = "\\p{L}\\p{M}\\p{N}\\p{Pc}"
     private const val DIGITS = "\\p{Nd}+"
     private const val END = "to (?:obtain|purchase|download)"
 

@@ -47,7 +47,7 @@ object SavedFiles {
     private val session = PlayedSession(
         date = Instant.parse("2026-01-15T18:30:00Z"),
         gameMaster = "A. Player",
-        adventure = AdventureReference("abc123xy", "Sample Scenario #1-01", "Designed for levels 1–4"),
+        adventure = AdventureReference("abc123xy", "Sample Scenario #1-01", "Designed for levels 1\u20134"),
         points = SessionPoints(achievementPoints = 1.0, gmCredits = 0.5, campaign = Campaign.Pathfinder2),
         eventCode = "1234",
         eventName = "Sample Game Day",
@@ -97,7 +97,7 @@ object SavedFiles {
         quantity = 2,
         boughtAfter = "1234#1",
         addedAt = Instant.parse("2026-01-16T10:00:00Z")
-    ).copy(soldAfter = "1234#2", accessLink = link)
+    ).soldAt("1234#2").linked(link)
 
     private val reading = SheetReading(
         code = "1-01",
@@ -119,7 +119,7 @@ object SavedFiles {
         startingFunds = 15_000L,
         earned = mapOf("1234#2" to 600L, "1234#1" to 4_500L),
         purchases = mapOf(
-            "purchase-2" to purchase.copy(id = "purchase-2", soldAfter = null, accessLink = null),
+            "purchase-2" to purchase.withID("purchase-2").unsold().unlinked(),
             "purchase-1" to purchase
         ),
         sheetReadings = mapOf("1234#1" to reading),
@@ -173,7 +173,7 @@ object SavedFiles {
             ))
         ),
         file("Purchase", purchase),
-        file("Purchase.without-optionals", purchase.copy(soldAfter = null, accessLink = null)),
+        file("Purchase.without-optionals", purchase.unsold().unlinked()),
         file("Rarity", Rarity.entries.toList()),
         file("RewardCatalog", RewardCatalog(offers, Instant.parse("2026-01-20T08:00:00Z"))),
         file("SessionOverride", SessionOverride(track = Track.Slow, xp = 2.5)),

@@ -139,4 +139,15 @@ class PortraitAdoptionTest {
         assertEquals("Keeping the portrait x.png", error.operation)
         assertFalse(error.message.orEmpty().contains("/no/such"))
     }
+
+    @Test
+    fun aNameThatIsNotAPlainFileNameIsNoPortrait() {
+        val store = PortraitStore(File("/Portraits"))
+        for (name in listOf("", "..", "../settings.json", "a/b.png", "a\u0000.png", " a.png")) {
+            assertNull(store.file(name), name)
+            assertNull(store.existingFile(name), name)
+            assertNull(store.load(name), name)
+        }
+        assertEquals(File("/Portraits/123456-2001-sample.png"), store.file("123456-2001-sample.png"))
+    }
 }

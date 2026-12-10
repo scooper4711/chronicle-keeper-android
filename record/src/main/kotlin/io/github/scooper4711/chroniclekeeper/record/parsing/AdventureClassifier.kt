@@ -37,7 +37,7 @@ object AdventureClassifier {
      * characters (Tiers: 5–6 and 8–9)": Paizo has worded it many ways over the years.
      */
     fun levelRange(adventure: AdventureReference): LevelRange? {
-        val text = adventure.summary.replace("–", "-")
+        val text = adventure.summary.replace("\u2013", "-")
         for (pattern in listOf(ordinalRangePattern, levelsPattern)) {
             val match = pattern.find(text) ?: continue
             return LevelRange(number(match, 1), number(match, 2))
@@ -132,7 +132,7 @@ object AdventureClassifier {
 
     // MARK: - Patterns
 
-    private val dashes = Regex("[–—]")
+    private val dashes = Regex("[\u2013\u2014]")
     private val hashAndSpaces = Regex("#$SPACE+")
     private val summaryKindPattern =
         Regex("^An? (?:Pathfinder|Starfinder)(?: Society)? (Scenario|Special|Quest|Bounty|Adventure)\\b")
