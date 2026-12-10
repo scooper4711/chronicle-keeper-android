@@ -142,7 +142,7 @@ internal fun CharacterStore.nameUnreportedSheets() {
     if (unnamed.isEmpty()) return
     scope.launchKept({ namingPass = it }) {
         for (sheet in unnamed) {
-            // The Swift's `for … where !Task.isCancelled`: a canceled pass looks nothing more up.
+            // The Swift's `for ... where !Task.isCancelled`: a canceled pass looks nothing more up.
             if (!isActive) continue
             val found = try {
                 finder.adventure(sheet.code, sheet.campaign)
