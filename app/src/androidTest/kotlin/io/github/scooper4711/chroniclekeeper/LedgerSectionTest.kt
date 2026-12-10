@@ -26,8 +26,7 @@ import io.github.scooper4711.chroniclekeeper.ui.ledgerGroupTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerMenuTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerRowTag
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -113,7 +112,10 @@ class LedgerSectionTest {
         compose.onNodeWithTag(PURCHASE_EDITOR).performScrollTo().assertIsDisplayed()
     }
 
-    /** Proves a fold is kept per character and group: it survives leaving the page, and a new reader of the file. */
+    /**
+     * Proves a fold is kept per character and group while leaving the page, and that the demo's folds stay out of the
+     * user's preferences.
+     */
     @Test
     fun aFoldedGroupStaysFoldedAfterLeavingAndReopeningThePage() {
         open(valeria)
@@ -126,8 +128,8 @@ class LedgerSectionTest {
         AppLaunch.app.appScreen.browser.select(valeria)
         compose.waitForTag(ledgerGroupTag("9001#1"))
         compose.onNodeWithTag(earned).assertDoesNotExist()
-        assertTrue(PreferenceLedgerFolds(context).isFolded(valeria, "9001#1"))
-        assertEquals(false, PreferenceLedgerFolds(context).isFolded(valeria, "start"))
+        // The demo keeps its folds in memory (#52's rule: the demo writes nothing of the user's).
+        assertFalse(PreferenceLedgerFolds(context).isFolded(valeria, "9001#1"))
     }
 
     private companion object {
