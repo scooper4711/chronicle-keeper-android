@@ -1,7 +1,10 @@
 package io.github.scooper4711.chroniclekeeper
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -61,12 +64,21 @@ class SessionDetailTest {
     private fun pressSystemBack(scenario: ActivityScenario<MainActivity>) =
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
+    /**
+     * Some text inside the part tagged `tag`. The part holds several nodes (buttons, a menu), so it isn't one node for
+     * TalkBack, and its texts are found among its descendants.
+     */
+    private fun assertShows(tag: String, text: String) {
+        val inside: SemanticsMatcher = hasText(text, substring = true) and hasAnyAncestor(hasTestTag(tag))
+        compose.onNode(inside, useUnmergedTree = true).assertExists()
+    }
+
     @Test
     fun aTitleOpensTheSessionWithItsTitleItsCharacterAndTheBarsTitle() {
         openCharacter("Valeria Stonebrook")
         openSession(0)
-        compose.onNodeWithTag(SESSION_HEADER).assertTextContains(newest, substring = true)
-        compose.onNodeWithTag(SESSION_HEADER).assertTextContains("To: Valeria Stonebrook", substring = true)
+        assertShows(SESSION_HEADER, newest)
+        assertShows(SESSION_HEADER, "To: Valeria Stonebrook")
         // The top bar says the adventure's title without its levels, which the header adds.
         compose.onNodeWithText(newest).assertIsDisplayed()
     }
@@ -109,7 +121,8 @@ class SessionDetailTest {
             compose.waitForTag(REMOVE_REPLAY)
             compose.onNodeWithContentDescription(AppLaunch.text(R.string.back)).performClick()
             compose.waitForTag(adventureRowTag(1))
-            compose.onNodeWithTag(adventureRowTag(1)).performScrollTo().assertTextContains("Replay", substring = true)
+            compose.onNodeWithTag(adventureRowTag(1)).performScrollTo()
+            assertShows(adventureRowTag(1), "Replay")
             openSession(1)
         } finally {
             compose.waitForTag(REMOVE_REPLAY)
