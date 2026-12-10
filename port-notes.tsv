@@ -67,7 +67,13 @@ ChroniclePDF	left-out	Draws scanned pictures into a PDF: the app module does it 
 ChroniclePDFTests	later	Draws pictures into a PDF, which the app module does with PdfDocument (device)
 ImagePasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 TextPasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
-OrganizedPlayCardTests/SystemTextPasteboardTests	later	Tests the system pasteboard, which the app module's clipboard replaces (device)
+OrganizedPlayCardTests/SystemTextPasteboardTests	left-out	Tested on a device as SystemClipboardTest.copyReplacesWhatAClipboardHeld in app/src/androidTest, which the census doesn't read
+OrganizedPlayCardTests/OrganizedPlayCardTextTests	left-out	Android reads no text from a PDF before API 35; the number comes from the account's character numbers (screens/CardState.kt, PlayerNumber)
+OrganizedPlayCardTests/OrganizedPlayCardTrimmerTests/trimsTheLetterPageToACardAsTallAsItsShape	left-out	Tested on a device as CardTrimmerTest in device/src/androidTest (it draws with PdfRenderer), which the census doesn't read
+OrganizedPlayCardTests/OrganizedPlayCardTrimmerTests/findsTheCardOnAPageWhoseBoxDoesNotStartAtZero	left-out	Tested on a device as CardTrimmerTest in device/src/androidTest (a hand-written PDF whose box starts at 100, 200), which the census doesn't read
+OrganizedPlayCardTests/OrganizedPlayCardTrimmerTests/leavesABlankPageAsItWas	left-out	Tested on a device as CardTrimmerTest in device/src/androidTest, which the census doesn't read
+OrganizedPlayCardTests/OrganizedPlayCardTrimmerTests/leavesWhatIsNoPDFAsItWas	left-out	Tested on a device as CardTrimmerTest in device/src/androidTest, which the census doesn't read
+OrganizedPlayCard	as:OrganizedPlayCardLink	The link is OrganizedPlayCardLink, the source is OrganizedPlayCardSource; the text is left out (see its tests' row)
 CharacterStore+Boons	as:CharacterStoreBoons	Kotlin file names have no plus
 CharacterStore+Card	as:CharacterStoreCard	Kotlin file names have no plus
 CharacterStore+Rewards	as:CharacterStoreRewards	Kotlin file names have no plus
