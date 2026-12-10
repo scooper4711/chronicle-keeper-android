@@ -1,5 +1,13 @@
 # Chronicle Keeper for Android
 
+[![CI](https://github.com/scooper4711/chronicle-keeper-android/actions/workflows/ci.yml/badge.svg)](https://github.com/scooper4711/chronicle-keeper-android/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=scooper4711_chronicle-keeper-android&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=scooper4711_chronicle-keeper-android)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=scooper4711_chronicle-keeper-android&metric=coverage)](https://sonarcloud.io/summary/new_code?id=scooper4711_chronicle-keeper-android)
+[![GitHub Release](https://img.shields.io/github/v/release/scooper4711/chronicle-keeper-android)](https://github.com/scooper4711/chronicle-keeper-android/releases)
+[![GitHub Downloads](https://img.shields.io/github/downloads/scooper4711/chronicle-keeper-android/total)](https://github.com/scooper4711/chronicle-keeper-android/releases)
+[![Platforms](https://img.shields.io/badge/platforms-Android%2010%2B%20%28phones%20%7C%20tablets%29-informational)](./app/build.gradle.kts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 Paizo's My Organized Play page lists your characters, but it doesn't show their XP or level, hides each character's
 sessions behind "Show Sessions" links, and doesn't help with slow track.
 [Chronicle Keeper](https://github.com/scooper4711/chronicle-keeper) keeps that record on the Mac, the iPad and the
