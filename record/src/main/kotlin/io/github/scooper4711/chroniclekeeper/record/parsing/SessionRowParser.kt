@@ -62,7 +62,7 @@ internal object SessionRowParser {
         return AdventureReference(productID = productID, title = link.text(), summary = link.attr("title"))
     }
 
-    private fun dashMeansEmpty(text: String): String = if (text == "—" || text == "-") "" else text
+    private fun dashMeansEmpty(text: String): String = if (text == "\u2014" || text == "-") "" else text
 
     /** Like Foundation's ISO 8601 formatter: whole seconds and a zone ("Z" or "+01:00"), no fractions. */
     private val stampFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")
