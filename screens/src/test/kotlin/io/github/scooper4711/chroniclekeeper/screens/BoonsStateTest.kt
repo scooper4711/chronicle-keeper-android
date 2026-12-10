@@ -93,4 +93,12 @@ class BoonsStateTest {
         assertEquals("Used for Holo-Skin Drone (Zix-7)", stateOf(listOf(beacon)).rows.single().usedFor)
         assertNull(stateOf(listOf(wayfinder)).rows.single().usedFor)
     }
+
+    @Test
+    fun aBoonsPdfThatCannotBeHandedOnIsReportedAsTheBoonsOwn() {
+        assertEquals(
+            "Sharing the boon's PDF failed: the file can't be handed on",
+            PageFailure.BoonNotHandedOn.error().message
+        )
+    }
 }

@@ -12,11 +12,6 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionDetailState
 @Suppress("UNUSED_PARAMETER") // The slot's input, which E2 reads.
 fun WealthSection(page: CharacterPageState) = Unit
 
-/** The boons (`BoonsSection`): package D9 replaces this. */
-@Composable
-@Suppress("UNUSED_PARAMETER") // The slot's input, which D9 reads.
-fun BoonsSection(page: CharacterPageState) = Unit
-
 /**
  * The session's chronicle sheet (`ChronicleSheetSection`), under its facts: package E5 replaces this. It shows
  * nothing yet.
