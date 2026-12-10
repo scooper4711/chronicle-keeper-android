@@ -1,0 +1,61 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+
+/**
+ * The one model the app holds for its whole run: which account it shows, the sign-in screen and the browser, and
+ * what starts with the app (`ChronicleKeeperApp`, `MainWindow`).
+ *
+ * `lane` is the store's lane (see `CharacterStore`): a scope whose dispatcher runs one thing at a time and isn't the
+ * main thread. The session is made there with `makeSession`, and every action runs there on it. The flows here and
+ * in the screens may be read from any thread; the actions may be called from any thread.
+ *
+ * `selected` is the character the browser shows first, such as the one shown before Android ended the process.
+ *
+ * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
+ */
+class AppScreen(lane: CoroutineScope, makeSession: () -> AccountSession, selected: String? = null) {
+    private val mutableAccount = MutableStateFlow<AccountState>(AccountState.Loading)
+
+    /** Which account is shown: the sign-in screen while `SignedOut`, the browser for an account. */
+    val account: StateFlow<AccountState> = mutableAccount.asStateFlow()
+
+    private val session = SessionLane(lane, makeSession) { mutableAccount.value = AccountState.Unavailable(it) }
+
+    val signIn: SignInScreen = SignInScreen(session)
+
+    val browser: BrowserScreen = BrowserScreen(session, selected)
+
+    private val hasAppeared = AtomicBoolean(false)
+
+    init {
+        session.show(mutableAccount) { it.mode.map(AccountState.Companion::of) }
+    }
+
+    /** Shows the fictional demo account (the sign-in screen's "Try the Demo Account"). */
+    fun startDemo() = session.act(AccountSession::startDemo)
+
+    fun leaveDemo() = session.act(AccountSession::leaveDemo)
+
+    /** Forgets the password and the site data; the user's own settings stay. */
+    fun signOut() = session.act(AccountSession::signOut)
+
+    /**
+     * What the Apple app's window starts when it first appears: keeping boon PDFs and chronicle PDFs beside the
+     * app's files. Once per run, whatever the number of calls, as an activity made again calls it again.
+     */
+    fun appeared() {
+        if (!hasAppeared.compareAndSet(false, true)) return
+        session.act(AccountSession::startBoons)
+        session.act(AccountSession::startChronicles)
+    }
+
+    /** The app came back to the front: looks for sheets added or removed while it was away (`scenePhase`). */
+    fun resumed() = session.act(AccountSession::lookForChronicleFiles)
+}
