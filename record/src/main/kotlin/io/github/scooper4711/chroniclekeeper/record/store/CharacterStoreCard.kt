@@ -3,8 +3,6 @@ package io.github.scooper4711.chroniclekeeper.record.store
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardSource
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 // The player's Organized Play ID card: downloaded on each refresh, trimmed to the card and kept with the account.
 
@@ -13,7 +11,7 @@ import kotlinx.coroutines.withContext
  * or hands it back as it was: the Swift's `OrganizedPlayCardTrimmer.trim`, which the app module supplies, as it needs
  * a PDF library. It runs away from the store's thread.
  */
-fun CharacterStore.useCardSource(source: OrganizedPlayCardSource, trim: (ByteArray) -> ByteArray) {
+fun CharacterStore.useCardSource(source: OrganizedPlayCardSource, trim: suspend (ByteArray) -> ByteArray) {
     cardSource = source
     cardTrimmer = trim
 }
@@ -33,10 +31,9 @@ internal suspend fun CharacterStore.downloadCard() {
     try {
         val pdf = source.cardPDF(link) ?: return
         if (signOuts != signOutsBefore) return
-        // Drawing and scanning the page takes a moment: off the store's thread, so the window doesn't stall. The
-        // Swift's `Task.detached`; the one place the store moves work to another thread itself.
-        val trim = cardTrimmer
-        val card = withContext(Dispatchers.Default) { trim(pdf) }
+        // Drawing and scanning the page takes a moment. The Swift moves it off the main actor here
+        // (`Task.detached`); the trimmer the app gives does the same itself, so the store names no thread.
+        val card = cardTrimmer(pdf)
         if (signOuts != signOutsBefore) return
         repository.saveCard(card)
         mutableCardPDF.value = card

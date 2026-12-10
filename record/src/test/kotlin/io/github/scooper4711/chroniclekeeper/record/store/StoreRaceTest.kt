@@ -88,8 +88,8 @@ class StoreRaceTest {
         signingOut.useCardSource(object : OrganizedPlayCardSource {
             override suspend fun cardPDF(link: OrganizedPlayCardLink): ByteArray? = "%PDF".toByteArray()
         }) { pdf ->
-            // The trim runs away from the store's thread, so the sign-out is sent back to the store's own.
-            scope.launch { signingOut.signOut() }
+            // The user signs out while the app's trimmer is at work.
+            signingOut.signOut()
             pdf
         }
         signingOut.refresh()
