@@ -66,6 +66,26 @@ is `../chronicle-keeper`, beside this one.
   read the same fixtures, and must arrive at the same vectors. Neither is ever edited by hand: change them
   upstream, move the pin, copy again.
 
+## The store's lane
+
+The Apple app's `CharacterStore` and `AccountSession` are `@MainActor`: one thread reads and writes their state, and
+that is what makes a refresh, the downloads after it and signing out safe to race. The port keeps "one at a time" and
+gives up "the main thread":
+
+- The store and the session run in a scope the app makes, on a lane of their own,
+  `Dispatchers.IO.limitedParallelism(1)`. It runs one thing at a time, so the store's plain state needs no lock, and
+  it may wait for a file: loading, each change to the settings (two files written and synced) and each boon's PDF
+  would otherwise hold up Android's main thread.
+- A screen calls the store's functions in that lane and never from the main thread.
+- A screen reads the store only through its `StateFlow`s. The plain getters (`settings(number)`, `cover(session)`,
+  `accessLinks`, `hasSheet` and the like) read nothing but flows, so they are safe from any thread; a screen that
+  shows what one gives computes it again when those flows change.
+- A job the store keeps (the cover pass, the boon downloads, the reward reading, the naming of sheets) is started
+  through `launchKept`, which stores it before it runs. A failure inside one, a timeout included, ends that job and
+  frees its place; only a job the store itself canceled ends without a word.
+- Signing out ends a refresh for the screens at once. What a refresh still waiting for paizo.com reads afterward is
+  dropped, and it doesn't keep the next sign-in's refresh from starting. The Apple app waits for it instead.
+
 ## Apple to Android, seam by seam
 
 | Apple | Android |

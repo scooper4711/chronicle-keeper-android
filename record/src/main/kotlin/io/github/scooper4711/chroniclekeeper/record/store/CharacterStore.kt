@@ -25,6 +25,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,13 +34,21 @@ import kotlinx.coroutines.isActive
 /**
  * What the app shows: the roster, built from the saved site data and the user's settings.
  *
- * **One thread.** The Swift class is `@MainActor`, and every read and write of its state happens on that one thread,
- * which is what makes the refresh, the boon downloads, the cover pass, the reward reading and signing out safe to
- * race. This class is confined the same way: every function must be called on `scope`'s dispatcher, which must be
- * single-threaded. The app passes a main dispatcher; tests pass a test dispatcher. Its jobs are launched in `scope`
- * through `launchKept`, so they are kept before they run, also on a dispatcher that runs a new job at once
- * (`Dispatchers.Main.immediate`). On such a dispatcher a job's work up to its first wait runs inside the call that
- * started it, where a Swift `Task` starts later: nothing here depends on which.
+ * **One at a time.** The Swift class is `@MainActor`, and every read and write of its state happens on that one
+ * thread, which is what makes the refresh, the boon downloads, the cover pass, the reward reading and signing out
+ * safe to race. This class is confined the same way: every function must be called on `scope`'s dispatcher, which
+ * must run one thing at a time. Its jobs are launched in `scope` through `launchKept`, so they are kept before they
+ * run, also on a dispatcher that runs a new job at once. On such a dispatcher a job's work up to its first wait runs
+ * inside the call that started it, where a Swift `Task` starts later: nothing here depends on which.
+ *
+ * **Not the main thread.** Loading, every `update` (two files written and synced), each boon's PDF and the
+ * libraries' listings read and write files, which Android's main thread mustn't wait for. The app gives the store a
+ * lane of its own, `Dispatchers.IO.limitedParallelism(1)`: one thing at a time, on a thread that may wait. Tests pass
+ * a test dispatcher. A screen therefore calls the store's functions in that lane, and reads the store from its own
+ * thread only through the `StateFlow`s: every plain getter here and in the extensions (`settings(number)`,
+ * `cover(session)`, `accessLinks`, `sheetReading`, `hasSheet` and the like) reads nothing but flows, so it is safe
+ * from any thread, and what it gives is current once the flows it reads have settled. The plain properties
+ * (`snapshot`, the kept jobs, `signOuts`) are the lane's alone.
  *
  * Each `public private(set)` or `public internal(set)` property of the Swift is a read-only `StateFlow` here. Its
  * `MutableStateFlow` is private, or internal where the Swift's setter is internal for its extensions. `covers`,
@@ -165,10 +174,23 @@ class CharacterStore(
             mutableCardTitle.value = value?.card?.title
         }
 
-    private var settings: Map<String, CharacterSettings> = emptyMap()
+    private val mutableAllSettings = MutableStateFlow<Map<String, CharacterSettings>>(emptyMap())
+
+    /**
+     * Every character's settings as they were last read or changed, by character number. The Swift's `settings`
+     * is private there and watched through the class; a flow here, so a screen sees a change and can read it
+     * from its own thread.
+     */
+    val allSettings: StateFlow<Map<String, CharacterSettings>> = mutableAllSettings.asStateFlow()
 
     /** Why the user's settings couldn't be read, or null when they were (see `loadSettings`). */
     private var unreadableSettings: String? = null
+        set(value) {
+            field = value
+            mutableCanSaveSettings.value = value == null
+        }
+
+    private val mutableCanSaveSettings = MutableStateFlow(true)
 
     private val mutableSettingsAreFromNewerVersion = MutableStateFlow(false)
 
@@ -179,8 +201,7 @@ class CharacterStore(
     val settingsAreFromNewerVersion: StateFlow<Boolean> = mutableSettingsAreFromNewerVersion.asStateFlow()
 
     /** Whether the user's settings were read, so changes to them can be saved. */
-    val canSaveSettings: Boolean
-        get() = unreadableSettings == null
+    val canSaveSettings: StateFlow<Boolean> = mutableCanSaveSettings.asStateFlow()
 
     private val unsavedMessage: String
         get() = "${unreadableSettings.orEmpty()} Changes to notes, corrections and the ledger aren't saved until " +
@@ -215,7 +236,7 @@ class CharacterStore(
      */
     private fun loadSettings() {
         try {
-            settings = repository.loadSettings()
+            mutableAllSettings.value = repository.loadSettings()
             unreadableSettings = null
             mutableSettingsAreFromNewerVersion.value = false
         } catch (error: CancellationException) {
@@ -242,13 +263,15 @@ class CharacterStore(
     private suspend fun readAccount() {
         if (mutableIsRefreshing.value) return
         mutableIsRefreshing.value = true
+        val signOutsBefore = signOuts
         try {
             if (!readAndSave()) return
             downloadCard()
             // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
             startBoonDownloads()
         } finally {
-            mutableIsRefreshing.value = false
+            // Signing out ended this refresh for everyone else, and another may have begun since: that one's to end.
+            if (signOuts == signOutsBefore) mutableIsRefreshing.value = false
         }
     }
 
@@ -272,9 +295,9 @@ class CharacterStore(
             followMovedSessions()
             locateChronicleFiles()
             findClaimableRewards()
-        } catch (error: CancellationException) {
-            throw error
         } catch (error: Exception) {
+            // Only this refresh's own cancellation goes through: a timeout inside the fetch is a failure like another.
+            currentCoroutineContext().ensureActive()
             mutableErrorMessage.value = FailureMessage.text(error)
             return false
         }
@@ -298,7 +321,7 @@ class CharacterStore(
     }
 
     /** Where the cover of a session's adventure is, as text, once it has been looked up. */
-    fun cover(session: PlayedSession): String? = snapshot?.covers?.get(session.adventureEntry.id)
+    fun cover(session: PlayedSession): String? = covers.value[session.adventureEntry.id]
 
     /**
      * Looks up the cover of each adventure in the sessions that has none yet and saves them with the account, so
@@ -337,6 +360,9 @@ class CharacterStore(
     /** Forgets the site data (the user's settings stay). */
     fun signOut() {
         signOuts += 1
+        // Not in the Swift, where a refresh still reading keeps the next sign-in's refresh from starting: what it
+        // reads is dropped (`readAndSave`), so for the screens and for the next refresh it is over now.
+        mutableIsRefreshing.value = false
         coverPass?.cancel()
         coverPass = null
         namingPass?.cancel()
@@ -355,7 +381,7 @@ class CharacterStore(
         findClaimableRewards()
     }
 
-    fun settings(number: String): CharacterSettings = settings[number] ?: CharacterSettings()
+    fun settings(number: String): CharacterSettings = allSettings.value[number] ?: CharacterSettings()
 
     /** Changes one character's settings and saves them. `change` returns the changed copy. */
     fun update(number: String, change: (CharacterSettings) -> CharacterSettings) {
@@ -364,13 +390,13 @@ class CharacterStore(
             return
         }
         val changed = change(settings(number))
-        settings = settings + (number to changed)
+        mutableAllSettings.value = allSettings.value + (number to changed)
         saveSettings()
     }
 
     private fun saveSettings() {
         try {
-            repository.saveSettings(settings)
+            repository.saveSettings(allSettings.value)
             mutableErrorMessage.value = null
         } catch (error: CancellationException) {
             throw error
@@ -398,7 +424,7 @@ class CharacterStore(
 
     private fun rebuild() {
         val built = CharacterRoster(
-            snapshot?.characters.orEmpty(), snapshot?.sessions.orEmpty(), settings
+            snapshot?.characters.orEmpty(), snapshot?.sessions.orEmpty(), allSettings.value
         )
         mutableRoster.value = built.attaching(snapshot?.boons.orEmpty())
     }

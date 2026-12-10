@@ -23,7 +23,6 @@ UnknownFields	left-out	Android has one device and no sync, so no newer build's f
 ModelNamesTests/FactionArtTests/everyAvailableSymbolIsShipped	later	Compares the names with the emblem files, which come with the app module
 HTTPClient	as:HttpClient	Kotlin's capitals for an abbreviation
 PacedHTTPClient	as:PacedHttpClient	Kotlin's capitals for an abbreviation
-PacedRequestsTests/RefreshProgressCountTests/aRefreshStartsTheBarOver	later	Runs a refresh through AccountSession, which comes with part two of the store
 BoonTests/BoonDownloadTests/demoBoonsAreRealPDFsExceptTheLockedOne	later	Reads DemoBoons, whose PDFs are drawn by the demo package (C7, with D4)
 WealthStorageTests/WealthFieldsTests/fieldsANewerVersionAddedSurviveASave	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 AccessLinkTests/AccessLinkTests/aPurchaseKeepsItsLinkThroughSavingAndWhatANewerVersionAddedToIt	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1); the link surviving a save is proved by aPurchaseKeepsItsLinkThroughASave
@@ -32,7 +31,6 @@ CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatche
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	left-out	Merges two devices' ledgers with WealthMerge; Android has no sync (requirement A1.1). That the readings are saved with the ledger is proved by the CharacterWealth and SheetReading golden files
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
 BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	left-out	Tests an iCloud placeholder; the Android folder has none (requirement A1.6)
-StoredCoverTests/StoredCoverTests/theSessionLooksCoversUpForTheUsersOwnAccount	later	Starts the covers through AccountSession, which comes with part two of the store
 CoverFinderTests/CoverTableTests/theShippedTableHasTheCoversOfUnnumberedSessions	later	Reads the table the app ships, which the app module bundles; this port's CoverTable.from takes its text
 PDFTextLines	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 SheetReader	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
@@ -57,10 +55,6 @@ ChronicleLibraryTests/ChronicleLibraryTests/waitingForASheetEndsWhenItArrives	le
 ChronicleLibraryTests/ChronicleLibraryTests/waitingForASheetThatNeverArrivesGivesUp	left-out	Waits for iCloud to bring a file down; a file on the Android folder is there or it is not (requirement A1.6)
 ChronicleLibraryTests/ChronicleLibraryTests/aCanceledWaitGivesUp	left-out	Waits for iCloud to bring a file down; a file on the Android folder is there or it is not (requirement A1.6)
 CharacterSheetFileTests/CharacterSheetFileTests/aFileICloudHasNotBroughtDownIsKnownByItsOwnName	left-out	Tests an iCloud placeholder or a download from iCloud; the Android folder has neither (requirement A1.6)
-CharacterSheetFileTests/CharacterSheetFileTests/attachingAFileTakesTheLinksPlace	later	Attaches and finds character sheet files through the store, which comes with part two of the store
-CharacterSheetFileTests/CharacterSheetFileTests/aLinkTakesTheFilesPlace	later	Attaches and finds character sheet files through the store, which comes with part two of the store
-CharacterSheetFileTests/CharacterSheetFileTests/aFileAddedOnAnotherDeviceIsFound	later	Attaches and finds character sheet files through the store, which comes with part two of the store
-CharacterSheetFileTests/CharacterSheetFileTests/aFileOfAnotherKindShowsAnError	later	Attaches and finds character sheet files through the store, which comes with part two of the store
 PortraitStoreTests/PortraitStoreTests/savesAScaledDownPNGNamedByCharacter	later	Decodes and scales a picture, which the app module does (device); PortraitStore keeps the PNG bytes it is given
 PortraitStoreTests/PortraitStoreTests/rejectsDataThatIsNotAnImage	later	Decodes and scales a picture, which the app module does (device); PortraitStore keeps the PNG bytes it is given
 WealthStorageTests/WealthRecordTests	left-out	Tests the iCloud glue or the merging of two devices' data; Android has no sync (requirement A1.1)
@@ -75,7 +69,6 @@ ChroniclePDFTests	later	Draws pictures into a PDF, which the app module does wit
 ImagePasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 TextPasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 OrganizedPlayCardTests/SystemTextPasteboardTests	later	Tests the system pasteboard, which the app module's clipboard replaces (device)
-AccountSessionTests/DemoChroniclesTests/theDemosNewestSessionGetsAChronicleSheet	later	Saves the demo's sheet into the chronicle library and asks the store for its file, which come with storage and the store (C8, C9)
 CharacterStore+Boons	as:CharacterStoreBoons	Kotlin file names have no plus
 CharacterStore+Card	as:CharacterStoreCard	Kotlin file names have no plus
 CharacterStore+Rewards	as:CharacterStoreRewards	Kotlin file names have no plus
@@ -88,3 +81,10 @@ ChronicleArrivalTests/ChronicleArrivalTests/anotherDevicesSettingsMakeTheStoreLo
 ChronicleArrivalTests/ICloudDocumentsWatcherTests	left-out	Tests the iCloud documents watcher (requirement A1.6)
 ChronicleArrivalTests/RemoteSheetAdoptionTests	left-out	A sheet that arrives from another device through syncing; Android has no sync (requirement A1.6)
 URLSessionHTTPClient	as:OkHttpHttpClient	OkHttp replaces URLSession
+CharacterStore+Unreported	as:CharacterStoreUnreported	Kotlin file names have no plus
+CharacterStore+Sheets	as:CharacterStoreSheets	Kotlin file names have no plus
+CharacterStore+CharacterSheets	as:CharacterStoreCharacterSheets	Kotlin file names have no plus
+SheetStoreTests/SheetStoreTests/readingAPDFGivesItsValuesAndWhereTheyAre	left-out	Reads a sheet's PDF; Android reads nothing from a sheet (requirement A2.2)
+UnreportedStoreTests/UnreportedStoreTests/aSheetWhosePDFIsOnlyInICloudIsFiledAtOnceAndItsPDFFollows	left-out	A PDF only in iCloud; Android has no iCloud (requirement A1.6)
+PortraitSourcesTests/PortraitEditorTests/pastingAPictureMakesItThePortrait	later	Pastes from the clipboard, which the app module gives (device)
+PortraitSourcesTests/PortraitEditorTests/pastingWithNoPictureSaysSoAndKeepsThePortrait	later	Pastes from the clipboard, which the app module gives (device)

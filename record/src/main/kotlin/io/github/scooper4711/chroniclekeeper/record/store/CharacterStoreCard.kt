@@ -2,7 +2,8 @@ package io.github.scooper4711.chroniclekeeper.record.store
 
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardSource
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
-import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 // The player's Organized Play ID card: downloaded on each refresh, trimmed to the card and kept with the account.
 
@@ -37,9 +38,8 @@ internal suspend fun CharacterStore.downloadCard() {
         if (signOuts != signOutsBefore) return
         repository.saveCard(card)
         mutableCardPDF.value = card
-    } catch (error: CancellationException) {
-        throw error
     } catch (error: Exception) {
+        currentCoroutineContext().ensureActive()
         mutableErrorMessage.value = FailureMessage.text(error)
     }
 }

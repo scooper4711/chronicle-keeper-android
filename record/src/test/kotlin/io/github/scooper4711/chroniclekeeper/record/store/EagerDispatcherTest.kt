@@ -8,6 +8,9 @@ import io.github.scooper4711.chroniclekeeper.record.models.BoonFields
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalogSource
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
+import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
+import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
+import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 import io.github.scooper4711.chroniclekeeper.record.storage.BoonLibrary
 import java.io.File
 import kotlin.test.Test
@@ -71,5 +74,17 @@ class EagerDispatcherTest {
 
         assertNull(store.rewardFetch)
         assertEquals(fresh, store.rewardCatalog)
+    }
+
+    @Test
+    fun aNamingPassThatNeverWaitsLeavesTheNextOneFree() = eagerTest { store ->
+        store.refresh()
+        store.useCoverFinder(CoverFinder(StubSearch(listOf(Covers.published("#6-05: Sample Scenario 5")))))
+        val sheet = UnreportedSheet.session("a", SheetReading(), UnreportedFactory.summary())
+        store.keep(UnreportedFactory.reading(), sheet, UnreportedFactory.HERO)
+
+        assertNull(store.namingPass)
+        val reading = store.settings(UnreportedFactory.HERO).wealth.sheetReadings[UnreportedSheet.key("a")]
+        assertEquals("#6-05: Sample Scenario 5", reading?.title)
     }
 }
