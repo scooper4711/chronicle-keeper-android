@@ -30,8 +30,10 @@ data class CharacterSheetFile(
                 else -> null
             }
 
-            /** Foundation's `pathExtension`: after the last dot of the last component, none for ".name" or "name.". */
-            /** The last extension of the name's last part, without its dot; empty when it has none. */
+            /**
+             * Foundation's `pathExtension`: what follows the last dot of the name's last part, without the dot;
+             * empty for ".name", "name." and a name without a dot.
+             */
             internal fun extensionOf(fileName: String): String {
                 val component = fileName.trimEnd('/').substringAfterLast('/')
                 val dot = component.lastIndexOf('.')

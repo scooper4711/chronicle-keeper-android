@@ -114,6 +114,14 @@ class CoverFinderTest {
     }
 
     @Test
+    fun coversStopAtAFailureNobodyExpectedToo() = runTest {
+        val adventures = listOf(SessionFactory.session().adventureEntry, entry("#6-05: Another"))
+        val search = StubSearch(failure = IllegalStateException("a failure of another kind"))
+        assertEquals(emptyMap(), CoverFinder(search).covers(adventures))
+        assertEquals(1, search.questions.size)
+    }
+
+    @Test
     fun coversStopWhenTheCatalogCantBeReached() = runTest {
         val failures = listOf(
             ConnectionError(ConnectionError.Code.NotConnectedToInternet), ParsingError("Searching", "a reason"),

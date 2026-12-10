@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
+import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardSource
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
@@ -14,6 +15,7 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPageParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /**
  * Signs in to paizo.com and reads the player's characters, sessions and boons, and the lists of free rewards. It only
@@ -22,8 +24,6 @@ import java.time.Instant
  * The Swift's is an actor, but it holds nothing that changes, so a plain class does the same here; the requests go
  * one at a time because the `HttpClient` it is given is a `PacedHttpClient`. Four arguments, as the Swift has them:
  * the last two have defaults and are given by name.
- *
- * `OrganizedPlayCardSource`, which the Swift's also conforms to, comes with the card's package; `cardPDF` is here.
  */
 class OrganizedPlayClient(
     private val http: HttpClient,
@@ -31,7 +31,7 @@ class OrganizedPlayClient(
     private val endpoints: OrganizedPlayEndpoints = OrganizedPlayEndpoints(),
     /** Told of each request coming and each answer, for a refresh's progress bar (R1.18). */
     tally: RequestTally? = null
-) : BoonSource, RewardCatalogSource {
+) : BoonSource, RewardCatalogSource, OrganizedPlayCardSource {
     /** Reads whose requests the refresh's progress bar counts. */
     private val counted = Reader(tally)
 
@@ -59,7 +59,7 @@ class OrganizedPlayClient(
             characters = characters,
             sessions = sessions,
             boons = boons,
-            fetchedAt = Instant.now(),
+            fetchedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS),
             card = SummaryPageParser.cardLink(summary, endpoints.base)
         )
     }
@@ -72,7 +72,7 @@ class OrganizedPlayClient(
         uncounted.signedInPDF(boon.downloadURL, "Downloading the boon ${boon.name}")
 
     /** Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it. */
-    suspend fun cardPDF(link: OrganizedPlayCardLink): ByteArray? {
+    override suspend fun cardPDF(link: OrganizedPlayCardLink): ByteArray? {
         counted.expect(1)
         return counted.signedInPDF(link.downloadURL, "Downloading your ${link.title} card")
     }
@@ -92,7 +92,7 @@ class OrganizedPlayClient(
             val response = counted.ajaxGet(url, "Reading the list of ${list.title}")
             offers += RewardListParser.offers(response.text, list.title)
         }
-        return RewardCatalog(offers, Instant.now())
+        return RewardCatalog(offers, Instant.now().truncatedTo(ChronoUnit.SECONDS))
     }
 
     private suspend fun allSessions(): List<PlayedSession> {
