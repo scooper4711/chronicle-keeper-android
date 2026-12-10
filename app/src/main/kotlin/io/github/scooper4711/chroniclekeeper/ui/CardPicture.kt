@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import java.io.File
 import java.io.IOException
@@ -34,7 +35,7 @@ internal object CardPicture {
     }
 
     private fun written(cacheFolder: File, pdf: ByteArray): File? = try {
-        File.createTempFile("card-view", ".pdf", cacheFolder).also { it.writeBytes(pdf) }
+        File.createTempFile(TemporaryCards.VIEW_PREFIX, TemporaryCards.SUFFIX, cacheFolder).also { it.writeBytes(pdf) }
     } catch (_: IOException) {
         null
     }
