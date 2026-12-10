@@ -1,6 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.files
 
 import io.github.scooper4711.chroniclekeeper.SessionPlaces
+import io.github.scooper4711.chroniclekeeper.record.demo.DemoBoons
+import io.github.scooper4711.chroniclekeeper.record.demo.DemoChronicles
 import io.github.scooper4711.chroniclekeeper.record.storage.BoonLibrary
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
 import java.io.File
@@ -18,17 +20,13 @@ object PdfFolders {
     /** A folder below `root`, without a trailing slash. */
     data class Place(val root: Root, val path: String)
 
-    /** The demo's folders in the cache folder, as `AccountSession.startDemo` names them. */
-    const val DEMO_BOONS = "Demo Boons"
-    const val DEMO_CHRONICLES = "Demo Chronicles"
-
     private val account = File(SessionPlaces.ACCOUNT_FOLDER)
 
     val places: List<Place> = listOf(
         Place(Root.FILES, BoonLibrary.under(account).folder.path),
         Place(Root.FILES, ChronicleLibrary.under(account).folder.path),
-        Place(Root.CACHE, DEMO_BOONS),
-        Place(Root.CACHE, DEMO_CHRONICLES)
+        Place(Root.CACHE, DemoBoons.FOLDER),
+        Place(Root.CACHE, DemoChronicles.FOLDER)
     )
 
     /** The provider's authority for the app `applicationId`. */

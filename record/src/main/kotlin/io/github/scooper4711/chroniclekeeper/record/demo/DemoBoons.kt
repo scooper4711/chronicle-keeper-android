@@ -10,6 +10,12 @@ import io.github.scooper4711.chroniclekeeper.record.networking.BoonSource
  * here.
  */
 object DemoBoons {
+    /**
+     * The demo's boon PDFs' folder in the session's temporary folder. The app hands PDFs on only from the folders it
+     * names, this one among them, so both read it from here.
+     */
+    const val FOLDER = "Demo Boons"
+
     val boons: List<Boon> = listOf(
         boon("Valeria Stonebrook", "Wayfinder", "Gain a free wayfinder.", reward = "r1"),
         boon(

@@ -18,6 +18,9 @@ import java.io.File
  * Open and Share hand the file to another app through the app's `FileProvider`, which serves only the folders in
  * `PdfFolders`; Print gives it to the print system. A file outside those folders is refused: nothing happens, and
  * the result says so. `start` starts an activity, the context's by default.
+ *
+ * `context` must be an activity's: `PrintManager.print` throws `IllegalStateException` from any other context (the
+ * viewer passes `LocalContext`, its activity).
  */
 class FileActions(private val context: Context, private val start: (Intent) -> Unit = context::startActivity) {
     /** Offers the file to the apps that open PDFs. */
