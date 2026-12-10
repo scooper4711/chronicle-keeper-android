@@ -4,7 +4,7 @@ package io.github.scooper4711.chroniclekeeper.record.parsing
  * Reading what a page says as text and numbers, the way the Apple app's Swift does and not the way Kotlin's own
  * conversions do.
  */
-internal object PageText {
+object PageText {
     /**
      * One white space character as Swift's regular expressions count it: any Unicode space, which includes the
      * non-breaking space a page's `&nbsp;` gives. Java's `\s` knows only ASCII.

@@ -1,6 +1,8 @@
 // The port of the Apple app's ChronicleKeeperKit: the rules, the parsing and the record. No Android here.
 plugins {
     id("tabletopkit.kotlin-module")
+    // The stubs of paizo.com and the store's test scope, which the screens' tests use too.
+    `java-test-fixtures`
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -11,4 +13,18 @@ dependencies {
     api(libs.coroutines.core)
     implementation(libs.jsoup)
     testImplementation(libs.coroutines.test)
+    // api: `storeTest` runs in a `TestScope`.
+    testFixturesApi(libs.coroutines.test)
+}
+
+// The Apple app's pages, which the stubs answer with, stay where `scripts/update-fixtures.sh` copies them, and are
+// served from the test fixtures alone, so a module that tests with the stubs has them too.
+sourceSets {
+    named("testFixtures") {
+        resources.srcDir("src/test/resources")
+        resources.include("fixtures/**")
+    }
+    named("test") {
+        resources.exclude("fixtures/**")
+    }
 }
