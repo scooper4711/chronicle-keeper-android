@@ -5,4 +5,7 @@ plugins {
 
 dependencies {
     api(project(":record"))
+    // The stubs of paizo.com (`accountStub`, `liveAccount`) and `storeTest`.
+    testImplementation(testFixtures(project(":record")))
+    testImplementation(libs.coroutines.test)
 }
