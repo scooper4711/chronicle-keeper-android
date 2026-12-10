@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +61,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun CharacterSheetRow(page: CharacterPageState, context: PageContext, modifier: Modifier = Modifier) {
-    var isEditingLink by rememberSaveable { mutableStateOf(false) }
+    var isEditingLink by rememberSaveable(page.id) { mutableStateOf(false) }
     val chooseFile = rememberSheetPicker(page, context)
     Column(modifier.fillMaxWidth().testTag(CHARACTER_SHEET_ROW), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -107,8 +108,15 @@ private fun LinkField(
     modifier: Modifier = Modifier,
     onSaved: () -> Unit
 ) {
-    var text by rememberSaveable(page.id, link) { mutableStateOf(link) }
+    val typed = rememberSaveable(page.id, link) { mutableStateOf(link) }
+    var text by typed
     var hadFocus by remember { mutableStateOf(false) }
+    // Compose doesn't promise a field that goes away its loss of focus: leaving the page, or picking another
+    // character beside it, saves what was typed. The effect holds this page's own text, which a new page replaces.
+    DisposableEffect(page.id, typed) {
+        val id = page.id
+        onDispose { context.screen.useSheetLink(id, typed.value) }
+    }
     val save = {
         context.screen.useSheetLink(page.id, text)
         onSaved()

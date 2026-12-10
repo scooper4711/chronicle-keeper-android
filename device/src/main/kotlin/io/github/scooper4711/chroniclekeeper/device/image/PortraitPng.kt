@@ -21,7 +21,7 @@ object PortraitPng {
         val decoded = BitmapFactory.decodeByteArray(picture, 0, picture.size, options) ?: return null
         val shown = oriented(decoded, orientationOf(picture))
         val target = PortraitSizing.fit(PortraitSizing.Size(shown.width, shown.height), maximum)
-        val fitted = if (target.width == shown.width) shown else {
+        val fitted = if (target == PortraitSizing.Size(shown.width, shown.height)) shown else {
             Bitmap.createScaledBitmap(shown, target.width, target.height, true)
         }
         return ByteArrayOutputStream().use { out ->

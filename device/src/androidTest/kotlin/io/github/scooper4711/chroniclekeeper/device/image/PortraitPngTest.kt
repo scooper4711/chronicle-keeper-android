@@ -40,6 +40,13 @@ class PortraitPngTest {
     }
 
     @Test
+    fun aThinTallPictureIsCutDownThoughItsWidthStaysOnePixel() {
+        // 1,000 pixels tall is under twice 512, so the decoder takes it whole; the width rounds back to 1.
+        val png = requireNotNull(PortraitPng.scaled(picture(1, 1000, Bitmap.CompressFormat.PNG)))
+        assertEquals(1 to 512, sizeOf(png))
+    }
+
+    @Test
     fun bytesThatAreNoPictureGiveNothing() {
         assertNull(PortraitPng.scaled(ByteArray(64) { (it * 37).toByte() }))
         assertNull(PortraitPng.scaled(ByteArray(0)))
