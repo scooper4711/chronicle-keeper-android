@@ -52,7 +52,7 @@ class CharacterPageScreen internal constructor(
     /**
      * The open session's page, followed as the store changes, so a changed track or a refresh shows at once; null
      * while the character's own page shows. It is the screen's, so it outlives a rotation; the end of the process
-     * ends it, and the character's page comes back (`KeptSelection` keeps the character only).
+     * ends it, and the character's page comes back (the activity keeps the character only).
      */
     val sessionPage: StateFlow<SessionPageState?> = mutableSessionPage.asStateFlow()
 
