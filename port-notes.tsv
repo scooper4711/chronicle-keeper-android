@@ -32,7 +32,6 @@ AccessLinkTests/AccessLinkTests/twoDevicesLinkingOneBoonBothKeepTheirLink	later	
 CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatchesUpToLevelThree	left-out	HeldSessionsRegressionTest runs the same case on made-up sessions
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
-UnreportedSessionTests/UnreportedSessionTests/itEarnsNoRewardToClaim	later	Uses RewardEligibility, which comes with the rewards package (C3)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
 BoonTests/BoonLibraryTests/filesGoInAFolderPerCharacterNamedAfterTheBoon	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/boonsWithTheSameNameGetTheirRewardKey	later	Uses the boon library's folders, which come with the storage
@@ -74,3 +73,5 @@ AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlin
 DemoWealthTests/DemoWealthTests/valeriasLedgerShowsAMarkedPurchaseASaleAndMissingGold	later	Runs on a CharacterStore (C9) to build the roster and the ledger
 DemoWealthTests/DemoWealthTests/zixsLedgerIsInCreditsWithAnUncommonItemLinkedToHisBoon	later	Runs on a CharacterStore (C9) to build the roster and the ledger
 DemoWealthTests/DemoWealthTests/theRepositoryStartsWithTheSettingsItWasGiven	later	Uses InMemoryCharacterRepository, which comes with the store (C9)
+RewardCatalogTests/RewardCatalogTests/theFileRepositoryKeepsTheLists	later	Uses FileCharacterRepository, which comes with the storage package (C8)
+RewardCatalogTests/RewardCatalogTests/theInMemoryRepositoryKeepsTheLists	later	Uses InMemoryCharacterRepository, which comes with the storage package (C8)
