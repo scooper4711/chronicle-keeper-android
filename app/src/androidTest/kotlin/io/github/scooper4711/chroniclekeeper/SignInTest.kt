@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -61,7 +62,7 @@ class SignInTest {
             compose.waitForText(text(R.string.sign_in))
             email.performTextInput("player@example.com")
             password.performTextInput("sample-password")
-            compose.onNodeWithText(text(R.string.try_the_demo)).performClick()
+            compose.onNodeWithText(text(R.string.try_the_demo)).performScrollTo().performClick()
             compose.waitForTag(SIDEBAR)
             compose.onNodeWithContentDescription(text(R.string.account)).performClick()
             compose.onNodeWithTag(ACCOUNT_MENU_ITEM).performClick()

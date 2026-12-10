@@ -1,5 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.ui
 
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit
+import android.icu.text.RelativeDateTimeFormatter.Direction
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -128,9 +131,16 @@ private fun Read(at: Instant) {
             value = System.currentTimeMillis()
         }
     }
-    val ago = DateUtils.getRelativeTimeSpanString(at.toEpochMilli(), now, DateUtils.MINUTE_IN_MILLIS).toString()
-    Text(stringResource(R.string.read_at, ago), maxLines = 1)
+    Text(stringResource(R.string.read_at, ago(at.toEpochMilli(), now)), maxLines = 1)
 }
+
+/** "now" within the minute, as the Swift's named relative date says, else "5 minutes ago" and the like. */
+private fun ago(at: Long, now: Long): String =
+    if (now - at < DateUtils.MINUTE_IN_MILLIS) {
+        RelativeDateTimeFormatter.getInstance().format(Direction.PLAIN, AbsoluteUnit.NOW)
+    } else {
+        DateUtils.getRelativeTimeSpanString(at, now, DateUtils.MINUTE_IN_MILLIS).toString()
+    }
 
 /** Leaving the demo, with a label that says it is the demo (`DemoControls`). */
 @Composable
