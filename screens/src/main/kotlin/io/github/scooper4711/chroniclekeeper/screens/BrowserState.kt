@@ -17,6 +17,9 @@ data class SidebarState(
     val unmatched: List<String> = emptyList(),
     val selected: String? = null
 ) {
+    /** The row of the character with this number, whichever section it is in; null when no section has one. */
+    fun row(id: String): CharacterRowState? = sections.asSequence().flatMap { it.rows }.firstOrNull { it.id == id }
+
     companion object {
         /** What the sidebar shows of `roster`; `claimable` is the free rewards each character may claim, by number. */
         fun of(roster: CharacterRoster, claimable: Map<String, List<ClaimableReward>>, selected: String?) =
