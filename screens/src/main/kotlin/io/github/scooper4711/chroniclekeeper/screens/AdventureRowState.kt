@@ -1,0 +1,203 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.models.Track
+import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionCaption
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
+import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
+import io.github.scooper4711.chroniclekeeper.record.progress.XPText
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
+import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
+import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
+import java.time.Instant
+
+/** One session's row (`AdventureCells`): what each cell says, for the five columns and for the two-line layout. */
+data class AdventureRowState(
+    val sessionId: String,
+    val characterId: String,
+    /** The adventure's title with its levels. */
+    val title: String,
+    /** A session paizo.com doesn't list yet is in another color. */
+    val isReported: Boolean,
+    val date: SessionDate,
+    val eventName: String,
+    val level: LevelCellState,
+    /** "Scenario", for the two-line layout. */
+    val kind: String,
+    /** "Scenario · 4 XP · 2 Rep", under the title in the columns, and what its help says. */
+    val caption: String,
+    val captionHelp: String,
+    /** The reputation as a number, or a dash. */
+    val reputation: String,
+    val xp: XpCellState,
+    val badges: List<RowBadge>,
+    val track: TrackCellState,
+    val progress: ProgressCellState,
+    /** The caption's parts that need the user's day format (see `status`). */
+    private val credit: CreditNote,
+    internal val applyOrder: Int
+) {
+    /** The small line right under the title (`status`); null when there is nothing to say. */
+    fun status(formats: DayFormats): String? {
+        val parts = listOfNotNull(credit.kind(formats), credit.repeated)
+        return if (parts.isEmpty()) null else parts.joinToString(" · ")
+    }
+
+    /** The date's text; the dash when it has no day. */
+    fun dayText(formats: DayFormats): String = SessionDateText.day(date, formats)
+
+    /** What TalkBack reads for the date. */
+    fun dateLabel(formats: DayFormats): String = SessionDateText.label(date, formats)
+
+    /** Why the date is marked as worked out; null for a date paizo.com gave. */
+    val dateExplanation: String?
+        get() = if (date.isInferred) SessionDateText.explanation(eventName) else null
+
+    companion object {
+        fun of(progress: SessionProgress, record: CharacterRecord): AdventureRowState {
+            val session = progress.session
+            return AdventureRowState(
+                sessionId = progress.id,
+                characterId = record.id,
+                title = session.adventure.titleWithLevels,
+                isReported = progress.isReported,
+                date = progress.date,
+                eventName = session.eventName,
+                level = LevelCellState.of(progress),
+                kind = progress.kind.displayName,
+                caption = SessionCaption.text(progress, CampaignRules(record.campaign).hasFactions),
+                captionHelp = SessionExplanation.xp(progress),
+                reputation = session.reputation?.let(XPText::of) ?: SessionDateText.NO_DAY,
+                xp = XpCellState.of(progress),
+                badges = RowBadge.of(progress),
+                track = TrackCellState.of(progress, record.settings.overrideFor(session)?.track),
+                progress = ProgressCellState.of(progress, record.level.xpPerLevel),
+                credit = CreditNote.of(progress, record),
+                applyOrder = progress.applyOrder
+            )
+        }
+    }
+}
+
+/**
+ * The words of the small line under the title: "GM credit", or that paizo.com doesn't list the session yet, then that
+ * it is a repeat. The unreported words hold the day the sheet was added, which the user's format writes.
+ */
+class CreditNote private constructor(
+    private val isReported: Boolean,
+    private val isGameMaster: Boolean,
+    private val addedAt: Instant?,
+    /** "Already played Mar 4, 2025 · needs a Replay", or "Replay of Mar 4, 2025"; null for a session that counts. */
+    val repeated: String?
+) {
+    fun kind(formats: DayFormats): String? = when {
+        !isReported -> UnreportedText.caption(addedAt, formats.monthAndDayPattern)
+        isGameMaster -> GM_CREDIT
+        else -> null
+    }
+
+    companion object {
+        const val GM_CREDIT = "GM credit"
+
+        fun of(progress: SessionProgress, record: CharacterRecord): CreditNote {
+            val session = progress.session
+            val reading = record.settings.wealth.sheetReadings[session.keyWithinCharacter]
+            return CreditNote(
+                isReported = session.isReported,
+                isGameMaster = session.isGameMaster,
+                addedAt = reading?.addedAt,
+                repeated = progress.duplicate?.let { DuplicateText.caption(it, progress.isReplayed) }
+            )
+        }
+    }
+}
+
+/** The level the credit landed at: "3", or "3*" for a held Chronicle (see `ProgressCellState` for how far in). */
+data class LevelCellState(
+    val text: String,
+    /** Why a held Chronicle shows the level it does; empty for any other. */
+    val help: String,
+    val label: String
+) {
+    companion object {
+        fun of(progress: SessionProgress): LevelCellState {
+            if (!progress.isOutOfLevelRange) {
+                return LevelCellState("${progress.creditLevel}", "", "Level ${progress.creditLevel} when played")
+            }
+            return LevelCellState(
+                text = "${progress.creditLevel}*",
+                help = SessionExplanation.heldChronicle(progress),
+                label = "Credited at level ${progress.creditLevel}: played at level ${progress.levelWhenPlayed}, " +
+                    "outside the adventure's level range"
+            )
+        }
+    }
+}
+
+/** The XP the Chronicle awards, as the Guide's rules give it, and "(4 lost)" or "(not counted)" beside it. */
+data class XpCellState(val text: String, val lostNote: String?, val help: String) {
+    companion object {
+        fun of(progress: SessionProgress) = XpCellState(
+            text = XPText.of(progress.xp),
+            lostNote = if (progress.xpLost > 0 || !progress.counts) SessionCaption.lostText(progress) else null,
+            help = SessionExplanation.xp(progress)
+        )
+    }
+}
+
+/** "10/12" with a short bar: what actually counted, which is less than the XP awarded for a held Chronicle (R2.7). */
+data class ProgressCellState(val text: String, val label: String, val fraction: Double) {
+    companion object {
+        fun of(progress: SessionProgress, perLevel: Double): ProgressCellState {
+            val into = XPText.of(progress.creditProgress)
+            val whole = XPText.of(perLevel)
+            return ProgressCellState("$into/$whole", "$into of $whole XP into the level", fraction(progress, perLevel))
+        }
+
+        private fun fraction(progress: SessionProgress, perLevel: Double): Double =
+            minOf(progress.creditProgress / perLevel, 1.0)
+    }
+}
+
+/** The track menu (`trackMenu`): the button's text and help, and the choices with the current one checked. */
+data class TrackCellState(
+    /** "Normal", with a bullet after it when the user set the track. */
+    val label: String,
+    val help: String,
+    val choices: List<TrackChoice>
+) {
+    companion object {
+        const val WORK_IT_OUT = "Work It Out"
+
+        /** `override` is the track the user chose for the session, or null for none. */
+        fun of(progress: SessionProgress, override: Track?): TrackCellState {
+            val mark = if (progress.trackSource == TrackSource.Override) " •" else ""
+            val choices = listOf(TrackChoice(WORK_IT_OUT, null, override == null)) +
+                Track.entries.map { TrackChoice(it.displayName, it, it == override) }
+            return TrackCellState(progress.track.displayName + mark, TrackExplanation.of(progress.trackSource), choices)
+        }
+    }
+}
+
+/** One choice of the track menu: no override (`track` null) or a track. */
+data class TrackChoice(val text: String, val track: Track?, val isChecked: Boolean)
+
+/** A mark beside a title: a session paizo.com doesn't list yet, a repeat, or a repeat a Replay covers. */
+enum class RowBadge(val text: String, val help: String) {
+    Unreported(UnreportedText.BADGE, UnreportedText.BADGE_HELP),
+    Repeat(DuplicateText.BADGE, DuplicateText.BADGE_HELP),
+    Replay(DuplicateText.REPLAY_BADGE, DuplicateText.REPLAY_BADGE_HELP);
+
+    companion object {
+        fun of(progress: SessionProgress): List<RowBadge> {
+            val unreported = if (progress.isReported) emptyList() else listOf(Unreported)
+            val duplicate = when {
+                progress.duplicate == null -> emptyList()
+                progress.isReplayed -> listOf(Replay)
+                else -> listOf(Repeat)
+            }
+            return unreported + duplicate
+        }
+    }
+}

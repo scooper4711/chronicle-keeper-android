@@ -9,8 +9,8 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.hasLedger
 
 /**
  * What a character's page shows (`CharacterDetailView`): the header, the reputation, the settings form and the
- * character sheet's row, of the record the store has now. The adventures, the ledger and the boons are drawn by
- * packages to come.
+ * character sheet's row and the adventures table, of the record the store has now. The ledger and the boons are drawn
+ * by packages to come.
  */
 data class CharacterPageState(
     val id: String,
@@ -34,7 +34,9 @@ data class CharacterPageState(
     /** Whether the campaign has a ledger, which decides the page's columns. */
     val hasLedger: Boolean,
     val settings: SettingsFormState,
-    val sheet: SheetState
+    val sheet: SheetState,
+    /** The adventures table: every session, with the track and XP it counted on. */
+    val adventures: AdventuresState
 ) {
     /** The portrait has a picture, which "Remove Portrait" would remove and the face says it changes. */
     val hasPortrait: Boolean
@@ -60,7 +62,8 @@ data class CharacterPageState(
                 reputation = if (rules.hasFactions) ReputationState.of(record.summary, rules) else null,
                 hasLedger = rules.hasLedger,
                 settings = SettingsFormState.of(record, rules),
-                sheet = SheetState.of(record.settings.characterSheetURL, record.settings.characterSheetLink, sheetFile)
+                sheet = SheetState.of(record.settings.characterSheetURL, record.settings.characterSheetLink, sheetFile),
+                adventures = AdventuresState.of(record)
             )
         }
     }

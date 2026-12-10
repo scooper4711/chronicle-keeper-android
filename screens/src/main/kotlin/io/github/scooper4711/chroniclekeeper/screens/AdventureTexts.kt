@@ -1,0 +1,65 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
+import io.github.scooper4711.chroniclekeeper.record.progress.XPSource
+import io.github.scooper4711.chroniclekeeper.record.progress.XPText
+import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
+
+/** Why a session counts on the track it does (`TrackExplanation`). */
+object TrackExplanation {
+    fun of(source: TrackSource): String = when (source) {
+        TrackSource.Override -> "You set this track."
+        TrackSource.Chronicle -> "From the XP on the Chronicle Sheet."
+        TrackSource.Inferred -> "Worked out from the reputation the session gave."
+        TrackSource.CampaignRule -> "The campaign had no slow track when this was played."
+        TrackSource.CharacterDefault ->
+            "The character's default track: the session doesn't show which track it was."
+    }
+}
+
+/** A session's numbers spelled out, for the adventures table's help and the session's details. */
+object SessionExplanation {
+    /** Why a held Chronicle shows the level it does (R2.6). */
+    fun heldChronicle(progress: SessionProgress): String =
+        "The character was level ${progress.levelWhenPlayed} when this was played, outside the " +
+            "adventure's level range. The Guide to Organized Play holds a Chronicle like this until " +
+            "the character reaches the pregen's level, so it's shown credited at ${progress.creditLevel}, " +
+            "the nearest level in range."
+
+    /** Why some XP didn't count, or that the XP is an estimate; empty when there is nothing to say. */
+    fun xp(progress: SessionProgress): String {
+        val duplicate = progress.duplicate
+        if (duplicate != null && !progress.counts) return DuplicateText.explanation(duplicate, isReplayed = false)
+        if (progress.xpLost > 0) {
+            return "${XPText.of(progress.xpLost)} XP didn't count: the character's level can't pass this " +
+                "adventure's own highest level (see the Guide to Organized Play's \"Applying Credit\")."
+        }
+        return when (progress.xpSource) {
+            XPSource.Estimated -> "Estimated from the Achievement Points"
+            XPSource.Chronicle -> "From the Chronicle Sheet"
+            XPSource.Rules, XPSource.Override -> ""
+        }
+    }
+}
+
+/** How a session's date reads (`SessionDateText`). */
+object SessionDateText {
+    /** What a session without a date shows. */
+    const val NO_DAY = "—"
+
+    /** "Sep 26, 2024", or a dash when neither paizo.com nor the session's event dates it. */
+    fun day(date: SessionDate, formats: DayFormats): String = date.day?.let(formats.abbreviated::format) ?: NO_DAY
+
+    /** What TalkBack reads for a date: the day, and "estimated" for one that was worked out. */
+    fun label(date: SessionDate, formats: DayFormats): String =
+        if (date.isInferred) "${day(date, formats)}, estimated" else day(date, formats)
+
+    /** Why a date is marked as worked out. Some events have no name on paizo.com. */
+    fun explanation(eventName: String): String {
+        val event = eventName.ifEmpty { "its event" }
+        return "paizo.com has no date for this session, so it's shown on the last day of $event, " +
+            "when a convention's Chronicles apply."
+    }
+}

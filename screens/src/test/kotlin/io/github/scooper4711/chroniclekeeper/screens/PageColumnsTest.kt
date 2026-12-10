@@ -104,6 +104,7 @@ class PageColumnsTest {
         reputation = if (hasReputation) ReputationState(emptyList(), false, null) else null,
         hasLedger = hasLedger,
         settings = SettingsFormState(listOf(1), 1, Track.Normal, ""),
-        sheet = SheetState.Empty("")
+        sheet = SheetState.Empty(""),
+        adventures = AdventuresState("Adventures (0)", emptyList(), emptyList())
     )
 }

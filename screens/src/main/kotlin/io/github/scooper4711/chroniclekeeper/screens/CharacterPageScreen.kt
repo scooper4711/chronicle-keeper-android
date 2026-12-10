@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterSheetFile
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.combine
 
 /**
  * The selected character's page (`CharacterDetailView`) and what the user does on it: the portrait, the settings
- * form and the character sheet's row. Every change goes through the store, in its lane, as the other screens' do.
+ * form, the character sheet's row and a session's track. Every change goes through the store, in its lane, as the other screens' do.
  *
  * `selection` is the browser's: the character whose number it holds is the page, once the store has the record.
  */
@@ -60,6 +61,22 @@ class CharacterPageScreen internal constructor(
     /** Saves the notes that wait, as the page leaves the screen; from any thread. */
     fun flushNotes() {
         notes.tryEmit(NotesInput.Flush)
+    }
+
+    // The adventures table
+
+    /**
+     * The user chose a track for a session from its menu, or none (`null`: "Work It Out"). The correction is kept at
+     * once; a session the store no longer has changes nothing.
+     */
+    fun setTrackOverride(characterId: String, sessionId: String, track: Track?) = session.act { made ->
+        val store = made.store.value
+        val record = store.roster.value.characters.firstOrNull { it.id == characterId } ?: return@act
+        val played = record.sessions.firstOrNull { it.id == sessionId }?.session ?: return@act
+        store.update(characterId) { settings ->
+            val override = (settings.overrideFor(played) ?: SessionOverride()).copy(track = track)
+            settings.withOverride(override, played)
+        }
     }
 
     // The character sheet's row
