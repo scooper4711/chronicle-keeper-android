@@ -67,7 +67,7 @@ class MovedSessionTest {
         }
         store.update(FRIEND) { settings ->
             val wand = Purchase(id = "wand", name = "Wand", unitPrice = 300)
-                .copy(accessLink = AccessLink(herosSession, heroRecord))
+                .linked(AccessLink(herosSession, heroRecord))
             settings.copy(wealth = settings.wealth.add(wand))
         }
         return Pair(store, account)
