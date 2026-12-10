@@ -1,0 +1,134 @@
+package io.github.scooper4711.chroniclekeeper
+
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForNoTag
+import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
+import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
+import io.github.scooper4711.chroniclekeeper.screens.LedgerEditing
+import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
+import io.github.scooper4711.chroniclekeeper.ui.LEDGER_BALANCE
+import io.github.scooper4711.chroniclekeeper.ui.PreferenceLedgerFolds
+import io.github.scooper4711.chroniclekeeper.ui.ledgerAddTag
+import io.github.scooper4711.chroniclekeeper.ui.ledgerChoiceTag
+import io.github.scooper4711.chroniclekeeper.ui.ledgerGroupTag
+import io.github.scooper4711.chroniclekeeper.ui.ledgerMenuTag
+import io.github.scooper4711.chroniclekeeper.ui.ledgerRowTag
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The ledger on the demo account: Valeria's section with its balance, groups and purchases, a row's menu that moves a
+ * purchase to another group, a purchase's tap that opens the editor's slot, and a fold that is kept. Each test selects
+ * the character through the browser's screen, as a tap on the sidebar would.
+ */
+@RunWith(AndroidJUnit4::class)
+class LedgerSectionTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val valeria = "123456-2001"
+    private val morrow = "123456-2003"
+    private val longsword = "demo-longsword"
+
+    private val context: Context
+        get() = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun startWithNoFoldsKept() {
+        context.getSharedPreferences("ledger-folds", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
+    @After
+    fun leaveTheDemo() {
+        AppLaunch.reset()
+        startWithNoFoldsKept()
+    }
+
+    private fun open(characterId: String) {
+        AppLaunch.launch(demo = true)
+        compose.waitForText("Valeria Stonebrook")
+        AppLaunch.app.appScreen.browser.select(characterId)
+        compose.waitForTag(CHARACTER_HEADING)
+    }
+
+    private fun purchaseRow(group: String) = ledgerRowTag(group, "purchase-$longsword")
+
+    /** Proves the section is drawn for a character with a ledger: its balance, a group's title and a purchase. */
+    @Test
+    fun aCharacterWithALedgerShowsItsBalanceItsGroupsAndAPurchase() {
+        open(valeria)
+        compose.waitForTag(LEDGER_BALANCE)
+        compose.onNode(
+            hasText("96 gp") and hasAnyAncestor(hasTestTag(LEDGER_BALANCE)), useUnmergedTree = true
+        ).assertExists()
+        compose.onNodeWithTag(ledgerGroupTag("start")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(ledgerGroupTag("9004#4")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(purchaseRow("start")).performScrollTo()
+        compose.onNode(
+            hasText("Longsword") and hasAnyAncestor(hasTestTag(purchaseRow("start"))), useUnmergedTree = true
+        ).assertExists()
+    }
+
+    /** Proves a row's menu reaches the store: the purchase leaves its group and shows in the one chosen. */
+    @Test
+    fun aRowsMenuMovesAPurchaseToAnotherGroup() {
+        open(valeria)
+        compose.waitForTag(purchaseRow("start"))
+        compose.onNodeWithTag(ledgerMenuTag(longsword)).performScrollTo().performClick()
+        compose.onNodeWithTag(ledgerChoiceTag(longsword, "Move To")).performClick()
+        compose.onNodeWithTag(ledgerChoiceTag(longsword, "9002#2")).performClick()
+        compose.waitForTag(purchaseRow("9002#2"))
+        compose.waitForNoTag(purchaseRow("start"))
+    }
+
+    /** Proves the editor's slot is where a tap on a purchase and "Add Purchase" put it, and that Cancel closes it. */
+    @Test
+    fun aTapOnAPurchaseAndAddPurchaseOpenTheEditorsSlotAndCancelClosesIt() {
+        open(valeria)
+        compose.waitForTag(purchaseRow("start"))
+        val screen = AppLaunch.app.appScreen.browser.characterPage.ledger
+        compose.onNodeWithTag(purchaseRow("start")).performScrollTo().performClick()
+        compose.waitUntil(TIMEOUT_MILLIS) { screen.editing.value == LedgerEditing.Editing(valeria, longsword) }
+        compose.onNode(hasText("Cancel")).performScrollTo().performClick()
+        compose.waitUntil(TIMEOUT_MILLIS) { screen.editing.value == LedgerEditing.None }
+        compose.onNodeWithTag(ledgerAddTag("9001#1")).performScrollTo().performClick()
+        compose.waitUntil(TIMEOUT_MILLIS) { screen.editing.value == LedgerEditing.Adding(valeria, "9001#1") }
+        compose.onNode(hasText("New purchase")).performScrollTo().assertIsDisplayed()
+    }
+
+    /** Proves a fold is kept per character and group: it survives leaving the page, and a new reader of the file. */
+    @Test
+    fun aFoldedGroupStaysFoldedAfterLeavingAndReopeningThePage() {
+        open(valeria)
+        val earned = ledgerRowTag("9001#1", "earned")
+        compose.waitForTag(earned)
+        compose.onNodeWithTag(ledgerGroupTag("9001#1")).performScrollTo().performClick()
+        compose.waitForNoTag(earned)
+        AppLaunch.app.appScreen.browser.select(morrow)
+        compose.waitForText("Morrow Ashgrove")
+        AppLaunch.app.appScreen.browser.select(valeria)
+        compose.waitForTag(ledgerGroupTag("9001#1"))
+        compose.onNodeWithTag(earned).assertDoesNotExist()
+        assertTrue(PreferenceLedgerFolds(context).isFolded(valeria, "9001#1"))
+        assertEquals(false, PreferenceLedgerFolds(context).isFolded(valeria, "start"))
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+    }
+}

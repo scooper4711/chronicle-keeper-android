@@ -35,24 +35,27 @@ import io.github.scooper4711.chroniclekeeper.R
  * kept per section `id` across a rotation. The Swift keeps it across launches too, in the user defaults; Android's
  * saved state does not outlive the task, which the brief for this package accepted.
  *
- * The title is one button for the screen reader, saying whether the section is expanded or collapsed. `trailing` is
- * drawn right after it, on the title's line, and stays while the section is folded. Without one, the title's button
- * fills the line, so a tap anywhere on it folds the section.
+ * The title is one button for the screen reader, saying whether the section is expanded or collapsed. Both slots stay
+ * while the section is folded: `badge` is drawn right after the title, such as the boons' sparkle; `trailing` at the
+ * end of the title's line, such as the ledger's balance (the Swift's `CollapsibleSection` header). Without a badge
+ * the title's button fills the line up to `trailing`, so a tap anywhere there folds the section.
  */
 @Composable
 fun CollapsibleSection(
     title: String,
     id: String,
     modifier: Modifier = Modifier,
+    badge: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isCollapsed by rememberSaveable(id) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionToggle(title, id, isCollapsed, Modifier.weight(1f, fill = trailing == null)) {
+            SectionToggle(title, id, isCollapsed, Modifier.weight(1f, fill = badge == null)) {
                 isCollapsed = !isCollapsed
             }
+            badge?.invoke()
             trailing?.invoke()
         }
         if (!isCollapsed) content()

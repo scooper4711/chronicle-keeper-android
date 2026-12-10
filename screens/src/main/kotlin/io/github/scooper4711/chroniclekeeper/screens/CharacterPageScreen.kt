@@ -36,6 +36,9 @@ class CharacterPageScreen internal constructor(
 ) {
     private val mutablePage = MutableStateFlow<CharacterPageState?>(null)
 
+    /** The ledger's editor and every change to the ledger. */
+    val ledger = LedgerScreen(session)
+
     /** The page of the selected character; null while none is selected or the store has no such record. */
     val page: StateFlow<CharacterPageState?> = mutablePage.asStateFlow()
 
@@ -180,7 +183,8 @@ class CharacterPageScreen internal constructor(
                 val claimable = rewards[record.id].orEmpty()
                 val links = AccessLinkIndex(roster.characters)
                 val state = BoonsState.of(roster.boons(record.id), boons, links, claimable)
-                CharacterPageState.of(record, files[record.id], state, claimable)
+                val ledger = LedgerState.ofCampaign(record, roster)
+                CharacterPageState.of(record, PageParts(files[record.id], state, claimable, ledger))
             }
         }
 

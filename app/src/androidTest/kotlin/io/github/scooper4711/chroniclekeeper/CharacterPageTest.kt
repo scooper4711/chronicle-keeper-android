@@ -21,6 +21,7 @@ import io.github.scooper4711.chroniclekeeper.ui.NOTES
 import io.github.scooper4711.chroniclekeeper.ui.PORTRAIT_BUTTON
 import io.github.scooper4711.chroniclekeeper.ui.SETTINGS_SECTION
 import io.github.scooper4711.chroniclekeeper.ui.STARTING_LEVEL
+import io.github.scooper4711.chroniclekeeper.ui.choiceTag
 import io.github.scooper4711.chroniclekeeper.ui.UNREPORTED_TOTALS
 import io.github.scooper4711.chroniclekeeper.ui.reputationTileTag
 import io.github.scooper4711.chroniclekeeper.ui.sectionToggleTag
@@ -88,7 +89,9 @@ class CharacterPageTest {
         open(valeria.name)
         val before = requireNotNull(page).levelText
         compose.onNodeWithTag(STARTING_LEVEL).performScrollTo().performClick()
-        compose.onNodeWithText("Level 3").performClick()
+        // Its tag, not "Level 3": the ledger's group titles say "Level 3" too.
+        val levelThree = requireNotNull(page).settings.startingLevels.indexOf(3)
+        compose.onNodeWithTag(choiceTag(STARTING_LEVEL, levelThree)).performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { page?.settings?.startingLevel == 3 }
         val after = requireNotNull(page).levelText
         assertNotEquals(before, after)

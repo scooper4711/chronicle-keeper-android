@@ -111,7 +111,7 @@ private fun Section(section: PageSection, page: CharacterPageState, context: Pag
             }
         }
         PageSection.Adventures -> AdventuresTable(page, context, onOpenSession = context.screen::openSession)
-        PageSection.Ledger -> WealthSection(page)
+        PageSection.Ledger -> WealthSection(page, context, slots = LedgerSlots.App)
         PageSection.Boons -> BoonsSection(page, context)
         PageSection.Settings -> CharacterSettingsForm(page, context)
     }
