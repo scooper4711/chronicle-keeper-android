@@ -38,6 +38,11 @@ class BrowserScreen internal constructor(private val session: SessionLane, selec
     private val mutableToolbar = MutableStateFlow(ToolbarState())
     val toolbar: StateFlow<ToolbarState> = mutableToolbar.asStateFlow()
 
+    private val mutableCard = MutableStateFlow(CardState())
+
+    /** The player's ID card for the toolbar's sheet and the empty page; its PDF is null until a refresh read one. */
+    val card: StateFlow<CardState> = mutableCard.asStateFlow()
+
     private val mutableIsDemo = MutableStateFlow(false)
 
     /** The demo account is shown: the status bar offers to leave it (`DemoControls`). */
@@ -51,6 +56,7 @@ class BrowserScreen internal constructor(private val session: SessionLane, selec
         session.show(mutableDetail) { made -> made.store.followLatest(::detailOf) }
         session.show(mutableStatus) { made -> made.store.followLatest(::statusOf) }
         session.show(mutableToolbar) { made -> made.store.followLatest { toolbarOf(made, it) } }
+        session.show(mutableCard) { made -> made.store.followLatest(::cardOf) }
         session.show(mutableIsDemo) { made -> made.mode.map(AccountSession.Mode.Demo::equals) }
         session.show(mutableAccountMenu) { made -> made.mode.map(AccountMenuItem.Companion::of) }
         session.act(::followLives)
@@ -78,6 +84,9 @@ class BrowserScreen internal constructor(private val session: SessionLane, selec
             StatusLine.of(store)
         }
     }
+
+    private fun cardOf(store: CharacterStore): Flow<CardState> =
+        combine(store.cardPDF, store.cardTitle, store.roster, CardState.Companion::of)
 
     private fun toolbarOf(made: AccountSession, store: CharacterStore): Flow<ToolbarState> =
         combine(made.mode, store.isRefreshing, store.cardPDF) { _, _, _ -> ToolbarState.of(made, store) }

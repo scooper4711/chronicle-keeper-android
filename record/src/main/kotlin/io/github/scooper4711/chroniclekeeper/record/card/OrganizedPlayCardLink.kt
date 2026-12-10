@@ -5,8 +5,9 @@ import kotlinx.serialization.Serializable
 /**
  * The Summary tab's "Download Your … Card" button, which hands over the player's Organized Play ID card as a PDF.
  *
- * Only this type is here so far; the rest of the Swift file (`OrganizedPlayCard.swift`) comes with the card's package.
- * It is saved with the account (`AccountSnapshot`).
+ * The rest of the Swift file (`OrganizedPlayCard.swift`) is `OrganizedPlayCardSource`, and `OrganizedPlayCardText`,
+ * which is left out: Android reads no text from a PDF before Android 15, so the card's number comes from the
+ * account's character numbers (`screens/PlayerNumber`). The link is saved with the account (`AccountSnapshot`).
  */
 @Serializable
 data class OrganizedPlayCardLink(

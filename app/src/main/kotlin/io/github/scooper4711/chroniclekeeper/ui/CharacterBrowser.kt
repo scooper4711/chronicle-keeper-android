@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,6 +46,7 @@ import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
 import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
+import io.github.scooper4711.chroniclekeeper.screens.CardState
 import io.github.scooper4711.chroniclekeeper.screens.DetailState
 
 /**
@@ -52,13 +57,20 @@ import io.github.scooper4711.chroniclekeeper.screens.DetailState
 fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
     val browser = appScreen.browser
     KeptSelection(browser)
+    var showsCard by rememberSaveable { mutableStateOf(false) }
+    CardSheet(browser, showsCard) { showsCard = false }
     val detail by browser.detail.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val layout = BrowserLayout.of(maxWidth.value.toInt(), detail)
         val showList = { browser.select(null) }
         BackHandler(enabled = layout == BrowserLayout.Detail, onBack = showList)
         Scaffold(
-            topBar = { BrowserTopBar(appScreen, onBack = showList.takeIf { layout == BrowserLayout.Detail }) },
+            topBar = { BrowserTopBar(
+                    appScreen,
+                    onBack = showList.takeIf { layout == BrowserLayout.Detail },
+                    onShowCard = { showsCard = true }
+                )
+            },
             bottomBar = { StatusBar(browser, onLeaveDemo = appScreen::leaveDemo) },
         ) { padding ->
             val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
@@ -90,10 +102,21 @@ private fun KeptSelection(browser: BrowserScreen) {
     }
 }
 
-/** "Characters", Back over a character on a phone, and the toolbar's buttons: Refresh and the account menu. */
+/** The ID card on its own, over the browser, while `isShown` and a refresh has read a card (`showsCard`). */
+@Composable
+private fun CardSheet(browser: BrowserScreen, isShown: Boolean, onDismiss: () -> Unit) {
+    val card by browser.card.collectAsStateWithLifecycle()
+    val pdf = card.pdf
+    if (isShown && pdf != null) OrganizedPlayCardSheet(pdf, card.sheetTitle, card.playerNumber, onDismiss)
+}
+
+/**
+ * "Characters", Back over a character on a phone, and the toolbar's buttons: the ID card, Refresh and the account
+ * menu.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?) {
+private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?, onShowCard: () -> Unit) {
     val toolbar by appScreen.browser.toolbar.collectAsStateWithLifecycle()
     TopAppBar(
         title = { Text(stringResource(R.string.characters)) },
@@ -105,6 +128,9 @@ private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?) {
             }
         },
         actions = {
+            IconButton(onClick = onShowCard, enabled = toolbar.hasCard) {
+                Icon(Icons.Default.AccountBox, contentDescription = stringResource(R.string.show_organized_play_id))
+            }
             IconButton(onClick = appScreen.browser::refresh, enabled = toolbar.canRefresh) {
                 Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.refresh))
             }
@@ -118,9 +144,10 @@ private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?) {
 private fun CharacterDetail(browser: BrowserScreen, modifier: Modifier) {
     val detail by browser.detail.collectAsStateWithLifecycle()
     val sidebar by browser.sidebar.collectAsStateWithLifecycle()
+    val card by browser.card.collectAsStateWithLifecycle()
     Box(modifier.padding(24.dp), contentAlignment = Alignment.Center) {
         when (val shown = detail) {
-            is DetailState.Empty -> EmptyPage(shown.message)
+            is DetailState.Empty -> EmptyPage(shown.message, card)
             is DetailState.Character -> sidebar.row(shown.id)?.let { row ->
                 // One heading for the screen reader: the name and the level line.
                 val titleBlock = Modifier.fillMaxSize().testTag(CHARACTER_HEADING)
@@ -134,9 +161,17 @@ private fun CharacterDetail(browser: BrowserScreen, modifier: Modifier) {
     }
 }
 
+/** What the page says with no character selected, below the player's ID card once a refresh has read it. */
 @Composable
-private fun EmptyPage(message: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun EmptyPage(message: String, card: CardState) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        card.pdf?.let {
+            OrganizedPlayCardView(it, card.playerNumber, Modifier.widthIn(max = 420.dp).padding(bottom = 12.dp))
+        }
         Text(stringResource(R.string.no_character_selected), style = MaterialTheme.typography.titleLarge)
         Text(
             message, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,

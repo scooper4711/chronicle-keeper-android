@@ -16,6 +16,12 @@ object BrowserText {
     /** The detail with no character selected, when there are characters to pick. */
     const val PICK_A_CHARACTER = "Pick a character in the sidebar."
 
+    /** What the ID card is called when the Summary tab's button doesn't say (`OrganizedPlayCardSheet`'s caller). */
+    const val DEFAULT_CARD_TITLE = "Organized Play"
+
+    /** The ID card sheet's title: "Your Venture-Captain Card"; "Your Organized Play Card" for no title. */
+    fun cardSheetTitle(title: String?): String = "Your ${title ?: DEFAULT_CARD_TITLE} Card"
+
     /** "Lv 5 · 7/12 XP" (`LevelSummary`). */
     fun levelLine(level: CharacterLevel): String =
         "Lv ${level.level} \u00B7 ${XPText.of(level.xpIntoLevel)}/${XPText.of(level.xpPerLevel)} XP"
