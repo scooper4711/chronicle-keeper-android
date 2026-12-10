@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
             LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) appScreen.resumed() }
         )
         setContent {
-            ChronicleKeeperTheme { ChronicleKeeperScreen(appScreen, app.portraits) }
+            ChronicleKeeperTheme { ChronicleKeeperScreen(appScreen) }
         }
     }
 

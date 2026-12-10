@@ -5,7 +5,6 @@ import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterSheetFile
-import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import io.github.scooper4711.chroniclekeeper.record.store.PortraitEditor
 import io.github.scooper4711.chroniclekeeper.record.store.attachCharacterSheet
@@ -33,7 +32,7 @@ import kotlinx.coroutines.flow.onEach
 class CharacterPageScreen internal constructor(
     private val session: SessionLane,
     selection: Flow<String?>,
-    private val portraits: PortraitStore
+    private val portraits: PortraitPlaces
 ) {
     private val mutablePage = MutableStateFlow<CharacterPageState?>(null)
 
@@ -164,9 +163,9 @@ class CharacterPageScreen internal constructor(
     // The portrait
 
     /** Keeps the PNG the app module scaled as the character's portrait, in place of the one it has. */
-    fun savePortrait(id: String, png: ByteArray) = actOn(id) { store -> PortraitEditor(id, store, portraits).save(png) }
+    fun savePortrait(id: String, png: ByteArray) = editPortrait(id) { it.save(png) }
 
-    fun removePortrait(id: String) = actOn(id) { store -> PortraitEditor(id, store, portraits).remove() }
+    fun removePortrait(id: String) = editPortrait(id, PortraitEditor::remove)
 
     /** Shows what went wrong with a picture or a file the user picked, as a failed change shows. */
     fun reportFailure(failure: PageFailure, name: String = "") = session.act { made ->
@@ -215,6 +214,12 @@ class CharacterPageScreen internal constructor(
      * (a field saving as the page goes, the notes' last pause) may find another store shown: leaving the demo shows
      * the user's own, and `update` would add the demo character's settings to it, kept and never shown.
      */
+    /** As `actOn`, with the pictures of the account shown: the demo's pictures stay apart from the user's. */
+    private fun editPortrait(id: String, edit: (PortraitEditor) -> Unit) = session.act { made ->
+        val store = made.store.value
+        if (store.hasCharacter(id)) edit(PortraitEditor(id, store, portraits.of(made.mode.value)))
+    }
+
     private fun actOn(id: String, work: (CharacterStore) -> Unit) = session.act { made ->
         val store = made.store.value
         if (store.hasCharacter(id)) work(store)

@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.map
 class BrowserScreen internal constructor(
     private val session: SessionLane,
     selected: String?,
-    portraits: PortraitStore
+    portraits: PortraitPlaces
 ) {
     private val selection = MutableStateFlow(selected)
 
@@ -43,6 +43,11 @@ class BrowserScreen internal constructor(
 
     /** "Who can play...?": a search over the adventures played, opened from the toolbar. */
     val finder = AdventureFinderScreen(session, ::select)
+
+    private val mutablePortraits = MutableStateFlow(portraits.own)
+
+    /** Where the pictures of the account shown are kept: the demo's apart from the user's. */
+    val portraits: StateFlow<PortraitStore> = mutablePortraits.asStateFlow()
 
     private val mutableStatus = MutableStateFlow<StatusLine>(StatusLine.Quiet)
     val status: StateFlow<StatusLine> = mutableStatus.asStateFlow()
@@ -69,6 +74,7 @@ class BrowserScreen internal constructor(
         session.show(mutableStatus) { made -> made.store.followLatest(::statusOf) }
         session.show(mutableToolbar) { made -> made.store.followLatest { toolbarOf(made, it) } }
         session.show(mutableCard) { made -> made.store.followLatest(::cardOf) }
+        session.show(mutablePortraits) { made -> made.mode.map(portraits::of) }
         session.show(mutableIsDemo) { made -> made.mode.map(AccountSession.Mode.Demo::equals) }
         session.show(mutableAccountMenu) { made -> made.mode.map(AccountMenuItem.Companion::of) }
         session.act(::followLives)

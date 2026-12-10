@@ -31,7 +31,7 @@ class AppScreenTest {
     @Test
     fun aSessionThatCantBeMadeIsUnavailable() = storeTest { lane ->
         val failure = IOException("The disk is full")
-        val app = AppScreen(lane, { throw failure }, PortraitStore.under(base))
+        val app = AppScreen(lane, { throw failure }, PortraitPlaces(PortraitStore.under(base), PortraitStore.under(base)))
         app.startDemo()
         testScheduler.advanceUntilIdle()
         assertEquals(AccountState.Unavailable(FailureMessage.text(failure)), app.account.value)

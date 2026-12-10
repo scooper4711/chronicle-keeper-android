@@ -21,4 +21,7 @@ object SessionPlaces {
 
     /** The portraits, in the account's folder as the store's other files are. */
     fun portraits(filesFolder: File): PortraitStore = PortraitStore.under(accountFolder(filesFolder))
+
+    /** The demo's portraits, in the cache folder as its boons and sheets are, apart from the user's (#52). */
+    fun demoPortraits(cacheFolder: File): PortraitStore = PortraitStore(File(cacheFolder, "DemoPortraits"))
 }
