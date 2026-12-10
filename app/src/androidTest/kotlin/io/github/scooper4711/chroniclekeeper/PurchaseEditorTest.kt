@@ -11,20 +11,26 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForNoTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
+import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.screens.LedgerEditing
 import io.github.scooper4711.chroniclekeeper.screens.LedgerState
+import io.github.scooper4711.chroniclekeeper.screens.LedgerText
 import io.github.scooper4711.chroniclekeeper.screens.OpeningRow
 import io.github.scooper4711.chroniclekeeper.screens.PurchaseRow
 import io.github.scooper4711.chroniclekeeper.screens.PurchaseText
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
+import io.github.scooper4711.chroniclekeeper.ui.LINK_PICKER
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_EDITOR
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_FINISH
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_NAME
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_PRICE
 import io.github.scooper4711.chroniclekeeper.ui.QUANTITY_UP
 import io.github.scooper4711.chroniclekeeper.ui.ledgerAddTag
+import io.github.scooper4711.chroniclekeeper.ui.ledgerChoiceTag
+import io.github.scooper4711.chroniclekeeper.ui.ledgerMenuTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerRowTag
 import io.github.scooper4711.chroniclekeeper.ui.moneyFieldTag
 import org.junit.After
@@ -34,7 +40,7 @@ import org.junit.runner.RunWith
 
 /**
  * The purchase editor and the money field on the demo account (Valeria): adding a custom item, editing a purchase's
- * quantity, and typing an adventure's gold. The demo's store is made afresh at each start, so nothing is undone.
+ * quantity, typing an adventure's gold, and linking Zix-7's drone to his boon. The demo's store is made afresh at each start, so nothing is undone.
  */
 @RunWith(AndroidJUnit4::class)
 class PurchaseEditorTest {
@@ -43,6 +49,8 @@ class PurchaseEditorTest {
 
     private val valeria = "123456-2001"
     private val longsword = "demo-longsword"
+    private val zix = "123456-701"
+    private val drone = "demo-holoskindrone"
     private val screen
         get() = AppLaunch.app.appScreen.browser.characterPage
 
@@ -113,6 +121,27 @@ class PurchaseEditorTest {
                 ?.first()?.field?.amount == 1_200L
         }
     }
+
+    /** Proves the menu's Link opens the picker, and a boon chosen there covers the purchase. */
+    @Test
+    fun aBoonChosenInThePickerLinksThePurchase() {
+        AppLaunch.launch(demo = true)
+        compose.waitForText("Valeria Stonebrook")
+        AppLaunch.app.appScreen.browser.select(zix)
+        compose.waitForTag(CHARACTER_HEADING)
+        screen.ledger.unlink(zix, drone)
+        compose.waitUntil(TIMEOUT_MILLIS) { linkOf(drone) == null && purchases().isNotEmpty() }
+        compose.onNodeWithTag(ledgerMenuTag(drone)).performScrollTo().performClick()
+        compose.onNodeWithTag(ledgerChoiceTag(drone, LedgerText.LINK)).performClick()
+        compose.waitForTag(LINK_PICKER)
+        compose.onNode(hasText("Drift Beacon") and hasAnyAncestor(hasTestTag(LINK_PICKER)), useUnmergedTree = true)
+            .performClick()
+        compose.waitUntil(TIMEOUT_MILLIS) { linkOf(drone)?.kind == AccessLink.Kind.Boon }
+        compose.waitForNoTag(LINK_PICKER)
+    }
+
+    private fun linkOf(purchaseId: String): AccessLink? =
+        purchases().firstOrNull { it.purchaseId == purchaseId }?.purchase?.accessLink
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

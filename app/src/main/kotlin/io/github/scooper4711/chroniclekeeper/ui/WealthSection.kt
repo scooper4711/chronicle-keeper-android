@@ -51,7 +51,8 @@ fun WealthSection(
             val isColumns = LedgerColumns.fit(maxWidth.value.toInt())
             val line = LedgerLineContext(page.id, context.screen.ledger, slots, isColumns)
             CompositionLocalProvider(
-                LocalLedgerCurrency provides ledger.currency, LocalItemGame provides ledger.game
+                LocalLedgerCurrency provides ledger.currency, LocalItemGame provides ledger.game,
+                LocalLinkPicker provides context.screen.ledger.linkPicker
             ) {
                 Column {
                     if (isColumns) LedgerHeader(ledger.columnTitles)

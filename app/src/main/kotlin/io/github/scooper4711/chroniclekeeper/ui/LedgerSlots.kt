@@ -52,10 +52,11 @@ class LedgerSlots(
             moneyField = { label, amount, placeholder, _ -> ReadOnlyMoney(label, amount, placeholder) }
         )
 
-        /** What the app draws: the purchase editor and the money field. */
+        /** What the app draws: the purchase editor, the money field and the link picker. */
         val App = LedgerSlots(
             editor = { initial, onSave, onCancel -> PurchaseEditor(initial, onSave, onCancel) },
-            moneyField = { label, amount, placeholder, onCommit -> MoneyField(label, amount, placeholder, onCommit) }
+            moneyField = { label, amount, placeholder, onCommit -> MoneyField(label, amount, placeholder, onCommit) },
+            linkPicker = { characterId, purchaseId, onClose -> LinkPicker(characterId, purchaseId, onClose) }
         )
     }
 }
