@@ -11,6 +11,9 @@ test: ## The unit tests of the record, the screens, the kit's skins, the device 
 	./gradlew :record:test :screens:test :kit-skins:test :device:testDebugUnitTest :app:testDebugUnitTest
 
 check: ## What CI runs: tests, coverage, Lint and a debug and a release build
+	@# The v1 compose test rules recompose on a worker thread (#64); only the v2 ones may be used.
+	@! grep -rn 'androidx.compose.ui.test.junit4.create' --include='*.kt' */src/androidTest \
+		|| (echo 'Use androidx.compose.ui.test.junit4.v2 rules (#64)'; exit 1)
 	./gradlew :record:check :screens:check :kit-skins:test :device:testDebugUnitTest :app:testDebugUnitTest \
 		:device:lintDebug :app:lintDebug :app:assembleDebug :app:assembleRelease
 
