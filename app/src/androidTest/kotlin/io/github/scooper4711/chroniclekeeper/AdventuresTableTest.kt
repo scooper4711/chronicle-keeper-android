@@ -1,6 +1,9 @@
 package io.github.scooper4711.chroniclekeeper
 
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -60,7 +63,8 @@ class AdventuresTableTest {
     fun aSessionsTitleShowsInItsRow() {
         open("Valeria Stonebrook")
         firstTitle().assertTextContains(newest, substring = true)
-        compose.onNodeWithTag(adventureRowTag(0)).performScrollTo().assertTextContains("Scenario", substring = true)
+        compose.onNodeWithTag(adventureRowTag(0)).performScrollTo()
+        assertRowShows(0, "Scenario")
     }
 
     @Test
@@ -94,14 +98,15 @@ class AdventuresTableTest {
     fun anUnreportedSessionHasItsBadgeAndItsCaption() {
         open("Pip Underbough")
         compose.onNodeWithTag(adventureRowTag(0)).performScrollTo()
-            .assertTextContains("Unreported", substring = true)
-            .assertTextContains("Not reported yet", substring = true)
+        assertRowShows(0, "Unreported")
+        assertRowShows(0, "Not reported yet")
     }
 
     @Test
     fun aRepeatHasItsBadge() {
         open("Pip Underbough")
-        compose.onNodeWithTag(adventureRowTag(1)).performScrollTo().assertTextContains("Repeat", substring = true)
+        compose.onNodeWithTag(adventureRowTag(1)).performScrollTo()
+        assertRowShows(1, "Repeat")
     }
 
     @Test
@@ -111,6 +116,17 @@ class AdventuresTableTest {
         compose.onNodeWithTag(adventureRowTag(0)).assertDoesNotExist()
         compose.onNodeWithTag(sectionToggleTag(ADVENTURES_SECTION)).performClick()
         compose.onNodeWithTag(adventureRowTag(0)).performScrollTo()
+    }
+
+    /**
+     * Some text inside the row at `position`. A row holds several buttons (the title, the track menu), so it isn't one
+     * node for TalkBack, and its texts are found among its descendants.
+     */
+    private fun assertRowShows(position: Int, text: String) {
+        compose.onNode(
+            hasText(text, substring = true) and hasAnyAncestor(hasTestTag(adventureRowTag(position))),
+            useUnmergedTree = true
+        ).assertExists()
     }
 
     private companion object {
