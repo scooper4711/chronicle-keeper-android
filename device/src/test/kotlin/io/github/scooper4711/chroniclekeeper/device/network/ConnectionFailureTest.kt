@@ -6,6 +6,7 @@ import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.Socket
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -85,14 +86,28 @@ class ConnectionFailureTest {
 
     @Test
     fun aServerThatHangsUpOnTheHandshakeIsASecureConnectionFailure() = runTest {
-        // A socket on this machine that closes each connection as it comes: the TLS handshake can't finish.
+        // A socket on this machine that answers the hello with what is no TLS. It reads the hello first: closing
+        // with it unread would reset the connection, which is a lost connection and not a failed handshake.
         ServerSocket(0, 1, InetAddress.getByName("localhost")).use { socket ->
-            val listener = thread(isDaemon = true) { runCatching { while (true) socket.accept().close() } }
+            val listener = thread(isDaemon = true) {
+                runCatching { while (true) socket.accept().use(::answerWithoutTls) }
+            }
             val settings = ClientSettings(dns = sites.dns, callTimeout = java.time.Duration.ofSeconds(10))
             val client = OkHttpHttpClient("1.0", setOf(LocalSites.ALPHA), { true }, settings)
             val failure = failureOf("https://alpha.example.org:${socket.localPort}/", client)
             assertEquals(ConnectionError(Code.SecureConnectionFailed), failure)
             listener.interrupt()
+        }
+    }
+
+    private fun answerWithoutTls(connection: Socket) {
+        val input = connection.getInputStream()
+        val buffer = ByteArray(8192)
+        input.read(buffer)
+        while (input.available() > 0) input.read(buffer)
+        connection.getOutputStream().apply {
+            write("not a handshake".toByteArray())
+            flush()
         }
     }
 
