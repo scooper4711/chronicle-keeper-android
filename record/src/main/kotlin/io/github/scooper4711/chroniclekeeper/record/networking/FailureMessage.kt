@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.chroniclekeeper.record.storage.StorageError
 import java.io.IOException
 
 /**
@@ -19,6 +20,8 @@ object FailureMessage {
     /** The message for `error`, as the sign-in screen and the status bar show it. */
     fun text(error: Throwable): String {
         if (isSiteChange(error)) return siteChanged(detail(error))
+        // A failed save or load of the app's own files is not a lost connection, whatever it was caused by.
+        if (error is StorageError) return descriptionOf(error)
         if (error is IOException) return text(ConnectionError.from(error))
         return when {
             error is OrganizedPlayError.Http && error.status >= 500 ->
