@@ -131,10 +131,15 @@ fun SparkleSymbol(modifier: Modifier = Modifier, isStill: Boolean = false) {
     if (SparkleMotion.isStill(isStill, scale)) {
         Canvas(modifier) { drawSparkle() }
     } else {
-        // Read in the draw phase, not in composition: a breath redraws the layer only, not every row around it.
-        val opacity = breathingOpacity()
-        Canvas(modifier.graphicsLayer { alpha = opacity.value }) { drawSparkle() }
+        BreathingSparkle(modifier)
     }
+}
+
+@Composable
+private fun BreathingSparkle(modifier: Modifier) {
+    val opacity = breathingOpacity()
+    // Read in the draw phase, not in composition: a breath redraws the layer only, not every row around it.
+    Canvas(modifier.graphicsLayer { alpha = opacity.value }) { drawSparkle() }
 }
 
 @Composable
