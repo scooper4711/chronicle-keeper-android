@@ -222,8 +222,12 @@ private fun rememberSheetPicker(page: CharacterPageState, context: PageContext):
     return { launcher.launch(SHEET_TYPES) }
 }
 
-/** The kinds `CharacterSheetFile.Kind` accepts: a PDF, or a Foundry export, which is JSON. */
-private val SHEET_TYPES = arrayOf("application/pdf", "application/json")
+/**
+ * The kinds `CharacterSheetFile.Kind` accepts: a PDF, or a Foundry export, which is JSON. Some providers call a
+ * downloaded `.json` file `application/octet-stream`, so that is offered too; the name decides, and the page's
+ * screen refuses any other file with a message.
+ */
+private val SHEET_TYPES = arrayOf("application/pdf", "application/json", "application/octet-stream")
 
 /** The "more" menu of a sheet's row. */
 @Composable

@@ -23,10 +23,12 @@ sealed interface PageBlock {
  */
 object PageColumns {
     /**
-     * The narrowest page, in dp, that gets two columns: the Swift's `minimumWidth`, 1000 points, taken as it is. The
-     * width is the detail pane's own, so a window made narrow again goes back to one column.
+     * The narrowest page, in dp, that gets two columns: Material's expanded width. The Swift asks 1000 points of the
+     * pane, which a 13-inch iPad's has beside its sidebar; an Android tablet's pane is narrower (a 1280 dp screen
+     * keeps about 960 beside the list), so 1000 would almost never give two. The width is the detail pane's own, so
+     * a window made narrow again goes back to one column.
      */
-    const val TWO_COLUMNS_WIDTH = 1000
+    const val TWO_COLUMNS_WIDTH = 840
 
     /** The first column's share of the width, as weights: the Swift gives the second three eighths. */
     const val FIRST_COLUMN_WEIGHT = 5f

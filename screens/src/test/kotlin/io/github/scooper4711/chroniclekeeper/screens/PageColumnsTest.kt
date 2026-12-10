@@ -87,7 +87,7 @@ class PageColumnsTest {
     fun theDetailPaneIsWideAtTheSwiftsMinimumAndNarrowerIsNot() {
         assertTrue(PageColumns.isWide(PageColumns.TWO_COLUMNS_WIDTH))
         assertFalse(PageColumns.isWide(PageColumns.TWO_COLUMNS_WIDTH - 1))
-        assertEquals(1000, PageColumns.TWO_COLUMNS_WIDTH)
+        assertEquals(840, PageColumns.TWO_COLUMNS_WIDTH)
     }
 
     @Test
