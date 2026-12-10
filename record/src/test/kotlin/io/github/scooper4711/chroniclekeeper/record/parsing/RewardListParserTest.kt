@@ -44,7 +44,7 @@ class RewardListParserTest {
         )
         assertEquals(8, offers.size)
         assertTrue(offers.all { it.kind == RewardOffer.Kind.ChronicleBoon && it.campaign == Campaign.Pathfinder2 })
-        assertEquals("PFS (2ed) Scenario #1–04: Bandits of Immenwood Boon A", offers[0].name)
+        assertEquals("PFS (2ed) Scenario #1\u201304: Bandits of Immenwood Boon A", offers[0].name)
         assertEquals("PFS (2ed) Scenario #4-03: Stalwart Shield", offers[4].name)
         val summary = "Gain access to an intelligent shield. Must have played Linnorm's Legacy to download."
         assertEquals(summary, offers[4].summary)

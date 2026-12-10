@@ -62,7 +62,7 @@ class FirstEditionSessionTest {
         <td class="tiny"> 123456-1 </td>
         <td class="tiny"><a href="https://paizo.com/people/Sample">Sample Hero</a></td>
         <td class="tiny"> The Concordance </td>
-        <td class="tiny"> — </td>
+        <td class="tiny"> ${"\u2014"} </td>
         <td class="tiny"></td>
         <td class="tiny"><a href="/editSession?sessionNumber=9">Edit</a></td>
     """.trimIndent()
