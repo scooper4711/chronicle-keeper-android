@@ -102,7 +102,11 @@ private fun ChoiceField(
         )
         ExposedDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             choices.forEachIndexed { index, choice ->
-                DropdownMenuItem(text = { Text(choice) }, onClick = { onChoose(index); isOpen = false })
+                DropdownMenuItem(
+                    text = { Text(choice) },
+                    onClick = { onChoose(index); isOpen = false },
+                    modifier = Modifier.testTag(choiceTag(tag, index))
+                )
             }
         }
     }
@@ -133,6 +137,9 @@ private fun NotesField(page: CharacterPageState, context: PageContext) {
 const val SETTINGS_SECTION = "notes"
 
 /** The tags of the fields the tests find. */
+/** The tag of a settings menu's choice: the menu's tag and the choice's place, from 0. */
+fun choiceTag(menuTag: String, index: Int): String = "$menuTag.choice.$index"
+
 const val STARTING_LEVEL = "startingLevel"
 const val DEFAULT_TRACK = "defaultTrack"
 const val NOTES = "notes"
