@@ -153,7 +153,7 @@ class OkHttpHttpClient internal constructor(
 
         /** A current Chrome on Android, with the generic device Chrome itself sends. */
         private const val CHROME = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) " +
-            "Chrome/155.0.0.0 Mobile Safari/537.36"
+            "Chrome/160.0.0.0 Mobile Safari/537.36"
 
         /**
          * Chrome's user agent, so paizo.com treats the app like a browser, then the app's name, version and website,

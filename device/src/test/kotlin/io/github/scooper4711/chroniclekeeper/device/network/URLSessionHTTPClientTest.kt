@@ -50,7 +50,7 @@ class URLSessionHTTPClientTest {
     fun theUserAgentHoldsNoDeviceAccountOrPerson() {
         val agent = OkHttpHttpClient.userAgent("1.4.2")
         assertEquals(
-            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 " +
+            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 " +
                 "Mobile Safari/537.36 ChronicleKeeperAndroid/1.4.2 " +
                 "(Tableside Toolkit; +https://www.tablesidetoolkit.com)",
             agent
