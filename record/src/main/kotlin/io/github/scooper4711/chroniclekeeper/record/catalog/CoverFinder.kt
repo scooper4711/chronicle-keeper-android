@@ -2,10 +2,8 @@ package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayError
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
-import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
-import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 
@@ -54,11 +52,11 @@ class CoverFinder(
             if (!currentCoroutineContext().isActive) break
             try {
                 cover(adventure)?.let { found[adventure.id] = it }
-            } catch (_: IOException) {
-                break
-            } catch (_: ParsingError) {
-                break
-            } catch (_: OrganizedPlayError) {
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Any failure ends the pass with what it has, as the Swift's `catch` does: the pass runs in a job
+                // of the store's, where a failure nobody caught would end every other job with it.
                 break
             }
         }
