@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.device.pdf
 
+import android.graphics.Canvas
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
@@ -11,7 +12,8 @@ import java.io.ByteArrayOutputStream
 /**
  * The demo account's one-page PDFs: the Swift's `DemoBoons.pdf(title:text:)` and `DemoBoons.page`, drawn with
  * Android's `PdfDocument` in place of CoreGraphics and CoreText. A letter-sized page, the text in an 18-point sans
- * serif inside an inch of margin, cut off at the bottom margin as the Swift's text frame cuts it.
+ * serif inside an inch of margin, cut off at the bottom margin as the Swift's text frame cuts it, except that the
+ * last line (the demo note) is always kept: a text too tall for the page loses its own lines above the note instead.
  */
 object DemoPdf {
     /** A US letter page in points, as the Swift's media box. */
@@ -37,19 +39,40 @@ object DemoPdf {
     }
 
     private fun draw(text: String, page: PdfDocument.Page) {
+        val canvas = page.canvas
+        val available = PAGE_HEIGHT - 2 * MARGIN
+        canvas.save()
+        canvas.translate(MARGIN, MARGIN)
+        val whole = layout(text)
+        if (whole.height <= available) {
+            canvas.clipRect(0f, 0f, whole.width.toFloat(), available)
+            whole.draw(canvas)
+        } else {
+            drawWithNote(text, available, canvas)
+        }
+        canvas.restore()
+    }
+
+    /** The text is too tall: the note stays at the bottom margin and the text above it is cut off instead. */
+    private fun drawWithNote(text: String, available: Float, canvas: Canvas) {
+        val note = layout(DemoPdfText.note(text))
+        val noteTop = DemoPdfText.noteTop(note.height.toFloat(), available)
+        canvas.save()
+        canvas.clipRect(0f, 0f, note.width.toFloat(), noteTop)
+        layout(DemoPdfText.aboveNote(text)).draw(canvas)
+        canvas.restore()
+        canvas.translate(0f, noteTop)
+        note.draw(canvas)
+    }
+
+    private fun layout(text: String): StaticLayout {
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
             textSize = FONT_SIZE
             typeface = Typeface.SANS_SERIF
         }
         val width = (PAGE_WIDTH - 2 * MARGIN).toInt()
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .build()
-        val canvas = page.canvas
-        canvas.save()
-        canvas.clipRect(MARGIN, MARGIN, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - MARGIN)
-        canvas.translate(MARGIN, MARGIN)
-        layout.draw(canvas)
-        canvas.restore()
     }
 }
