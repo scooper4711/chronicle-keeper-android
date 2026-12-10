@@ -1,11 +1,13 @@
 package io.github.scooper4711.chroniclekeeper
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -70,7 +72,8 @@ class SessionDetailTest {
      */
     private fun assertShows(tag: String, text: String) {
         val inside: SemanticsMatcher = hasText(text, substring = true) and hasAnyAncestor(hasTestTag(tag))
-        compose.onNode(inside, useUnmergedTree = true).assertExists()
+        // A text may show twice in a part (the Replay badge and "Replay of ..." under the title): one is enough.
+        compose.onAllNodes(inside, useUnmergedTree = true).onFirst().assertExists()
     }
 
     @Test
@@ -125,6 +128,8 @@ class SessionDetailTest {
             assertShows(adventureRowTag(1), "Replay")
             openSession(1)
         } finally {
+            // Undo the Replay from wherever the test stopped, so a failure above shows as itself.
+            if (compose.onAllNodesWithTag(SESSION_DETAIL).fetchSemanticsNodes().isEmpty()) openSession(1)
             compose.waitForTag(REMOVE_REPLAY)
             compose.onNodeWithTag(REMOVE_REPLAY).performScrollTo().performClick()
             compose.waitForTag(USE_REPLAY)
