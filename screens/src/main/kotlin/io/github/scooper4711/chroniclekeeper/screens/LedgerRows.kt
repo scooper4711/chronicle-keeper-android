@@ -84,6 +84,7 @@ internal object LedgerRows {
         return PurchaseRow(
             id = line.id,
             balance = context.figure(line.balance),
+            purchase = purchase,
             purchaseId = purchase.id,
             itemId = purchase.itemID,
             name = LedgerText.withQuantity(purchase.name, purchase.quantity),

@@ -28,6 +28,7 @@ object LedgerText {
     const val BALANCE = "Balance"
     const val STARTING_FUNDS_LABEL = "Starting funds"
     const val FROM_THE_CHRONICLE = "From the chronicle"
+    const val BACK = "Back"
     const val FOLDED = "Collapsed"
     const val UNFOLDED = "Expanded"
 
@@ -70,6 +71,21 @@ object LedgerText {
 
     fun foldedHelp(isFolded: Boolean): String =
         if (isFolded) "Show this adventure's gold and purchases" else "Hide this adventure's gold and purchases"
+
+    /** What a tap on a group's title does, for the screen reader. */
+    fun foldedAction(isFolded: Boolean): String =
+        if (isFolded) "Shows its gold and purchases" else "Hides its gold and purchases"
+
+    /** What a menu item says. */
+    fun title(item: MenuItem): String = when (item) {
+        MenuItem.Edit -> EDIT
+        is MenuItem.Unlink -> item.title
+        MenuItem.Link -> LINK
+        is MenuItem.SellAfter -> SELL_AFTER
+        is MenuItem.MoveTo, is MenuItem.MoveSaleTo -> MOVE_TO
+        MenuItem.UndoSale -> UNDO_SALE
+        MenuItem.Remove -> REMOVE
+    }
 
     fun foldedValue(isFolded: Boolean, summary: String): String = if (isFolded) "$FOLDED, $summary" else UNFOLDED
 

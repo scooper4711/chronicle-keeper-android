@@ -38,4 +38,22 @@ class LedgerColumnsTest {
         assertEquals("\u22121 gp", LedgerText.change(-100L, gold))
         assertEquals("0 gp", LedgerText.change(0L, gold))
     }
+
+    @Test
+    fun everyMenuItemHasItsTitleAndMoveToIsTheSameForPurchasesAndSales() {
+        val places = emptyList<Destination>()
+        val titles = listOf(
+            MenuItem.Edit, MenuItem.Unlink("Unlink Boon"), MenuItem.Link, MenuItem.SellAfter(places),
+            MenuItem.MoveTo(places), MenuItem.MoveSaleTo(places), MenuItem.UndoSale, MenuItem.Remove
+        ).map { LedgerText.title(it) }
+        assertEquals(
+            listOf(
+                "Edit\u2026", "Unlink Boon", "Link a Boon or Chronicle Sheet\u2026", "Sell After", "Move To",
+                "Move To", "Undo Sale", "Remove"
+            ),
+            titles
+        )
+        assertEquals("Hides its gold and purchases", LedgerText.foldedAction(false))
+        assertEquals("Shows its gold and purchases", LedgerText.foldedAction(true))
+    }
 }

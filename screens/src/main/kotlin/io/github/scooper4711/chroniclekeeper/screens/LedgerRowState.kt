@@ -1,5 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
+
 /** One line of a ledger group: what it is, and the figures after it. */
 sealed interface LedgerRowState {
     /** The line's own ID (`LedgerLine.id`), which names it among its group's lines. */
@@ -98,6 +100,8 @@ sealed interface MenuItem {
 data class PurchaseRow(
     override val id: String,
     override val balance: Figure,
+    /** The purchase, which opens in the editor when the row is tapped. */
+    val purchase: Purchase,
     /** The purchase's ID, which the menu's actions name. */
     val purchaseId: String,
     val itemId: String,

@@ -26,6 +26,8 @@ data class LedgerNotes(
  * each group of the ledger, worked out from the record the store has now.
  */
 data class LedgerState(
+    /** What the ledger counts in, which the money fields read and write. */
+    val currency: Currency,
     val title: String,
     val balance: Figure,
     /** What a screen reader says of the balance: "Balance: 12 gp". */
@@ -37,7 +39,9 @@ data class LedgerState(
 ) {
     companion object {
         /** The section of a campaign without a ledger, which is never drawn. */
-        val None = LedgerState("", Figure("", false), "", LedgerNotes(null, null), emptyList(), emptyList())
+        val None = LedgerState(
+            Currency.Gold, "", Figure("", false), "", LedgerNotes(null, null), emptyList(), emptyList()
+        )
 
         /** The ledger of `record`, or `None` where its campaign has none. */
         fun ofCampaign(record: CharacterRecord, roster: CharacterRoster): LedgerState =
@@ -49,6 +53,7 @@ data class LedgerState(
             val ledger = context.ledger
             val balance = context.figure(ledger.balance)
             return LedgerState(
+                currency = ledger.currency,
                 title = LedgerText.title(ledger.currency),
                 balance = balance,
                 balanceDescription = LedgerText.balanceDescription(balance.text),
