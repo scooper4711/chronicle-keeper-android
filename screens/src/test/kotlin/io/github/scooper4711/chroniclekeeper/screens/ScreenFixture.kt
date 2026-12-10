@@ -1,0 +1,92 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
+import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
+import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
+import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
+import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
+import io.github.scooper4711.chroniclekeeper.record.store.Gate
+import io.github.scooper4711.chroniclekeeper.record.store.SAMPLE_PASSWORD
+import io.github.scooper4711.chroniclekeeper.record.store.accountStub
+import io.github.scooper4711.chroniclekeeper.record.store.liveAccount
+import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
+import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+
+/** The made-up account the tests sign in with. */
+val sampleCredentials = Credentials(email = "player@example.com", password = SAMPLE_PASSWORD)
+
+/**
+ * The app's screen and the session it made, for a test: the session on paizo.com as `http` answers it, with the
+ * account in `credentials` saved or none, in the store test's scope as its lane.
+ */
+class ScreenFixture(
+    lane: CoroutineScope,
+    folder: File,
+    setup: Setup = Setup()
+) {
+    /** What a test changes of the account the session is made on. */
+    class Setup(
+        val http: HttpClient = accountStub(),
+        val credentials: InMemoryCredentialStore = InMemoryCredentialStore(),
+        val repository: CharacterRepository = InMemoryCharacterRepository(),
+        val progress: RefreshProgress? = null,
+        val selected: String? = null
+    )
+
+    /** The session, once the lane has made it. */
+    lateinit var session: AccountSession
+        private set
+
+    val app = AppScreen(
+        lane,
+        {
+            val live = liveAccount(setup.http, folder, setup.credentials, setup.repository, setup.progress)
+            session = AccountSession(live, lane)
+            session
+        },
+        setup.selected
+    )
+
+    val signIn: SignInScreen
+        get() = app.signIn
+
+    val browser: BrowserScreen
+        get() = app.browser
+
+    /** Every value the screens show now, to look for what they must never show. */
+    val shown: List<Any?>
+        get() = listOf(
+            app.account.value, signIn.state.value, signIn.email.value, browser.sidebar.value, browser.detail.value,
+            browser.status.value, browser.toolbar.value, browser.isDemo.value, browser.accountMenu.value
+        )
+}
+
+/** An app screen with the made-up account saved, as after an earlier sign-in. */
+fun signedInSetup(http: HttpClient = accountStub()) =
+    ScreenFixture.Setup(http = http, credentials = InMemoryCredentialStore(sampleCredentials))
+
+/**
+ * Holds every request whose address holds `fragment` while the test holds them, and lets them all go on `release`;
+ * answers the rest at once. Everything runs on the test's one thread.
+ */
+class HoldingHttpClient(private val inner: HttpClient, private val fragment: String) : HttpClient {
+    private var gate: Gate? = null
+
+    fun hold() {
+        gate = Gate()
+    }
+
+    fun release() {
+        gate?.open()
+        gate = null
+    }
+
+    override suspend fun send(request: HttpRequest): HttpResponse {
+        if (fragment in request.url) gate?.pass()
+        return inner.send(request)
+    }
+}
