@@ -115,6 +115,45 @@ class BrowserScreenTest {
     }
 
     @Test
+    fun aRestoredDemoShowsTheCharacterCarriedIntoIt() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base)
+        screens.app.restoreDemo("123456-2002")
+        testScheduler.advanceUntilIdle()
+        assertTrue(screens.browser.isDemo.value)
+        assertEquals(DetailState.Character("123456-2002"), screens.browser.detail.value)
+    }
+
+    @Test
+    fun aRestoredDemoKeepsItsCharacterAfterTheAccountWasShown() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base, signedInSetup())
+        testScheduler.advanceUntilIdle()
+        screens.app.restoreDemo("123456-2002")
+        testScheduler.advanceUntilIdle()
+        assertEquals(DetailState.Character("123456-2002"), screens.browser.detail.value)
+        assertEquals("123456-2002", screens.browser.sidebar.value.selected)
+    }
+
+    @Test
+    fun theCarriedCharacterIsKeptOnlyOnce() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base)
+        screens.app.restoreDemo("123456-2002")
+        testScheduler.advanceUntilIdle()
+        screens.app.leaveDemo()
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.browser.sidebar.value.selected)
+    }
+
+    @Test
+    fun theAccountShownDoesNotTakeTheCharacterCarriedIntoTheDemo() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base, signedInSetup())
+        screens.app.restoreDemo(null)
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.browser.sidebar.value.selected)
+        assertEquals(DetailState.Empty(BrowserText.PICK_A_CHARACTER), screens.browser.detail.value)
+    }
+
+    @Test
     fun theStoreChangingUnderTheBrowserChangesEveryFlow() = storeTest { lane ->
         val screens = ScreenFixture(lane, base, signedInSetup())
         testScheduler.advanceUntilIdle()

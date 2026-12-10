@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,7 +56,6 @@ import io.github.scooper4711.chroniclekeeper.screens.DetailState
 @Composable
 fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
     val browser = appScreen.browser
-    KeptSelection(browser)
     var showsCard by rememberSaveable { mutableStateOf(false) }
     CardSheet(browser, showsCard) { showsCard = false }
     val detail by browser.detail.collectAsStateWithLifecycle()
@@ -91,19 +89,6 @@ fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
 }
 
 private val SIDEBAR_WIDTH = 300.dp
-
-/**
- * Keeps the selected character's number across the end of the process, as an id is no secret: the browser is told
- * it again when it is first shown, then the kept one follows the browser's.
- */
-@Composable
-private fun KeptSelection(browser: BrowserScreen) {
-    var kept by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(browser) {
-        kept?.let(browser::select)
-        browser.sidebar.collect { kept = it.selected }
-    }
-}
 
 /** The ID card on its own, over the browser, while `isShown` and a refresh has read a card (`showsCard`). */
 @Composable

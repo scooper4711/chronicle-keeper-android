@@ -48,6 +48,15 @@ class AppScreen(
     /** Shows the fictional demo account (the sign-in screen's "Try the Demo Account"). */
     fun startDemo() = session.act(AccountSession::startDemo)
 
+    /**
+     * Shows the demo again, on the character `selected`, after Android ended the process while the demo was shown
+     * (Stephen, 2026-12-10). The Apple app doesn't keep the demo: an activity, unlike a window, comes back on its own.
+     */
+    fun restoreDemo(selected: String?) = session.act { made ->
+        browser.carryIntoDemo(selected)
+        made.startDemo()
+    }
+
     fun leaveDemo() = session.act(AccountSession::leaveDemo)
 
     /** Forgets the password and the site data; the user's own settings stay. */
