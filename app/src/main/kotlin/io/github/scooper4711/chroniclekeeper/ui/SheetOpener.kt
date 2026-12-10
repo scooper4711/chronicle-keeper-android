@@ -43,7 +43,9 @@ class SheetOpener(
 
     private fun openLink(address: String) {
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
+            // Android matches schemes by case: "HTTPS://" would find no browser.
+            val uri = address.toUri().normalizeScheme()
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (_: ActivityNotFoundException) {
             screen.reportFailure(PageFailure.NoBrowser)
         }
