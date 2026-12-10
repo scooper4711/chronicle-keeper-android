@@ -82,7 +82,7 @@ internal object RewardName {
 
     /** For telling whether two names are one reward's. */
     fun key(name: String): String =
-        Regex("$SPACE+").split(plain(name).lowercase(Locale.ROOT)).filter { it.isNotEmpty() }.joinToString(" ")
+        spacesPattern.split(plain(name).lowercase(Locale.ROOT)).filter { it.isNotEmpty() }.joinToString(" ")
 
     /**
      * The key an adventure's lettered boons share: "Boon A", "Boon B" and "Boon C" are alternatives, of which the
@@ -99,5 +99,6 @@ internal object RewardName {
     private val dashPattern = Regex("[\\u2013\\u2014]")
     private val apostrophePattern = Regex("[\\u2019\\u2018]")
     private val quotePattern = Regex("[\\u201C\\u201D]")
+    private val spacesPattern = Regex("$SPACE+")
     private val letterPattern = Regex("$SPACE+Boon [A-Z]$SPACE*$")
 }
