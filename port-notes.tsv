@@ -32,7 +32,6 @@ AccessLinkTests/AccessLinkTests/twoDevicesLinkingOneBoonBothKeepTheirLink	later	
 CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatchesUpToLevelThree	left-out	HeldSessionsRegressionTest runs the same case on made-up sessions
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	later	Merges two ledgers with WealthMerge, which comes with the storage
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
-DuplicateCreditTests/DuplicateCreditTests/theDemoShowsADuplicate	later	Needs DemoAccount, which comes with the demo package (C7)
 BoonTests/BoonDownloadTests/aSnapshotSavedBeforeBoonsHasNone	later	Reads a saved account, whose saved form comes with the storage package (C8)
 BoonTests/BoonLibraryTests/filesGoInAFolderPerCharacterNamedAfterTheBoon	later	Uses the boon library's folders, which come with the storage
 BoonTests/BoonLibraryTests/boonsWithTheSameNameGetTheirRewardKey	later	Uses the boon library's folders, which come with the storage
@@ -51,7 +50,6 @@ StoredCoverTests/StoredCoverTests/aLongHistoryIsLookedUpAFewAtATime	later	Needs 
 StoredCoverTests/StoredCoverTests/withoutAFinderOrAfterSigningOutThereAreNoCovers	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
 StoredCoverTests/StoredCoverTests/theSessionLooksCoversUpForTheUsersOwnAccount	later	Needs CharacterStore, its repository and the cover pass, which come with the storage package
 StoredCoverTests/StoredCoverTests/anAccountSavedBeforeCoversReadsAsHavingNone	later	Reads a saved account, which comes with the storage package (the snapshot's file and its golden files)
-WarhornCatalogTests/DemoAdventureSearchTests	later	Needs DemoAdventureSearch and DemoAccount, which come with the demo package (C7)
 CoverFinderTests/CoverTableTests/theShippedTableHasTheCoversOfUnnumberedSessions	later	Reads the table the app ships, which the app module bundles; this port's CoverTable.from takes its text
 PDFTextLines	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 SheetReader	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
@@ -72,6 +70,8 @@ MovedSessionTests/MovedSessionTests/aSessionThatHasASheetThereKeepsIt	later	Runs
 MovedSessionTests/MovedSessionTests/aDeviceWithAnOlderRosterMovesNothingBack	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
 MovedSessionTests/MovedSessionTests/aSessionNobodyListsAnyMoreStaysWhereItWas	later	Runs on a CharacterStore with its library, which comes with the storage package; MovedSessions.find is tested by MovedSessionsTest
 AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlink), which comes with the storage package (C8)
-DemoWealthTests	later	Needs DemoAccount, DemoWealth, DemoBoons and the store, which come with the demo package (C7)
+DemoWealthTests/DemoWealthTests/valeriasLedgerShowsAMarkedPurchaseASaleAndMissingGold	later	Runs on a CharacterStore (C9) to build the roster and the ledger
+DemoWealthTests/DemoWealthTests/zixsLedgerIsInCreditsWithAnUncommonItemLinkedToHisBoon	later	Runs on a CharacterStore (C9) to build the roster and the ledger
+DemoWealthTests/DemoWealthTests/theRepositoryStartsWithTheSettingsItWasGiven	later	Uses InMemoryCharacterRepository, which comes with the store (C9)
 RewardCatalogTests/RewardCatalogTests/theFileRepositoryKeepsTheLists	later	Uses FileCharacterRepository, which comes with the storage package (C8)
 RewardCatalogTests/RewardCatalogTests/theInMemoryRepositoryKeepsTheLists	later	Uses InMemoryCharacterRepository, which comes with the storage package (C8)
