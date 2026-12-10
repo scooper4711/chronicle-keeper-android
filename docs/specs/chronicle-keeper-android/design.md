@@ -86,6 +86,28 @@ gives up "the main thread":
 - Signing out ends a refresh for the screens at once. What a refresh still waiting for paizo.com reads afterward is
   dropped, and it doesn't keep the next sign-in's refresh from starting. The Apple app waits for it instead.
 
+## The paizo.com account
+
+The Apple app keeps the email address and password in the Keychain. Android has no such item, so the `device`
+module's `SealedCredentialFile` keeps them in one small file, `paizo-account.sealed`, in the app's no-backup folder
+(`Context.noBackupFilesDir`), sealed with an AES-256 key in the Android Keystore (`KeystoreCredentialKey`).
+
+- **Sealing.** AES-256-GCM with a 128-bit tag and a fresh 12-byte IV for each save, made by the cipher. The file is
+  a version byte, the IV's length, the IV and the sealed bytes; the associated data names the purpose and the
+  layout, so a file from elsewhere doesn't open. Both the email and the password are inside the seal, and no
+  clear-text copy is ever written, temporary files included.
+- **The key** never leaves the Keystore and needs no unlock by the user, so a refresh can sign in again in the
+  background, as the Apple app does from the Keychain. It isn't tied to StrongBox, which not every device has.
+- **A lost key** (a reset of the Keystore, a damaged or foreign file) makes `load` give no account: the user signs
+  in again, and that save replaces the file. `load` never throws and never removes what it can't read.
+- **Signing out** removes the file, then the key.
+- **A key that no longer works.** A Keystore can keep a key it refuses to use. A save that the key refuses forgets
+  it and seals with a new one, once; the file the old key sealed is the one that save replaces. Without this
+  nobody could sign in again, since only signing out removes the key.
+- **It stays on the device.** The no-backup folder is never backed up, the app has `allowBackup="false"`, and both
+  backup rule files exclude every domain from cloud backup and from transfer to a new device. A copied file
+  wouldn't open anyway: the key can't leave the device it was made on.
+
 ## Apple to Android, seam by seam
 
 | Apple | Android |
