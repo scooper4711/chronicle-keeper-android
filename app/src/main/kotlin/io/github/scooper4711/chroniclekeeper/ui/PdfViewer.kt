@@ -1,0 +1,101 @@
+package io.github.scooper4711.chroniclekeeper.ui
+
+import android.print.PrintDocumentInfo
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.scooper4711.chroniclekeeper.R
+import io.github.scooper4711.chroniclekeeper.files.FileActions
+import io.github.scooper4711.chroniclekeeper.screens.FileActionResult
+import io.github.scooper4711.chroniclekeeper.screens.PdfText
+import io.github.scooper4711.chroniclekeeper.screens.PdfViewState
+import java.io.File
+import kotlinx.coroutines.launch
+
+/** What the three actions are called to the screen reader: the caller says what its PDF is (a boon, a sheet). */
+data class PdfActionDescriptions(val open: String, val share: String, val print: String)
+
+/** The descriptions of a PDF with nothing special about it. */
+@Composable
+fun defaultPdfDescriptions(): PdfActionDescriptions = PdfActionDescriptions(
+    open = stringResource(R.string.open_description),
+    share = stringResource(R.string.share_description),
+    print = stringResource(R.string.print_description)
+)
+
+/**
+ * A full-window view of a PDF file, in place of Quick Look: `title` and Back in the top bar, then the pages, and
+ * Open (in another app), Share and Print. Back, the navigation icon and the system's gesture all call `onBack`.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PdfViewer(
+    file: File,
+    title: String,
+    onBack: () -> Unit,
+    descriptions: PdfActionDescriptions = defaultPdfDescriptions()
+) {
+    val context = LocalContext.current
+    val actions = remember(context) { FileActions(context) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf<PdfViewState>(PdfViewState.Loading) }
+    val report = { result: FileActionResult ->
+        val message = PdfText.message(result)
+        if (message.isNotEmpty()) scope.launch { snackbar.showSnackbar(message) }
+    }
+    BackHandler(onBack = onBack)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    ActionButton(stringResource(R.string.open), descriptions.open) { report(actions.open(file)) }
+                    ActionButton(stringResource(R.string.share), descriptions.share) { report(actions.share(file)) }
+                    ActionButton(stringResource(R.string.print), descriptions.print) {
+                        report(actions.print(file, title, state.pageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)))
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            PdfPages(file, Modifier.fillMaxSize(), onState = { state = it })
+        }
+    }
+}
+
+@Composable
+private fun ActionButton(label: String, description: String, onClick: () -> Unit) {
+    TextButton(onClick, Modifier.semantics { contentDescription = description }) { Text(label) }
+}
