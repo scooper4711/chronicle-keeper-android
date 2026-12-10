@@ -33,7 +33,8 @@ enum class Rarity {
  * are copied in, so the row reads the same without the item data or after it changes.
  *
  * Build one with `Purchase(...)`, which keeps `addedAt` to the whole second; the primary constructor is private so
- * that no purchase holds a fraction of a second the saved file would lose. A `copy` keeps the date it is given.
+ * that no purchase holds a fraction of a second the saved file would lose. `copy` is private too: a purchase is
+ * changed through the named functions below, and `addedOn` keeps the date it is given.
  */
 @ExposedCopyVisibility
 @Serializable
@@ -70,6 +71,34 @@ data class Purchase private constructor(
 
     val isSold: Boolean
         get() = soldAfter != null
+
+    /** The same purchase with a new ID. */
+    fun withID(id: String): Purchase = copy(id = id)
+
+    /** The same purchase in another quantity. */
+    fun withQuantity(quantity: Int): Purchase = copy(quantity = quantity)
+
+    /** The same purchase of another rarity. */
+    fun withRarity(rarity: Rarity): Purchase = copy(rarity = rarity)
+
+    /** The same purchase added at another moment, which is kept as given. */
+    fun addedOn(addedAt: Instant): Purchase = copy(addedAt = addedAt)
+
+    /** The purchase bought after another adventure, and sold after `soldAfter` (null while it is kept). */
+    fun movedTo(boughtAfter: String, soldAfter: String?): Purchase =
+        copy(boughtAfter = boughtAfter, soldAfter = soldAfter)
+
+    /** The purchase sold after an adventure. */
+    fun soldAt(after: String): Purchase = copy(soldAfter = after)
+
+    /** The purchase with its sale taken back. */
+    fun unsold(): Purchase = copy(soldAfter = null)
+
+    /** The purchase made legal by a boon or Chronicle Sheet. */
+    fun linked(to: AccessLink): Purchase = copy(accessLink = to)
+
+    /** The purchase without the boon or Chronicle Sheet that made it legal. */
+    fun unlinked(): Purchase = copy(accessLink = null)
 
     companion object {
         /**

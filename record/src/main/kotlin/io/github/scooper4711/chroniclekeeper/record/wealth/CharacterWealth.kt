@@ -43,7 +43,7 @@ data class CharacterWealth(
 
     /** Moves a purchase to after another adventure (R5.5). A purchase moved past its own sale takes the sale along. */
     fun move(id: String, to: String, order: LedgerOrder): CharacterWealth = changing(id) { purchase ->
-        purchase.copy(boughtAfter = to, soldAfter = purchase.soldAfter?.let { order.later(to, it) })
+        purchase.movedTo(to, purchase.soldAfter?.let { order.later(to, it) })
     }
 
     /**
@@ -51,15 +51,15 @@ data class CharacterWealth(
      * one asked for earlier lands with the purchase (R5.4, R5.5).
      */
     fun sell(id: String, after: String, order: LedgerOrder): CharacterWealth = changing(id) { purchase ->
-        purchase.copy(soldAfter = order.later(purchase.boughtAfter, after))
+        purchase.soldAt(order.later(purchase.boughtAfter, after))
     }
 
-    fun undoSale(of: String): CharacterWealth = changing(of) { it.copy(soldAfter = null) }
+    fun undoSale(of: String): CharacterWealth = changing(of) { it.unsold() }
 
     /** Says that a boon or Chronicle Sheet makes a purchase legal (R5.10), in place of any it was linked to. */
-    fun link(id: String, to: AccessLink): CharacterWealth = changing(id) { it.copy(accessLink = to) }
+    fun link(id: String, to: AccessLink): CharacterWealth = changing(id) { it.linked(to) }
 
-    fun unlink(id: String): CharacterWealth = changing(id) { it.copy(accessLink = null) }
+    fun unlink(id: String): CharacterWealth = changing(id) { it.unlinked() }
 
     /** This ledger with one purchase changed; the same ledger when no purchase has the ID. */
     private fun changing(id: String, change: (Purchase) -> Purchase): CharacterWealth {
