@@ -12,6 +12,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -79,8 +80,15 @@ private fun Rows(rows: List<AdventureRowState>, formats: DayFormats, actions: Ro
         Column(verticalArrangement = Arrangement.spacedBy(ROW_SPACING)) {
             if (isWide) ColumnHeader()
             rows.forEachIndexed { position, row ->
-                HorizontalDivider()
-                if (isWide) WideRow(position, row, formats, actions) else CompactRow(position, row, formats, actions)
+                // Keyed by the session, so a change of sort moves each row's state (an open menu) with it.
+                key(row.sessionId) {
+                    HorizontalDivider()
+                    if (isWide) {
+                        WideRow(position, row, formats, actions)
+                    } else {
+                        CompactRow(position, row, formats, actions)
+                    }
+                }
             }
         }
     }
