@@ -98,6 +98,14 @@ class PageColumnsTest {
         assertEquals(PageColumns.of(true, true, true), pageOf(true, true).blocks(isWide = true))
     }
 
+    @Test
+    fun aCharacterWithoutBoonsStillPairsTheBoonsSectionWithTheSettings() {
+        // The Swift's boons section always has its title, so it never leaves its partner to span (see `PageColumns`).
+        val bare = pageOf(hasReputation = true, hasLedger = true)
+        assertTrue(bare.boons.rows.isEmpty())
+        assertEquals(PageColumns.of(true, true, true), bare.blocks(isWide = true))
+    }
+
     private fun pageOf(hasReputation: Boolean, hasLedger: Boolean) = CharacterPageState(
         id = "123456-2001", name = "Sample Hero", initials = "SH", portraitFileName = "", subtitle = "",
         levelText = "", progress = 0.0, nextLevel = 2, unreported = null,
@@ -105,6 +113,7 @@ class PageColumnsTest {
         hasLedger = hasLedger,
         settings = SettingsFormState(listOf(1), 1, Track.Normal, ""),
         sheet = SheetState.Empty(""),
-        adventures = AdventuresState("Adventures (0)", emptyList(), emptyList())
+        adventures = AdventuresState("Adventures (0)", emptyList(), emptyList()),
+        boons = BoonsState.None
     )
 }

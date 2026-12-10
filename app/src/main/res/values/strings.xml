@@ -99,4 +99,18 @@
     <string name="reputation_short">Rep</string>
     <string name="xp_short">XP</string>
     <string name="shows_session_details">Shows the session\'s details</string>
+
+    <!-- The boons section (BoonsSection, BoonRow). The buttons' words are the PDF viewer's; their help is
+         BoonsState's. -->
+    <string name="not_downloaded">Not downloaded</string>
+    <string name="not_available_yet">Not available yet</string>
+
+    <!-- "Who can play...?" (AdventureFinderView, CandidateList). The title, the prompt and the "All" are the
+         screens module's: AdventureFinderState. -->
+    <string name="who_can_play">Who Can Play&#8230;?</string>
+    <string name="other_adventures">Other Adventures</string>
+    <string name="can_play">Can Play</string>
+    <string name="cant_play">Can\'t Play</string>
+    <string name="no_results">No Results</string>
+    <string name="no_results_for">Nothing matches \u201c%1$s\u201d. Check the spelling or try a new search.</string>
 </resources>

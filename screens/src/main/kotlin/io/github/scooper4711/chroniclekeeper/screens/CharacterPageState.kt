@@ -9,8 +9,8 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.hasLedger
 
 /**
  * What a character's page shows (`CharacterDetailView`): the header, the reputation, the settings form and the
- * character sheet's row and the adventures table, of the record the store has now. The ledger and the boons are drawn
- * by packages to come.
+ * character sheet's row, the adventures table and the boons, of the record the store has now. The ledger is drawn by a
+ * package to come.
  */
 data class CharacterPageState(
     val id: String,
@@ -36,7 +36,9 @@ data class CharacterPageState(
     val settings: SettingsFormState,
     val sheet: SheetState,
     /** The adventures table: every session, with the track and XP it counted on. */
-    val adventures: AdventuresState
+    val adventures: AdventuresState,
+    /** The boons section: each boon with the state of its PDF. */
+    val boons: BoonsState
 ) {
     /** The portrait has a picture, which "Remove Portrait" would remove and the face says it changes. */
     val hasPortrait: Boolean
@@ -46,8 +48,8 @@ data class CharacterPageState(
     fun blocks(isWide: Boolean): List<PageBlock> = PageColumns.of(reputation != null, hasLedger, isWide)
 
     companion object {
-        /** The page of `record`, with the sheet file the store keeps for it, if any. */
-        fun of(record: CharacterRecord, sheetFile: CharacterSheetFile?): CharacterPageState {
+        /** The page of `record`, with the sheet file the store keeps for it, if any, and its boons' section. */
+        fun of(record: CharacterRecord, sheetFile: CharacterSheetFile?, boons: BoonsState): CharacterPageState {
             val rules = CampaignRules(record.campaign)
             return CharacterPageState(
                 id = record.id,
@@ -63,7 +65,8 @@ data class CharacterPageState(
                 hasLedger = rules.hasLedger,
                 settings = SettingsFormState.of(record, rules),
                 sheet = SheetState.of(record.settings.characterSheetURL, record.settings.characterSheetLink, sheetFile),
-                adventures = AdventuresState.of(record)
+                adventures = AdventuresState.of(record),
+                boons = boons
             )
         }
     }

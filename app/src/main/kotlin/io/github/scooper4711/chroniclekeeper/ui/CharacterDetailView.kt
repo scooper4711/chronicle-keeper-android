@@ -101,7 +101,7 @@ private fun Section(section: PageSection, page: CharacterPageState, context: Pag
         PageSection.Reputation -> page.reputation?.let { ReputationGrid(it) }
         PageSection.Adventures -> AdventuresTable(page, context, onOpenSession = context.screen::openSession)
         PageSection.Ledger -> WealthSection(page)
-        PageSection.Boons -> BoonsSection(page)
+        PageSection.Boons -> BoonsSection(page, context)
         PageSection.Settings -> CharacterSettingsForm(page, context)
     }
 }

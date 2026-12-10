@@ -32,9 +32,22 @@ class SheetOpener(
     }
 
     /** Offers the file to the apps that take a file to send on. */
-    fun share(file: CharacterSheetFile) {
-        val result = FileActions(context).share(file.file, CharacterSheetText.mimeType(file.kind))
-        if (result != FileActionResult.DONE) screen.reportFailure(PageFailure.NotHandedOn)
+    fun share(file: CharacterSheetFile) =
+        report(FileActions(context).share(file.file, CharacterSheetText.mimeType(file.kind)), PageFailure.NotHandedOn)
+
+    /** Shows a PDF the app keeps (a boon's) in the app's own viewer. */
+    fun view(file: File) = showPdf(file)
+
+    /** Offers a PDF the app keeps to the apps that take a file to send on. */
+    fun sharePdf(file: File) = report(FileActions(context).share(file), PageFailure.BoonNotHandedOn)
+
+    /** Prints a PDF the app keeps, with its name as the job's. */
+    fun printPdf(file: File) =
+        report(FileActions(context).print(file, file.nameWithoutExtension), PageFailure.BoonNotHandedOn)
+
+    /** What can't be done shows in the status bar, as a failed change does. */
+    private fun report(result: FileActionResult, failure: PageFailure) {
+        if (result != FileActionResult.DONE) screen.reportFailure(failure)
     }
 
     private fun openFile(file: CharacterSheetFile) {

@@ -59,14 +59,18 @@ enum class PageFailure(private val operation: String, private val failure: Strin
     NoBrowser("Opening the character sheet", "no app on this device opens web links"),
 
     /** The sheet file can't be handed to another app: no app takes it, or it is outside the shared folders. */
-    NotHandedOn("Sharing the character sheet", "the file can't be handed on");
+    NotHandedOn("Sharing the character sheet", "the file can't be handed on"),
+
+    /** A boon's PDF can't be shared or printed: no app takes it, or the print system refuses it. */
+    BoonNotHandedOn("Sharing the boon's PDF", "the file can't be handed on");
 
     /** The error for the file called `name`, worded as the Swift's: "<operation> <name> failed: <failure>". */
     fun error(name: String = ""): StorageError {
         val operation = "$operation $name".trimEnd()
         return when (this) {
             PictureUnreadable, NotAnImage -> PortraitError(operation, failure)
-            SheetUnreadable, TooLarge, NotASheet, NoBrowser, NotHandedOn -> RepositoryError(operation, failure)
+            SheetUnreadable, TooLarge, NotASheet, NoBrowser, NotHandedOn, BoonNotHandedOn ->
+                RepositoryError(operation, failure)
         }
     }
 }
