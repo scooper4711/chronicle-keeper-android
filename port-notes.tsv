@@ -88,3 +88,4 @@ SheetStoreTests/SheetStoreTests/readingAPDFGivesItsValuesAndWhereTheyAre	left-ou
 UnreportedStoreTests/UnreportedStoreTests/aSheetWhosePDFIsOnlyInICloudIsFiledAtOnceAndItsPDFFollows	left-out	A PDF only in iCloud; Android has no iCloud (requirement A1.6)
 PortraitSourcesTests/PortraitEditorTests/pastingAPictureMakesItThePortrait	later	Pastes from the clipboard, which the app module gives (device)
 PortraitSourcesTests/PortraitEditorTests/pastingWithNoPictureSaysSoAndKeepsThePortrait	later	Pastes from the clipboard, which the app module gives (device)
+CoverFinderTests/CoverHostTests/paizosAndWarhornsServersAreAllowed	left-out	Stephen's decision on chronicle-keeper#134 (Warhorn keeps no covers) came before the Apple app's: allowsPaizosServers is its kit successor

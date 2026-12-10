@@ -6,13 +6,15 @@ import kotlin.test.assertTrue
 
 class CoverHostTest {
     @Test
-    fun paizosAndWarhornsServersAreAllowed() {
+    fun allowsPaizosServers() {
         val addresses = listOf(
             "https://paizo.com/image/product/catalog/PZO/sample_500.jpeg",
             "https://cdn.paizo.com/image/product/catalog/PZO/sample.jpeg",
             "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/stencil/1280x1280/products/1/512/sample.png?c=1",
-            "https://warhorn.imgix.net/sample0123",
-            "https://warhorn-production-storage.s3.amazonaws.com/covers/sample.jpg"
+            "https://paizo-images.s3-us-west-2.amazonaws.com/a.jpg",
+            "https://paizo-images.s3.us-west-2.amazonaws.com/a.jpg",
+            "https://paizo.s3-us-west-2.amazonaws.com/a.jpg", "https://PAIZO.s3.us-west-2.amazonaws.com/a.jpg",
+            "https://s3-us-west-2.amazonaws.com/paizo-images/covers/a.jpg"
         )
         for (address in addresses) {
             assertTrue(CoverHost.isAllowed(address), address)
@@ -27,7 +29,24 @@ class CoverHostTest {
             "https://cdn11.bigcommerce.com/s-anotherstore/images/cover.png",
             "https://paizo.com.example.net/cover.png",
             "https://notwarhorn.s3.amazonaws.com/cover.png",
-            "http://paizo.com/image/cover.jpeg"
+            "http://paizo.com/image/cover.jpeg",
+            "https://evil.s3.amazonaws.com/a.jpg",
+            "https://paizo-images-evil.s3-us-west-2.amazonaws.com/a.jpg",
+            "https://paizo.s3.us-east-1.amazonaws.com/a.jpg",
+            "https://s3-us-west-2.amazonaws.com/other-bucket/a.jpg",
+            "https://s3-us-west-2.amazonaws.com/paizo-images",
+            "http://paizo-images.s3-us-west-2.amazonaws.com/a.jpg"
+        )
+        for (address in addresses) {
+            assertFalse(CoverHost.isAllowed(address), address)
+        }
+    }
+
+    @Test
+    fun refusesWarhornHostsSinceWarhornKeepsNoCovers() {
+        val addresses = listOf(
+            "https://warhorn.imgix.net/a.jpg", "https://warhorn-uploads.s3.amazonaws.com/a.jpg",
+            "https://warhorn-prod.s3.us-east-1.amazonaws.com/a.jpg"
         )
         for (address in addresses) {
             assertFalse(CoverHost.isAllowed(address), address)
@@ -81,6 +100,19 @@ class CoverHostTest {
         val addresses = listOf(
             "$store/../s-other/cover.png", "$store/images/../../s-other/cover.png", "$store/%2e%2e/s-other/cover.png",
             "$store/.%2E/s-other/cover.png", "$store/./cover.png", "$store/images/.."
+        )
+        for (address in addresses) {
+            assertFalse(CoverHost.isAllowed(address), address)
+        }
+    }
+
+    @Test
+    fun aPathThatStepsOutOfPaizosBucketIsLeftOut() {
+        val bucket = "https://s3-us-west-2.amazonaws.com/${CoverHost.PAIZO_BUCKET}"
+        assertTrue(CoverHost.isAllowed("$bucket/covers/cover.v2.png"))
+        val addresses = listOf(
+            "$bucket/../other-bucket/a.jpg", "$bucket/%2e%2e/other-bucket/a.jpg", "$bucket/.%2E/other-bucket/a.jpg",
+            "$bucket/./a.jpg", "$bucket/covers/.."
         )
         for (address in addresses) {
             assertFalse(CoverHost.isAllowed(address), address)
