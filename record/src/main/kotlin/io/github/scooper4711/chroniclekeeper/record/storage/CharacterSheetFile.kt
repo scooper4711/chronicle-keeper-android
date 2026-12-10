@@ -110,7 +110,7 @@ fun ChronicleLibrary.saveCharacterSheet(data: ByteArray, name: String, character
     val kind = CharacterSheetFile.Kind.of(name)
         ?: throw RepositoryError(operation, "it is neither a PDF nor a Foundry export (JSON)")
     val sheetFolder = characterSheetFolder(characterNumber)
-    val file = File(sheetFolder, DocumentFileName.of(name))
+    val file = File(sheetFolder, sheetFileName(name))
     try {
         AtomicFile.write(file, data)
     } catch (error: IOException) {
@@ -130,6 +130,18 @@ fun ChronicleLibrary.removeCharacterSheet(characterNumber: String) {
 }
 
 private const val CHARACTER_SHEET_FOLDER = "Character Sheet"
+
+/**
+ * The name a sheet is kept under. A name too long for a file is cut in its stem, so the extension stays: without it
+ * the file would not be found as a sheet again. The Swift cuts the whole name.
+ */
+private fun sheetFileName(name: String): String {
+    val cleaned = DocumentFileName.of(name)
+    if (CharacterSheetFile.Kind.of(cleaned) != null) return cleaned
+    val extension = "." + name.substringAfterLast('.')
+    val room = DocumentFileName.LONGEST - extension.length
+    return cleaned.substring(0, cleaned.offsetByCodePoints(0, room)) + extension
+}
 
 private fun creationOf(file: File): Instant? =
     try {

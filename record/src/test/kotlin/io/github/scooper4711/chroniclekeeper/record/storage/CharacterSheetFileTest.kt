@@ -186,4 +186,15 @@ class CharacterSheetFileTest {
         )
         for ((link, site) in names) assertEquals(site, CharacterSheetSite.name(link), link)
     }
+
+    @Test
+    fun aNameTooLongForAFileIsCutInItsStemAndStaysTheCharactersSheet() {
+        val library = library()
+        library.saveCharacterSheet(pdf, "Sample Hero.pdf", hero)
+        val saved = library.saveCharacterSheet(pdf, "s".repeat(200) + ".PDF", hero)
+
+        assertEquals("s".repeat(116) + ".PDF", saved.name)
+        assertEquals(saved.file, library.characterSheet(hero)?.file)
+        assertEquals(listOf(saved.name), library.characterSheetFolder(hero).list()?.toList())
+    }
 }
