@@ -55,7 +55,7 @@ class ModelBehaviorTest {
     fun `a level range knows its levels`() {
         val range = LevelRange(lowest = 3, highest = 7)
         assertTrue(range.contains(3) && range.contains(7) && !range.contains(8))
-        assertEquals("Designed for levels 3–7", range.summaryText)
+        assertEquals("Designed for levels 3\u20137", range.summaryText)
         assertEquals("Designed for level 5", LevelRange(lowest = 5, highest = 5).summaryText)
     }
 

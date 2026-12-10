@@ -45,7 +45,7 @@ object SavedFiles {
     private val session = PlayedSession(
         date = Instant.parse("2026-01-15T18:30:00Z"),
         gameMaster = "A. Player",
-        adventure = AdventureReference("abc123xy", "Sample Scenario #1-01", "Designed for levels 1–4"),
+        adventure = AdventureReference("abc123xy", "Sample Scenario #1-01", "Designed for levels 1\u20134"),
         points = SessionPoints(achievementPoints = 1.0, gmCredits = 0.5, campaign = Campaign.Pathfinder2),
         eventCode = "1234",
         eventName = "Sample Game Day",
