@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
+import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLinkIndex
 import io.github.scooper4711.chroniclekeeper.record.wealth.summary
@@ -43,8 +44,8 @@ data class BoonRowState(
 )
 
 /**
- * The boons section (`BoonsSection`): each boon with its PDF's state, under a title that counts them. Left for
- * package E3: the free rewards waiting to be claimed ("Ready to Claim") and the sparkle on the title's line.
+ * The boons section (`BoonsSection`): each boon with its PDF's state, under a title that counts them, and the
+ * free rewards waiting to be claimed ("Ready to Claim") above them.
  * The Swift's `whenOnDevice` (an iCloud file that isn't on the device yet) has no counterpart: Android saves the PDFs
  * in the app's own folder, which is always on the device.
  */
@@ -53,8 +54,14 @@ data class BoonsState(
     val title: String,
     val rows: List<BoonRowState>,
     /** Where the PDFs are kept; null while the app keeps none or the character has no boons. */
-    val libraryNote: String?
+    val libraryNote: String?,
+    /** The free rewards waiting to be claimed, listed at the top of the section and by the sparkle on its title. */
+    val claimable: List<ClaimableReward> = emptyList()
 ) {
+    /** "Ready to Claim (2)" over the list; null when nothing waits. */
+    val readyTitle: String?
+        get() = if (claimable.isEmpty()) null else ClaimText.readyTitle(claimable)
+
     /** Said when paizo.com lists no boon for the character; null otherwise. */
     val emptyNote: String?
         get() = if (rows.isEmpty()) EMPTY_NOTE else null
@@ -73,10 +80,17 @@ data class BoonsState(
         /** The section before any boon is known. */
         val None = BoonsState(title(0), emptyList(), null)
 
-        fun of(boons: List<Boon>, inputs: BoonInputs, links: AccessLinkIndex): BoonsState = BoonsState(
+        /** `claimable` is what the character may claim, in the lists' order. */
+        fun of(
+            boons: List<Boon>,
+            inputs: BoonInputs,
+            links: AccessLinkIndex,
+            claimable: List<ClaimableReward> = emptyList()
+        ): BoonsState = BoonsState(
             title = title(boons.size),
             rows = boons.map { rowOf(it, inputs, links) },
-            libraryNote = if (inputs.hasLibrary && boons.isNotEmpty()) LIBRARY_NOTE else null
+            libraryNote = if (inputs.hasLibrary && boons.isNotEmpty()) LIBRARY_NOTE else null,
+            claimable = claimable
         )
 
         private fun title(count: Int) = "Boons ($count)"

@@ -174,10 +174,14 @@ class CharacterPageScreen internal constructor(
     }
 
     private fun pageOf(store: CharacterStore, selection: Flow<String?>): Flow<CharacterPageState?> =
-        combine(store.roster, store.characterSheetFiles, selection, boonInputs(store)) { roster, files, id, boons ->
+        combine(
+            store.roster, store.characterSheetFiles, selection, boonInputs(store), store.claimableRewards
+        ) { roster, files, id, boons, rewards ->
             roster.characters.firstOrNull { it.id == id }?.let { record ->
-                val state = BoonsState.of(roster.boons(record.id), boons, AccessLinkIndex(roster.characters))
-                CharacterPageState.of(record, files[record.id], state)
+                val claimable = rewards[record.id].orEmpty()
+                val links = AccessLinkIndex(roster.characters)
+                val state = BoonsState.of(roster.boons(record.id), boons, links, claimable)
+                CharacterPageState.of(record, files[record.id], state, claimable)
             }
         }
 
@@ -193,11 +197,14 @@ class CharacterPageScreen internal constructor(
      * another character than the selected one is closed, and so is one whose page closes itself.
      */
     private fun sessionPageOf(store: CharacterStore, selection: Flow<String?>): Flow<SessionPageState?> =
-        combine(store.roster, selection, openSession) { roster, selected, open ->
+        combine(store.roster, selection, openSession, store.claimableRewards) { roster, selected, open, rewards ->
             when {
                 open == null -> null
                 open.characterId != selected -> SessionPageState.Closed
-                else -> SessionPageState.of(roster, open.characterId, open.sessionId)
+                else -> {
+                    val claimable = rewards[open.characterId].orEmpty()
+                    SessionPageState.of(roster, open.characterId, open.sessionId, claimable)
+                }
             }
         }
             .onEach { if (it == SessionPageState.Closed) openSession.value = null }

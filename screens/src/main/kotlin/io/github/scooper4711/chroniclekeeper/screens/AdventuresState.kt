@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
+import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 
 /**
@@ -34,8 +35,11 @@ data class AdventuresState(
         /** Whether a section `widthDp` wide gets the five columns; narrower, each session gets two lines. */
         fun isWide(widthDp: Int): Boolean = widthDp >= WIDE_FROM
 
-        fun of(record: CharacterRecord): AdventuresState {
-            val rows = record.sessions.map { AdventureRowState.of(it, record) }
+        /** `claimable` is what the character may claim; each row carries the rewards its session earned. */
+        fun of(record: CharacterRecord, claimable: List<ClaimableReward> = emptyList()): AdventuresState {
+            val rows = record.sessions.map {
+                AdventureRowState.of(it, record).copy(claimable = ClaimText.forSession(claimable, it.id))
+            }
             // The Swift's `sorted` isn't stable and Kotlin's is: sessions with one apply order keep the site's order.
             val applied = rows.sortedBy { it.applyOrder }
             return AdventuresState(UnreportedText.adventuresTitle(record), rows, applied)

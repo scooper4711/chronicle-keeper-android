@@ -7,6 +7,7 @@ import io.github.scooper4711.chroniclekeeper.record.progress.SessionCaption
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
 import io.github.scooper4711.chroniclekeeper.record.progress.XPText
+import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
@@ -36,7 +37,9 @@ data class AdventureRowState(
     val progress: ProgressCellState,
     /** The caption's parts that need the user's day format (see `status`). */
     private val credit: CreditNote,
-    internal val applyOrder: Int
+    internal val applyOrder: Int,
+    /** The free rewards this session earned that the character hasn't claimed; the sparkle by its title. */
+    val claimable: List<ClaimableReward> = emptyList()
 ) {
     /** The small line right under the title (`status`); null when there is nothing to say. */
     fun status(formats: DayFormats): String? {

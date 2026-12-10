@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 
@@ -21,12 +22,20 @@ sealed interface SessionPageState {
     data object Closed : SessionPageState
 
     companion object {
-        /** The page of session `sessionId` of character `characterId`, as the roster has them now. */
-        fun of(roster: CharacterRoster, characterId: String, sessionId: String): SessionPageState {
+        /**
+         * The page of session `sessionId` of character `characterId`, as the roster has them now, with the rewards
+         * the character may claim (four parameters: the roster, the page's two keys and what is waiting).
+         */
+        fun of(
+            roster: CharacterRoster,
+            characterId: String,
+            sessionId: String,
+            claimable: List<ClaimableReward> = emptyList()
+        ): SessionPageState {
             val record = roster.characters.firstOrNull { it.id == characterId }
             val progress = record?.sessions?.firstOrNull { it.id == sessionId }
             return when {
-                record != null && progress != null -> Details(SessionDetails.of(progress, record))
+                record != null && progress != null -> Details(SessionDetails.of(progress, record, claimable))
                 UnreportedSheet.idOfKey(sessionId) != null -> Closed
                 else -> NotFound
             }
