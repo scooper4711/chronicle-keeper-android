@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -120,7 +122,10 @@ private fun CharacterDetail(browser: BrowserScreen, modifier: Modifier) {
         when (val shown = detail) {
             is DetailState.Empty -> EmptyPage(shown.message)
             is DetailState.Character -> sidebar.row(shown.id)?.let { row ->
-                Column(Modifier.fillMaxSize().testTag(CHARACTER_HEADING)) {
+                // One heading for the screen reader: the name and the level line.
+                val titleBlock = Modifier.fillMaxSize().testTag(CHARACTER_HEADING)
+                    .semantics(mergeDescendants = true) { heading() }
+                Column(titleBlock) {
                     Text(row.name, style = MaterialTheme.typography.headlineMedium)
                     Text(row.levelText, style = MaterialTheme.typography.titleMedium)
                 }
