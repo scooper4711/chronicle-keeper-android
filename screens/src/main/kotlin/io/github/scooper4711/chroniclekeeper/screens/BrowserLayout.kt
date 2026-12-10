@@ -18,6 +18,20 @@ enum class BrowserLayout {
     val showsCharacterName: Boolean
         get() = this == Detail
 
+    /**
+     * The top bar's title: the open session's adventure (the Swift's `navigationTitle` of the session's page), else
+     * the character's name where the detail is on top; null for "Characters".
+     */
+    fun title(characterName: String?, sessionTitle: String?): String? =
+        sessionTitle ?: characterName.takeIf { showsCharacterName }
+
+    /** What Back does, over the session's page when one is open, else over the character on a phone. */
+    fun back(isSessionOpen: Boolean): BackAction = when {
+        isSessionOpen -> BackAction.CloseSession
+        this == Detail -> BackAction.ShowList
+        else -> BackAction.None
+    }
+
     companion object {
         /** The narrowest window, in dp, that gets two columns: Material's medium width. */
         const val TWO_COLUMNS_WIDTH = 600
@@ -30,3 +44,6 @@ enum class BrowserLayout {
         }
     }
 }
+
+/** What Back does in the browser: close the session's page, leave the character for the list, or nothing. */
+enum class BackAction { CloseSession, ShowList, None }
