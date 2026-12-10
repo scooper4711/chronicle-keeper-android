@@ -22,7 +22,8 @@ import kotlinx.coroutines.flow.map
  * **A browser's life.** The Apple app makes its browser afresh for each store it shows, and whenever an account
  * comes back after signing out: the selection starts empty, and a store that was never read is refreshed
  * (`refreshIfNeverRead`). Here the browser stays, and its life is the store it shows while an account is shown:
- * a new one clears the selection, but for the first, which keeps the one the app screen was made with.
+ * a new one clears the selection, but for the first, which keeps the one the app screen was made with, and a demo
+ * restarted after Android ended the process, which keeps the one carried into it (`carryIntoDemo`).
  */
 class BrowserScreen internal constructor(
     private val session: SessionLane,
@@ -75,6 +76,14 @@ class BrowserScreen internal constructor(
         selection.value = id
     }
 
+    /** The selection the demo's next life keeps instead of clearing it (`AppScreen.restoreDemo`); the lane's own. */
+    private var carriedIntoDemo: String? = null
+
+    /** Lets the demo store shown next keep `id` as its selection; called in the lane, before the demo starts. */
+    internal fun carryIntoDemo(id: String?) {
+        carriedIntoDemo = id
+    }
+
     /** Reads the account again, when the session allows it (the toolbar's Refresh). */
     fun refresh() = session.act(::refreshIfAllowed)
 
@@ -110,7 +119,13 @@ class BrowserScreen internal constructor(
             .distinctUntilChanged()
             .collectLatest { store ->
                 if (store == null) return@collectLatest
-                if (!isFirst) selection.value = null
+                val carried = carriedIntoDemo.takeIf { made.isDemo }
+                if (carried != null) {
+                    carriedIntoDemo = null
+                    selection.value = carried
+                } else if (!isFirst) {
+                    selection.value = null
+                }
                 isFirst = false
                 refreshIfNeverRead(made, store)
             }
