@@ -2,6 +2,8 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class PdfViewStateTest {
     private val unreadable = PdfViewState.Unreadable("This PDF can't be shown.")
@@ -39,5 +41,12 @@ class PdfViewStateTest {
         assertEquals(7, PdfViewState.Pages(7).pageCount(unknown = -1))
         assertEquals(-1, PdfViewState.Loading.pageCount(unknown = -1))
         assertEquals(-1, unreadable.pageCount(unknown = -1))
+    }
+
+    @Test
+    fun onlyAFileShownAsPagesIsHandedOn() {
+        assertTrue(PdfViewState.Pages(1).canHandOn)
+        assertFalse(PdfViewState.Loading.canHandOn)
+        assertFalse(PdfViewState.Unreadable(PdfText.UNREADABLE).canHandOn)
     }
 }
