@@ -105,6 +105,60 @@ class SignInScreenTest {
         assertNoPassword(screens)
     }
 
+    @Test
+    fun typingAfterAnAcceptedSignInIsDropped() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base)
+        type(screens)
+        screens.signIn.submit()
+        testScheduler.advanceUntilIdle()
+        assertEquals(AccountState.SignedIn("player@example.com"), screens.app.account.value)
+        type(screens)
+        assertEquals("", screens.signIn.password.value)
+        assertEquals("", screens.signIn.email.value)
+    }
+
+    @Test
+    fun theFieldsTakeTypingAgainWhenTheSignInScreenComesBack() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base)
+        testScheduler.advanceUntilIdle()
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        type(screens)
+        assertEquals("", screens.signIn.password.value)
+        screens.app.leaveDemo()
+        testScheduler.advanceUntilIdle()
+        assertEquals("", screens.signIn.password.value, "nothing typed meanwhile comes back")
+        type(screens)
+        assertEquals(SAMPLE_PASSWORD, screens.signIn.password.value)
+    }
+
+    @Test
+    fun aSecondSubmitWhileTheFirstRunsSignsInOnce() = storeTest { lane ->
+        val stub = accountStub()
+        val held = HeldHttpClient(stub, "DirectAction/signIn")
+        val screens = ScreenFixture(lane, base, ScreenFixture.Setup(http = held))
+        type(screens)
+        screens.signIn.submit()
+        screens.signIn.submit()
+        testScheduler.advanceUntilIdle()
+        held.gate.open()
+        testScheduler.advanceUntilIdle()
+        assertEquals(1, stub.sentRequests.count { "DirectAction/signIn" in it.url })
+        assertEquals(AccountState.SignedIn("player@example.com"), screens.app.account.value)
+    }
+
+    @Test
+    fun aRejectedSignInCanBeSubmittedAgain() = storeTest { lane ->
+        val stub = accountStub(acceptsSignIn = false)
+        val screens = ScreenFixture(lane, base, ScreenFixture.Setup(http = stub))
+        type(screens)
+        screens.signIn.submit()
+        testScheduler.advanceUntilIdle()
+        screens.signIn.submit()
+        testScheduler.advanceUntilIdle()
+        assertEquals(2, stub.sentRequests.count { "DirectAction/signIn" in it.url })
+    }
+
     private fun type(screens: ScreenFixture) {
         screens.signIn.typeEmail("player@example.com")
         screens.signIn.typePassword(SAMPLE_PASSWORD)
