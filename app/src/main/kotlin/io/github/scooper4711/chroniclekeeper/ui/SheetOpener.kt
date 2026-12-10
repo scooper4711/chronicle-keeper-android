@@ -54,13 +54,16 @@ class SheetOpener(
         if (file.kind == CharacterSheetFile.Kind.Pdf) showPdf(file.file) else share(file)
     }
 
-    private fun openLink(address: String) {
-        try {
-            // Android matches schemes by case: "HTTPS://" would find no browser.
-            val uri = address.toUri().normalizeScheme()
-            context.startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
-        } catch (_: ActivityNotFoundException) {
-            screen.reportFailure(PageFailure.NoBrowser)
-        }
+    private fun openLink(address: String) = openInBrowser(context, screen, address)
+}
+
+/** Opens `address` in the browser; with none on the device, the status bar says so. */
+fun openInBrowser(context: Context, screen: CharacterPageScreen, address: String) {
+    try {
+        // Android matches schemes by case: "HTTPS://" would find no browser.
+        val uri = address.toUri().normalizeScheme()
+        context.startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+    } catch (_: ActivityNotFoundException) {
+        screen.reportFailure(PageFailure.NoBrowser)
     }
 }

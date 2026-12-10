@@ -41,8 +41,7 @@ import io.github.scooper4711.chroniclekeeper.screens.ReputationTileState
 
 /**
  * Paizo's own reputation and Fame totals, as the Summary tab shows them (`ReputationGrid`): tiles in a grid that
- * wraps, three across a phone. `sparkle` is drawn in a tile's corner for the free rewards its faction earned: the
- * claimable rewards come with package E3, and nothing is drawn until then.
+ * wraps, three across a phone. `sparkle` is drawn in a tile's corner for the free rewards its faction earned.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,7 +97,8 @@ private fun ReputationTile(
     ) {
         FactionWatermark(tile.mark, Modifier.size(MARK_SIZE).alpha(MARK_ALPHA))
         TileWords(tile)
-        Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { sparkle(tile.name) }
+        // The Swift pads 8 points; the sparkle's 48 dp touch target already keeps the symbol that far in, and more.
+        Box(Modifier.align(Alignment.TopEnd)) { sparkle(tile.name) }
     }
 }
 

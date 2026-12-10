@@ -19,7 +19,7 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionFactState
 
 /**
  * The text of the page: what the adventure was and how the session counted, one fact at a time (`SessionFacts`).
- * The Swift's "Ready to Claim" fact, which lists the free rewards this session earned, comes with package E3.
+ * The last fact, "Ready to Claim", lists the free rewards this session earned.
  */
 @Composable
 fun SessionFacts(detail: SessionDetailState, actions: RowActions) {
@@ -42,6 +42,7 @@ private fun SessionFact(fact: SessionFactState, detail: SessionDetailState, acti
             is FactValue.Line -> Text(value.text)
             is FactValue.TrackChoice -> TrackMenu(SESSION_POSITION, detail.row, actions, Modifier)
             is FactValue.Gauge -> Gauge(value)
+            is FactValue.Rewards -> ClaimableRewardsList(value.rewards, SESSION_CLAIM)
         }
         if (fact.note.isNotEmpty()) Text(fact.note, style = MaterialTheme.typography.bodyMedium, color = quiet())
     }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -107,7 +106,10 @@ private fun NameLine(row: CharacterRowState) {
             row.name, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        row.claimable?.let { Badge(Icons.Default.Star, it) }
+        // Still, as a sidebar full of shimmer would be restless.
+        row.claimable?.let { summary ->
+            SparkleSymbol(Modifier.size(16.dp).semantics { contentDescription = summary }, isStill = true)
+        }
         row.unreported?.let { Badge(Icons.Default.Info, it) }
     }
 }

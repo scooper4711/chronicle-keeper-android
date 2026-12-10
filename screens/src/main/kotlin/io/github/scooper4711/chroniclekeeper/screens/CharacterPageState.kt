@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
+import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterSheetFile
@@ -38,7 +39,9 @@ data class CharacterPageState(
     /** The adventures table: every session, with the track and XP it counted on. */
     val adventures: AdventuresState,
     /** The boons section: each boon with the state of its PDF. */
-    val boons: BoonsState
+    val boons: BoonsState,
+    /** The free rewards the character may claim; a faction's tile sparkles for the ones its reputation earned. */
+    val claimable: List<ClaimableReward> = emptyList()
 ) {
     /** The portrait has a picture, which "Remove Portrait" would remove and the face says it changes. */
     val hasPortrait: Boolean
@@ -48,8 +51,16 @@ data class CharacterPageState(
     fun blocks(isWide: Boolean): List<PageBlock> = PageColumns.of(reputation != null, hasLedger, isWide)
 
     companion object {
-        /** The page of `record`, with the sheet file the store keeps for it, if any, and its boons' section. */
-        fun of(record: CharacterRecord, sheetFile: CharacterSheetFile?, boons: BoonsState): CharacterPageState {
+        /**
+         * The page of `record`, with the sheet file the store keeps for it, if any, its boons' section and the
+         * rewards it may claim (four parameters: each is a different part of what the store knows).
+         */
+        fun of(
+            record: CharacterRecord,
+            sheetFile: CharacterSheetFile?,
+            boons: BoonsState,
+            claimable: List<ClaimableReward> = emptyList()
+        ): CharacterPageState {
             val rules = CampaignRules(record.campaign)
             return CharacterPageState(
                 id = record.id,
@@ -65,8 +76,9 @@ data class CharacterPageState(
                 hasLedger = rules.hasLedger,
                 settings = SettingsFormState.of(record, rules),
                 sheet = SheetState.of(record.settings.characterSheetURL, record.settings.characterSheetLink, sheetFile),
-                adventures = AdventuresState.of(record),
-                boons = boons
+                adventures = AdventuresState.of(record, claimable),
+                boons = boons,
+                claimable = claimable
             )
         }
     }

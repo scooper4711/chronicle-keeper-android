@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
+import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 
 /**
@@ -58,7 +59,8 @@ enum class SessionFactKind(val label: String) {
     Reputation("Reputation"),
     Points("Points"),
     Event("Event"),
-    Notes("Notes on paizo.com")
+    Notes("Notes on paizo.com"),
+    ReadyToClaim(ClaimText.READY_TO_CLAIM)
 }
 
 /** What a fact's value is: a line of text, the track menu, or a line over a short bar. */
@@ -69,6 +71,9 @@ sealed interface FactValue {
 
     /** `fraction` is how far into the level the credit left the character, from 0 to 1. */
     data class Gauge(val text: String, val fraction: Double) : FactValue
+
+    /** The free rewards this session earned, as the list that opens on paizo.com's Boons tab. */
+    data class Rewards(val rewards: List<ClaimableReward>) : FactValue
 }
 
 internal object SessionDetails {
@@ -76,7 +81,12 @@ internal object SessionDetails {
     const val GAME_MASTER = "Game Master"
     const val GAME_MASTER_CREDIT = "Game Master \u00B7 GM credit"
 
-    fun of(progress: SessionProgress, record: CharacterRecord): SessionDetailState {
+    /** `claimable` is what the character may claim; the page lists the rewards this session earned. */
+    fun of(
+        progress: SessionProgress,
+        record: CharacterRecord,
+        claimable: List<ClaimableReward> = emptyList()
+    ): SessionDetailState {
         val row = AdventureRowState.of(progress, record)
         return SessionDetailState(
             sessionId = progress.id,
@@ -88,7 +98,7 @@ internal object SessionDetails {
             },
             header = header(progress, record.name),
             summary = summary(progress),
-            facts = facts(progress, record, row),
+            facts = facts(progress, record, row) + readyToClaim(ClaimText.forSession(claimable, progress.id)),
             row = row
         )
     }
@@ -132,6 +142,14 @@ internal object SessionDetails {
             fact(SessionFactKind.Notes, session.notes, session.notes.isNotEmpty())
         )
     }
+
+    /** The Swift's last fact, "Ready to Claim", with the rewards this session earned; none when it earned none. */
+    private fun readyToClaim(rewards: List<ClaimableReward>): List<SessionFactState> =
+        if (rewards.isEmpty()) {
+            emptyList()
+        } else {
+            listOf(SessionFactState(SessionFactKind.ReadyToClaim, FactValue.Rewards(rewards)))
+        }
 
     private fun gauge(progress: SessionProgress, record: CharacterRecord, row: AdventureRowState): FactValue {
         val text = SessionFactText.progress(progress, record.level.xpPerLevel)
