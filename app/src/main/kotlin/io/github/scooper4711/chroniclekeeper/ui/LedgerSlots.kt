@@ -74,6 +74,9 @@ private fun ReadOnlyMoney(label: String, amount: Long?, placeholder: String) {
 }
 
 /** Keeps the folded groups in the app's own preferences, under the Swift's keys (R5.13). */
+/** Where the ledger keeps its folds; null draws on the user's preferences. The browser gives the demo its own. */
+val LocalLedgerFolds = compositionLocalOf<LedgerFolds?> { null }
+
 class PreferenceLedgerFolds(context: Context) : LedgerFolds {
     private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 

@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
+import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLinkIndex
 import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
 import io.github.scooper4711.chroniclekeeper.record.wealth.ItemGame
 import io.github.scooper4711.chroniclekeeper.record.wealth.WealthLedger
@@ -47,12 +48,19 @@ data class LedgerState(
         )
 
         /** The ledger of `record`, or `None` where its campaign has none. */
-        fun ofCampaign(record: CharacterRecord, roster: CharacterRoster): LedgerState =
-            if (CampaignRules(record.campaign).hasLedger) of(record, roster) else None
+        fun ofCampaign(
+            record: CharacterRecord,
+            roster: CharacterRoster,
+            links: AccessLinkIndex = AccessLinkIndex(roster.characters)
+        ): LedgerState = if (CampaignRules(record.campaign).hasLedger) of(record, roster, links) else None
 
         /** The ledger of `record`, with the roster's other characters for the links between them. */
-        fun of(record: CharacterRecord, roster: CharacterRoster): LedgerState {
-            val context = LedgerContext(record, roster)
+        fun of(
+            record: CharacterRecord,
+            roster: CharacterRoster,
+            links: AccessLinkIndex = AccessLinkIndex(roster.characters)
+        ): LedgerState {
+            val context = LedgerContext(record, roster, links)
             val ledger = context.ledger
             val balance = context.figure(ledger.balance)
             return LedgerState(
