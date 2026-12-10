@@ -20,10 +20,17 @@ object UnreportedText {
 
     const val BANNER = "paizo.com doesn't list this session yet. Its XP and gold come from your chronicle sheet."
 
-    /** The small line under an unreported adventure's title: "Not reported yet · added Nov 21". */
-    fun caption(added: Instant?): String {
+    /** The pattern the Swift's `Date.FormatStyle` shows a day with: "Nov 21". */
+    const val DEFAULT_DAY_PATTERN = "MMM d"
+
+    /**
+     * The small line under an unreported adventure's title: "Not reported yet · added Nov 21". The Swift's day comes
+     * out in the user's locale's order; `dayPattern` lets the app module give the locale's own (Android's
+     * `DateFormat.getBestDateTimePattern`), which `record/` can't ask for, with the Swift's as the default.
+     */
+    fun caption(added: Instant?, dayPattern: String = DEFAULT_DAY_PATTERN): String {
         if (added == null) return "Not reported yet"
-        val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()).withZone(ZoneId.systemDefault())
+        val formatter = DateTimeFormatter.ofPattern(dayPattern, Locale.getDefault()).withZone(ZoneId.systemDefault())
         return "Not reported yet \u00B7 added ${formatter.format(added)}"
     }
 

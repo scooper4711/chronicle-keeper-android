@@ -1,0 +1,127 @@
+package io.github.scooper4711.chroniclekeeper
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
+import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
+import io.github.scooper4711.chroniclekeeper.screens.SheetLinks
+import io.github.scooper4711.chroniclekeeper.ui.CANT_OPEN_LINK
+import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
+import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_SHEET_LINK
+import io.github.scooper4711.chroniclekeeper.ui.NOTES
+import io.github.scooper4711.chroniclekeeper.ui.PORTRAIT_BUTTON
+import io.github.scooper4711.chroniclekeeper.ui.SETTINGS_SECTION
+import io.github.scooper4711.chroniclekeeper.ui.STARTING_LEVEL
+import io.github.scooper4711.chroniclekeeper.ui.UNREPORTED_TOTALS
+import io.github.scooper4711.chroniclekeeper.ui.reputationTileTag
+import io.github.scooper4711.chroniclekeeper.ui.sectionToggleTag
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * A character's page on the demo account: its header, a reputation tile, the settings section and the character
+ * sheet's row. Each test opens the page by tapping the character in the sidebar, as a user does.
+ */
+@RunWith(AndroidJUnit4::class)
+class CharacterPageTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val roster = AppLaunch.demoRoster
+    private val valeria = roster.characters.first { it.id == "123456-2001" }
+    private val pip = roster.characters.first { it.id == "123456-2002" }
+    private val page
+        get() = AppLaunch.app.appScreen.browser.characterPage.page.value
+
+    @After
+    fun leaveTheDemo() = AppLaunch.reset()
+
+    private fun open(name: String) {
+        AppLaunch.launch(demo = true)
+        compose.waitForText(name)
+        compose.onNodeWithText(name).performClick()
+        compose.waitForTag(CHARACTER_HEADING)
+    }
+
+    @Test
+    fun theHeaderShowsTheNameAndTheCampaignAndNumber() {
+        open(valeria.name)
+        compose.onNodeWithTag(CHARACTER_HEADING)
+            .assertTextContains(valeria.name, substring = true)
+            .assertTextContains("Pathfinder Society (2nd Edition) \u00B7 123456-2001", substring = true)
+    }
+
+    @Test
+    fun aReputationTileShowsItsNumberItsNameAndItsStatus() {
+        open(valeria.name)
+        val tile = compose.onNodeWithTag(reputationTileTag("Envoy's Alliance")).performScrollTo()
+        tile.assertTextContains("14", substring = true)
+        tile.assertTextContains("Envoy's Alliance", substring = true)
+        tile.assertTextContains("Ignored", substring = true)
+    }
+
+    @Test
+    fun theSettingsSectionOpensAndCloses() {
+        open(valeria.name)
+        compose.onNodeWithTag(NOTES).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(sectionToggleTag(SETTINGS_SECTION)).performScrollTo().performClick()
+        compose.onNodeWithTag(NOTES).assertDoesNotExist()
+        compose.onNodeWithTag(sectionToggleTag(SETTINGS_SECTION)).performClick()
+        compose.onNodeWithTag(NOTES).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun choosingStartingLevelThreeChangesTheLevelLine() {
+        open(valeria.name)
+        val before = requireNotNull(page).levelText
+        compose.onNodeWithTag(STARTING_LEVEL).performScrollTo().performClick()
+        compose.onNodeWithText("Level 3").performClick()
+        compose.waitUntil(TIMEOUT_MILLIS) { page?.settings?.startingLevel == 3 }
+        val after = requireNotNull(page).levelText
+        assertNotEquals(before, after)
+        compose.onNodeWithTag(CHARACTER_HEADING).assertTextContains(after, substring = true)
+    }
+
+    @Test
+    fun aFileLinkIsRefusedWithAWordOfExplanation() {
+        open(valeria.name)
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performScrollTo()
+            .performTextInput("file:///storage/emulated/0/Download/hero.json")
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performImeAction()
+        compose.waitForTag(CANT_OPEN_LINK)
+        compose.onNodeWithTag(CANT_OPEN_LINK).performScrollTo().assertTextContains(SheetLinks.CANT_OPEN)
+    }
+
+    @Test
+    fun aCharacterWithUnreportedSessionsSaysSoUnderTheLevel() {
+        open(pip.name)
+        compose.onNodeWithTag(UNREPORTED_TOTALS).assertTextContains("Includes 1 session paizo.com doesn't have yet")
+        assertEquals(pip.id, page?.id)
+    }
+
+    @Test
+    fun theMenuOfAPortraitWithoutAPictureOffersPhotosAndFiles() {
+        open(valeria.name)
+        compose.onNodeWithTag(PORTRAIT_BUTTON).performClick()
+        compose.onNodeWithText("Choose from Photos\u2026").assertIsDisplayed()
+        compose.onNodeWithText("Choose from Files\u2026").assertIsDisplayed()
+        compose.onNode(hasText("Remove Portrait")).assertDoesNotExist()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+    }
+}

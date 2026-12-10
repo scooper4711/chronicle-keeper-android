@@ -33,6 +33,8 @@ android {
 dependencies {
     implementation(project(":record"))
     implementation(libs.okhttp)
+    // Reads a photo's orientation; the framework's own ExifInterface has known security bugs (lint says so).
+    implementation(libs.exifinterface)
 
     testImplementation(kotlin("test-junit5"))
     testImplementation(libs.coroutines.test)

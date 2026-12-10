@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
@@ -16,11 +17,17 @@ import kotlinx.coroutines.flow.map
  * main thread. The session is made there with `makeSession`, and every action runs there on it. The flows here and
  * in the screens may be read from any thread; the actions may be called from any thread.
  *
- * `selected` is the character the browser shows first, such as the one shown before Android ended the process.
+ * `portraits` is where the characters' pictures are kept. `selected` is the character the browser shows first, such
+ * as the one shown before Android ended the process.
  *
  * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
  */
-class AppScreen(lane: CoroutineScope, makeSession: () -> AccountSession, selected: String? = null) {
+class AppScreen(
+    lane: CoroutineScope,
+    makeSession: () -> AccountSession,
+    portraits: PortraitStore,
+    selected: String? = null
+) {
     private val mutableAccount = MutableStateFlow<AccountState>(AccountState.Loading)
 
     /** Which account is shown: the sign-in screen while `SignedOut`, the browser for an account. */
@@ -30,7 +37,7 @@ class AppScreen(lane: CoroutineScope, makeSession: () -> AccountSession, selecte
 
     val signIn: SignInScreen = SignInScreen(session)
 
-    val browser: BrowserScreen = BrowserScreen(session, selected)
+    val browser: BrowserScreen = BrowserScreen(session, selected, portraits)
 
     private val hasAppeared = AtomicBoolean(false)
 

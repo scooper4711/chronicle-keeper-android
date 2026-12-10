@@ -92,7 +92,7 @@ private fun CharacterRow(row: CharacterRowState, portraits: PortraitStore, isSel
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PortraitView(row, portraits, side = 36.dp)
+        PortraitView(PortraitLook(row), portraits, side = 36.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             NameLine(row)
             LevelSummary(row)

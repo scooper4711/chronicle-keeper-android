@@ -29,8 +29,8 @@ class FileActions(private val context: Context, private val start: (Intent) -> U
         else -> send(file, ::openChooser)
     }
 
-    /** Offers the file to the apps that take a file to send on. */
-    fun share(file: File): FileActionResult = send(file, ::shareChooser)
+    /** Offers the file, of this MIME type (a PDF unless said), to the apps that take a file to send on. */
+    fun share(file: File, mimeType: String = PDF): FileActionResult = send(file) { shareChooser(it, mimeType) }
 
     /**
      * Prints the file: the print system's own dialog shows, with `jobName` as the job's name (the file's title) and
@@ -50,10 +50,10 @@ class FileActions(private val context: Context, private val start: (Intent) -> U
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
     /** The chooser for Share: the file and nothing else, with a read grant that reaches the chosen app. */
-    fun shareChooser(file: File): Intent {
+    fun shareChooser(file: File, mimeType: String = PDF): Intent {
         val uri = uriOf(file)
         val send = Intent(Intent.ACTION_SEND)
-            .setType(PDF)
+            .setType(mimeType)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // So the read grant reaches the app the user chooses.

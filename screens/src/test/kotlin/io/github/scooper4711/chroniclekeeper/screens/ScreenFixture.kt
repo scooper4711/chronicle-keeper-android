@@ -13,6 +13,7 @@ import io.github.scooper4711.chroniclekeeper.record.store.accountStub
 import io.github.scooper4711.chroniclekeeper.record.store.liveAccount
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 
@@ -48,6 +49,7 @@ class ScreenFixture(
             session = AccountSession(live, lane)
             session
         },
+        PortraitStore.under(folder),
         setup.selected
     )
 

@@ -14,6 +14,10 @@ enum class BrowserLayout {
     /** A character's detail over the sidebar, on a phone; Back returns to the list. */
     Detail;
 
+    /** The top bar says the character's name, as the Swift's navigation title does, where the detail is on top. */
+    val showsCharacterName: Boolean
+        get() = this == Detail
+
     companion object {
         /** The narrowest window, in dp, that gets two columns: Material's medium width. */
         const val TWO_COLUMNS_WIDTH = 600

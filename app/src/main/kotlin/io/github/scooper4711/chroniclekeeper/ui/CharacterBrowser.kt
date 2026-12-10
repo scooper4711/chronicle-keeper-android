@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
@@ -65,10 +66,12 @@ fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
         val showList = { browser.select(null) }
         BackHandler(enabled = layout == BrowserLayout.Detail, onBack = showList)
         Scaffold(
-            topBar = { BrowserTopBar(
+            topBar = {
+                BrowserTopBar(
                     appScreen,
                     onBack = showList.takeIf { layout == BrowserLayout.Detail },
-                    onShowCard = { showsCard = true }
+                    onShowCard = { showsCard = true },
+                    title = topBarTitle(layout, browser)
                 )
             },
             bottomBar = { StatusBar(browser, onLeaveDemo = appScreen::leaveDemo) },
@@ -78,10 +81,10 @@ fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
                 BrowserLayout.SideBySide -> Row(content) {
                     CharacterSidebar(browser, portraits, Modifier.width(SIDEBAR_WIDTH).fillMaxHeight())
                     VerticalDivider()
-                    CharacterDetail(browser, Modifier.weight(1f).fillMaxHeight())
+                    CharacterDetail(browser, portraits, Modifier.weight(1f).fillMaxHeight())
                 }
                 BrowserLayout.List -> CharacterSidebar(browser, portraits, content)
-                BrowserLayout.Detail -> CharacterDetail(browser, content)
+                BrowserLayout.Detail -> CharacterDetail(browser, portraits, content)
             }
         }
     }
@@ -116,10 +119,10 @@ private fun CardSheet(browser: BrowserScreen, isShown: Boolean, onDismiss: () ->
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?, onShowCard: () -> Unit) {
+private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?, onShowCard: () -> Unit, title: String) {
     val toolbar by appScreen.browser.toolbar.collectAsStateWithLifecycle()
     TopAppBar(
-        title = { Text(stringResource(R.string.characters)) },
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             onBack?.let {
                 IconButton(onClick = it) {
@@ -139,25 +142,23 @@ private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?, onShowCar
     )
 }
 
-/** The selected character, or why there is none (`EmptyPage`). Until the character's page is drawn, its heading. */
+/** "Characters", or the character's name where the detail covers the list (the Swift's navigation title). */
 @Composable
-private fun CharacterDetail(browser: BrowserScreen, modifier: Modifier) {
+private fun topBarTitle(layout: BrowserLayout, browser: BrowserScreen): String {
+    val page by browser.characterPage.page.collectAsStateWithLifecycle()
+    return page?.name?.takeIf { layout.showsCharacterName } ?: stringResource(R.string.characters)
+}
+
+/** The selected character's page, or why there is none (`EmptyPage`). */
+@Composable
+private fun CharacterDetail(browser: BrowserScreen, portraits: PortraitStore, modifier: Modifier) {
     val detail by browser.detail.collectAsStateWithLifecycle()
-    val sidebar by browser.sidebar.collectAsStateWithLifecycle()
     val card by browser.card.collectAsStateWithLifecycle()
-    Box(modifier.padding(24.dp), contentAlignment = Alignment.Center) {
-        when (val shown = detail) {
-            is DetailState.Empty -> EmptyPage(shown.message, card)
-            is DetailState.Character -> sidebar.row(shown.id)?.let { row ->
-                // One heading for the screen reader: the name and the level line.
-                val titleBlock = Modifier.fillMaxSize().testTag(CHARACTER_HEADING)
-                    .semantics(mergeDescendants = true) { heading() }
-                Column(titleBlock) {
-                    Text(row.name, style = MaterialTheme.typography.headlineMedium)
-                    Text(row.levelText, style = MaterialTheme.typography.titleMedium)
-                }
-            }
+    when (val shown = detail) {
+        is DetailState.Empty -> Box(modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+            EmptyPage(shown.message, card)
         }
+        is DetailState.Character -> CharacterDetailView(browser.characterPage, portraits, modifier)
     }
 }
 

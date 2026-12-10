@@ -49,4 +49,42 @@
     <string name="card_description">Your Organized Play ID card</string>
     <!-- The Swift's description is the card's own text, which Android can't read before Android 15. -->
     <string name="card_description_with_number">Your Organized Play ID card, ID #%1$s</string>
+
+    <!-- A character's page (CharacterHeader, PortraitButton). The fixed words are the Swift's. -->
+    <string name="choose_portrait">Choose Portrait</string>
+    <string name="change_portrait">Change Portrait</string>
+    <string name="paste_image">Paste Image</string>
+    <string name="choose_from_photos">Choose from Photos&#8230;</string>
+    <string name="choose_from_files">Choose from Files&#8230;</string>
+    <string name="remove_portrait">Remove Portrait</string>
+    <string name="reputation">Reputation</string>
+
+    <!-- CollapsibleSection. -->
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
+    <string name="shows_section">Shows this section</string>
+    <string name="hides_section">Hides this section</string>
+
+    <!-- The settings form (CharacterSettingsForm). -->
+    <string name="notes_and_corrections">Your Notes and Corrections</string>
+    <string name="starting_level">Starting level</string>
+    <string name="starting_level_help">The level the character began play at; Paizo allows 1st, 3rd, 5th or 7th</string>
+    <string name="level_choice">Level %1$d</string>
+    <string name="default_track">Default track</string>
+    <string name="default_track_help">The track for sessions that don\'t show which track they were played on</string>
+    <string name="notes">Notes</string>
+
+    <!-- The character sheet row (CharacterSheetRow). -->
+    <string name="character_sheet">Character Sheet</string>
+    <string name="character_sheet_link">Character sheet link</string>
+    <string name="character_sheet_link_prompt">Pathbuilder or Demiplane link</string>
+    <string name="choose_file">Choose File&#8230;</string>
+    <string name="choose_file_help">A PDF of the character, or a Foundry export (JSON)</string>
+    <string name="edit_link">Edit Link</string>
+    <string name="choose_file_instead">Choose File Instead&#8230;</string>
+    <string name="remove">Remove</string>
+    <string name="replace_file">Replace&#8230;</string>
+    <string name="remove_file">Remove&#8230;</string>
+    <string name="more_for_character_sheet">More for the character sheet</string>
+    <string name="cancel">Cancel</string>
 </resources>
