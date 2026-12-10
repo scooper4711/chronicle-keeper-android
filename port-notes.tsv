@@ -23,7 +23,7 @@ UnknownFields	left-out	Android has one device and no sync, so no newer build's f
 ModelNamesTests/FactionArtTests/everyAvailableSymbolIsShipped	later	Compares the names with the emblem files, which come with the app module
 HTTPClient	as:HttpClient	Kotlin's capitals for an abbreviation
 PacedHTTPClient	as:PacedHttpClient	Kotlin's capitals for an abbreviation
-PacedRequestsTests/RefreshProgressCountTests/aRefreshStartsTheBarOver	later	Runs a refresh through AccountSession and the store (package C9)
+PacedRequestsTests/RefreshProgressCountTests/aRefreshStartsTheBarOver	later	Runs a refresh through AccountSession, which comes with part two of the store
 BoonTests/BoonDownloadTests/demoBoonsAreRealPDFsExceptTheLockedOne	later	Reads DemoBoons, whose PDFs are drawn by the demo package (C7, with D4)
 WealthStorageTests/WealthFieldsTests/fieldsANewerVersionAddedSurviveASave	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 AccessLinkTests/AccessLinkTests/aPurchaseKeepsItsLinkThroughSavingAndWhatANewerVersionAddedToIt	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1); the link surviving a save is proved by aPurchaseKeepsItsLinkThroughASave
@@ -32,16 +32,7 @@ CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatche
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	left-out	Merges two devices' ledgers with WealthMerge; Android has no sync (requirement A1.1). That the readings are saved with the ledger is proved by the CharacterWealth and SheetReading golden files
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
 BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	left-out	Tests an iCloud placeholder; the Android folder has none (requirement A1.6)
-StoredCoverTests/StoredCoverTests/aRefreshLooksCoversUpAndSavesThemWithTheAccount	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/aLaterRefreshKeepsTheCoversAndAsksOnlyForTheMissingOnes	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/coversAreLookedUpForTheAccountAlreadySaved	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/anUnreachableCatalogLeavesTheAccountAsItIsWithoutAMessage	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/aRefreshDoesNotWaitForTheCovers	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/signingOutStopsThePassAndKeepsNothing	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/coversFoundWhileTheAccountIsLoadedAgainAreKept	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/aLongHistoryIsLookedUpAFewAtATime	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/withoutAFinderOrAfterSigningOutThereAreNoCovers	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
-StoredCoverTests/StoredCoverTests/theSessionLooksCoversUpForTheUsersOwnAccount	later	Needs CharacterStore, its repository and the cover pass, which come with the store (C9)
+StoredCoverTests/StoredCoverTests/theSessionLooksCoversUpForTheUsersOwnAccount	later	Starts the covers through AccountSession, which comes with part two of the store
 CoverFinderTests/CoverTableTests/theShippedTableHasTheCoversOfUnnumberedSessions	later	Reads the table the app ships, which the app module bundles; this port's CoverTable.from takes its text
 PDFTextLines	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 SheetReader	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
@@ -55,15 +46,6 @@ SheetInterpreterTests/SheetReadingTests/aReadingSurvivesSavingAndKeepsWhatItDoes
 SheetInterpreterTests/SheetReadingTests/anUnknownSourceCountsAsRecognized	left-out	Android refuses a source it doesn't know instead of counting it as recognized (requirement A1.1); proved by aSourceThisBuildDoesNotKnowIsRefusedLikeEveryOtherUnknownValue
 SheetReaderTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests reading a PDF and a picture
 SheetCensusTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests reading every kind of sheet
-MovedSessionTests/MovedSessionTests/theSheetGoldAndCorrectionFollowTheSession	later	Runs on a CharacterStore with its library, which comes with the store (C9); MovedSessions.find is tested by MovedSessionsTest
-MovedSessionTests/MovedSessionTests/thePDFMovesToTheNewCharactersFolder	later	Runs on a CharacterStore with its library, which comes with the store (C9); MovedSessions.find is tested by MovedSessionsTest
-MovedSessionTests/MovedSessionTests/goldWithoutASheetFollowsToo	later	Runs on a CharacterStore with its library, which comes with the store (C9); MovedSessions.find is tested by MovedSessionsTest
-MovedSessionTests/MovedSessionTests/aSessionThatHasASheetThereKeepsIt	later	Runs on a CharacterStore with its library, which comes with the store (C9); MovedSessions.find is tested by MovedSessionsTest
-MovedSessionTests/MovedSessionTests/aDeviceWithAnOlderRosterMovesNothingBack	later	Runs on a CharacterStore with its library, which comes with the store (C9); MovedSessions.find is tested by MovedSessionsTest
-MovedSessionTests/MovedSessionTests/aSessionNobodyListsAnyMoreStaysWhereItWas	later	Runs on a CharacterStore with its library, which comes with the store (C9); MovedSessions.find is tested by MovedSessionsTest
-AccessLinkOptionsTests/AccessLinkStoreTests	later	Changes the store (link, unlink), which comes with the store (C9)
-DemoWealthTests/DemoWealthTests/valeriasLedgerShowsAMarkedPurchaseASaleAndMissingGold	later	Runs on a CharacterStore (C9) to build the roster and the ledger
-DemoWealthTests/DemoWealthTests/zixsLedgerIsInCreditsWithAnUncommonItemLinkedToHisBoon	later	Runs on a CharacterStore (C9) to build the roster and the ledger
 ChronicleLibraryTests/ChronicleLibraryTests/findsAnICloudPlaceholderOfASheetFiledByName	left-out	Tests an iCloud placeholder or a download from iCloud; the Android folder has neither (requirement A1.6)
 ChronicleLibraryTests/ChronicleLibraryTests/aPendingSheetThatIsOnlyInICloudStaysPending	left-out	Tests an iCloud placeholder or a download from iCloud; the Android folder has neither (requirement A1.6)
 ChronicleLibraryTests/ChronicleLibraryTests/leavesASheetFiledByNameThatIsOnlyInICloud	left-out	Tests an iCloud placeholder or a download from iCloud; the Android folder has neither (requirement A1.6)
@@ -75,10 +57,10 @@ ChronicleLibraryTests/ChronicleLibraryTests/waitingForASheetEndsWhenItArrives	le
 ChronicleLibraryTests/ChronicleLibraryTests/waitingForASheetThatNeverArrivesGivesUp	left-out	Waits for iCloud to bring a file down; a file on the Android folder is there or it is not (requirement A1.6)
 ChronicleLibraryTests/ChronicleLibraryTests/aCanceledWaitGivesUp	left-out	Waits for iCloud to bring a file down; a file on the Android folder is there or it is not (requirement A1.6)
 CharacterSheetFileTests/CharacterSheetFileTests/aFileICloudHasNotBroughtDownIsKnownByItsOwnName	left-out	Tests an iCloud placeholder or a download from iCloud; the Android folder has neither (requirement A1.6)
-CharacterSheetFileTests/CharacterSheetFileTests/attachingAFileTakesTheLinksPlace	later	Runs on a CharacterStore, which comes with the store (C9)
-CharacterSheetFileTests/CharacterSheetFileTests/aLinkTakesTheFilesPlace	later	Runs on a CharacterStore, which comes with the store (C9)
-CharacterSheetFileTests/CharacterSheetFileTests/aFileAddedOnAnotherDeviceIsFound	later	Runs on a CharacterStore, which comes with the store (C9)
-CharacterSheetFileTests/CharacterSheetFileTests/aFileOfAnotherKindShowsAnError	later	Runs on a CharacterStore, which comes with the store (C9)
+CharacterSheetFileTests/CharacterSheetFileTests/attachingAFileTakesTheLinksPlace	later	Attaches and finds character sheet files through the store, which comes with part two of the store
+CharacterSheetFileTests/CharacterSheetFileTests/aLinkTakesTheFilesPlace	later	Attaches and finds character sheet files through the store, which comes with part two of the store
+CharacterSheetFileTests/CharacterSheetFileTests/aFileAddedOnAnotherDeviceIsFound	later	Attaches and finds character sheet files through the store, which comes with part two of the store
+CharacterSheetFileTests/CharacterSheetFileTests/aFileOfAnotherKindShowsAnError	later	Attaches and finds character sheet files through the store, which comes with part two of the store
 PortraitStoreTests/PortraitStoreTests/savesAScaledDownPNGNamedByCharacter	later	Decodes and scales a picture, which the app module does (device); PortraitStore keeps the PNG bytes it is given
 PortraitStoreTests/PortraitStoreTests/rejectsDataThatIsNotAnImage	later	Decodes and scales a picture, which the app module does (device); PortraitStore keeps the PNG bytes it is given
 WealthStorageTests/WealthRecordTests	left-out	Tests the iCloud glue or the merging of two devices' data; Android has no sync (requirement A1.1)
@@ -94,3 +76,14 @@ ImagePasteboard	left-out	The system pasteboard: the app module's clipboard comes
 TextPasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 OrganizedPlayCardTests/SystemTextPasteboardTests	later	Tests the system pasteboard, which the app module's clipboard replaces (device)
 AccountSessionTests/DemoChroniclesTests/theDemosNewestSessionGetsAChronicleSheet	later	Saves the demo's sheet into the chronicle library and asks the store for its file, which come with storage and the store (C8, C9)
+CharacterStore+Boons	as:CharacterStoreBoons	Kotlin file names have no plus
+CharacterStore+Card	as:CharacterStoreCard	Kotlin file names have no plus
+CharacterStore+Rewards	as:CharacterStoreRewards	Kotlin file names have no plus
+CharacterStore+Replays	as:CharacterStoreReplays	Kotlin file names have no plus
+CharacterStore+AccessLinks	as:CharacterStoreAccessLinks	Kotlin file names have no plus
+CharacterStore+Chronicles	as:CharacterStoreChronicles	Kotlin file names have no plus
+CharacterStore+MovedSessions	as:CharacterStoreMovedSessions	Kotlin file names have no plus
+CharacterStoreTests/UnreadableSettingsTests/remoteChangesWaitToo	left-out	Takes another device's settings through applyRemote; Android has no sync (requirement A1.6)
+ChronicleArrivalTests/ChronicleArrivalTests/anotherDevicesSettingsMakeTheStoreLookAgain	left-out	Takes another device's settings through applyRemote; Android has no sync (requirement A1.6)
+ChronicleArrivalTests/ICloudDocumentsWatcherTests	left-out	Tests the iCloud documents watcher (requirement A1.6)
+ChronicleArrivalTests/RemoteSheetAdoptionTests	left-out	A sheet that arrives from another device through syncing; Android has no sync (requirement A1.6)
