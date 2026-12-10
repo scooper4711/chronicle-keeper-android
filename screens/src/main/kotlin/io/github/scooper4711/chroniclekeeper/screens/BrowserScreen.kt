@@ -41,6 +41,9 @@ class BrowserScreen internal constructor(
     /** The selected character's page and what the user does on it. */
     val characterPage = CharacterPageScreen(session, selection, portraits)
 
+    /** "Who can play...?": a search over the adventures played, opened from the toolbar. */
+    val finder = AdventureFinderScreen(session, ::select)
+
     private val mutableStatus = MutableStateFlow<StatusLine>(StatusLine.Quiet)
     val status: StateFlow<StatusLine> = mutableStatus.asStateFlow()
 
@@ -125,6 +128,7 @@ class BrowserScreen internal constructor(
                     selection.value = carried
                 } else if (!isFirst) {
                     selection.value = null
+                    finder.close()
                 }
                 isFirst = false
                 refreshIfNeverRead(made, store)
