@@ -3,7 +3,7 @@ package io.github.scooper4711.chroniclekeeper.record.vectors
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -15,9 +15,6 @@ import kotlinx.serialization.json.JsonElement
  */
 class PortVectorsTest {
     private val files = Json
-
-    /** Differences between the port and the vectors that are known and not yet fixed: file and path, with why. */
-    private val knownDifferences: Map<String, String> = emptyMap()
 
     @Test
     fun eachCharactersResultsMatchTheVectors() {
@@ -57,10 +54,8 @@ class PortVectorsTest {
 
     private fun check(computed: JsonElement, file: String) {
         val saved = files.parseToJsonElement(vectorFile(file).readText(Charsets.UTF_8))
-        val difference = JsonComparer.firstDifference(saved, computed)?.let { "$file: $it" }
-        if (difference == null) return
-        val known = knownDifferences.entries.firstOrNull { difference.startsWith(it.key) }
-        assertNotNull(known, "$difference (a difference from what the Apple app works out)")
+        val difference = JsonComparer.firstDifference(saved, computed)
+        assertNull(difference, "$file: $difference (a difference from what the Apple app works out)")
     }
 
     private fun vectorFile(path: String): File = File(vectorFolder(), path)
