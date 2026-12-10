@@ -100,7 +100,7 @@ fun CharacterSettings.adopt(key: String, session: PlayedSession, pendingFile: St
 /** Places the purchases bought or sold after one adventure after another. */
 fun CharacterWealth.movePurchases(from: String, to: String): CharacterWealth = copy(
     purchases = purchases.mapValues { (_, purchase) ->
-        purchase.copy(
+        purchase.movedTo(
             boughtAfter = if (purchase.boughtAfter == from) to else purchase.boughtAfter,
             soldAfter = if (purchase.soldAfter == from) to else purchase.soldAfter
         )
@@ -117,7 +117,7 @@ fun CharacterWealth.purchaseCount(after: String): Int =
  */
 fun CharacterWealth.relink(from: String, to: AccessLink): CharacterWealth = copy(
     purchases = purchases.mapValues { (_, purchase) ->
-        if (purchase.isLinked(from)) purchase.copy(accessLink = to) else purchase
+        if (purchase.isLinked(from)) purchase.linked(to) else purchase
     }
 )
 

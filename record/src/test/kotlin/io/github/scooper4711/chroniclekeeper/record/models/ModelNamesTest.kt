@@ -43,8 +43,8 @@ class ModelNamesTest {
     @Test
     fun `level ranges read as text`() {
         val range = LevelRange(lowest = 7, highest = 3)
-        assertEquals("Levels 3–7", range.displayText)
-        assertEquals("3–7", range.shortText)
+        assertEquals("Levels 3\u20137", range.displayText)
+        assertEquals("3\u20137", range.shortText)
         assertEquals("Level 1", LevelRange(lowest = 1, highest = 1).displayText)
         assertEquals("1", LevelRange(lowest = 1, highest = 1).shortText)
     }

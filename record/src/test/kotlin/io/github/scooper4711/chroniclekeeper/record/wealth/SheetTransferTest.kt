@@ -93,7 +93,7 @@ class SheetTransferTest {
     @Test
     fun adoptingASheetMovesItsPurchasesAndRecordsTheFile() {
         val bought = Purchase(id = "p", name = "Rope", unitPrice = 5, boughtAfter = sheetKey)
-        val sold = bought.copy(id = "q", boughtAfter = "", soldAfter = sheetKey)
+        val sold = bought.withID("q").movedTo("", sheetKey)
         val adopted = settings(bought, sold).adopt(sheetKey, session, pendingFile = "123456-2001/a")
         assertEquals("123456-2001/a", adopted.wealth.sheetReadings[key]?.pendingFile)
         assertNull(adopted.wealth.sheetReadings[sheetKey])
@@ -114,8 +114,8 @@ class SheetTransferTest {
         val new = AccessLink(AccessLink.Kind.Chronicle, "123456-2001/1234#1", "Sample", "A. Player")
         val boon = AccessLink(AccessLink.Kind.Boon, old.sourceID, "Sample", "A. Player")
         val wealth = CharacterWealth()
-            .add(Purchase(id = "a", name = "A", unitPrice = 1).copy(accessLink = old))
-            .add(Purchase(id = "b", name = "B", unitPrice = 1).copy(accessLink = boon))
+            .add(Purchase(id = "a", name = "A", unitPrice = 1).linked(old))
+            .add(Purchase(id = "b", name = "B", unitPrice = 1).linked(boon))
             .add(Purchase(id = "c", name = "C", unitPrice = 1))
         assertTrue(wealth.hasLink(old.sourceID))
         val relinked = wealth.relink(old.sourceID, new)

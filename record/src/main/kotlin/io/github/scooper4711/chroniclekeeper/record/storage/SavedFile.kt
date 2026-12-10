@@ -44,11 +44,14 @@ object SavedFileFormat {
      * Reads a file's bytes. Text that isn't UTF-8 or JSON, anything but an object with exactly the keys `format` and
      * `content`, a `format` that isn't a whole number from 1, and content `SavedFormat.json` refuses are all "can't
      * be read"; a `format` higher than `CURRENT` is "from a newer version".
+     *
+     * The format is read before anything else is asked of the file: a newer version may keep other keys beside
+     * these two, or other content, and its file is still "from a newer version", never "can't be read".
      */
     fun <T> decode(serializer: KSerializer<T>, bytes: ByteArray): T {
         val file = parse(text(bytes))
-        val format = formatOf(file)
-        if (format > CURRENT) throw SavedFileError(true, "it was saved by a newer version of the app")
+        if (formatOf(file) > CURRENT) throw SavedFileError(true, "it was saved by a newer version of the app")
+        if (file.keys != setOf(FORMAT, CONTENT)) throw notASavedFile()
         return try {
             SavedFormat.json.decodeFromJsonElement(serializer, file.getValue(CONTENT))
         } catch (error: IllegalArgumentException) {
@@ -72,18 +75,17 @@ object SavedFileFormat {
         } catch (error: IllegalArgumentException) {
             throw unreadable(error)
         }
-        if (element !is JsonObject || element.keys != setOf(FORMAT, CONTENT)) {
-            throw SavedFileError(false, "it isn't a saved file of this app")
-        }
-        return element
+        return element as? JsonObject ?: throw notASavedFile()
     }
 
     private fun formatOf(file: JsonObject): Long {
-        val format = file.getValue(FORMAT) as? JsonPrimitive
+        val format = (file[FORMAT] ?: throw notASavedFile()) as? JsonPrimitive
         val number = if (format == null || format.isString) null else format.longOrNull
         if (number == null || number < 1) throw SavedFileError(false, "its format number isn't a whole number from 1")
         return number
     }
+
+    private fun notASavedFile() = SavedFileError(false, "it isn't a saved file of this app")
 
     /** The library's own subclasses of `SerializationException` come and go, so they are all named as their parent. */
     private fun unreadable(error: Exception): SavedFileError {

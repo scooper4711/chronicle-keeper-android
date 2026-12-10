@@ -11,6 +11,12 @@ internal object PageText {
      */
     const val SPACE = "[\\s\\p{Z}\\u0085]"
 
+    /**
+     * What Swift's `\w` takes, to put between the brackets of a character class: letters, marks, numbers and the
+     * underscore and its kin (the connector punctuation).
+     */
+    const val WORD = "\\p{L}\\p{M}\\p{N}\\p{Pc}"
+
     private val integerPattern = Regex("[+-]?[0-9]+")
     private val decimalPattern = Regex("[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)")
 

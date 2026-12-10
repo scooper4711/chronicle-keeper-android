@@ -72,7 +72,7 @@ class SessionsPageParserTest {
 
     @Test
     fun readsARowWhosePointsTheAppDoesNotKnow() {
-        for (points in listOf("", "—", "2 Fame", "0.00 Adventure Card Guild Points")) {
+        for (points in listOf("", "\u2014", "2 Fame", "0.00 Adventure Card Guild Points")) {
             val page = SessionsPageParser.page(firstPage(withPointsOfFirstRow = points))
             assertEquals(50, page.sessions.size, "\"$points\"")
             val session = page.sessions.first()

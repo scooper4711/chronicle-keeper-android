@@ -67,8 +67,8 @@ class AccessLinkIndexTest {
         val roster = LinkFactory.roster(
             mapOf(
                 HERO to listOf(
-                    LinkFactory.purchase("late", cannon).copy(addedAt = java.time.Instant.ofEpochSecond(9)),
-                    LinkFactory.purchase("early", cannon).copy(addedAt = java.time.Instant.ofEpochSecond(2))
+                    LinkFactory.purchase("late", cannon).addedOn(java.time.Instant.ofEpochSecond(9)),
+                    LinkFactory.purchase("early", cannon).addedOn(java.time.Instant.ofEpochSecond(2))
                 ),
                 FRIEND to listOf(LinkFactory.purchase("shot", cannon))
             )

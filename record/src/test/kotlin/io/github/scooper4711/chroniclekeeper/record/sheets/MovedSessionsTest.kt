@@ -20,9 +20,12 @@ class MovedSessionsTest {
     private val moved: PlayedSession =
         UnreportedFactory.friendsSession("#6-05: Sample Ashes", eventCode = "777")
 
-    private fun characters(settings: CharacterSettings): List<CharacterRecord> {
+    private fun characters(
+        settings: CharacterSettings,
+        listed: List<PlayedSession> = listOf(moved)
+    ): List<CharacterRecord> {
         val roster = CharacterRoster(
-            UnreportedFactory.characters, listOf(SessionFactory.session(), moved),
+            UnreportedFactory.characters, listOf(SessionFactory.session()) + listed,
             mapOf(UnreportedFactory.HERO to settings)
         )
         return roster.characters
@@ -61,9 +64,11 @@ class MovedSessionsTest {
 
     @Test
     fun keysAreFoundInOrder() {
-        val wealth = CharacterWealth(earned = mapOf(key to 1L, "1234#1" to 2L))
-        val other = PlayedSession::keyWithinCharacter
-        assertEquals(listOf(moved).map(other), MovedSessions.find(characters(CharacterSettings(wealth = wealth)))
-            .map { it.session.keyWithinCharacter })
+        val earlier = UnreportedFactory.friendsSession("#6-06: Sample Quest", eventCode = "666")
+        val wealth = CharacterWealth(earned = mapOf(key to 1L, "666#2" to 2L, "1234#1" to 3L))
+        val found = MovedSessions.find(characters(CharacterSettings(wealth = wealth), listOf(moved, earlier)))
+        assertEquals(listOf("666#2", key), found.map { it.key })
+        val sessionKeys = found.map { it.session.keyWithinCharacter }
+        assertEquals(listOf(earlier, moved).map(PlayedSession::keyWithinCharacter), sessionKeys)
     }
 }

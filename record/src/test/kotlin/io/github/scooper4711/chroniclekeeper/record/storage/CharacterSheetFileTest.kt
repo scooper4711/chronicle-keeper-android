@@ -186,4 +186,31 @@ class CharacterSheetFileTest {
         )
         for ((link, site) in names) assertEquals(site, CharacterSheetSite.name(link), link)
     }
+
+    @Test
+    fun aNameTooLongForAFileIsCutInItsStemAndStaysTheCharactersSheet() {
+        val library = library()
+        library.saveCharacterSheet(pdf, "Sample Hero.pdf", hero)
+        val saved = library.saveCharacterSheet(pdf, "s".repeat(200) + ".PDF", hero)
+
+        assertEquals("s".repeat(116) + ".PDF", saved.name)
+        assertEquals(saved.file, library.characterSheet(hero)?.file)
+        assertEquals(listOf(saved.name), library.characterSheetFolder(hero).list()?.toList())
+    }
+
+    @Test
+    fun aNameWhoseStemOrEndIsLostInCleaningStaysASheet() {
+        val names = mapOf(
+            " .pdf" to "File.pdf", "..pdf" to "File.pdf", ". .json" to "File.json",
+            "sheet.pdf/" to "sheet.pdf", "Sample Hero.PDF//" to "Sample Hero.PDF", "a/b:c.json" to "a-b-c.json"
+        )
+        for ((given, kept) in names) {
+            val library = library()
+            val saved = library.saveCharacterSheet(pdf, given, hero)
+
+            assertEquals(kept, saved.name, given)
+            assertEquals(saved.file, library.characterSheet(hero)?.file, given)
+            assertEquals(listOf(kept), library.characterSheetFolder(hero).list()?.toList(), given)
+        }
+    }
 }

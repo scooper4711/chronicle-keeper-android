@@ -56,8 +56,8 @@ class AdventureClassifierTest {
         )
         assertEquals(AdventureKind.QuestSeries2, AdventureClassifier.kind(quest))
         val scenario = adventure(
-            "#3-09: The Quest for Sample Treasure—Part I",
-            "A Pathfinder Society Scenario designed for Levels 1–5."
+            "#3-09: The Quest for Sample Treasure\u2014Part I",
+            "A Pathfinder Society Scenario designed for Levels 1\u20135."
         )
         assertEquals(AdventureKind.Scenario, AdventureClassifier.kind(scenario))
     }
@@ -65,13 +65,13 @@ class AdventureClassifierTest {
     @Test
     fun aScenarioNamedForAQuestAndPlayedAtAConventionIsStillAScenario() {
         val scenario = adventure(
-            "#3-09: The Quest for Sample Treasure—Part I - [Some Con] PFS #3-09: " +
-                "The Quest for Sample Treasure—Part I",
-            "A Pathfinder Society Scenario designed for Levels 1–5."
+            "#3-09: The Quest for Sample Treasure\u2014Part I - [Some Con] PFS #3-09: " +
+                "The Quest for Sample Treasure\u2014Part I",
+            "A Pathfinder Society Scenario designed for Levels 1\u20135."
         )
         assertEquals(AdventureKind.Scenario, AdventureClassifier.kind(scenario))
         assertEquals("3-09", AdventureClassifier.code(scenario))
-        val published = AdventureClassifier.kindOfPublished("#3-09: The Quest for Sample Treasure—Part I")
+        val published = AdventureClassifier.kindOfPublished("#3-09: The Quest for Sample Treasure\u2014Part I")
         assertEquals(AdventureKind.Scenario, published)
     }
 
@@ -80,14 +80,14 @@ class AdventureClassifierTest {
         val cases = listOf(
             Triple("designed for 1st- through 4th-level characters", 1, 4),
             Triple("designed for 7th- through 10th-level characters", 7, 10),
-            Triple("designed for levels 1–8 (subtiers 1-2, 3-6, 7-8)", 1, 8),
-            Triple("designed for levels 3–6 (subtiers 3–4 and 5–6)", 3, 6),
+            Triple("designed for levels 1\u20138 (subtiers 1-2, 3-6, 7-8)", 1, 8),
+            Triple("designed for levels 3\u20136 (subtiers 3\u20134 and 5\u20136)", 3, 6),
             Triple("A Pathfinder Bounty designed for 3rd-level characters", 3, 3),
             Triple("A Pathfinder Society adventure for 5th-6th level characters, playable in 2-3 hours.", 5, 6),
-            Triple("designed for 5th to 9th level characters (Tiers: 5–6 and 8–9).", 5, 9),
-            Triple("A Pathfinder Society Scenario for characters of 3rd to 7th level (Tier 3–7).", 3, 7),
+            Triple("designed for 5th to 9th level characters (Tiers: 5\u20136 and 8\u20139).", 5, 9),
+            Triple("A Pathfinder Society Scenario for characters of 3rd to 7th level (Tier 3\u20137).", 3, 7),
             Triple("designed for 12th level characters (Tier: 12).", 12, 12),
-            Triple("A Pathfinder Society Scenario designed for Levels 7–11.", 7, 11),
+            Triple("A Pathfinder Society Scenario designed for Levels 7\u201311.", 7, 11),
             Triple("A Pathfinder Society Scenario designed for level 1-2.", 1, 2),
             Triple("A Pathfinder Society Scenario designed for level 5 pregenerated characters.", 5, 5),
         )
@@ -100,8 +100,8 @@ class AdventureClassifierTest {
     fun titleWithLevels() {
         val cases = listOf(
             Triple(
-                "#5-19: Sample Gathering", "designed for levels 3–7 (subtiers 3–4 and 5–7)",
-                "#5-19: Sample Gathering (3–7)"
+                "#5-19: Sample Gathering", "designed for levels 3\u20137 (subtiers 3\u20134 and 5\u20137)",
+                "#5-19: Sample Gathering (3\u20137)"
             ),
             Triple(
                 "Pathfinder Bounty #19: Sample Wake", "A Pathfinder Bounty designed for 1st-level characters",
@@ -124,7 +124,7 @@ class AdventureClassifierTest {
         val cases = listOf(
             "PFS(2ed) #7-16: A Sample Journey" to "7-16",
             "Starfinder Society Scenario #1-10: Rites" to "1-10",
-            "Pathfinder Society Scenario #5–17: Fate of the Sample" to "5-17",
+            "Pathfinder Society Scenario #5\u201317: Fate of the Sample" to "5-17",
             "Pathfinder Quest (Series 2) #15: Name" to "Quest 15",
             "Pathfinder Bounty #19: Sample Tidings" to "Bounty 19",
         )
@@ -137,10 +137,10 @@ class AdventureClassifierTest {
     @Test
     fun codeFromASheetsTitle() {
         val cases = listOf(
-            "Pathfinder Society Scenario #1–00:" to "1-00",
+            "Pathfinder Society Scenario #1\u201300:" to "1-00",
             "Scenario #2-13:" to "2-13",
             "Scenario # 6-04" to "6-04",
-            "Scenario #1—04" to "1-04",
+            "Scenario #1\u201404" to "1-04",
             "Pathfinder Society 8-01: Intro to the Sample Year" to "8-01",
             "Quest #22" to "Quest 22",
             "Bounty #19:" to "Bounty 19",
@@ -164,7 +164,7 @@ class AdventureClassifierTest {
     @Test
     fun codeAsTyped() {
         val cases = listOf(
-            "6-04" to "6-04", "#6-4" to "6-04", " 6 – 04 " to "6-04", "1-00" to "1-00",
+            "6-04" to "6-04", "#6-4" to "6-04", " 6 \u2013 04 " to "6-04", "1-00" to "1-00",
             "quest 14" to "Quest 14", "Quest #14" to "Quest 14", "BOUNTY19" to "Bounty 19",
             "Pathfinder Society Scenario #2-13:" to "2-13",
         )

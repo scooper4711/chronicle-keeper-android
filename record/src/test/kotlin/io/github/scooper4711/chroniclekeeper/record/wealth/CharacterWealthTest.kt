@@ -41,7 +41,7 @@ class CharacterWealthTest {
 
     @Test
     fun aSaleGivesBackHalfOfWhatWasPaid() {
-        val purchase = WealthFactory.purchase("arrows", price = 5).copy(quantity = 3)
+        val purchase = WealthFactory.purchase("arrows", price = 5).withQuantity(3)
         assertEquals(15L, purchase.cost)
         assertEquals(7L, purchase.saleValue)
     }

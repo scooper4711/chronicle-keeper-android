@@ -8,6 +8,8 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
 
@@ -22,6 +24,8 @@ class ChronicleLibraryTest {
 
     /** Where the fixture session's sheet goes now. */
     private fun sheet(library: ChronicleLibrary): File = library.file("123456-2001", SessionFactory.session())
+
+    private fun ChronicleLibrary.pending(name: String): File = assertNotNull(pendingSheet(name))
 
     /** Saves a sheet where 1.0.0 put it, under the character's name at the time. */
     private fun saveNamedSheet(library: ChronicleLibrary, name: String = "Sample Hero"): File {
@@ -67,15 +71,15 @@ class ChronicleLibraryTest {
     @Test
     fun pendingSheetsAreNotTakenForSheetsFiledByName() {
         val library = library
-        library.save(chronicleBytes, library.pendingSheet("123456-2001/a"))
-        library.save(chronicleBytes, library.pendingSheet("123456-2001/1234#1#Sample Friend"))
+        library.save(chronicleBytes, library.pending("123456-2001/a"))
+        library.save(chronicleBytes, library.pending("123456-2001/1234#1#Sample Friend"))
         assertTrue(library.namedFiles().isEmpty())
     }
 
     @Test
     fun adoptingAPendingSheetMovesItToItsSessionAndTidiesItsFolder() {
         val library = library
-        val pending = library.pendingSheet("123456-2001/a")
+        val pending = library.pending("123456-2001/a")
         library.save(chronicleBytes, pending)
         val file = sheet(library)
         assertEquals(file, library.adopt(pending, file))
@@ -162,17 +166,17 @@ class ChronicleLibraryTest {
     @Test
     fun aFolderThatStillHoldsFilesIsNotTidiedAway() {
         val library = library
-        val pending = library.pendingSheet("123456-2001/a")
+        val pending = library.pending("123456-2001/a")
         library.save(chronicleBytes, pending)
-        library.save(chronicleBytes, library.pendingSheet("123456-2001/b"))
+        library.save(chronicleBytes, library.pending("123456-2001/b"))
         library.adopt(pending, sheet(library))
-        assertTrue(library.pendingSheet("123456-2001/b").exists())
+        assertTrue(library.pending("123456-2001/b").exists())
     }
 
     @Test
     fun aFileThatIsNotThereIsNotMoved() {
         val library = library
-        val missing = library.pendingSheet("123456-2001/missing")
+        val missing = library.pending("123456-2001/missing")
         assertEquals(missing, library.adopt(missing, sheet(library)))
         assertFalse(sheet(library).exists())
     }
@@ -206,7 +210,7 @@ class ChronicleLibraryTest {
         library.save(chronicleBytes, one)
         library.save(chronicleBytes, two)
         saveNamedSheet(library)
-        library.save(chronicleBytes, library.pendingSheet("123456-2001/1234#9"))
+        library.save(chronicleBytes, library.pending("123456-2001/1234#9"))
         library.save(chronicleBytes, File(library.folder, "123456-2001/notes.txt"))
         library.save(chronicleBytes, File(library.folder, "loose.pdf"))
         assertEquals(mapOf("1234#1" to listOf(one, two)), library.filedSheets())
@@ -240,5 +244,16 @@ class ChronicleLibraryTest {
         library.save(chronicleBytes, file)
         library.save("a newer copy".toByteArray(), file)
         assertEquals(listOf(file.name), file.parentFile.list().orEmpty().toList())
+    }
+
+    @Test
+    fun aPendingNameThatIsNotAFolderAndAFileHasNoPlace() {
+        val library = ChronicleLibrary(File("/Chronicles"))
+        val wrong = listOf(
+            "", "a", "123456-2001/", "/a", "123456-2001/a/b", "../a", "123456-2001/..", "./a",
+            "123456-2001/a\u0000", " 123456-2001/a", "123456-2001/a."
+        )
+        for (name in wrong) assertNull(library.pendingSheet(name), name)
+        assertEquals(File("/Chronicles/Pending/123456-2001/a.pdf"), library.pendingSheet("123456-2001/a"))
     }
 }

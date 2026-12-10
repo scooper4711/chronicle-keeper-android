@@ -23,7 +23,7 @@ object SessionCaption {
         if (showsReputation && reputation != null) {
             parts.add("${XPText.of(reputation)} Rep")
         }
-        return parts.joinToString(" · ")
+        return parts.joinToString(" \u00B7 ")
     }
 
     /** "(4 lost)" to the level cap, or "(not counted)" for a duplicate credit (R2.12). */

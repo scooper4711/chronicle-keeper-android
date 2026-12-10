@@ -16,7 +16,7 @@ import java.util.UUID
  */
 class PortraitStore(val folder: File) {
     /** The file with this name in the folder; null for an empty name. */
-    fun file(fileName: String): File? = if (fileName.isEmpty()) null else File(folder, fileName)
+    fun file(fileName: String): File? = if (DocumentFileName.isSafe(fileName)) File(folder, fileName) else null
 
     /**
      * Saves a portrait the app module has scaled and encoded as a PNG, and returns the file name to remember. Every
