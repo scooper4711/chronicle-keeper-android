@@ -82,7 +82,8 @@ private fun Identity(page: CharacterPageState) {
 @Composable
 private fun UnreportedLine(note: String) {
     Row(
-        Modifier.testTag(UNREPORTED_TOTALS), horizontalArrangement = Arrangement.spacedBy(4.dp),
+        // One node for TalkBack and the tests: the clock says nothing of its own.
+        Modifier.testTag(UNREPORTED_TOTALS).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(ClockIcon, contentDescription = null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)
