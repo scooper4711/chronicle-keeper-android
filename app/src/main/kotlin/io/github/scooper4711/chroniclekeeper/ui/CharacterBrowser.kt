@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -82,7 +83,8 @@ fun CharacterBrowser(appScreen: AppScreen) {
             },
             bottomBar = { StatusBar(browser, onLeaveDemo = appScreen::leaveDemo) },
         ) { padding ->
-            val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
+            // The keyboard's room too: edge to edge, the window doesn't shrink for it, and the ledger's editor sits low.
+            val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when (layout) {
                 BrowserLayout.SideBySide -> Row(content) {
                     CharacterSidebar(browser, portraits, Modifier.width(SIDEBAR_WIDTH).fillMaxHeight())
