@@ -49,10 +49,30 @@ class ConnectionFailureTest {
     fun aServerThatNeverAnswersTimesOutAndIsNotACancellation() = runTest {
         val server = sites.start()
         server.enqueue(MockResponse.Builder().headersDelay(20, TimeUnit.SECONDS).build())
-        val client = sites.client(settings = sites.settings(callTimeoutMillis = 300))
+        val client = sites.client(settings = sites.settings(readTimeoutMillis = 300))
         val failure = failureOf(sites.address(server), client)
         assertEquals(ConnectionError(Code.TimedOut), failure)
         assertFalse((failure as Throwable) is CancellationException)
+    }
+
+    /** The guard on the whole call ends an answer that never stops arriving; it is no cancellation either. */
+    @Test
+    fun anAnswerThatOutlastsTheWholeCallTimesOutAndIsNotACancellation() = runTest {
+        val server = sites.start()
+        server.enqueue(MockResponse.Builder().body("x".repeat(40)).throttleBody(1, 100, TimeUnit.MILLISECONDS).build())
+        val client = sites.client(settings = sites.settings(callTimeoutMillis = 500))
+        val failure = failureOf(sites.address(server), client)
+        assertEquals(ConnectionError(Code.TimedOut), failure)
+        assertFalse((failure as Throwable) is CancellationException)
+    }
+
+    /** The 60 seconds are for silence: an answer that takes longer than that but keeps arriving is read whole. */
+    @Test
+    fun anAnswerThatKeepsArrivingIsNotCutOffByTheSilenceItNeverHad() = runTest {
+        val server = sites.start()
+        server.enqueue(MockResponse.Builder().body("x".repeat(8)).throttleBody(1, 150, TimeUnit.MILLISECONDS).build())
+        val client = sites.client(settings = sites.settings(readTimeoutMillis = 600))
+        assertEquals("x".repeat(8), client.send(HttpRequest(sites.address(server))).text)
     }
 
     @Test
