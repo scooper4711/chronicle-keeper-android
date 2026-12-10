@@ -3,8 +3,8 @@ package io.github.scooper4711.chroniclekeeper
 import android.app.Application
 import android.util.Log
 import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
-import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
+import io.github.scooper4711.chroniclekeeper.screens.PortraitPlaces
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,10 +21,6 @@ class ChronicleKeeperApplication : Application() {
     lateinit var appScreen: AppScreen
         private set
 
-    /** The character portraits; the browser reads them off the main thread. */
-    lateinit var portraits: PortraitStore
-        private set
-
     override fun onCreate() {
         super.onCreate()
         // The store's lane: one thing at a time, never the main thread (see the design's "The store's lane").
@@ -32,7 +28,7 @@ class ChronicleKeeperApplication : Application() {
         // A card copy a killed run left behind goes first: signing out must leave no card on the device.
         val startedAt = System.currentTimeMillis()
         lane.launch { TemporaryCards.sweep(cacheDir, startedAt) }
-        portraits = SessionPlaces.portraits(filesDir)
+        val portraits = PortraitPlaces(SessionPlaces.portraits(filesDir), SessionPlaces.demoPortraits(cacheDir))
         appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits)
     }
 

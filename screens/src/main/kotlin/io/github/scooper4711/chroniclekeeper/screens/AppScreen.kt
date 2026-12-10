@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +16,7 @@ import kotlinx.coroutines.flow.map
  * main thread. The session is made there with `makeSession`, and every action runs there on it. The flows here and
  * in the screens may be read from any thread; the actions may be called from any thread.
  *
- * `portraits` is where the characters' pictures are kept. `selected` is the character the browser shows first, such
+ * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the browser shows first, such
  * as the one shown before Android ended the process.
  *
  * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
@@ -25,7 +24,7 @@ import kotlinx.coroutines.flow.map
 class AppScreen(
     lane: CoroutineScope,
     makeSession: () -> AccountSession,
-    portraits: PortraitStore,
+    private val portraits: PortraitPlaces,
     selected: String? = null
 ) {
     private val mutableAccount = MutableStateFlow<AccountState>(AccountState.Loading)
@@ -46,7 +45,10 @@ class AppScreen(
     }
 
     /** Shows the fictional demo account (the sign-in screen's "Try the Demo Account"). */
-    fun startDemo() = session.act(AccountSession::startDemo)
+    fun startDemo() = session.act { made ->
+        portraits.clearDemo()
+        made.startDemo()
+    }
 
     /**
      * Shows the demo again, on the character `selected`, after Android ended the process while the demo was shown
@@ -54,6 +56,7 @@ class AppScreen(
      */
     fun restoreDemo(selected: String?) = session.act { made ->
         browser.carryIntoDemo(selected)
+        portraits.clearDemo()
         made.startDemo()
     }
 

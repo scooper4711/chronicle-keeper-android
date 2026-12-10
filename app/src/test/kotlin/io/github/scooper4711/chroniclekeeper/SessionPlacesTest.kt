@@ -22,4 +22,9 @@ class SessionPlacesTest {
     fun thePortraitsLiveInTheAccountsFolder() {
         assertEquals(File(File(files, "Account"), "Portraits"), SessionPlaces.portraits(files).folder)
     }
+
+    @Test
+    fun theDemosPortraitsLiveInTheCacheFolder() {
+        assertEquals(File(files, "DemoPortraits"), SessionPlaces.demoPortraits(files).folder)
+    }
 }

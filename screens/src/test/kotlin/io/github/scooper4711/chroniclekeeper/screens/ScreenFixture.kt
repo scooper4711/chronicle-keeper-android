@@ -17,6 +17,9 @@ import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 
+/** The demo's pictures' folder in a test's folder, beside the user's `Portraits`. */
+const val DEMO_PORTRAITS = "DemoPortraits"
+
 /** The made-up account the tests sign in with. */
 val sampleCredentials = Credentials(email = "player@example.com", password = SAMPLE_PASSWORD)
 
@@ -49,7 +52,7 @@ class ScreenFixture(
             session = AccountSession(live, lane)
             session
         },
-        PortraitStore.under(folder),
+        PortraitPlaces(PortraitStore.under(folder), PortraitStore(File(folder, DEMO_PORTRAITS))),
         setup.selected
     )
 
