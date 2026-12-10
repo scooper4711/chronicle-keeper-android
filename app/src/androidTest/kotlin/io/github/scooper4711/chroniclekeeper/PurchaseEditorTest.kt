@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper
 
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -77,8 +78,8 @@ class PurchaseEditorTest {
         compose.waitForTag(PURCHASE_EDITOR)
         compose.onNodeWithTag(PURCHASE_NAME).performTextInput("A made-up trinket")
         compose.waitForText(PurchaseText.CUSTOM_NOTE)
-        compose.onNodeWithTag(PURCHASE_PRICE).performTextInput("2 gp")
-        compose.onNodeWithTag(PURCHASE_FINISH).performClick()
+        compose.onNodeWithTag(PURCHASE_PRICE).performScrollTo().performTextInput("2 gp")
+        compose.onNodeWithTag(PURCHASE_FINISH).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { screen.ledger.editing.value == LedgerEditing.None }
         compose.waitUntil(TIMEOUT_MILLIS) {
             purchases().any { it.purchase.name == "A made-up trinket" && it.purchase.unitPrice == 200L }
@@ -95,10 +96,9 @@ class PurchaseEditorTest {
         compose.waitForTag(row)
         compose.onNodeWithTag(row).performScrollTo().performClick()
         compose.waitForTag(PURCHASE_EDITOR)
-        compose.onNode(hasText("Longsword") and hasAnyAncestor(hasTestTag(PURCHASE_NAME)), useUnmergedTree = true)
-            .assertExists()
-        compose.onNodeWithTag(QUANTITY_UP).performClick()
-        compose.onNodeWithTag(PURCHASE_FINISH).performClick()
+        compose.onNodeWithTag(PURCHASE_NAME).assertTextContains("Longsword")
+        compose.onNodeWithTag(QUANTITY_UP).performScrollTo().performClick()
+        compose.onNodeWithTag(PURCHASE_FINISH).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) {
             purchases().firstOrNull { it.purchaseId == longsword }?.purchase?.quantity == 2
         }
