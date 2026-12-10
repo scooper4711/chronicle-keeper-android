@@ -97,9 +97,14 @@ class CoverHostTest {
         val store = "https://cdn11.bigcommerce.com/${CoverHost.PAIZO_STORE}"
         assertTrue(CoverHost.isAllowed("$store/images/cover.v2.png"))
         assertTrue(CoverHost.isAllowed("$store/images/..cover.png"))
+        assertTrue(CoverHost.isAllowed("$store/images/..a.b..jpg"))
+        // Escaped twice: a server decodes it once, to "%2e%2e", which is a name and no step.
+        assertTrue(CoverHost.isAllowed("$store/%252e%252e/cover.png"))
         val addresses = listOf(
             "$store/../s-other/cover.png", "$store/images/../../s-other/cover.png", "$store/%2e%2e/s-other/cover.png",
-            "$store/.%2E/s-other/cover.png", "$store/./cover.png", "$store/images/.."
+            "$store/.%2E/s-other/cover.png", "$store/./cover.png", "$store/images/..",
+            // An escaped slash or backslash, which a server that decodes first takes for a separator.
+            "$store/..%2fs-other/a.jpg", "$store/%2e%2e%2Fs-other/a.jpg", "$store/..%5Cs-other/a.jpg"
         )
         for (address in addresses) {
             assertFalse(CoverHost.isAllowed(address), address)
