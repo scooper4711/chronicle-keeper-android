@@ -36,21 +36,24 @@ import io.github.scooper4711.chroniclekeeper.R
  * saved state does not outlive the task, which the brief for this package accepted.
  *
  * The title is one button for the screen reader, saying whether the section is expanded or collapsed. `trailing` is
- * drawn right after it, on the title's line, and stays while the section is folded.
+ * drawn right after it, on the title's line, and stays while the section is folded. Without one, the title's button
+ * fills the line, so a tap anywhere on it folds the section.
  */
 @Composable
 fun CollapsibleSection(
     title: String,
     id: String,
     modifier: Modifier = Modifier,
-    trailing: @Composable () -> Unit = {},
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isCollapsed by rememberSaveable(id) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionToggle(title, id, isCollapsed, Modifier.weight(1f, fill = false)) { isCollapsed = !isCollapsed }
-            trailing()
+            SectionToggle(title, id, isCollapsed, Modifier.weight(1f, fill = trailing == null)) {
+                isCollapsed = !isCollapsed
+            }
+            trailing?.invoke()
         }
         if (!isCollapsed) content()
     }

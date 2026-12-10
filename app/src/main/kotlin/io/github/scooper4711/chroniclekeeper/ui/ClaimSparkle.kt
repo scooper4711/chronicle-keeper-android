@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,11 +31,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -127,14 +128,19 @@ private fun ClaimableRewardRow(position: Int, reward: ClaimableReward, tagPrefix
 @Composable
 fun SparkleSymbol(modifier: Modifier = Modifier, isStill: Boolean = false) {
     val scale = rememberAnimatorScale()
-    val opacity = if (SparkleMotion.isStill(isStill, scale)) 1f else breathingOpacity()
-    Canvas(modifier.alpha(opacity)) { drawSparkle() }
+    if (SparkleMotion.isStill(isStill, scale)) {
+        Canvas(modifier) { drawSparkle() }
+    } else {
+        // Read in the draw phase, not in composition: a breath redraws the layer only, not every row around it.
+        val opacity = breathingOpacity()
+        Canvas(modifier.graphicsLayer { alpha = opacity.value }) { drawSparkle() }
+    }
 }
 
 @Composable
-private fun breathingOpacity(): Float {
+private fun breathingOpacity(): State<Float> {
     val transition = rememberInfiniteTransition(label = "sparkle")
-    val opacity by transition.animateFloat(
+    return transition.animateFloat(
         initialValue = 1f,
         targetValue = SparkleMotion.FAINTEST,
         animationSpec = infiniteRepeatable(
@@ -142,7 +148,6 @@ private fun breathingOpacity(): Float {
         ),
         label = "breath"
     )
-    return opacity
 }
 
 /** The device's animation speed, which is 0 where the user removed animations; read as the sparkle first shows. */
