@@ -20,6 +20,7 @@
     <string name="refresh">Refresh</string>
     <string name="account">Account</string>
     <string name="sign_out">Sign Out</string>
+    <string name="show_organized_play_id">Show Your Organized Play ID</string>
     <string name="leave_the_demo">Leave the Demo</string>
 
     <!-- The status bar (StatusBar, StatusText, DemoControls). -->
@@ -38,4 +39,14 @@
     <string name="share_description">Send this PDF</string>
     <string name="print_description">Print this PDF</string>
     <string name="page_of">Page %1$d of %2$d</string>
+
+    <!-- The Organized Play ID card (OrganizedPlayCardView, OrganizedPlayCardSheet). The sheet's title is the
+         screens module's: BrowserText.cardSheetTitle. -->
+    <string name="done">Done</string>
+    <string name="card_copied_note">Copied your ID, %1$s</string>
+    <string name="card_copied_announcement">Copied your Organized Play ID, %1$s</string>
+    <string name="copy_organized_play_id">Copies your Organized Play ID</string>
+    <string name="card_description">Your Organized Play ID card</string>
+    <!-- The Swift's description is the card's own text, which Android can't read before Android 15. -->
+    <string name="card_description_with_number">Your Organized Play ID card, ID #%1$s</string>
 </resources>
