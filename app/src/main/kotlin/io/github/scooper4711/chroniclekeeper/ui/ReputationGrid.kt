@@ -97,7 +97,8 @@ private fun ReputationTile(
     ) {
         FactionWatermark(tile.mark, Modifier.size(MARK_SIZE).alpha(MARK_ALPHA))
         TileWords(tile)
-        Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { sparkle(tile.name) }
+        // The Swift pads 8 points; the sparkle's 48 dp touch target already keeps the symbol that far in, and more.
+        Box(Modifier.align(Alignment.TopEnd)) { sparkle(tile.name) }
     }
 }
 
