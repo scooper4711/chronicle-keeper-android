@@ -104,7 +104,9 @@ class CoverHostTest {
             "$store/../s-other/cover.png", "$store/images/../../s-other/cover.png", "$store/%2e%2e/s-other/cover.png",
             "$store/.%2E/s-other/cover.png", "$store/./cover.png", "$store/images/..",
             // An escaped slash or backslash, which a server that decodes first takes for a separator.
-            "$store/..%2fs-other/a.jpg", "$store/%2e%2e%2Fs-other/a.jpg", "$store/..%5Cs-other/a.jpg"
+            "$store/..%2fs-other/a.jpg", "$store/%2e%2e%2Fs-other/a.jpg", "$store/..%5Cs-other/a.jpg",
+            // A byte that decodes to no text changes nothing here, as the path is read as written.
+            "$store/..%2fs-other/%FF.jpg"
         )
         for (address in addresses) {
             assertFalse(CoverHost.isAllowed(address), address)
