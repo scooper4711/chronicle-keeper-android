@@ -17,8 +17,10 @@ abstract class StorageError(val operation: String, val failure: String) : Except
 
     companion object {
         /** "the file can't be written (AccessDeniedException)": what failed, then the kind of failure. */
-        fun describe(what: String, error: Throwable): String =
-            "$what (${error.javaClass.simpleName.ifEmpty { error.javaClass.name }})"
+        fun describe(what: String, error: Throwable): String = describe(what, error.javaClass)
+
+        /** The same, for a failure known by its class. */
+        fun describe(what: String, kind: Class<*>): String = "$what (${kind.simpleName.ifEmpty { kind.name }})"
     }
 }
 

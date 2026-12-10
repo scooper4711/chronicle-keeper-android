@@ -40,6 +40,20 @@ data class CharacterSheetFile(
     }
 
     val name: String get() = file.name
+
+    companion object {
+        /**
+         * The file added last; of those added at the same moment (or with no date, which counts as the distant past)
+         * the one whose name comes first. Swift's `max` by (added, then the other's name).
+         */
+        internal fun lastAdded(files: List<CharacterSheetFile>): CharacterSheetFile? {
+            val byAddition = Comparator<CharacterSheetFile> { a, b ->
+                val byTime = (a.addedAt ?: Instant.MIN).compareTo(b.addedAt ?: Instant.MIN)
+                if (byTime != 0) byTime else b.name.compareTo(a.name)
+            }
+            return files.maxWithOrNull(byAddition)
+        }
+    }
 }
 
 /**
@@ -84,12 +98,7 @@ fun ChronicleLibrary.characterSheet(characterNumber: String): CharacterSheetFile
         val kind = CharacterSheetFile.Kind.of(item.name) ?: return@mapNotNull null
         CharacterSheetFile(File(sheetFolder, item.name), kind, creationOf(item))
     }
-    // Swift's `max` by (added, then the other's name): of equal times the first name in order is the greatest.
-    val lastAdded = Comparator<CharacterSheetFile> { a, b ->
-        val byTime = (a.addedAt ?: Instant.MIN).compareTo(b.addedAt ?: Instant.MIN)
-        if (byTime != 0) byTime else b.name.compareTo(a.name)
-    }
-    return files.maxWithOrNull(lastAdded)
+    return CharacterSheetFile.lastAdded(files)
 }
 
 /**

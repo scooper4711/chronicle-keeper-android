@@ -4,6 +4,7 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -84,6 +85,9 @@ object SavedFileFormat {
         return number
     }
 
-    private fun unreadable(error: Exception): SavedFileError =
-        SavedFileError(false, StorageError.describe("it can't be read", error))
+    /** The library's own subclasses of `SerializationException` come and go, so they are all named as their parent. */
+    private fun unreadable(error: Exception): SavedFileError {
+        val kind = if (error is SerializationException) SerializationException::class.java else error.javaClass
+        return SavedFileError(false, StorageError.describe("it can't be read", kind))
+    }
 }
