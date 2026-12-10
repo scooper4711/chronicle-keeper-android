@@ -10,8 +10,7 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.hasLedger
 
 /**
  * What a character's page shows (`CharacterDetailView`): the header, the reputation, the settings form and the
- * character sheet's row, the adventures table and the boons, of the record the store has now. The ledger is drawn by a
- * package to come.
+ * character sheet's row, the adventures table, the ledger and the boons, of the record the store has now.
  */
 data class CharacterPageState(
     val id: String,
@@ -41,7 +40,9 @@ data class CharacterPageState(
     /** The boons section: each boon with the state of its PDF. */
     val boons: BoonsState,
     /** The free rewards the character may claim; a faction's tile sparkles for the ones its reputation earned. */
-    val claimable: List<ClaimableReward> = emptyList()
+    val claimable: List<ClaimableReward> = emptyList(),
+    /** The gold and purchases section; `LedgerState.None` where the campaign has no ledger. */
+    val ledger: LedgerState = LedgerState.None
 ) {
     /** The portrait has a picture, which "Remove Portrait" would remove and the face says it changes. */
     val hasPortrait: Boolean
@@ -51,15 +52,10 @@ data class CharacterPageState(
     fun blocks(isWide: Boolean): List<PageBlock> = PageColumns.of(reputation != null, hasLedger, isWide)
 
     companion object {
-        /**
-         * The page of `record`, with the sheet file the store keeps for it, if any, its boons' section and the
-         * rewards it may claim (four parameters: each is a different part of what the store knows).
-         */
+        /** The page of `record`, with what else the store knows of the character (`parts`). */
         fun of(
             record: CharacterRecord,
-            sheetFile: CharacterSheetFile?,
-            boons: BoonsState,
-            claimable: List<ClaimableReward> = emptyList()
+            parts: PageParts
         ): CharacterPageState {
             val rules = CampaignRules(record.campaign)
             return CharacterPageState(
@@ -75,10 +71,13 @@ data class CharacterPageState(
                 reputation = if (rules.hasFactions) ReputationState.of(record.summary, rules) else null,
                 hasLedger = rules.hasLedger,
                 settings = SettingsFormState.of(record, rules),
-                sheet = SheetState.of(record.settings.characterSheetURL, record.settings.characterSheetLink, sheetFile),
-                adventures = AdventuresState.of(record, claimable),
-                boons = boons,
-                claimable = claimable
+                sheet = SheetState.of(
+                    record.settings.characterSheetURL, record.settings.characterSheetLink, parts.sheetFile
+                ),
+                adventures = AdventuresState.of(record, parts.claimable),
+                boons = parts.boons,
+                claimable = parts.claimable,
+                ledger = parts.ledger
             )
         }
     }
@@ -108,3 +107,11 @@ data class SettingsFormState(
         )
     }
 }
+
+/** What the store knows of a character besides its record: the parts of its page that come from elsewhere. */
+data class PageParts(
+    val sheetFile: CharacterSheetFile?,
+    val boons: BoonsState,
+    val claimable: List<ClaimableReward> = emptyList(),
+    val ledger: LedgerState = LedgerState.None
+)

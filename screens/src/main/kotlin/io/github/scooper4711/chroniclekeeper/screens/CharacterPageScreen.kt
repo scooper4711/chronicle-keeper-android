@@ -180,7 +180,7 @@ class CharacterPageScreen internal constructor(
                 val claimable = rewards[record.id].orEmpty()
                 val links = AccessLinkIndex(roster.characters)
                 val state = BoonsState.of(roster.boons(record.id), boons, links, claimable)
-                CharacterPageState.of(record, files[record.id], state, claimable)
+                CharacterPageState.of(record, PageParts(files[record.id], state, claimable))
             }
         }
 
