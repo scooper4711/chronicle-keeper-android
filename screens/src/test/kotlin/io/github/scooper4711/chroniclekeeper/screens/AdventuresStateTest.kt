@@ -41,16 +41,16 @@ class AdventuresStateTest {
     @Test
     fun theTitleCountsTheSessionsAndTheUnreportedOnes() {
         assertEquals("Adventures (7)", AdventuresState.of(valeria).title)
-        assertEquals("Adventures (4 · 1 not reported)", AdventuresState.of(pip).title)
+        assertEquals("Adventures (4 \u00B7 1 not reported)", AdventuresState.of(pip).title)
     }
 
     @Test
     fun aReportedSessionShowsItsTitleItsCaptionAndItsProgress() {
         val row = rows(valeria).last()
-        assertEquals("#6-02: The Lantern Fair (1–4)", row.title)
+        assertEquals("#6-02: The Lantern Fair (1\u20134)", row.title)
         assertTrue(row.isReported)
         assertEquals("Scenario", row.kind)
-        assertEquals("Scenario · 4 XP · 4 Rep", row.caption)
+        assertEquals("Scenario \u00B7 4 XP \u00B7 4 Rep", row.caption)
         assertEquals("", row.captionHelp)
         assertEquals("4", row.reputation)
         assertEquals(XpCellState("4", null, ""), row.xp)
@@ -81,7 +81,7 @@ class AdventuresStateTest {
         assertTrue(row.level.help.endsWith("credited at 7, the nearest level in range."))
         assertEquals("Credited at level 7: played at level 1, outside the adventure's level range", row.level.label)
         assertEquals("(4 lost)", row.xp.lostNote)
-        assertEquals("Scenario · 4 XP (4 lost) · 4 Rep", row.caption)
+        assertEquals("Scenario \u00B7 4 XP (4 lost) \u00B7 4 Rep", row.caption)
         assertTrue(row.xp.help.startsWith("4 XP didn't count: the character's level can't pass"))
     }
 
@@ -98,9 +98,9 @@ class AdventuresStateTest {
         assertEquals(listOf(RowBadge.Unreported), row.badges)
         assertEquals("Unreported", row.badges.single().text)
         assertEquals(UnreportedText.BADGE_HELP, row.badges.single().help)
-        assertEquals("—", row.reputation)
+        assertEquals("\u2014", row.reputation)
         val status = row.status(formats).orEmpty()
-        assertTrue(status.startsWith("Not reported yet · added "), status)
+        assertTrue(status.startsWith("Not reported yet \u00B7 added "), status)
         assertEquals("From the Chronicle Sheet", row.xp.help)
     }
 
@@ -130,7 +130,7 @@ class AdventuresStateTest {
         val status = row.status(formats).orEmpty()
         // The demo's repeat is a GM credit, which the status names first.
         assertTrue(status.startsWith("GM credit \u00B7 Already played "), status)
-        assertTrue(status.endsWith(" · needs a Replay"), status)
+        assertTrue(status.endsWith(" \u00B7 needs a Replay"), status)
     }
 
     @Test
@@ -149,7 +149,7 @@ class AdventuresStateTest {
         val row = rowOf(pip, both)
         assertEquals(listOf(RowBadge.Unreported, RowBadge.Repeat), row.badges)
         val status = row.status(formats).orEmpty()
-        assertTrue(status.startsWith("Not reported yet") && status.contains(" · Already played "), status)
+        assertTrue(status.startsWith("Not reported yet") && status.contains(" \u00B7 Already played "), status)
     }
 
     @Test
@@ -192,8 +192,8 @@ class AdventuresStateTest {
     fun aSessionWithNoDateShowsADash() {
         val undated = valeria.sessions.last().copy(date = SessionDate(null))
         val row = rowOf(valeria, undated)
-        assertEquals("—", row.dayText(formats))
-        assertEquals("—", row.dateLabel(formats))
+        assertEquals("\u2014", row.dayText(formats))
+        assertEquals("\u2014", row.dateLabel(formats))
         assertNull(row.dateExplanation)
     }
 
@@ -202,12 +202,12 @@ class AdventuresStateTest {
         val state = AdventuresState.of(valeria)
         val byDate = state.rows(AdventureSort.Date).map { it.title }
         val byLevel = state.rows(AdventureSort.Level).map { it.title }
-        assertEquals("#6-20: The Severed Stars (7–10)", byDate.first())
-        assertEquals("#6-02: The Lantern Fair (1–4)", byLevel.first())
+        assertEquals("#6-20: The Severed Stars (7\u201310)", byDate.first())
+        assertEquals("#6-02: The Lantern Fair (1\u20134)", byLevel.first())
         assertEquals(byDate.reversed().toSet(), byLevel.toSet())
         // The Bounty was banked before the held Chronicle of the Glass Sea, though it was played after it.
         assertTrue(byLevel.indexOf("Pathfinder Bounty #21: The Clockwork Hound (1)") <
-            byLevel.indexOf("#6-09: Tides of the Glass Sea (3–6)"))
+            byLevel.indexOf("#6-09: Tides of the Glass Sea (3\u20136)"))
         assertEquals(listOf("Date", "Level"), AdventureSort.entries.map { it.displayName })
     }
 
@@ -237,7 +237,7 @@ class AdventuresStateTest {
         val progress = session.copy(track = Track.Slow, trackSource = TrackSource.Override)
         val menu = rowOf(overridden, progress).track
         assertEquals(listOf(false, false, true), menu.choices.map { it.isChecked })
-        assertEquals("Slow •", menu.label)
+        assertEquals("Slow \u2022", menu.label)
         assertEquals("You set this track.", menu.help)
     }
 
@@ -271,7 +271,7 @@ class AdventuresStateTest {
     @Test
     fun aStarfinderSessionHasNoReputationInItsCaption() {
         val starfinder = record("123456-701")
-        assertEquals("Scenario · 4 XP", rows(starfinder).first().caption)
+        assertEquals("Scenario \u00B7 4 XP", rows(starfinder).first().caption)
     }
 
     @Test

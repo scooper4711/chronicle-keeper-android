@@ -41,7 +41,7 @@ class AdventuresScreenTest {
         val page = assertNotNull(screens.browser.characterPage.page.value)
         assertEquals("Adventures (7)", page.adventures.title)
         assertEquals(7, page.adventures.rows(AdventureSort.Date).size)
-        assertEquals("#6-20: The Severed Stars (7–10)", screens.firstRow().title)
+        assertEquals("#6-20: The Severed Stars (7\u201310)", screens.firstRow().title)
     }
 
     @Test
@@ -52,8 +52,9 @@ class AdventuresScreenTest {
         testScheduler.advanceUntilIdle()
         val changed = screens.firstRow()
         assertEquals(listOf(false, false, true), changed.track.choices.map { it.isChecked })
-        assertEquals("Slow •", changed.track.label)
-        assertEquals(Track.Slow, screens.session.store.value.settings(valeria).overrideFor(sessionOf(screens, row))?.track)
+        assertEquals("Slow \u2022", changed.track.label)
+        val kept = screens.session.store.value.settings(valeria).overrideFor(sessionOf(screens, row))
+        assertEquals(Track.Slow, kept?.track)
     }
 
     @Test

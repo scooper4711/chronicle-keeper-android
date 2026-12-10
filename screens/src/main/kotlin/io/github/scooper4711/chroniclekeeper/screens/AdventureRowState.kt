@@ -41,7 +41,7 @@ data class AdventureRowState(
     /** The small line right under the title (`status`); null when there is nothing to say. */
     fun status(formats: DayFormats): String? {
         val parts = listOfNotNull(credit.kind(formats), credit.repeated)
-        return if (parts.isEmpty()) null else parts.joinToString(" · ")
+        return if (parts.isEmpty()) null else parts.joinToString(" \u00B7 ")
     }
 
     /** The date's text; the dash when it has no day. */
@@ -172,7 +172,7 @@ data class TrackCellState(
 
         /** `override` is the track the user chose for the session, or null for none. */
         fun of(progress: SessionProgress, override: Track?): TrackCellState {
-            val mark = if (progress.trackSource == TrackSource.Override) " •" else ""
+            val mark = if (progress.trackSource == TrackSource.Override) " \u2022" else ""
             val choices = listOf(TrackChoice(WORK_IT_OUT, null, override == null)) +
                 Track.entries.map { TrackChoice(it.displayName, it, it == override) }
             return TrackCellState(progress.track.displayName + mark, TrackExplanation.of(progress.trackSource), choices)

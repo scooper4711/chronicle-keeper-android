@@ -47,7 +47,7 @@ object SessionExplanation {
 /** How a session's date reads (`SessionDateText`). */
 object SessionDateText {
     /** What a session without a date shows. */
-    const val NO_DAY = "—"
+    const val NO_DAY = "\u2014"
 
     /** "Sep 26, 2024", or a dash when neither paizo.com nor the session's event dates it. */
     fun day(date: SessionDate, formats: DayFormats): String = date.day?.let(formats.abbreviated::format) ?: NO_DAY
