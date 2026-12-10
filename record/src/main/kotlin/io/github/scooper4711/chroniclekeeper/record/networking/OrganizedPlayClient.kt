@@ -175,6 +175,10 @@ class OrganizedPlayClient(
             if (!SignInFormParser.isSignInPage(page.text)) throw OrganizedPlayError.SignInPageMissing()
             val form = SignInFormParser.form(page.text)
             val url = endpoints.ajaxUpdate(form.ajaxActionPath, form.containerID)
+            // The form is Paizo's page, and its action can name another site: the password goes only to paizo.com.
+            if (!PasswordDestination.isOnTheSiteOf(endpoints.base, url)) {
+                throw OrganizedPlayError.SignInChanged("paizo.com now signs in on another site")
+            }
             val request = HttpRequest.postAjaxForm(url, form.fields(account))
             return answer(request).validated("Signing in").text
         }

@@ -174,4 +174,78 @@ class OrganizedPlayClientTest {
         assertEquals(setOf("path", "o", "p", "c"), form.hiddenFields.keys)
         assertFailsWith<ParsingError> { SignInFormParser.form("<html><form></form></html>") }
     }
+
+    /** The sign-in page of the fixtures, with its form posting to `action` instead. */
+    private fun stubWithSignInAction(action: String): StubHttpClient {
+        val stub = signedInStub()
+        val page = Fixture.text("sign-in")
+        val formAction = Regex("(<form[^>]*action=\")[^\"]*\"")
+        assertTrue(formAction.containsMatchIn(page))
+        stub.on("DirectAction/signIn") { html(formAction.replace(page) { it.groupValues[1] + action + "\"" }) }
+        return stub
+    }
+
+    private fun assertSignInStopsBeforeSending(action: String) = runTest {
+        val stub = stubWithSignInAction(action)
+        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val error = assertFailsWith<OrganizedPlayError.SignInChanged>("action $action") { client.signIn(account) }
+        assertEquals(OrganizedPlayError.SignInChanged("paizo.com now signs in on another site"), error)
+        assertTrue(stub.sentRequests.none { it.body != null || it.method == HttpMethod.Post }, "action $action")
+    }
+
+    @Test
+    fun aSignInFormThatPostsToAnotherHostSendsNothing() {
+        val actions = listOf(
+            "https://other.example/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID1/0.0.1",
+            "//other.example/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID1/0.0.1",
+            "https://paizo.com.other.example/x/wo/y",
+            "https://other.example:443/x/wo/y",
+            "https://paizo.com@other.example/x/wo/y",
+            "https://other.example\\@paizo.com/x/wo/y",
+            "https://paizo.com:8443/x/wo/y",
+            "/\\other.example/x/wo/y"
+        )
+        actions.forEach { assertSignInStopsBeforeSending(it) }
+    }
+
+    @Test
+    fun aSignInFormThatPostsOverHttpSendsNothing() {
+        assertSignInStopsBeforeSending("http://paizo.com/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID1/0.0.1")
+        assertSignInStopsBeforeSending("ftp://paizo.com/x/wo/y")
+    }
+
+    /** A path is put after the base's own origin, so a form's "@other.example" is a folder of paizo.com. */
+    @Test
+    fun aSignInFormPathThatLooksLikeAnotherHostStaysOnPaizo() = runTest {
+        val stub = stubWithSignInAction("@other.example/x/wo/y")
+        OrganizedPlayClient(stub, InMemoryCredentialStore()).signIn(account)
+        val post = assertNotNull(stub.sentRequests.firstOrNull { it.body != null })
+        assertTrue(post.url.startsWith("https://paizo.com/"), "the password went to a host other than paizo.com")
+    }
+
+    @Test
+    fun theOrdinarySignInFormStillSignsIn() = runTest {
+        val stub = signedInStub()
+        val store = InMemoryCredentialStore()
+        OrganizedPlayClient(stub, store).signIn(account)
+        val post = assertNotNull(stub.sentRequests.firstOrNull { it.body != null })
+        assertTrue(post.url.startsWith("https://paizo.com/cgi-bin/WebObjects/Store.woa/1/ajax/SESSIONID"))
+        assertEquals(account, store.load())
+    }
+
+    @Test
+    fun theSiteOfThePasswordIsReadInThePlainestFormOnly() {
+        val base = "https://paizo.com"
+        assertTrue(PasswordDestination.isOnTheSiteOf(base, "https://paizo.com/a?b=c#d"))
+        assertTrue(PasswordDestination.isOnTheSiteOf(base, "https://PAIZO.com:443/a"))
+        assertTrue(PasswordDestination.isOnTheSiteOf("https://paizo.com:8443", "https://paizo.com:8443"))
+        val refused = listOf(
+            "http://paizo.com/a", "https://paizo.com:444/a", "https://www.paizo.com/a", "https://paizo.co/a",
+            "https://paizo.com\\.other.example/", "https://paizo.com /a", "https://paizo.com/a\nb",
+            "https://other.example/", "https://user@paizo.com/a", "https://paizo.com:/a", "https://[::1]/a",
+            "https://paizo.com:123456/a", "paizo.com/a", "", "//paizo.com/a"
+        )
+        refused.forEach { assertEquals(false, PasswordDestination.isOnTheSiteOf(base, it), "address $it") }
+        assertEquals(false, PasswordDestination.isOnTheSiteOf("not an address", "https://paizo.com/a"))
+    }
 }
