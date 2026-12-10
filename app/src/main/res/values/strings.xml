@@ -2,4 +2,32 @@
 <resources>
     <string name="app_name">Chronicle Keeper</string>
     <string name="being_written">Chronicle Keeper for Android is being written.</string>
+
+    <!-- The sign-in screen (SignInView). -->
+    <string name="sign_in_explanation">Sign in with your paizo.com account to read your characters from
+        My Organized Play.</string>
+    <string name="email_address">Email Address</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="try_the_demo">Try the Demo Account</string>
+    <string name="password_note">Your password stays on this device and is only ever sent to paizo.com.</string>
+
+    <!-- The browser (MainWindow, CharacterSidebar, AccountMenu). -->
+    <string name="characters">Characters</string>
+    <string name="not_matched">Not Matched</string>
+    <string name="progress_to_level">Progress to level %1$d</string>
+    <string name="no_character_selected">No Character Selected</string>
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+    <string name="account">Account</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="leave_the_demo">Leave the Demo</string>
+
+    <!-- The status bar (StatusBar, StatusText, DemoControls). -->
+    <string name="reading_paizo">Reading paizo.com&#8230;</string>
+    <string name="reading_paizo_progress">Reading paizo.com</string>
+    <string name="downloading_boons_progress">Downloading boons</string>
+    <string name="downloading_boons">Downloading boons: %1$d of %2$d</string>
+    <string name="read_at">Read %1$s</string>
+    <string name="demo_account">Demo account</string>
 </resources>
