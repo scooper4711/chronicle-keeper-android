@@ -3,8 +3,8 @@ package io.github.scooper4711.chroniclekeeper.record.catalog
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 
 /**
@@ -44,7 +44,7 @@ class CoverFinder(
     /**
      * The covers of these adventures by ID, looked up one after another until the task is canceled or the catalog
      * can't be reached. A cover is decoration: the ones not found wait for another time, and nobody is told.
-     * Swift catches every error here; this catches what a search can throw, so a cancellation goes through.
+     * Swift catches every error here, and so does this, but for the cancellation of the pass itself.
      */
     suspend fun covers(adventures: List<AdventureEntry>): Map<String, String> {
         val found = mutableMapOf<String, String>()
@@ -52,9 +52,9 @@ class CoverFinder(
             if (!currentCoroutineContext().isActive) break
             try {
                 cover(adventure)?.let { found[adventure.id] = it }
-            } catch (error: CancellationException) {
-                throw error
             } catch (_: Exception) {
+                // Only the pass's own cancellation goes through: a search that timed out is a failure like another.
+                currentCoroutineContext().ensureActive()
                 // Any failure ends the pass with what it has, as the Swift's `catch` does: the pass runs in a job
                 // of the store's, where a failure nobody caught would end every other job with it.
                 break

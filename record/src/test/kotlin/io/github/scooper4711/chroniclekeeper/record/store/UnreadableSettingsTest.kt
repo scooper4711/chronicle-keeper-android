@@ -35,7 +35,7 @@ class UnreadableSettingsTest {
     @Test
     fun anUnreadableLedgerStopsSavingAndSays() = storeTest { scope ->
         val (store, _) = storeWithUnreadableLedger(scope)
-        assertFalse(store.canSaveSettings)
+        assertFalse(store.canSaveSettings.value)
         assertTrue(store.errorMessage.value.orEmpty().contains("aren't saved"))
     }
 
@@ -66,7 +66,7 @@ class UnreadableSettingsTest {
         val settingsFile = File(repository.directory, "settings.json")
         val before = settingsFile.readBytes()
         assertTrue(store.settingsAreFromNewerVersion.value)
-        assertFalse(store.canSaveSettings)
+        assertFalse(store.canSaveSettings.value)
         store.update(number) { it.copy(notes = "overwritten") }
         store.refresh()
         assertContentEquals(before, settingsFile.readBytes())

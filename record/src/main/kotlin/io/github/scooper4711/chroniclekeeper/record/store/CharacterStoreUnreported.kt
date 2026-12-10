@@ -45,7 +45,7 @@ fun CharacterStore.sessionElsewhere(sheet: PlayedSession, record: CharacterRecor
 
 /** Files an unreported sheet under a reported session, of its own character or another, as the user chose. */
 fun CharacterStore.attach(match: PendingSheetMatcher.Match) {
-    if (!canSaveSettings) return
+    if (!canSaveSettings.value) return
     file(match)
     mutableChronicleFiles.value = locatedFiles()
 }
@@ -55,7 +55,7 @@ fun CharacterStore.attach(match: PendingSheetMatcher.Match) {
  * made after it stay, in the ledger's last group (R5.8).
  */
 fun CharacterStore.deleteUnreportedSheet(sheet: PlayedSession, characterNumber: String) {
-    if (sheet.isReported || !canSaveSettings) return
+    if (sheet.isReported || !canSaveSettings.value) return
     val library = chronicleLibrary.value
     if (library != null) {
         val file = chronicleFiles.value[sheet.id] ?: library.file(characterNumber, sheet)
@@ -71,7 +71,7 @@ fun CharacterStore.deleteUnreportedSheet(sheet: PlayedSession, characterNumber: 
  * when this device has it (`locatedFiles`). True when any sheet was adopted.
  */
 internal fun CharacterStore.adoptReportedSheets(): Boolean {
-    if (!canSaveSettings) return false
+    if (!canSaveSettings.value) return false
     val adoptions = sheetMatcher().adoptions
     adoptions.forEach { file(it) }
     return adoptions.isNotEmpty()

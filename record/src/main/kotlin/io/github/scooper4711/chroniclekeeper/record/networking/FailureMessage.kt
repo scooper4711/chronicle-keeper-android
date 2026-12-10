@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import io.github.scooper4711.chroniclekeeper.record.storage.StorageError
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * What to tell the user when talking to paizo.com fails: one message for each kind of failure, so a change on Paizo's
@@ -23,6 +24,9 @@ object FailureMessage {
         // A failed save or load of the app's own files is not a lost connection, whatever it was caused by.
         if (error is StorageError) return descriptionOf(error)
         if (error is IOException) return text(ConnectionError.from(error))
+        // A cancellation that reaches a message isn't the asker's own (that one shows nothing): somebody gave up
+        // waiting for an answer.
+        if (error is CancellationException) return text(ConnectionError(ConnectionError.Code.TimedOut))
         return when {
             error is OrganizedPlayError.Http && error.status >= 500 ->
                 "${error.operation} failed: paizo.com isn't working right now (HTTP ${error.status}). Try again later."

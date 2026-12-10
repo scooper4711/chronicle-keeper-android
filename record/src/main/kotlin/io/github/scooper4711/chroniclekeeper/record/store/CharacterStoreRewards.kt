@@ -6,6 +6,8 @@ import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
 import io.github.scooper4711.chroniclekeeper.record.rewards.RewardEligibility
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 
 // The free reward lists, and what each character may claim from them (R1.9, R3.9).
@@ -44,9 +46,9 @@ internal fun CharacterStore.startRewardFetch() {
     scope.launchKept({ rewardFetch = it }) {
         val fresh = try {
             source.rewardCatalog()
-        } catch (error: CancellationException) {
-            throw error
         } catch (error: Exception) {
+            // A reading that timed out is a failed one; only this job's own cancellation ends it here.
+            currentCoroutineContext().ensureActive()
             null
         }
         if (!isActive) return@launchKept
