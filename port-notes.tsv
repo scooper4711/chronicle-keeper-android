@@ -21,7 +21,6 @@ PortraitSourcesTests/PortraitEditorTests/aDemiplanePortraitIsSaved	left-out	Read
 PortraitSourcesTests/PortraitEditorTests/aFailedDemiplaneReadReportsTheError	left-out	Reads Demiplane (requirement A1.3)
 UnknownFields	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 ModelNamesTests/FactionArtTests/everyAvailableSymbolIsShipped	later	Compares the names with the emblem files, which come with the app module
-PortVectorsTests	later	Compares the whole record with the vectors, so it waits for the store (design, "Following the Apple app")
 HTTPClient	as:HttpClient	Kotlin's capitals for an abbreviation
 PacedHTTPClient	as:PacedHttpClient	Kotlin's capitals for an abbreviation
 PacedRequestsTests/RefreshProgressCountTests/aRefreshStartsTheBarOver	later	Runs a refresh through AccountSession, which comes with part two of the store
