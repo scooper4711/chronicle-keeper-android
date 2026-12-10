@@ -18,8 +18,10 @@ class MainActivity : ComponentActivity() {
         val appScreen = app.appScreen
         // Once per run by itself, however often the activity is made again.
         appScreen.appeared()
-        // The Swift's `-demo` launch argument, for tests: only when the activity is first made, not on a rotation.
-        if (savedInstanceState == null && intent.getBooleanExtra(DEMO, false)) appScreen.startDemo()
+        // The Swift's `-demo` launch argument, for tests: only when the activity is first made, not on a rotation, and
+        // only in a debug build, as the launcher is exported and any app could start it with the extra.
+        val asksForDemo = BuildConfig.DEBUG && intent.getBooleanExtra(DEMO, false)
+        if (savedInstanceState == null && asksForDemo) appScreen.startDemo()
         // Back in front: sheets may have come or gone while the app was away (`scenePhase`).
         lifecycle.addObserver(
             LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) appScreen.resumed() }
