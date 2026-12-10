@@ -1,0 +1,143 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
+import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
+
+/**
+ * One session's own page (`SessionDetailView`): the adventure as the subject, the Game Master as the sender, and
+ * everything the table's row abbreviates spelled out as the text. The chronicle sheet below it is package E5's.
+ */
+data class SessionDetailState(
+    val sessionId: String,
+    val characterId: String,
+    /** The top bar's title (`navigationTitle`): the adventure's title without its levels. */
+    val title: String,
+    /** At the top of an unreported session's page: where its numbers come from; null for a reported one. */
+    val unreportedBanner: String?,
+    val duplicate: DuplicateBannerState?,
+    val header: SessionHeaderState,
+    /** Paizo's description of the product, above the facts; empty for an adventure known only from a catalog. */
+    val summary: String,
+    val facts: List<SessionFactState>,
+    /** The session's row in the table, which the page's date and track menu draw as the row does. */
+    val row: AdventureRowState
+)
+
+/** A repeat's banner (R2.12): why it counts or doesn't, and the one button that changes whether a Replay covers it. */
+data class DuplicateBannerState(val text: String, val isReplayed: Boolean) {
+    /** "Remove Replay" for a repeat a Replay covers, "Mark Replay Used" for one it doesn't. */
+    val actionText: String
+        get() = if (isReplayed) DuplicateText.REMOVE_REPLAY else DuplicateText.USE_REPLAY
+}
+
+/** The top of the page: the adventure, who ran it and for which character, and when (`SessionHeader`). */
+data class SessionHeaderState(
+    /** The title with its levels. */
+    val title: String,
+    /** Null for an unreported session: who ran it is paizo.com's to say, so it is left out, not shown empty. */
+    val gameMaster: GameMasterState?,
+    /** "To: Sample Hero". */
+    val recipient: String
+)
+
+/** Who ran the session: their initials in a circle, their name and what the credit is. */
+data class GameMasterState(val initials: String, val name: String, val credit: String)
+
+/** One fact: its label, its value and a sentence of explanation where the value needs one (`SessionFact`). */
+data class SessionFactState(val kind: SessionFactKind, val value: FactValue, val note: String = "")
+
+/** The facts a session's page can have, in the order it shows them. */
+enum class SessionFactKind(val label: String) {
+    Adventure("Adventure"),
+    Level("Level"),
+    Track("Track"),
+    Xp("XP"),
+    Progress("Progress"),
+    Reputation("Reputation"),
+    Points("Points"),
+    Event("Event"),
+    Notes("Notes on paizo.com")
+}
+
+/** What a fact's value is: a line of text, the track menu, or a line over a short bar. */
+sealed interface FactValue {
+    data class Line(val text: String) : FactValue
+
+    data class TrackChoice(val track: TrackCellState) : FactValue
+
+    /** `fraction` is how far into the level the credit left the character, from 0 to 1. */
+    data class Gauge(val text: String, val fraction: Double) : FactValue
+}
+
+internal object SessionDetails {
+    const val NO_GAME_MASTER = "No Game Master listed"
+    const val GAME_MASTER = "Game Master"
+    const val GAME_MASTER_CREDIT = "Game Master \u00B7 GM credit"
+
+    fun of(progress: SessionProgress, record: CharacterRecord): SessionDetailState {
+        val row = AdventureRowState.of(progress, record)
+        return SessionDetailState(
+            sessionId = progress.id,
+            characterId = record.id,
+            title = progress.session.adventure.title,
+            unreportedBanner = if (progress.isReported) null else UnreportedText.BANNER,
+            duplicate = progress.duplicate?.let {
+                DuplicateBannerState(DuplicateText.explanation(it, progress.isReplayed), progress.isReplayed)
+            },
+            header = header(progress, record.name),
+            summary = summary(progress),
+            facts = facts(progress, record, row),
+            row = row
+        )
+    }
+
+    private fun summary(progress: SessionProgress): String {
+        val adventure = progress.session.adventure
+        return if (adventure.productID.isEmpty()) "" else adventure.summary
+    }
+
+    private fun header(progress: SessionProgress, characterName: String): SessionHeaderState {
+        val session = progress.session
+        val gameMaster = if (session.isReported) {
+            GameMasterState(
+                initials = BrowserText.initials(session.gameMaster),
+                name = session.gameMaster.ifEmpty { NO_GAME_MASTER },
+                credit = if (session.isGameMaster) GAME_MASTER_CREDIT else GAME_MASTER
+            )
+        } else {
+            null
+        }
+        return SessionHeaderState(session.adventure.titleWithLevels, gameMaster, "To: $characterName")
+    }
+
+    /** The texts the table's row holds are the row's (`row`), so that no text is worked out twice. */
+    private fun facts(
+        progress: SessionProgress,
+        record: CharacterRecord,
+        row: AdventureRowState
+    ): List<SessionFactState> {
+        val session = progress.session
+        val reputation = SessionFactText.reputation(session)
+        return listOfNotNull(
+            SessionFactState(SessionFactKind.Adventure, FactValue.Line(SessionFactText.adventure(progress))),
+            SessionFactState(SessionFactKind.Level, FactValue.Line(SessionFactText.level(progress)), row.level.help),
+            SessionFactState(SessionFactKind.Track, FactValue.TrackChoice(row.track), row.track.help),
+            SessionFactState(SessionFactKind.Xp, FactValue.Line(SessionFactText.xp(progress)), row.xp.help),
+            SessionFactState(SessionFactKind.Progress, gauge(progress, record, row)),
+            fact(SessionFactKind.Reputation, reputation, reputation.isNotEmpty()),
+            fact(SessionFactKind.Points, SessionFactText.points(session.points), session.isReported),
+            fact(SessionFactKind.Event, SessionFactText.event(session), session.isReported),
+            fact(SessionFactKind.Notes, session.notes, session.notes.isNotEmpty())
+        )
+    }
+
+    private fun gauge(progress: SessionProgress, record: CharacterRecord, row: AdventureRowState): FactValue {
+        val text = SessionFactText.progress(progress, record.level.xpPerLevel)
+        return FactValue.Gauge(text, row.progress.fraction)
+    }
+
+    private fun fact(kind: SessionFactKind, text: String, isShown: Boolean): SessionFactState? =
+        if (isShown) SessionFactState(kind, FactValue.Line(text)) else null
+}

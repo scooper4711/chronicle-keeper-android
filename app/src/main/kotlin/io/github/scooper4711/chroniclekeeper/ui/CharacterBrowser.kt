@@ -44,14 +44,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
+import io.github.scooper4711.chroniclekeeper.screens.BackAction
 import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
 import io.github.scooper4711.chroniclekeeper.screens.CardState
 import io.github.scooper4711.chroniclekeeper.screens.DetailState
+import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
 
 /**
  * One account's characters beside the selected one (`CharacterBrowser`), with the toolbar above and the status bar
- * below. Where the window is narrow the detail shows over the list, and Back returns to the list.
+ * below. Where the window is narrow the detail shows over the list, and Back returns to the list; over a session's
+ * page, Back returns to the character's.
  */
 @Composable
 fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
@@ -59,15 +62,17 @@ fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
     var showsCard by rememberSaveable { mutableStateOf(false) }
     CardSheet(browser, showsCard) { showsCard = false }
     val detail by browser.detail.collectAsStateWithLifecycle()
+    val isSessionOpen = browser.characterPage.sessionPage.collectAsStateWithLifecycle().value != null
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val layout = BrowserLayout.of(maxWidth.value.toInt(), detail)
-        val showList = { browser.select(null) }
-        BackHandler(enabled = layout == BrowserLayout.Detail, onBack = showList)
+        val back = layout.back(isSessionOpen = isSessionOpen)
+        val goBack = { goBack(back, browser) }
+        BackHandler(enabled = back != BackAction.None, onBack = goBack)
         Scaffold(
             topBar = {
                 BrowserTopBar(
                     appScreen,
-                    onBack = showList.takeIf { layout == BrowserLayout.Detail },
+                    onBack = goBack.takeIf { back != BackAction.None },
                     onShowCard = { showsCard = true },
                     title = topBarTitle(layout, browser)
                 )
@@ -127,11 +132,23 @@ private fun BrowserTopBar(appScreen: AppScreen, onBack: (() -> Unit)?, onShowCar
     )
 }
 
-/** "Characters", or the character's name where the detail covers the list (the Swift's navigation title). */
+/** Back closes the session's page first; over a character on a phone it returns to the list. */
+private fun goBack(back: BackAction, browser: BrowserScreen) = when (back) {
+    BackAction.CloseSession -> browser.characterPage.closeSession()
+    BackAction.ShowList -> browser.select(null)
+    BackAction.None -> Unit
+}
+
+/**
+ * The open session's adventure, else the character's name where the detail covers the list, else "Characters" (the
+ * Swift's navigation title).
+ */
 @Composable
 private fun topBarTitle(layout: BrowserLayout, browser: BrowserScreen): String {
     val page by browser.characterPage.page.collectAsStateWithLifecycle()
-    return page?.name?.takeIf { layout.showsCharacterName } ?: stringResource(R.string.characters)
+    val session by browser.characterPage.sessionPage.collectAsStateWithLifecycle()
+    val sessionTitle = (session as? SessionPageState.Details)?.session?.title
+    return layout.title(page?.name, sessionTitle) ?: stringResource(R.string.characters)
 }
 
 /** The selected character's page, or why there is none (`EmptyPage`). */
