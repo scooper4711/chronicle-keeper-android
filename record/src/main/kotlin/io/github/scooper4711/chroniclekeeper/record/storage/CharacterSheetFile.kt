@@ -31,7 +31,8 @@ data class CharacterSheetFile(
             }
 
             /** Foundation's `pathExtension`: after the last dot of the last component, none for ".name" or "name.". */
-            private fun extensionOf(fileName: String): String {
+            /** The last extension of the name's last part, without its dot; empty when it has none. */
+            internal fun extensionOf(fileName: String): String {
                 val component = fileName.trimEnd('/').substringAfterLast('/')
                 val dot = component.lastIndexOf('.')
                 return if (dot <= 0) "" else component.substring(dot + 1)
@@ -132,15 +133,19 @@ fun ChronicleLibrary.removeCharacterSheet(characterNumber: String) {
 private const val CHARACTER_SHEET_FOLDER = "Character Sheet"
 
 /**
- * The name a sheet is kept under. A name too long for a file is cut in its stem, so the extension stays: without it
- * the file would not be found as a sheet again. The Swift cuts the whole name.
+ * The name a sheet of a known kind is kept under: the Swift's, `DocumentFileName.of(name)`, whenever that is still
+ * a sheet's name. It isn't when the name was cut, when its stem is only spaces and dots, or when it ends in a slash:
+ * the Swift then saves a file that is not found as a sheet again, after removing the old one. Here the stem is
+ * cleaned and cut by itself and the extension, which says what the file is, is put back.
  */
 private fun sheetFileName(name: String): String {
     val cleaned = DocumentFileName.of(name)
     if (CharacterSheetFile.Kind.of(cleaned) != null) return cleaned
-    val extension = "." + name.substringAfterLast('.')
+    val extension = "." + CharacterSheetFile.Kind.extensionOf(name)
+    val stem = DocumentFileName.of(name.trimEnd('/').removeSuffix(extension))
     val room = DocumentFileName.LONGEST - extension.length
-    return cleaned.substring(0, cleaned.offsetByCodePoints(0, room)) + extension
+    val fits = stem.codePointCount(0, stem.length) <= room
+    return (if (fits) stem else stem.substring(0, stem.offsetByCodePoints(0, room))) + extension
 }
 
 private fun creationOf(file: File): Instant? =
