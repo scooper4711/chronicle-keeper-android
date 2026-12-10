@@ -27,8 +27,8 @@ class ChronicleKeeperApplication : Application() {
         super.onCreate()
         // The store's lane: one thing at a time, never the main thread (see the design's "The store's lane").
         val lane = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1) + laneFailures)
-        appScreen = AppScreen(lane, SessionFactory(this, lane)::make)
         portraits = SessionPlaces.portraits(filesDir)
+        appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits)
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import java.io.File
 import java.io.IOException
@@ -30,7 +31,7 @@ class AppScreenTest {
     @Test
     fun aSessionThatCantBeMadeIsUnavailable() = storeTest { lane ->
         val failure = IOException("The disk is full")
-        val app = AppScreen(lane, { throw failure })
+        val app = AppScreen(lane, { throw failure }, PortraitStore.under(base))
         app.startDemo()
         testScheduler.advanceUntilIdle()
         assertEquals(AccountState.Unavailable(FailureMessage.text(failure)), app.account.value)

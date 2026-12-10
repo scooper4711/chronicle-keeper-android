@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
+import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,11 @@ import kotlinx.coroutines.flow.map
  * (`refreshIfNeverRead`). Here the browser stays, and its life is the store it shows while an account is shown:
  * a new one clears the selection, but for the first, which keeps the one the app screen was made with.
  */
-class BrowserScreen internal constructor(private val session: SessionLane, selected: String?) {
+class BrowserScreen internal constructor(
+    private val session: SessionLane,
+    selected: String?,
+    portraits: PortraitStore
+) {
     private val selection = MutableStateFlow(selected)
 
     private val mutableSidebar = MutableStateFlow(SidebarState(selected = selected))
@@ -31,6 +36,9 @@ class BrowserScreen internal constructor(private val session: SessionLane, selec
 
     private val mutableDetail = MutableStateFlow<DetailState>(DetailState.Empty(BrowserText.NO_CHARACTERS))
     val detail: StateFlow<DetailState> = mutableDetail.asStateFlow()
+
+    /** The selected character's page and what the user does on it. */
+    val characterPage = CharacterPageScreen(session, selection, portraits)
 
     private val mutableStatus = MutableStateFlow<StatusLine>(StatusLine.Quiet)
     val status: StateFlow<StatusLine> = mutableStatus.asStateFlow()
