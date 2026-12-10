@@ -58,8 +58,9 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
  * page, Back returns to the character's.
  */
 @Composable
-fun CharacterBrowser(appScreen: AppScreen, portraits: PortraitStore) {
+fun CharacterBrowser(appScreen: AppScreen) {
     val browser = appScreen.browser
+    val portraits by browser.portraits.collectAsStateWithLifecycle()
     var showsCard by rememberSaveable { mutableStateOf(false) }
     CardSheet(browser, showsCard) { showsCard = false }
     AdventureFinderDialog(browser.finder, portraits)

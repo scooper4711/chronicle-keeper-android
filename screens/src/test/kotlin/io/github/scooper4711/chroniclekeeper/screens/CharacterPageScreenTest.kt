@@ -232,18 +232,35 @@ class CharacterPageScreenTest {
     }
 
     @Test
-    fun aPortraitIsSavedAndRemoved() = storeTest { lane ->
+    fun aDemoPortraitIsSavedApartFromTheUsersAndRemoved() = storeTest { lane ->
         val screens = demo(lane)
         val page = screens.browser.characterPage
+        assertEquals(File(base, DEMO_PORTRAITS), screens.browser.portraits.value.folder)
         page.savePortrait(valeria, byteArrayOf(1, 2, 3))
         testScheduler.advanceUntilIdle()
         val name = screens.pageNow().portraitFileName
         assertTrue(name.startsWith("$valeria-") && name.endsWith(".png"), name)
-        assertTrue(File(File(base, "Portraits"), name).exists())
+        assertTrue(File(File(base, DEMO_PORTRAITS), name).exists())
+        assertFalse(File(base, "Portraits").exists())
         page.removePortrait(valeria)
         testScheduler.advanceUntilIdle()
         assertEquals("", screens.pageNow().portraitFileName)
-        assertFalse(File(File(base, "Portraits"), name).exists())
+        assertFalse(File(File(base, DEMO_PORTRAITS), name).exists())
+    }
+
+    @Test
+    fun theDemosPicturesAreClearedWhenItStartsAgainAndTheUsersAreShownAfterIt() = storeTest { lane ->
+        val screens = demo(lane)
+        screens.browser.characterPage.savePortrait(valeria, byteArrayOf(1, 2, 3))
+        testScheduler.advanceUntilIdle()
+        val name = screens.pageNow().portraitFileName
+        screens.app.leaveDemo()
+        testScheduler.advanceUntilIdle()
+        assertEquals(File(base, "Portraits"), screens.browser.portraits.value.folder)
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        assertEquals(File(base, DEMO_PORTRAITS), screens.browser.portraits.value.folder)
+        assertFalse(File(File(base, DEMO_PORTRAITS), name).exists())
     }
 
     @Test

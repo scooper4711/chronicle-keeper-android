@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.AccountState
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
 
@@ -22,13 +21,13 @@ import io.github.scooper4711.chroniclekeeper.screens.AppScreen
  * there is an account to show, then the account's characters.
  */
 @Composable
-fun ChronicleKeeperScreen(appScreen: AppScreen, portraits: PortraitStore) {
+fun ChronicleKeeperScreen(appScreen: AppScreen) {
     val account by appScreen.account.collectAsStateWithLifecycle()
     when (val shown = account) {
         AccountState.Loading -> Centered { CircularProgressIndicator() }
         is AccountState.Unavailable -> Centered { Text(shown.message, textAlign = TextAlign.Center) }
         AccountState.SignedOut -> SignInView(appScreen.signIn, onDemo = appScreen::startDemo)
-        is AccountState.SignedIn, AccountState.Demo -> CharacterBrowser(appScreen, portraits)
+        is AccountState.SignedIn, AccountState.Demo -> CharacterBrowser(appScreen)
     }
 }
 
