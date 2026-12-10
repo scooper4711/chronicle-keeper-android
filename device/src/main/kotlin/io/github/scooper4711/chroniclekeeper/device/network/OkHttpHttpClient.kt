@@ -23,8 +23,8 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * `HttpClient` on OkHttp: the Swift's `URLSessionHTTPClient`. Cookies live in memory only, nothing is cached, a call
- * ends after 60 seconds, and every request names the app.
+ * `HttpClient` on OkHttp: the Swift's `URLSessionHTTPClient`. Cookies live in memory only, nothing is cached, a server
+ * that says nothing for 60 seconds has timed out, and every request names the app.
  *
  * **The password goes only where `bodyHosts` says.** A request with a body (the sign-in form is one) is refused,
  * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`. OkHttp's own redirect
@@ -124,6 +124,10 @@ class OkHttpHttpClient internal constructor(
                     continuation.resume(response.use(::read))
                 } catch (failure: IOException) {
                     continuation.resumeWithException(failure)
+                } catch (failure: Exception) {
+                    // Whatever else reading the answer throws is a failed request too: left alone it would never
+                    // end the wait, and its text, which is the library's, is not passed on.
+                    continuation.resumeWithException(ConnectionError(ConnectionError.Code.Other))
                 }
             }
         })
