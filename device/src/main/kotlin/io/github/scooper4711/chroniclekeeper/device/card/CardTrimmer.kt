@@ -33,10 +33,14 @@ class CardTrimmer(private val cacheFolder: File) {
         pdf
     } catch (_: SecurityException) {
         pdf
+    } catch (_: RuntimeException) {
+        // Whatever else the renderer or a bitmap refuses (a page under a point wide, a renderer in a bad state): the
+        // card is kept as it came rather than lost to a failed refresh.
+        pdf
     }
 
     private fun <T> withTemporaryFile(bytes: ByteArray, use: (File) -> T): T {
-        val file = File.createTempFile("card", ".pdf", cacheFolder)
+        val file = File.createTempFile(TemporaryCards.TRIMMER_PREFIX, TemporaryCards.SUFFIX, cacheFolder)
         try {
             file.writeBytes(bytes)
             return use(file)

@@ -2,12 +2,14 @@ package io.github.scooper4711.chroniclekeeper
 
 import android.app.Application
 import android.util.Log
+import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * The app's composition root, once per process: the store's lane and the one `AppScreen` for the whole run.
@@ -27,6 +29,9 @@ class ChronicleKeeperApplication : Application() {
         super.onCreate()
         // The store's lane: one thing at a time, never the main thread (see the design's "The store's lane").
         val lane = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1) + laneFailures)
+        // A card copy a killed run left behind goes first: signing out must leave no card on the device.
+        val startedAt = System.currentTimeMillis()
+        lane.launch { TemporaryCards.sweep(cacheDir, startedAt) }
         portraits = SessionPlaces.portraits(filesDir)
         appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits)
     }
