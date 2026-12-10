@@ -44,6 +44,9 @@ jobs:
       - name: Test the record and the screens, with coverage, and the kit's skins
         run: ./gradlew :record:check :screens:check :kit-skins:test --console=plain
 
+      - name: Test the network client of the device module
+        run: ./gradlew :device:testDebugUnitTest --console=plain
+
       - name: Lint and build the app
         run: ./gradlew :device:lintDebug :app:lintDebug :app:assembleDebug --console=plain
 

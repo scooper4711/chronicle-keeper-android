@@ -18,6 +18,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
+
     lint {
         warningsAsErrors = true
         // Dependabot proposes newer versions; a release elsewhere mustn't fail a build here.
@@ -27,4 +31,9 @@ android {
 
 dependencies {
     implementation(project(":record"))
+    implementation(libs.okhttp)
+
+    testImplementation(kotlin("test-junit5"))
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
 }
