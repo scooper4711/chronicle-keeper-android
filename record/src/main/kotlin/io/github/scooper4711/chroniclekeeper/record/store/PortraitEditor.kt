@@ -4,7 +4,7 @@ import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 
 /**
  * Changes one character's portrait, wherever the new picture comes from, and reports failures through the store.
- * Called on the store's thread, as the store is.
+ * Called in the store's lane, as the store is.
  *
  * The app module decodes and scales the picture and hands `save` the PNG's bytes, so the Swift's failure to decode
  * one can't happen here. Not ported yet: `paste(from:)`, which waits for the app module's clipboard, and

@@ -35,9 +35,10 @@ import kotlinx.coroutines.launch
 /**
  * Which account the app shows: the user's own (signed in or not), or the fictional demo account.
  *
- * Confined to one thread as the stores it makes are (see `CharacterStore`): every function must be called on
- * `scope`'s dispatcher, which must be single-threaded, and the stores run their jobs in the same scope. `mode`,
- * `store`, `signInError` and `isSigningIn` are `StateFlow`s for the screens.
+ * Confined as the stores it makes are (see `CharacterStore`): every function must be called on `scope`'s
+ * dispatcher, which runs one thing at a time and isn't the main thread, and the stores run their jobs in the same
+ * scope. `mode`, `store`, `signInError` and `isSigningIn` are `StateFlow`s for the screens; `isDemo` and
+ * `canRefresh` read only flows.
  *
  * Left out (requirements A1.1 and A1.6): `sync` and `startSync`, which sync the user's data through iCloud, and the
  * documents watcher that looks for sheets and boons again when iCloud Drive brings a change.
@@ -104,7 +105,8 @@ class AccountSession(
 
     /**
      * The refresh the last sign-in started. Not in the Swift: signing out cancels it, and a sign-in waits for it to
-     * be over, so a refresh still reading the account that signed out can't keep the next one from being read.
+     * be over, so paizo.com isn't asked any further for an account that signed out. A refresh a screen started
+     * can't be canceled from here: the store drops what it reads and lets the next refresh start (`signOut`).
      */
     internal var signInRefresh: Job? = null
         private set
