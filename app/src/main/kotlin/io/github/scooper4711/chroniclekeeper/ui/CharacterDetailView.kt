@@ -40,7 +40,12 @@ import java.io.File
  * Nothing is drawn while the store has no record for the selected number.
  */
 @Composable
-fun CharacterDetailView(screen: CharacterPageScreen, portraits: PortraitStore, modifier: Modifier = Modifier) {
+fun CharacterDetailView(
+    screen: CharacterPageScreen,
+    portraits: PortraitStore,
+    modifier: Modifier = Modifier,
+    confirmation: ChronicleConfirmationSlot = ChronicleSlots.App
+) {
     val page by screen.page.collectAsStateWithLifecycle()
     val session by screen.sessionPage.collectAsStateWithLifecycle()
     val shown = page ?: return
@@ -56,6 +61,7 @@ fun CharacterDetailView(screen: CharacterPageScreen, portraits: PortraitStore, m
             // session shows, so Back returns to the page as it was.
             saved.SaveableStateProvider(shown.id) { CharacterPage(shown, screen, portraits, modifier) }
         }
+        ChronicleConfirmationHost(screen.chronicle, confirmation)
     }
 }
 
@@ -119,7 +125,7 @@ private fun Section(section: PageSection, page: CharacterPageState, context: Pag
 
 /** A character sheet PDF on its own, over the page, in the app's PDF viewer; Back closes it. */
 @Composable
-private fun SheetPdf(file: File, onClose: () -> Unit) {
+internal fun SheetPdf(file: File, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) { PdfViewer(file, file.name, onBack = onClose) }
     }

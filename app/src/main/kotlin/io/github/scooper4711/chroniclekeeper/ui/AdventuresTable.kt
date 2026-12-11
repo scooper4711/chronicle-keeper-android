@@ -11,6 +11,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.screens.AdventureRowState
@@ -38,8 +40,8 @@ import io.github.scooper4711.chroniclekeeper.screens.DayFormats
  *
  * The sort is kept per character across a rotation only: the Swift's `@State` isn't kept at all.
  *
- * Left out for package E5: the menu that adds a chronicle sheet (`AddChronicleMenu`) and each row's sheet button
- * (`ChronicleButton`). The Swift's drop of a PDF on a row has no Android counterpart.
+ * The adventures section's title has "Add Chronicle..." (`AddChronicleMenu`) and each row has its sheet's button
+ * (`ChronicleButton`), which opens the session's page. The Swift's drop of a PDF on a row has no Android counterpart.
  */
 @Composable
 fun AdventuresTable(
@@ -51,7 +53,12 @@ fun AdventuresTable(
     val adventures = page.adventures
     var sort by rememberSaveable(page.id) { mutableStateOf(AdventureSort.Date) }
     val formats = rememberDayFormats()
-    CollapsibleSection(adventures.title, ADVENTURES_SECTION, modifier) {
+    val buttons by context.screen.chronicle.buttons.collectAsStateWithLifecycle()
+    val chronicle = ChronicleButtons(buttons, onOpenSession)
+    CollapsibleSection(
+        adventures.title, ADVENTURES_SECTION, modifier,
+        trailing = { AddChronicleButton(page.id, context.screen) }
+    ) {
         SortChoice(sort) { sort = it }
         val note = adventures.emptyNote
         if (note != null) {
@@ -60,7 +67,9 @@ fun AdventuresTable(
             val actions = RowActions(onOpenSession) { row, track ->
                 context.screen.setTrackOverride(row.characterId, row.sessionId, track)
             }
-            Rows(adventures.rows(sort), formats, actions)
+            CompositionLocalProvider(LocalChronicleButtons provides chronicle) {
+                Rows(adventures.rows(sort), formats, actions)
+            }
         }
     }
 }
