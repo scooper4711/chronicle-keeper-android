@@ -13,7 +13,7 @@ internal fun CharacterStore.sheetOf(record: CharacterRecord, session: PlayedSess
     val match = sessionElsewhere(session, record)
     val name = match?.let { found -> roster.value.characters.firstOrNull { it.id == found.to }?.name ?: found.to }.orEmpty()
     val parts = SheetParts(
-        hasFile = chronicleFiles.value[session.id] != null,
+        file = chronicleFiles.value[session.id],
         warnings = sheetWarnings(session, record),
         elsewhere = match?.let { ElsewhereState(UnreportedText.elsewhere(it.session.adventure.title, name), name) },
         // Every row's menu asks in the Swift; only an unreported sheet's removal uses the adventures.
@@ -57,3 +57,19 @@ internal fun CharacterStore.buttonOf(record: CharacterRecord, session: PlayedSes
         isAttached,
         hasWarnings = sheetWarnings(session, record).isNotEmpty() || sessionElsewhere(session, record) != null
     )
+
+/** The sheet's pages under its details (`ChroniclePages`): a chronicle sheet is one page, a longer PDF shows its start. */
+object ChroniclePages {
+    const val LIMIT = 3
+    const val UNREADABLE = "The sheet can't be shown here."
+    const val OPEN_SHEET = "Open the Sheet"
+    const val LABEL = "Chronicle sheet"
+    const val HINT = "Opens the sheet"
+
+    /** How many of the PDF's pages are drawn. */
+    fun shown(pageCount: Int): Int = minOf(pageCount, LIMIT)
+
+    /** "Showing 3 of 5 pages. Open the sheet for the rest."; null when every page is drawn. */
+    fun moreNote(pageCount: Int): String? =
+        if (pageCount > LIMIT) "Showing $LIMIT of $pageCount pages. Open the sheet for the rest." else null
+}

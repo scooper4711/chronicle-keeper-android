@@ -6,6 +6,7 @@ import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetMismatch
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,11 +25,13 @@ class ChronicleSheetStateTest {
     private val reported = valeria.sessions.first().session
     private val unreported = pip.sessions.first { !it.isReported }.session
 
+    private val sheet = File("sheet.pdf")
+
     private fun mismatch(kind: SheetMismatch.Kind) = SheetMismatch.of(kind, "value", "A made-up disagreement")
 
     @Test
     fun aReportedSessionsSheetCanBeOpenedSharedCheckedAndRemoved() {
-        val state = ChronicleSheetState.of(reported, valeria, SheetParts(hasFile = true))
+        val state = ChronicleSheetState.of(reported, valeria, SheetParts(file = sheet))
         val items = listOf(ChronicleItem.Open, ChronicleItem.Share, ChronicleItem.Check, ChronicleItem.Remove)
         assertEquals(items, state.items)
         assertEquals(listOf("Open", "Share", "Check What Was Read…", "Remove"), state.items.map { it.title })
@@ -39,7 +42,7 @@ class ChronicleSheetStateTest {
     @Test
     fun aSheetWithNothingKeptIsReadNotChecked() {
         val bare = valeria.sessions.last().session
-        val state = ChronicleSheetState.of(bare, valeria, SheetParts(hasFile = true))
+        val state = ChronicleSheetState.of(bare, valeria, SheetParts(file = sheet))
         assertEquals(ChronicleItem.Read, state.items[2])
         assertEquals("Read Sheet…", ChronicleItem.Read.title)
         assertNull(state.summary)
@@ -48,7 +51,7 @@ class ChronicleSheetStateTest {
 
     @Test
     fun aSessionWithoutASheetOffersToAttachOneAndNothingElse() {
-        val state = ChronicleSheetState.of(valeria.sessions.last().session, valeria, SheetParts(hasFile = false))
+        val state = ChronicleSheetState.of(valeria.sessions.last().session, valeria, SheetParts(file = null))
         assertEquals(listOf(ChronicleItem.AttachPdf), state.items)
         assertEquals("Attach PDF…", state.items.single().title)
         assertEquals("Attach", state.menuLabel)
@@ -59,7 +62,7 @@ class ChronicleSheetStateTest {
     @Test
     fun anUnreportedSheetIsRemovedByAskingNeverAtOnce() {
         val choice = valeria.sessions.last()
-        val parts = SheetParts(hasFile = true, withoutSheet = listOf(choice))
+        val parts = SheetParts(file = sheet, withoutSheet = listOf(choice))
         val state = ChronicleSheetState.of(unreported, pip, parts)
         assertEquals(ChronicleItem.RemoveAsking, state.items.last())
         assertFalse(ChronicleItem.Remove in state.items)
@@ -67,13 +70,13 @@ class ChronicleSheetStateTest {
         assertTrue(removal.offersAttaching)
         assertEquals(listOf(choice.id), removal.choices.map { it.sessionId })
         assertTrue(removal.message.contains("attach the sheet to that adventure"))
-        assertFalse(ChronicleSheetState.of(unreported, pip, SheetParts(hasFile = true)).removal!!.offersAttaching)
+        assertFalse(ChronicleSheetState.of(unreported, pip, SheetParts(file = sheet)).removal!!.offersAttaching)
     }
 
     @Test
     fun theWarningsOfAKeptSheetCarryTheirButtons() {
         val parts = SheetParts(
-            hasFile = true, warnings = listOf(mismatch(SheetMismatch.Kind.Funds), mismatch(SheetMismatch.Kind.Xp))
+            file = sheet, warnings = listOf(mismatch(SheetMismatch.Kind.Funds), mismatch(SheetMismatch.Kind.Xp))
         )
         val state = ChronicleSheetState.of(reported, valeria, parts)
         assertEquals(listOf(true, false), state.warnings.map { it.offersSheetAmount })
@@ -85,7 +88,7 @@ class ChronicleSheetStateTest {
     @Test
     fun aSheetElsewhereNamesTheCharacterItSeemsToBeFor() {
         val elsewhere = ElsewhereState("A made-up sentence", "Sample Friend")
-        val state = ChronicleSheetState.of(unreported, pip, SheetParts(hasFile = true, elsewhere = elsewhere))
+        val state = ChronicleSheetState.of(unreported, pip, SheetParts(file = sheet, elsewhere = elsewhere))
         assertEquals("Move to Sample Friend", assertNotNull(state.elsewhere).moveText)
         assertEquals("Keep Waiting", ElsewhereState.KEEP_WAITING)
         assertTrue(state.needsAttention)
@@ -109,8 +112,23 @@ class ChronicleSheetStateTest {
 
     @Test
     fun theDemosKeptSheetIsSummarizedInTheSwiftsWords() {
-        val state = ChronicleSheetState.of(reported, valeria, SheetParts(hasFile = true))
+        val state = ChronicleSheetState.of(reported, valeria, SheetParts(file = sheet))
         assertTrue(assertNotNull(state.summary).startsWith("From the sheet: 4 XP"))
         assertEquals(DemoChronicles.reading.xp, 4.0)
+    }
+
+    @Test
+    fun aLongPdfShowsItsStartAndSaysHowMuchIsLeft() {
+        assertEquals(1, ChroniclePages.shown(1))
+        assertEquals(ChroniclePages.LIMIT, ChroniclePages.shown(5))
+        assertNull(ChroniclePages.moreNote(ChroniclePages.LIMIT))
+        assertEquals("Showing 3 of 5 pages. Open the sheet for the rest.", ChroniclePages.moreNote(5))
+    }
+
+    @Test
+    fun aSheetThatCantBeHandedOnIsAFailedChangeWithTheSheetsWords() {
+        val error = PageFailure.ChronicleNotHandedOn.error()
+        assertTrue(error.message.orEmpty().contains("Sharing the chronicle sheet"))
+        assertTrue(PageFailure.NotAPdf.error("x.txt").message.orEmpty().contains("x.txt"))
     }
 }

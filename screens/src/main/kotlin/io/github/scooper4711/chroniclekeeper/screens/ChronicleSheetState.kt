@@ -10,6 +10,7 @@ import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 import io.github.scooper4711.chroniclekeeper.record.sheets.summary
 import io.github.scooper4711.chroniclekeeper.record.wealth.currency
 import io.github.scooper4711.chroniclekeeper.record.wealth.purchaseCount
+import java.io.File
 import java.time.Instant
 
 /** What the sheet's menu offers (`ChronicleMenu`), with the Swift's words. */
@@ -72,7 +73,8 @@ data class RemovalState(val message: String, val choices: List<AdventureChoice>)
 
 /** What the store knows of one session's sheet, besides the roster (`SessionSheet`). */
 data class SheetParts(
-    val hasFile: Boolean,
+    /** The sheet's PDF in the library; null for none. */
+    val file: File?,
     val warnings: List<SheetMismatch> = emptyList(),
     val elsewhere: ElsewhereState? = null,
     /** The character's reported adventures without a sheet; looked up only for an unreported sheet. */
@@ -87,7 +89,8 @@ data class SheetParts(
 data class ChronicleSheetState(
     val characterId: String,
     val sessionId: String,
-    val hasFile: Boolean,
+    /** The sheet's PDF in the library; null for none. */
+    val file: File?,
     /** "From the sheet: 4 XP ..."; null while nothing is kept for the sheet. */
     val summary: String?,
     val warnings: List<SheetWarningState>,
@@ -98,6 +101,9 @@ data class ChronicleSheetState(
     /** Whether the sheet's button shows the warning's sign. */
     val needsAttention: Boolean
 ) {
+    val hasFile: Boolean
+        get() = file != null
+
     /** The menu button's label: the sheet's menu, or the way to attach one. */
     val menuLabel: String
         get() = if (hasFile) "Sheet" else "Attach"
@@ -125,11 +131,11 @@ data class ChronicleSheetState(
             return ChronicleSheetState(
                 characterId = record.id,
                 sessionId = session.id,
-                hasFile = parts.hasFile,
+                file = parts.file,
                 summary = reading?.let { "From the sheet: ${it.summary(currency)}" },
                 warnings = if (reading == null) emptyList() else parts.warnings.map(SheetWarningState::of),
                 elsewhere = parts.elsewhere,
-                items = items(session, parts.hasFile, reading, isNew),
+                items = items(session, parts.file != null, reading, isNew),
                 removal = if (session.isReported) null else removal(session, record, parts),
                 needsAttention = parts.warnings.isNotEmpty() || parts.elsewhere != null
             )

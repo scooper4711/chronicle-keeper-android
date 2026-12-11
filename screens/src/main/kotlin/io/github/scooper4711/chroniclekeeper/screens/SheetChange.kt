@@ -64,6 +64,9 @@ enum class PageFailure(private val operation: String, private val failure: Strin
     /** The sheet file can't be handed to another app: no app takes it, or it is outside the shared folders. */
     NotHandedOn("Sharing the character sheet", "the file can't be handed on"),
 
+    /** A session's chronicle sheet can't be handed to another app. */
+    ChronicleNotHandedOn("Sharing the chronicle sheet", "the file can't be handed on"),
+
     /** A boon's PDF can't be shared or printed: no app takes it, or the print system refuses it. */
     BoonNotHandedOn("Sharing the boon's PDF", "the file can't be handed on");
 
@@ -72,7 +75,8 @@ enum class PageFailure(private val operation: String, private val failure: Strin
         val operation = "$operation $name".trimEnd()
         return when (this) {
             PictureUnreadable, NotAnImage -> PortraitError(operation, failure)
-            SheetUnreadable, TooLarge, NotASheet, NotAPdf, NoBrowser, NotHandedOn, BoonNotHandedOn ->
+            SheetUnreadable, TooLarge, NotASheet, NotAPdf, NoBrowser, NotHandedOn, ChronicleNotHandedOn,
+            BoonNotHandedOn ->
                 RepositoryError(operation, failure)
         }
     }
