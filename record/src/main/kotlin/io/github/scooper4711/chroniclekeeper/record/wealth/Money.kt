@@ -44,6 +44,20 @@ object Money {
     }
 
     /**
+     * An amount as an edit field holds it: `format`'s text in Latin digits and without thousands separators, so that
+     * `parse` reads it back in every locale. `format` writes Arabic-Indic digits for Arabic and Indian grouping
+     * ("1,23,456") for India, which `parse` refuses; the Swift's field keeps `format`'s text. Not for a negative
+     * amount, which nobody types.
+     */
+    fun editable(copper: Long, currency: Currency, locale: Locale = deviceLocale()): String {
+        val latin = Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
+        val number = NumberFormat.getNumberInstance(latin).apply { isGroupingUsed = false }
+        val unit = if (currency == Currency.Gold) COPPER_PER_GOLD else COPPER_PER_CREDIT
+        val amount = number.format(BigDecimal.valueOf(copper).divide(BigDecimal.valueOf(unit)))
+        return if (currency == Currency.Gold) "$amount gp" else "$amount credits"
+    }
+
+    /**
      * Reads what the user typed: "11.2" (gold pieces) or "11 gp 2 sp" in gold, a number of credits otherwise.
      * Numbers follow the locale: its decimal mark ("11,5" in Norwegian is 11.5) and its thousands separator,
      * which counts only before exactly three digits. A comma between digits that is neither is refused rather

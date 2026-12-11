@@ -2,8 +2,10 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import io.github.scooper4711.chroniclekeeper.record.store.clearWarning
+import io.github.scooper4711.chroniclekeeper.record.store.link
 import io.github.scooper4711.chroniclekeeper.record.store.unlink
 import io.github.scooper4711.chroniclekeeper.record.store.useSheetAmount
+import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import io.github.scooper4711.chroniclekeeper.record.wealth.LedgerOrder
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
@@ -35,6 +37,9 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
 
     /** What is open in the purchase editor; it is the screen's, so it outlives a rotation. */
     val editing: StateFlow<LedgerEditing> = mutableEditing.asStateFlow()
+
+    /** The picker that links a purchase to a boon or Chronicle Sheet. */
+    val linkPicker = LinkPickerScreen(session, ::link)
 
     // The editor
 
@@ -107,6 +112,10 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
             val order = WealthLedger(record).order
             store.update(characterId) { it.copy(wealth = edit(it.wealth, order)) }
         }
+
+    /** Links a purchase to a boon or Chronicle Sheet; a boon leaves any purchase it covered (`CharacterStore.link`). */
+    private fun link(characterId: String, purchaseId: String, to: AccessLink) =
+        actOn(characterId) { store -> store.link(purchaseId, characterId, to) }
 
     /** Swift's `wealth.earned[key] = amount`: nil removes the key. */
     private fun earned(earned: Map<String, Long>, key: String, amount: Long?): Map<String, Long> =

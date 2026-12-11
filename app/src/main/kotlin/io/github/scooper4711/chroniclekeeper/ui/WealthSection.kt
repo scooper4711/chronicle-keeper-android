@@ -14,11 +14,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,18 +46,25 @@ fun WealthSection(
     val ledger = page.ledger
     val editing by context.screen.ledger.editing.collectAsStateWithLifecycle()
     val android = LocalContext.current
-    val folds = remember(android) { PreferenceLedgerFolds(android) }
+    val given = LocalLedgerFolds.current
+    val folds = remember(android, given) { given ?: PreferenceLedgerFolds(android) }
     CollapsibleSection(ledger.title, LEDGER_SECTION, modifier, trailing = { Balance(ledger) }) {
         LedgerNotesView(ledger.notes)
         BoxWithConstraints {
             val isColumns = LedgerColumns.fit(maxWidth.value.toInt())
             val line = LedgerLineContext(page.id, context.screen.ledger, slots, isColumns)
-            CompositionLocalProvider(LocalLedgerCurrency provides ledger.currency) {
+            CompositionLocalProvider(
+                LocalLedgerCurrency provides ledger.currency, LocalItemGame provides ledger.game,
+                LocalLinkPicker provides context.screen.ledger.linkPicker
+            ) {
                 Column {
                     if (isColumns) LedgerHeader(ledger.columnTitles)
                     for (group in ledger.groups) {
-                        HorizontalDivider()
-                        LedgerGroupView(group, line, folds, editing)
+                        // By group, not by place: a session added above must not take another's typed gold.
+                        key(group.foldingKey) {
+                            HorizontalDivider()
+                            LedgerGroupView(group, line, folds, editing)
+                        }
                     }
                 }
             }
@@ -66,7 +75,8 @@ fun WealthSection(
 @Composable
 private fun Balance(ledger: LedgerState) {
     val description = ledger.balanceDescription
-    Row(Modifier.testTag(LEDGER_BALANCE).semantics { contentDescription = description }) {
+    // One reading, "Balance: 12 gp", not the description and then the figure again.
+    Row(Modifier.testTag(LEDGER_BALANCE).clearAndSetSemantics { contentDescription = description }) {
         LedgerFigure(ledger.balance)
     }
 }

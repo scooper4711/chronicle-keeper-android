@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
+import io.github.scooper4711.chroniclekeeper.record.wealth.ItemGame
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +25,7 @@ class LedgerStateTest {
         assertEquals("Gold & Purchases", ledger.title)
         assertEquals(Figure("96 gp", isNegative = false), ledger.balance)
         assertEquals("Balance: 96 gp", ledger.balanceDescription)
+        assertEquals(ItemGame.Pathfinder, ledger.game)
         assertNull(ledger.notes.overspent)
         assertEquals(
             "2 adventures have no gold entered yet, so the balance may be short. Type what each chronicle gave.",
@@ -39,6 +41,7 @@ class LedgerStateTest {
         val ledger = ledgerDemo(lane, base, LedgerCharacters.ZIX).ledger()
         assertEquals("Credits & Purchases", ledger.title)
         assertEquals("105 credits", ledger.balance.text)
+        assertEquals(ItemGame.Starfinder, ledger.game)
         assertEquals(
             "1 adventure has no credits entered yet, so the balance may be short. Type what each chronicle gave.",
             ledger.notes.missingGold

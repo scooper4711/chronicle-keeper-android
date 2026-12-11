@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,7 +60,10 @@ fun LedgerGroupView(group: LedgerGroupState, context: LedgerLineContext, folds: 
         }
         if (!isFolded) {
             Column(Modifier.alpha(if (group.isLocked) LOCKED_ALPHA else 1f)) {
-                group.rows.indices.forEach { index -> GroupLine(group, index, context, editing) }
+                // By line, not by place: a typed amount stays with its own line when one is added above it.
+                group.rows.indices.forEach { index ->
+                    key(group.rows[index].id) { GroupLine(group, index, context, editing) }
+                }
             }
             AddOrEdit(group, context, editing)
         }

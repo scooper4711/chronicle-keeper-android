@@ -4,6 +4,7 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private val english = Locale.forLanguageTag("en-US")
 
@@ -174,6 +175,28 @@ class MoneyTest {
         for ((text, copper) in cases) {
             assertEquals(copper, Money.parse(text, currency, locale), "\"$text\"")
         }
+    }
+
+    @Test
+    fun anEditFieldsTextIsReadBackInEveryLocale() {
+        val locales = listOf("ar-EG", "en-IN", "hi-IN", "fa-IR", "nb-NO", "de-DE", "fr-FR", "en-US", "bn-BD", "mr-IN")
+        for (identifier in locales) {
+            for (copper in listOf(123_456_789L, 150_000L, 1_120L, 125L, 5L, 0L)) {
+                val locale = Locale.forLanguageTag(identifier)
+                for (currency in Currency.entries) {
+                    val text = Money.editable(copper, currency, locale)
+                    assertTrue(text.none { it.isDigit() && it !in '0'..'9' }, "$locale: $text")
+                    assertEquals(copper, Money.parse(text, currency, locale), "$locale: $text")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun anEditFieldsTextHasNoThousandsSeparator() {
+        assertEquals("1234567.5 gp", Money.editable(123_456_750L, Currency.Gold, english))
+        assertEquals("1234567,5 gp", Money.editable(123_456_750L, Currency.Gold, Locale.forLanguageTag("de-DE")))
+        assertEquals("12345 credits", Money.editable(123_450L, Currency.Credits, Locale.forLanguageTag("en-IN")))
     }
 
     private fun assertReadsBack(copper: Long, locale: Locale) {

@@ -183,7 +183,7 @@ class CharacterPageScreen internal constructor(
                 val claimable = rewards[record.id].orEmpty()
                 val links = AccessLinkIndex(roster.characters)
                 val state = BoonsState.of(roster.boons(record.id), boons, links, claimable)
-                val ledger = LedgerState.ofCampaign(record, roster)
+                val ledger = LedgerState.ofCampaign(record, roster, links)
                 CharacterPageState.of(record, PageParts(files[record.id], state, claimable, ledger))
             }
         }

@@ -13,12 +13,14 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.WealthLedger
  * What the ledger's rows share (`LedgerContext`): the character, the worked-out ledger and the rules. The Swift's
  * `change` is `LedgerScreen`'s, as a change goes through the store's lane.
  */
-internal class LedgerContext(val record: CharacterRecord, val roster: CharacterRoster) {
+internal class LedgerContext(
+    val record: CharacterRecord,
+    val roster: CharacterRoster,
+    /** Where each boon and Chronicle Sheet is used, on every character (R5.10). */
+    val links: AccessLinkIndex
+) {
     val ledger = WealthLedger(record)
     val rules = CampaignRules(record.campaign)
-
-    /** Where each boon and Chronicle Sheet is used, on every character (R5.10). */
-    val links = AccessLinkIndex(roster.characters)
 
     val currency: Currency
         get() = ledger.currency

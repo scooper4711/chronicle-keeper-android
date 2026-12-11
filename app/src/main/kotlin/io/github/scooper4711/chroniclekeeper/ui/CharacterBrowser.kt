@@ -9,11 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBox
@@ -28,8 +29,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +53,7 @@ import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
 import io.github.scooper4711.chroniclekeeper.screens.CardState
 import io.github.scooper4711.chroniclekeeper.screens.DetailState
+import io.github.scooper4711.chroniclekeeper.screens.MemoryLedgerFolds
 import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
 
 /**
@@ -59,6 +63,14 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
  */
 @Composable
 fun CharacterBrowser(appScreen: AppScreen) {
+    val isDemo by appScreen.browser.isDemo.collectAsStateWithLifecycle()
+    // The demo's ledger folds are kept in memory, a fresh set for each demo; the user's own in their preferences.
+    val demoFolds = remember(isDemo) { if (isDemo) MemoryLedgerFolds() else null }
+    CompositionLocalProvider(LocalLedgerFolds provides demoFolds) { BrowserBody(appScreen) }
+}
+
+@Composable
+private fun BrowserBody(appScreen: AppScreen) {
     val browser = appScreen.browser
     val portraits by browser.portraits.collectAsStateWithLifecycle()
     var showsCard by rememberSaveable { mutableStateOf(false) }
@@ -82,7 +94,8 @@ fun CharacterBrowser(appScreen: AppScreen) {
             },
             bottomBar = { StatusBar(browser, onLeaveDemo = appScreen::leaveDemo) },
         ) { padding ->
-            val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
+            // The keyboard's room too: edge to edge, the window doesn't shrink for it, and the ledger's editor sits low.
+            val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when (layout) {
                 BrowserLayout.SideBySide -> Row(content) {
                     CharacterSidebar(browser, portraits, Modifier.width(SIDEBAR_WIDTH).fillMaxHeight())

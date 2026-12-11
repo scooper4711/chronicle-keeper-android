@@ -17,6 +17,8 @@ import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
 import io.github.scooper4711.chroniclekeeper.screens.LedgerEditing
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
 import io.github.scooper4711.chroniclekeeper.ui.LEDGER_BALANCE
+import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_CANCEL
+import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_EDITOR
 import io.github.scooper4711.chroniclekeeper.ui.PreferenceLedgerFolds
 import io.github.scooper4711.chroniclekeeper.ui.ledgerAddTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerChoiceTag
@@ -24,8 +26,7 @@ import io.github.scooper4711.chroniclekeeper.ui.ledgerGroupTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerMenuTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerRowTag
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -96,7 +97,7 @@ class LedgerSectionTest {
         compose.waitForNoTag(purchaseRow("start"))
     }
 
-    /** Proves the editor's slot is where a tap on a purchase and "Add Purchase" put it, and that Cancel closes it. */
+    /** Proves the editor is where a tap on a purchase and "Add Purchase" put it, and that Cancel closes it. */
     @Test
     fun aTapOnAPurchaseAndAddPurchaseOpenTheEditorsSlotAndCancelClosesIt() {
         open(valeria)
@@ -104,14 +105,17 @@ class LedgerSectionTest {
         val screen = AppLaunch.app.appScreen.browser.characterPage.ledger
         compose.onNodeWithTag(purchaseRow("start")).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { screen.editing.value == LedgerEditing.Editing(valeria, longsword) }
-        compose.onNode(hasText("Cancel")).performScrollTo().performClick()
+        compose.onNodeWithTag(PURCHASE_CANCEL).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { screen.editing.value == LedgerEditing.None }
         compose.onNodeWithTag(ledgerAddTag("9001#1")).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { screen.editing.value == LedgerEditing.Adding(valeria, "9001#1") }
-        compose.onNode(hasText("New purchase")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(PURCHASE_EDITOR).performScrollTo().assertIsDisplayed()
     }
 
-    /** Proves a fold is kept per character and group: it survives leaving the page, and a new reader of the file. */
+    /**
+     * Proves a fold is kept per character and group while leaving the page, and that the demo's folds stay out of the
+     * user's preferences.
+     */
     @Test
     fun aFoldedGroupStaysFoldedAfterLeavingAndReopeningThePage() {
         open(valeria)
@@ -124,8 +128,8 @@ class LedgerSectionTest {
         AppLaunch.app.appScreen.browser.select(valeria)
         compose.waitForTag(ledgerGroupTag("9001#1"))
         compose.onNodeWithTag(earned).assertDoesNotExist()
-        assertTrue(PreferenceLedgerFolds(context).isFolded(valeria, "9001#1"))
-        assertEquals(false, PreferenceLedgerFolds(context).isFolded(valeria, "start"))
+        // The demo keeps its folds in memory (#52's rule: the demo writes nothing of the user's).
+        assertFalse(PreferenceLedgerFolds(context).isFolded(valeria, "9001#1"))
     }
 
     private companion object {
