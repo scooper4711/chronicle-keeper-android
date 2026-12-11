@@ -11,7 +11,9 @@ import io.github.scooper4711.chroniclekeeper.record.store.sheetWarnings
 /** What the store holds of one session's sheet, as its section draws it (`SessionSheet`). */
 internal fun CharacterStore.sheetOf(record: CharacterRecord, session: PlayedSession): ChronicleSheetState {
     val match = sessionElsewhere(session, record)
-    val name = match?.let { found -> roster.value.characters.firstOrNull { it.id == found.to }?.name ?: found.to }.orEmpty()
+    val name = match?.let { found ->
+        roster.value.characters.firstOrNull { it.id == found.to }?.name ?: found.to
+    }.orEmpty()
     val parts = SheetParts(
         file = chronicleFiles.value[session.id],
         warnings = sheetWarnings(session, record),
@@ -58,7 +60,7 @@ internal fun CharacterStore.buttonOf(record: CharacterRecord, session: PlayedSes
         hasWarnings = sheetWarnings(session, record).isNotEmpty() || sessionElsewhere(session, record) != null
     )
 
-/** The sheet's pages under its details (`ChroniclePages`): a chronicle sheet is one page, a longer PDF shows its start. */
+/** The sheet's pages under its details (`ChroniclePages`): a sheet is one page, a longer PDF shows its start. */
 object ChroniclePages {
     const val LIMIT = 3
     const val UNREADABLE = "The sheet can't be shown here."

@@ -1,10 +1,13 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoChronicles
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetField
+import io.github.scooper4711.chroniclekeeper.record.store.keep
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import java.io.File
+import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -266,7 +269,7 @@ class ChronicleScreenTest {
         screens.chronicle.attachTo(pip, id, choices.first().sessionId)
         testScheduler.advanceUntilIdle()
         assertNull(screens.characters.sessionPage.value)
-        assertTrue(assertNotNull(screens.characters.page.value).adventures.rows(AdventureSort.Date).all { it.isReported })
+        assertTrue(screens.rows().all { it.isReported })
     }
 
     @Test
@@ -306,5 +309,92 @@ class ChronicleScreenTest {
         assertNull(own.allSettings.value[valeria])
         assertTrue(own.chronicleFiles.value.isEmpty())
         assertNull(screens.chronicle.confirmation.value)
+    }
+
+    @Test
+    fun aSheetSeemingToBeForAnotherCharacterCanBeMovedThereOrLeftWaiting() = storeTest { lane ->
+        val screens = demo(lane, selected = pip)
+        val id = screens.makeTheUnreportedSheetSeemElsewhere()
+        val elsewhere = assertNotNull(open(screens, id).elsewhere)
+        assertEquals("Move to Valeria Stonebrook", elsewhere.moveText)
+        assertTrue(elsewhere.text.startsWith("paizo.com reported"))
+        assertTrue(open(screens, id).needsAttention)
+        screens.chronicle.keepWaiting(pip, id)
+        testScheduler.advanceUntilIdle()
+        assertNull(open(screens, id).elsewhere)
+        assertEquals(ChronicleButtonState.Kind.Attached, screens.chronicle.buttons.value.getValue(id).kind)
+    }
+
+    @Test
+    fun movingASheetThatSeemsToBeForAnotherCharacterFilesItThere() = storeTest { lane ->
+        val screens = demo(lane, selected = pip)
+        val id = screens.makeTheUnreportedSheetSeemElsewhere()
+        testScheduler.advanceUntilIdle()
+        assertEquals(ChronicleButtonState.Kind.Warning, screens.chronicle.buttons.value.getValue(id).kind)
+        screens.chronicle.move(pip, id)
+        testScheduler.advanceUntilIdle()
+        val rows = assertNotNull(screens.characters.page.value).adventures.rows(AdventureSort.Date)
+        assertTrue(rows.none { it.sessionId == id })
+    }
+
+    /** Gives the demo's unreported sheet the event code of the session of the other character that it is for. */
+    private fun ScreenFixture.makeTheUnreportedSheetSeemElsewhere(): String {
+        val roster = store().roster.value
+        val sheet = roster.characters.first { it.id == pip }.sessions.first { !it.isReported }.session
+        val code = assertNotNull(AdventureClassifier.code(sheet.adventure))
+        val other = roster.characters.first { it.id == valeria }.sessions
+            .first { AdventureClassifier.code(it.session.adventure) == code }.session
+        store().keep(DemoChronicles.unreportedReading.copy(eventCode = other.eventCode), sheet, pip)
+        return sheet.id
+    }
+
+    @Test
+    fun aSheetWhoseFileIsGoneCannotBeCheckedAndSaysSo() = storeTest { lane ->
+        val screens = demo(lane)
+        val id = screens.withSheet()
+        assertTrue(assertNotNull(screens.store().chronicleFiles.value[id]).delete())
+        screens.chronicle.check(valeria, id)
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.chronicle.confirmation.value)
+        assertNotNull(screens.store().errorMessage.value)
+    }
+
+    @Test
+    fun changesForACharacterOrSessionTheStoreDoesNotHaveChangeNothing() = storeTest { lane ->
+        val screens = demo(lane)
+        val before = screens.store().chronicleFiles.value
+        for ((character, session) in listOf("nobody" to "none", valeria to "none")) {
+            screens.chronicle.attach(character, session, pdf)
+            screens.chronicle.check(character, session)
+            screens.chronicle.remove(character, session)
+            screens.chronicle.delete(character, session)
+            screens.chronicle.attachTo(character, session, "none")
+            screens.chronicle.move(character, session)
+            screens.chronicle.keepWaiting(character, session)
+            screens.chronicle.clearWarning(character, session, "none")
+            screens.chronicle.useSheetAmount(character, session)
+        }
+        screens.chronicle.addChronicle("nobody", pdf)
+        screens.chronicle.type(SheetField.Xp, "4")
+        screens.chronicle.setDay(Instant.EPOCH)
+        screens.chronicle.keep()
+        testScheduler.advanceUntilIdle()
+        assertEquals(before, screens.store().chronicleFiles.value)
+        assertNull(screens.chronicle.confirmation.value)
+        assertNull(screens.store().errorMessage.value)
+    }
+
+    @Test
+    fun theDayPlayedIsChosenOnASheetAheadOfItsReportAndFiledSheetsNeedAnAdventureThatExists() = storeTest { lane ->
+        val screens = demo(lane, selected = pip)
+        val id = screens.rows().first { !it.isReported }.sessionId
+        screens.chronicle.attachTo(pip, id, "none")
+        screens.chronicle.addChronicle(pip, pdf)
+        testScheduler.advanceUntilIdle()
+        val day = Instant.parse("2026-11-20T12:00:00Z")
+        screens.chronicle.setDay(day)
+        testScheduler.advanceUntilIdle()
+        assertEquals(day, assertNotNull(screens.chronicle.confirmation.value).day)
+        assertTrue(open(screens, id).hasFile)
     }
 }

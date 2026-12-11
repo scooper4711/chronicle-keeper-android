@@ -34,7 +34,7 @@ class ChronicleSheetStateTest {
         val state = ChronicleSheetState.of(reported, valeria, SheetParts(file = sheet))
         val items = listOf(ChronicleItem.Open, ChronicleItem.Share, ChronicleItem.Check, ChronicleItem.Remove)
         assertEquals(items, state.items)
-        assertEquals(listOf("Open", "Share", "Check What Was Read…", "Remove"), state.items.map { it.title })
+        assertEquals(listOf("Open", "Share", "Check What Was Read\u2026", "Remove"), state.items.map { it.title })
         assertNull(state.removal)
         assertTrue(state.hasReading)
     }
@@ -44,7 +44,7 @@ class ChronicleSheetStateTest {
         val bare = valeria.sessions.last().session
         val state = ChronicleSheetState.of(bare, valeria, SheetParts(file = sheet))
         assertEquals(ChronicleItem.Read, state.items[2])
-        assertEquals("Read Sheet…", ChronicleItem.Read.title)
+        assertEquals("Read Sheet\u2026", ChronicleItem.Read.title)
         assertNull(state.summary)
         assertFalse(state.hasReading)
     }
@@ -53,7 +53,7 @@ class ChronicleSheetStateTest {
     fun aSessionWithoutASheetOffersToAttachOneAndNothingElse() {
         val state = ChronicleSheetState.of(valeria.sessions.last().session, valeria, SheetParts(file = null))
         assertEquals(listOf(ChronicleItem.AttachPdf), state.items)
-        assertEquals("Attach PDF…", state.items.single().title)
+        assertEquals("Attach PDF\u2026", state.items.single().title)
         assertEquals("Attach", state.menuLabel)
         assertNotNull(state.invitation)
         assertTrue(state.warnings.isEmpty())

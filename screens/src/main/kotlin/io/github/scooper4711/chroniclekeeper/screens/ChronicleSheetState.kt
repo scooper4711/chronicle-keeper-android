@@ -19,13 +19,13 @@ enum class ChronicleItem(val title: String) {
     Share("Share"),
 
     /** A sheet with nothing kept for it: the confirmation opens on it, for the user to type the values. */
-    Read("Read Sheet…"),
-    Check("Check What Was Read…"),
+    Read("Read Sheet\u2026"),
+    Check("Check What Was Read\u2026"),
     Remove("Remove"),
-    AttachPdf("Attach PDF…"),
+    AttachPdf("Attach PDF\u2026"),
 
     /** An unreported sheet is its session, so removing it asks first. */
-    RemoveAsking("Remove…")
+    RemoveAsking("Remove\u2026")
 }
 
 /** One warning about a sheet, with its buttons (`SheetWarningRow`): nothing is blocked, the user clears it. */
@@ -66,7 +66,7 @@ data class RemovalState(val message: String, val choices: List<AdventureChoice>)
     companion object {
         const val TITLE = "Remove This Chronicle?"
         const val DELETE = "Delete the Chronicle"
-        const val ATTACH = "Attach to Another Adventure…"
+        const val ATTACH = "Attach to Another Adventure\u2026"
         const val CHOOSER_TITLE = "Attach the Chronicle To"
     }
 }
@@ -122,7 +122,7 @@ data class ChronicleSheetState(
 
         /** The Swift's, without the way to scan a paper sheet or drop a PDF: Android takes neither here. */
         const val INVITATION = "No chronicle sheet is attached. Attach the PDF from your GM."
-        const val NO_SHEET = "Add Chronicle…"
+        const val NO_SHEET = "Add Chronicle\u2026"
 
         fun of(session: PlayedSession, record: CharacterRecord, parts: SheetParts): ChronicleSheetState {
             val reading = record.settings.wealth.sheetReadings[session.keyWithinCharacter]

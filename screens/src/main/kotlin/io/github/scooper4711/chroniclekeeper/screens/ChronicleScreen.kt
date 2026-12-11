@@ -28,8 +28,8 @@ import kotlinx.coroutines.flow.combine
 /**
  * What the user does with a session's chronicle sheet (`ChronicleSheetSection`, `ChronicleMenu`, `SheetConfirmation`):
  * a PDF the user chose goes to the confirmation, whose fields the user types, and only Keep gives it to the store
- * (cancel leaves the store as it was, as in the Swift); a sheet is removed, and an unreported one deleted, attached to a
- * listed adventure or moved to the character it seems to be for. Every change goes through the store's lane and runs
+ * (cancel leaves the store as it was, as in the Swift); a sheet is removed, and an unreported one deleted, attached
+ * to a listed adventure or moved to the character it seems to be for. Every change goes through the store's lane and runs
  * only when the store shown has the character: a change that arrives after the demo ended must not reach the user's
  * own store (see `CharacterPageScreen.actOn`). `now` is the day a new sheet starts on.
  */
