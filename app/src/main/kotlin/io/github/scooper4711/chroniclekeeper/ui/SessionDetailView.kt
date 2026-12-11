@@ -74,7 +74,7 @@ private fun SessionDetailView(detail: SessionDetailState, screen: CharacterPageS
             HorizontalDivider()
             SessionFacts(detail, actions)
             HorizontalDivider()
-            ChronicleSheetSection(detail)
+            ChronicleSheetSection(detail, screen)
         }
     }
 }
