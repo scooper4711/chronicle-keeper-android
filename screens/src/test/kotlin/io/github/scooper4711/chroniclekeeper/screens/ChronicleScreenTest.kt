@@ -75,6 +75,20 @@ class ChronicleScreenTest {
     }
 
     @Test
+    fun aConfirmationWhoseCharacterIsGoneDoesNotComeBackWithIt() = storeTest { lane ->
+        val screens = demo(lane)
+        screens.chronicle.attach(valeria, screens.withoutSheet(), pdf)
+        testScheduler.advanceUntilIdle()
+        assertNotNull(screens.chronicle.confirmation.value)
+        screens.app.leaveDemo()
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.chronicle.confirmation.value)
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.chronicle.confirmation.value)
+    }
+
+    @Test
     fun aSessionWithoutASheetInvitesTheUserToAttachOne() = storeTest { lane ->
         val screens = demo(lane)
         val sheet = open(screens, screens.withoutSheet())
