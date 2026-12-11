@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -96,9 +98,7 @@ private fun SheetPageView(state: SheetConfirmationState, modifier: Modifier) {
     var turns by rememberSaveable(state.sessionId) { mutableIntStateOf(0) }
     val file = rememberTemporaryCopy(state.pdf)
     Box(modifier.clipToBounds().semantics { contentDescription = SHEET_PAGE_LABEL }.testTag(SHEET_PAGE)) {
-        file?.let { copy ->
-            PdfPages(copy, Modifier.fillMaxSize().graphicsLayer { rotationZ = turns * QUARTER_TURN })
-        }
+        file?.let { copy -> TurnedPages(copy, turns) }
         Row(
             Modifier.align(Alignment.BottomCenter).padding(12.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).padding(horizontal = 6.dp),
@@ -107,6 +107,19 @@ private fun SheetPageView(state: SheetConfirmationState, modifier: Modifier) {
             TurnButton(ROTATE_LEFT_SYMBOL, ROTATE_LEFT) { turns = (turns + TURNS - 1) % TURNS }
             TurnButton(ROTATE_RIGHT_SYMBOL, ROTATE_RIGHT) { turns = (turns + 1) % TURNS }
         }
+    }
+}
+
+/**
+ * The pages turned by quarter turns. A turn is drawn after layout, so a sideways page is laid out in the box's
+ * shape with its sides swapped and then turned, which makes it fill the box instead of keeping the upright shape.
+ */
+@Composable
+private fun BoxScope.TurnedPages(copy: File, turns: Int) {
+    BoxWithConstraints(Modifier.matchParentSize()) {
+        val sideways = turns % 2 == 1
+        val size = if (sideways) Modifier.requiredSize(maxHeight, maxWidth) else Modifier.fillMaxSize()
+        PdfPages(copy, Modifier.align(Alignment.Center).then(size).graphicsLayer { rotationZ = turns * QUARTER_TURN })
     }
 }
 
