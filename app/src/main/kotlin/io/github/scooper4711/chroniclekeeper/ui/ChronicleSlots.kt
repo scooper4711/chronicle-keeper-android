@@ -31,7 +31,7 @@ class SheetConfirmationActions(
 
 /**
  * The confirmation screen (`SheetConfirmation`): the sheet's page beside the fields the user types its values into,
- * and Keep and Cancel. Package E5b draws it; until then the app draws the placeholder.
+ * and Keep and Cancel. The app draws `SheetConfirmation`; the tests may draw the placeholder.
  */
 typealias ChronicleConfirmationSlot = @Composable (
     state: SheetConfirmationState, actions: SheetConfirmationActions
@@ -52,8 +52,8 @@ object ChronicleSlots {
         }
     }
 
-    /** What the app draws: the placeholder, until E5b. */
-    val App: ChronicleConfirmationSlot = Placeholder
+    /** What the app draws: the confirmation screen. */
+    val App: ChronicleConfirmationSlot = { state, actions -> SheetConfirmation(state, actions) }
 }
 
 /**
