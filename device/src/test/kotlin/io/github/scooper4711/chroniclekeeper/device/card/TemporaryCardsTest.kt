@@ -21,9 +21,11 @@ class TemporaryCardsTest {
     fun copiesLeftByAnEarlierRunAreDeleted() {
         val trimmer = file("card123.pdf", startedAt - 1)
         val view = file("card-view456.pdf", startedAt - 1)
+        val sheet = file("sheet-confirming789.pdf", startedAt - 1)
         TemporaryCards.sweep(cache, startedAt)
         assertFalse(trimmer.exists())
         assertFalse(view.exists())
+        assertFalse(sheet.exists())
     }
 
     @Test
