@@ -23,7 +23,9 @@ data class SessionDetailState(
     val summary: String,
     val facts: List<SessionFactState>,
     /** The session's row in the table, which the page's date and track menu draw as the row does. */
-    val row: AdventureRowState
+    val row: AdventureRowState,
+    /** The chronicle sheet below the facts; the store fills it (`CharacterPageScreen`), null until then. */
+    val chronicle: ChronicleSheetState? = null
 )
 
 /** A repeat's banner (R2.12): why it counts or doesn't, and the one button that changes whether a Replay covers it. */

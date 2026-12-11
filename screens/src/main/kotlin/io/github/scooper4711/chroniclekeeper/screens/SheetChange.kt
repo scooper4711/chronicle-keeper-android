@@ -49,6 +49,9 @@ enum class PageFailure(private val operation: String, private val failure: Strin
     /** The picked sheet couldn't be read (`PickedFileError`, minus the iCloud advice). */
     SheetUnreadable("Reading the character sheet", "the file couldn't be opened"),
 
+    /** The file picked for a session's chronicle sheet isn't a PDF. */
+    NotAPdf("Keeping the chronicle sheet", "the file isn't a PDF"),
+
     /** The picked file is larger than the app reads into memory. */
     TooLarge("Reading the file", "it is too large to keep"),
 
@@ -69,7 +72,7 @@ enum class PageFailure(private val operation: String, private val failure: Strin
         val operation = "$operation $name".trimEnd()
         return when (this) {
             PictureUnreadable, NotAnImage -> PortraitError(operation, failure)
-            SheetUnreadable, TooLarge, NotASheet, NoBrowser, NotHandedOn, BoonNotHandedOn ->
+            SheetUnreadable, TooLarge, NotASheet, NotAPdf, NoBrowser, NotHandedOn, BoonNotHandedOn ->
                 RepositoryError(operation, failure)
         }
     }
