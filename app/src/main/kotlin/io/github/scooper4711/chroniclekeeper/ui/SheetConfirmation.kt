@@ -23,9 +23,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +42,7 @@ import io.github.scooper4711.chroniclekeeper.screens.SheetConfirmationState
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
@@ -124,9 +125,9 @@ private fun TurnButton(symbol: String, label: String, onClick: () -> Unit) {
 private fun rememberTemporaryCopy(pdf: ByteArray): File? {
     val cache = LocalContext.current.cacheDir
     val copy by produceState<File?>(null, pdf) {
-        val made = withContext(Dispatchers.IO) { written(cache, pdf) }
+        // Not cancellable: a copy finished after the close still reaches awaitDispose, which deletes it at once.
+        val made = withContext(Dispatchers.IO + NonCancellable) { written(cache, pdf) }
         value = made
-        // A copy finished after the confirmation closed is left to the next start's sweep.
         awaitDispose { made?.delete() }
     }
     return copy

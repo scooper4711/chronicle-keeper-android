@@ -1,10 +1,12 @@
 package io.github.scooper4711.chroniclekeeper.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,8 +66,13 @@ object ChronicleSlots {
 fun ChronicleConfirmationHost(screen: ChronicleScreen, slot: ChronicleConfirmationSlot) {
     val state = screen.confirmation.collectAsStateWithLifecycle().value ?: return
     val actions = SheetConfirmationActions(screen::type, screen::setDay, screen::keep, screen::cancel)
-    Dialog(onDismissRequest = screen::cancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize().testTag(CONFIRMATION)) { slot(state, actions) }
+    // Drawn edge to edge with the safe area as padding, the keyboard's included: the browser's imePadding doesn't reach
+    // a dialog's window, and the fields sit low on a phone.
+    val properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    Dialog(onDismissRequest = screen::cancel, properties = properties) {
+        Surface(Modifier.fillMaxSize().testTag(CONFIRMATION)) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding()) { slot(state, actions) }
+        }
     }
 }
 
