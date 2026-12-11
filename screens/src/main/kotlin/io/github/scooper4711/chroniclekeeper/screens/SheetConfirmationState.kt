@@ -97,7 +97,8 @@ object SheetConfirmationText {
         "to have the app work it out as it does without a sheet."
 
     /** The Swift's note for a sheet nothing could be read from, which is every sheet here. */
-    const val TYPED_NOTE = "Nothing could be read from this sheet for certain. Type its values, or leave them empty."
+    // The app reads nothing from a sheet (Stephen's decision), so it doesn't say it tried.
+    const val TYPED_NOTE = "Type the values from this sheet, or leave them empty."
     const val NUMBER_ERROR = "This isn't a number the app can read. Correct it, or empty the field."
     const val CODE_ERROR = "This isn't a scenario number: write it as 6-04, Quest 14 or Bounty 19."
 

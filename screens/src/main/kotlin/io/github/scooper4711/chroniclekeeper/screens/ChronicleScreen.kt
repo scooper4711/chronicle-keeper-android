@@ -92,7 +92,7 @@ class ChronicleScreen internal constructor(
         candidate.value = candidateOf(record, sheet, pdf, isAttached = false)
     }
 
-    /** "Read Sheet..." and "Check What Was Read...": the attached sheet, with what was kept for it. */
+    /** "Enter Sheet Values..." and "Check Sheet Values...": the attached sheet, with what was kept for it. */
     fun check(characterId: String, sessionId: String) = withSession(characterId, sessionId) { s ->
         val file = s.store.chronicleFiles.value[s.session.id] ?: return@withSession
         val pdf = try {

@@ -19,8 +19,9 @@ enum class ChronicleItem(val title: String) {
     Share("Share"),
 
     /** A sheet with nothing kept for it: the confirmation opens on it, for the user to type the values. */
-    Read("Read Sheet\u2026"),
-    Check("Check What Was Read\u2026"),
+    // Not the Swift's "Read Sheet" and "Check What Was Read": nothing is read here, the user types the values.
+    Read("Enter Sheet Values\u2026"),
+    Check("Check Sheet Values\u2026"),
     Remove("Remove"),
     AttachPdf("Attach PDF\u2026"),
 
@@ -112,7 +113,7 @@ data class ChronicleSheetState(
     val invitation: String?
         get() = if (hasFile) null else INVITATION
 
-    /** Whether "Check What Was Read" opens the kept values rather than empty fields. */
+    /** Whether "Check Sheet Values" opens the kept values rather than empty fields. */
     val hasReading: Boolean
         get() = summary != null
 
