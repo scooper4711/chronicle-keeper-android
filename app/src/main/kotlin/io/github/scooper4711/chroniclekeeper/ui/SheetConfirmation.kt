@@ -43,8 +43,9 @@ import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.screens.SheetConfirmationState
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
 
 /**
@@ -138,10 +139,16 @@ private fun TurnButton(symbol: String, label: String, onClick: () -> Unit) {
 private fun rememberTemporaryCopy(pdf: ByteArray): File? {
     val cache = LocalContext.current.cacheDir
     val copy by produceState<File?>(null, pdf) {
-        // Not cancellable: a copy finished after the close still reaches awaitDispose, which deletes it at once.
-        val made = withContext(Dispatchers.IO + NonCancellable) { written(cache, pdf) }
-        value = made
-        awaitDispose { made?.delete() }
+        // The holder is set inside the block, before withContext can throw on a close that came during the write
+        // (its result is dropped then), so finally deletes the copy on every path.
+        val made = AtomicReference<File?>()
+        try {
+            withContext(Dispatchers.IO) { made.set(written(cache, pdf)) }
+            value = made.get()
+            awaitCancellation()
+        } finally {
+            made.get()?.delete()
+        }
     }
     return copy
 }
