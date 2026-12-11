@@ -1,16 +1,20 @@
 package io.github.scooper4711.chroniclekeeper
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForNoTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
 import io.github.scooper4711.chroniclekeeper.device.pdf.DemoPdf
+import io.github.scooper4711.chroniclekeeper.record.sheets.SheetField
 import io.github.scooper4711.chroniclekeeper.screens.ChronicleItem
 import io.github.scooper4711.chroniclekeeper.screens.ChronicleSheetState
 import io.github.scooper4711.chroniclekeeper.ui.ADD_CHRONICLE
@@ -22,10 +26,13 @@ import io.github.scooper4711.chroniclekeeper.ui.CONFIRMATION
 import io.github.scooper4711.chroniclekeeper.ui.CONFIRMATION_CANCEL
 import io.github.scooper4711.chroniclekeeper.ui.CONFIRMATION_KEEP
 import io.github.scooper4711.chroniclekeeper.ui.CONFIRMATION_TITLE
+import io.github.scooper4711.chroniclekeeper.ui.ROTATE_RIGHT
 import io.github.scooper4711.chroniclekeeper.ui.SESSION_DETAIL
+import io.github.scooper4711.chroniclekeeper.ui.SHEET_PAGE
 import io.github.scooper4711.chroniclekeeper.ui.SHEET_READING_SUMMARY
 import io.github.scooper4711.chroniclekeeper.ui.adventureRowTag
 import io.github.scooper4711.chroniclekeeper.ui.chronicleItemTag
+import io.github.scooper4711.chroniclekeeper.ui.sheetFieldTag
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -111,5 +118,27 @@ class ChronicleSheetTest {
         compose.onNodeWithTag(chronicleItemTag(ChronicleItem.Remove)).performClick()
         compose.waitForNoTag(CHRONICLE_PAGES)
         compose.onNodeWithText(ChronicleSheetState.INVITATION).assertIsDisplayed()
+    }
+
+    /** Proves the confirmation draws the page and its fields, and keeps what is typed in them. */
+    @Test
+    fun aValueTypedInTheConfirmationIsKeptWithTheSheet() {
+        openValeria()
+        openSessionWithoutSheet()
+        attachMadeUpSheet()
+        compose.onNodeWithTag(SHEET_PAGE).assertIsDisplayed()
+        compose.onNodeWithContentDescription(ROTATE_RIGHT).performClick()
+        compose.onNodeWithTag(sheetFieldTag(SheetField.Xp)).performScrollTo().performTextInput("4")
+        compose.onNodeWithTag(CONFIRMATION_KEEP).performClick()
+        compose.waitForNoTag(CONFIRMATION)
+        // The section's reading summary, "From the sheet: ... 4 XP ...", says the typed value was kept.
+        compose.waitUntil(KEPT_MILLIS) {
+            compose.onAllNodes(hasText("4 XP", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private companion object {
+        const val KEPT_MILLIS = 10_000L
     }
 }
