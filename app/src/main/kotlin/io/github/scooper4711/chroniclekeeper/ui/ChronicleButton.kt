@@ -1,0 +1,63 @@
+package io.github.scooper4711.chroniclekeeper.ui
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.scooper4711.chroniclekeeper.screens.CharacterPageScreen
+import io.github.scooper4711.chroniclekeeper.screens.ChronicleButtonState
+import io.github.scooper4711.chroniclekeeper.screens.ChronicleSheetState
+
+/** The buttons beside the adventures' titles, by session, and what a tap does: open the session's page. */
+class ChronicleButtons(val buttons: Map<String, ChronicleButtonState>, val onOpen: (sessionId: String) -> Unit)
+
+/** Set by the adventures table; null draws no button (the session page has the sheet's own section). */
+val LocalChronicleButtons = compositionLocalOf<ChronicleButtons?> { null }
+
+/**
+ * A session's chronicle sheet as a small button beside the adventure's title (`ChronicleButton`). While the sheet has
+ * warnings the user hasn't cleared, it is the warning's sign (R1.12). The Swift's button is the sheet's menu; here a
+ * tap opens the session's page, where the menu is, and the warning is read.
+ */
+@Composable
+fun ChronicleButton(sessionId: String, chronicle: ChronicleButtons, modifier: Modifier = Modifier) {
+    val state = chronicle.buttons[sessionId] ?: ChronicleButtonState(isAttached = false, hasWarnings = false)
+    val (icon, tint) = when (state.kind) {
+        ChronicleButtonState.Kind.Warning -> Icons.Default.Warning to MaterialTheme.colorScheme.tertiary
+        ChronicleButtonState.Kind.Attached -> Icons.Default.Check to MaterialTheme.colorScheme.onSurfaceVariant
+        ChronicleButtonState.Kind.Add -> Icons.Default.Add to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    IconButton(
+        onClick = { chronicle.onOpen(sessionId) },
+        modifier.size(BUTTON_SIDE).testTag(chronicleButtonTag(sessionId)).semantics { contentDescription = state.help }
+    ) { Icon(icon, contentDescription = state.label, Modifier.size(ICON_SIDE), tint = tint) }
+}
+
+/**
+ * "Add Chronicle..." in the adventures section's title (`AddChronicleMenu`): a sheet for a session paizo.com doesn't
+ * list yet, attached and confirmed like any other (R1.14).
+ */
+@Composable
+fun AddChronicleButton(characterId: String, screen: CharacterPageScreen, modifier: Modifier = Modifier) {
+    val pick = rememberPdfPicker(screen) { screen.chronicle.addChronicle(characterId, it) }
+    OutlinedButton(onClick = pick, modifier.testTag(ADD_CHRONICLE)) { Text(ChronicleSheetState.NO_SHEET) }
+}
+
+fun chronicleButtonTag(sessionId: String): String = "chronicle-button.$sessionId"
+
+const val ADD_CHRONICLE = "add-chronicle"
+private val BUTTON_SIDE = 36.dp
+private val ICON_SIDE = 18.dp

@@ -69,7 +69,7 @@ fun PdfPages(file: File, modifier: Modifier = Modifier, onState: (PdfViewState) 
 private fun messageOf(failed: LoadedPdf.Failed): String = (failed.state as? PdfViewState.Unreadable)?.message.orEmpty()
 
 @Composable
-private fun rememberLoadedPdf(file: File): State<LoadedPdf> = produceState<LoadedPdf>(LoadedPdf.Loading, file) {
+internal fun rememberLoadedPdf(file: File): State<LoadedPdf> = produceState<LoadedPdf>(LoadedPdf.Loading, file) {
     // A new file: the old one's renderer is closed already, so its pages must not show while this one opens.
     value = LoadedPdf.Loading
     val loaded = LoadedPdf.open(file)
@@ -117,7 +117,7 @@ private fun ZoomablePages(renderer: PdfPageRenderer, modifier: Modifier) {
  * can't draw (too large a bitmap for the memory left, a page the renderer fails on) stays a white sheet.
  */
 @Composable
-private fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
+internal fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
     val drawn by produceState<ImageBitmap?>(null, renderer, index, columnPixels) {
         value = drawnOrBlank(renderer, index, columnPixels)
     }

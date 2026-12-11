@@ -4,6 +4,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterSheetFile
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import io.github.scooper4711.chroniclekeeper.record.store.PortraitEditor
@@ -38,6 +39,9 @@ class CharacterPageScreen internal constructor(
 
     /** The ledger's editor and every change to the ledger. */
     val ledger = LedgerScreen(session)
+
+    /** The confirmation of a session's chronicle sheet and every change to the sheet. */
+    val chronicle = ChronicleScreen(session)
 
     /** The page of the selected character; null while none is selected or the store has no such record. */
     val page: StateFlow<CharacterPageState?> = mutablePage.asStateFlow()
@@ -200,18 +204,29 @@ class CharacterPageScreen internal constructor(
      * another character than the selected one is closed, and so is one whose page closes itself.
      */
     private fun sessionPageOf(store: CharacterStore, selection: Flow<String?>): Flow<SessionPageState?> =
-        combine(store.roster, selection, openSession, store.claimableRewards) { roster, selected, open, rewards ->
+        combine(store.roster, selection, openSession, store.claimableRewards, store.chronicleFiles) {
+                roster, selected, open, rewards, _ ->
             when {
                 open == null -> null
                 open.characterId != selected -> SessionPageState.Closed
                 else -> {
                     val claimable = rewards[open.characterId].orEmpty()
                     SessionPageState.of(roster, open.characterId, open.sessionId, claimable)
+                        .withSheet(store, roster)
                 }
             }
         }
             .onEach { if (it == SessionPageState.Closed) openSession.value = null }
             .map { it.takeIf { page -> page != SessionPageState.Closed } }
+
+    /** The page with its chronicle sheet, which only the store knows (the files). */
+    private fun SessionPageState.withSheet(store: CharacterStore, roster: CharacterRoster): SessionPageState {
+        if (this !is SessionPageState.Details) return this
+        // `of` made the details from this record and session, so both are there.
+        val record = roster.characters.first { it.id == session.characterId }
+        val played = record.sessions.first { it.id == session.sessionId }.session
+        return SessionPageState.Details(session.copy(chronicle = store.sheetOf(record, played)))
+    }
 
     private fun playedSession(store: CharacterStore, characterId: String, sessionId: String): PlayedSession? =
         store.roster.value.characters.firstOrNull { it.id == characterId }

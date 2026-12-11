@@ -114,6 +114,7 @@ fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actio
         }
         for (badge in row.badges) SessionBadge(badge)
         ClaimSparkle(row.claimable, sessionSparkleTag(position))
+        LocalChronicleButtons.current?.let { ChronicleButton(row.sessionId, it) }
     }
 }
 
