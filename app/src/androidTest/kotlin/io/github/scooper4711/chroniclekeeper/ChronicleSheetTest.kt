@@ -89,8 +89,8 @@ class ChronicleSheetTest {
     fun aSessionWithoutASheetInvitesTheUserToAttachOne() {
         openValeria()
         openSessionWithoutSheet()
-        compose.onNodeWithText(ChronicleSheetState.INVITATION).assertIsDisplayed()
-        compose.onNodeWithTag(CHRONICLE_MENU).assertIsDisplayed()
+        compose.onNodeWithText(ChronicleSheetState.INVITATION).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(CHRONICLE_MENU).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(ChronicleSheetState.TITLE).assertIsDisplayed()
     }
 
@@ -102,7 +102,7 @@ class ChronicleSheetTest {
         compose.onNodeWithTag(CONFIRMATION_TITLE).assertIsDisplayed()
         compose.onNodeWithTag(CONFIRMATION_CANCEL).performClick()
         compose.waitForNoTag(CONFIRMATION)
-        compose.onNodeWithText(ChronicleSheetState.INVITATION).assertIsDisplayed()
+        compose.onNodeWithText(ChronicleSheetState.INVITATION).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -117,7 +117,7 @@ class ChronicleSheetTest {
         compose.onNodeWithTag(CHRONICLE_MENU).performClick()
         compose.onNodeWithTag(chronicleItemTag(ChronicleItem.Remove)).performClick()
         compose.waitForNoTag(CHRONICLE_PAGES)
-        compose.onNodeWithText(ChronicleSheetState.INVITATION).assertIsDisplayed()
+        compose.onNodeWithText(ChronicleSheetState.INVITATION).performScrollTo().assertIsDisplayed()
     }
 
     /** Proves the confirmation draws the page and its fields, and keeps what is typed in them. */
