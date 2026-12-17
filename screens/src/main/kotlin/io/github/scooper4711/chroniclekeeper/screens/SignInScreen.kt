@@ -1,13 +1,19 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
+import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
+import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * The sign-in screen (`SignInView`): the paizo.com email address and password, and signing in with them.
@@ -44,7 +50,7 @@ class SignInScreen internal constructor(private val session: SessionLane) {
 
     init {
         session.show(mutableState) { made ->
-            combine(email, password, made.isSigningIn, made.signInError, ::stateOf)
+            combine(email, password, made.isSigningIn, made.signInError, noteOf(made), ::stateOf)
         }
         session.act(::followTheScreen)
     }
@@ -91,9 +97,19 @@ class SignInScreen internal constructor(private val session: SessionLane) {
         mutablePassword.value = ""
     }
 
-    // Four arguments: the four flows `state` follows.
-    private fun stateOf(email: String, password: String, isSigningIn: Boolean, error: String?) =
-        SignInState(isSigningIn, error, credentials(email, password).isComplete && !isSigningIn)
+    /** What the live account's calls wait on, as its refresh progress tells the status bar. */
+    private fun noteOf(made: AccountSession): Flow<String?> =
+        made.liveStore.refreshProgress.followLatest(::countsOf).map(::noteIn).distinctUntilChanged()
+
+    private fun countsOf(progress: RefreshProgress?): Flow<RequestCount?> = progress?.state ?: flowOf(null)
+
+    private fun noteIn(count: RequestCount?): String? = count?.note
+
+    // Five arguments: the five flows `state` follows.
+    private fun stateOf(email: String, password: String, isSigningIn: Boolean, error: String?, note: String?) =
+        SignInState(
+            isSigningIn, error, credentials(email, password).isComplete && !isSigningIn, note.takeIf { isSigningIn }
+        )
 
     private fun credentials(email: String, password: String) =
         Credentials(email = PageText.trimmedOfSpaces(email), password = password)

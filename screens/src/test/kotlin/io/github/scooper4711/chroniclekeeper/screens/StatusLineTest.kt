@@ -48,7 +48,9 @@ class StatusLineTest {
         testScheduler.advanceUntilIdle()
         assertNotNull(store.errorMessage.value)
         assertTrue(progress.expected > 0)
-        assertEquals(StatusLine.Reading(progress.answered, progress.expected), screens.browser.status.value)
+        // The held answer outlasts the slow-answer watch on the test's clock, so the bar says what it waits on.
+        val reading = StatusLine.Reading(progress.answered, progress.expected, progress.note)
+        assertEquals(reading, screens.browser.status.value)
         holding.release()
         testScheduler.advanceUntilIdle()
         assertIs<StatusLine.Failed>(screens.browser.status.value)

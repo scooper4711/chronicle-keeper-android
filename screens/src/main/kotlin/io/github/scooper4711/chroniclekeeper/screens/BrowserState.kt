@@ -98,8 +98,12 @@ sealed interface DetailState {
 
 /** The status bar's account of reading paizo.com (`StatusText`), the first that applies in this order. */
 sealed interface StatusLine {
-    /** A refresh is under way; `fraction` is null while no request is expected yet: a spinner, not a bar. */
-    data class Reading(val answered: Int, val expected: Int) : StatusLine {
+    /**
+     * A refresh is under way; `fraction` is null while no request is expected yet: a spinner, not a bar. `note` is
+     * what the calls wait on, shown instead of "Reading paizo.com…" while there is one, so a slow paizo.com
+     * doesn't look like a hung app (#158).
+     */
+    data class Reading(val answered: Int, val expected: Int, val note: String? = null) : StatusLine {
         val fraction: Double?
             get() = if (expected > 0) minOf(1.0, answered.toDouble() / expected) else null
     }
@@ -107,8 +111,8 @@ sealed interface StatusLine {
     /** The last refresh or change failed. */
     data class Failed(val message: String) : StatusLine
 
-    /** "Downloading boons: 3 of 12". */
-    data class DownloadingBoons(val done: Int, val total: Int) : StatusLine {
+    /** "Downloading boons: 3 of 12", or instead what the downloads wait on while there is something (#158). */
+    data class DownloadingBoons(val done: Int, val total: Int, val note: String? = null) : StatusLine {
         val fraction: Double
             get() = done.toDouble() / maxOf(total, 1)
     }
@@ -128,16 +132,19 @@ sealed interface StatusLine {
             return when {
                 store.isRefreshing.value -> reading(store)
                 error != null -> Failed(error)
-                boons != null -> DownloadingBoons(boons.done, boons.total)
+                boons != null -> DownloadingBoons(boons.done, boons.total, counts(store)?.note)
                 lastRefresh != null -> Read(lastRefresh)
                 else -> Quiet
             }
         }
 
         private fun reading(store: CharacterStore): Reading {
-            val count = store.refreshProgress.value?.state?.value
-            return Reading(count?.answered ?: 0, count?.expected ?: 0)
+            val count = counts(store)
+            return Reading(count?.answered ?: 0, count?.expected ?: 0, count?.note)
         }
+
+        /** The live account's count and note; none in the demo, which has no progress to tell. */
+        private fun counts(store: CharacterStore) = store.refreshProgress.value?.state?.value
     }
 }
 
