@@ -22,15 +22,17 @@ import java.time.temporal.ChronoUnit
  * ever reads.
  *
  * The Swift's is an actor, but it holds nothing that changes, so a plain class does the same here; the requests go
- * one at a time because the `HttpClient` it is given is a `PacedHttpClient`. Four arguments, as the Swift has them:
- * the last two have defaults and are given by name.
+ * one at a time because the `HttpClient` it is given is a `PacedHttpClient`. Five arguments, as the Swift has them:
+ * the last three have defaults and are given by name.
  */
 class OrganizedPlayClient(
     private val http: HttpClient,
     private val credentials: CredentialStore,
     private val endpoints: OrganizedPlayEndpoints = OrganizedPlayEndpoints(),
     /** Told of each request coming and each answer, for a refresh's progress bar (R1.18). */
-    tally: RequestTally? = null
+    tally: RequestTally? = null,
+    /** How a step is tried again when paizo.com stumbles (R9.8); the app passes `RetryPolicy.PAIZO`. */
+    private val retry: RetryPolicy = RetryPolicy.NONE
 ) : BoonSource, RewardCatalogSource, OrganizedPlayCardSource {
     /** Reads whose requests the refresh's progress bar counts. */
     private val counted = Reader(tally)
@@ -41,26 +43,33 @@ class OrganizedPlayClient(
     /** Signs in with new credentials and keeps them only when paizo.com accepts them. */
     suspend fun signIn(account: Credentials) {
         counted.expect(3)
-        val reply = counted.submitSignIn(account)
-        val check = counted.get(endpoints.summaryPage, "Checking the sign-in")
-        SignInReply.check(reply = reply, accountPage = check.text)
+        retry.run {
+            val reply = counted.submitSignIn(account)
+            val check = counted.get(endpoints.summaryPage, "Checking the sign-in")
+            SignInReply.check(reply = reply, accountPage = check.text)
+        }
         credentials.save(account)
     }
 
     suspend fun fetchAccount(): AccountSnapshot {
         // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
         counted.expect(3)
-        val summary = counted.signedInPage(endpoints.summaryPage, "Reading the Summary tab")
-        val characters = SummaryPageParser.characters(summary)
-        val sessions = allSessions()
-        val boonsPage = counted.signedInPage(endpoints.boonsPage, "Reading the Boons tab")
-        val boons = BoonsPageParser.boons(boonsPage, endpoints.base)
+        val (characters, card) = retry.run {
+            val summary = counted.signedInPage(endpoints.summaryPage, "Reading the Summary tab")
+            Pair(SummaryPageParser.characters(summary), SummaryPageParser.cardLink(summary, endpoints.base))
+        }
+        // The Sessions tab's pages chain, so a failure anywhere reads them again from the first.
+        val sessions = retry.run { allSessions() }
+        val boons = retry.run {
+            val boonsPage = counted.signedInPage(endpoints.boonsPage, "Reading the Boons tab")
+            BoonsPageParser.boons(boonsPage, endpoints.base)
+        }
         return AccountSnapshot(
             characters = characters,
             sessions = sessions,
             boons = boons,
             fetchedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS),
-            card = SummaryPageParser.cardLink(summary, endpoints.base)
+            card = card
         )
     }
 
@@ -68,13 +77,14 @@ class OrganizedPlayClient(
      * Downloads a boon's PDF, signing in first when paizo.com asks for it.
      * Boons download after the refresh, with their own count (R1.7), so the refresh's bar doesn't count them.
      */
-    override suspend fun pdf(boon: Boon): ByteArray? =
+    override suspend fun pdf(boon: Boon): ByteArray? = retry.run {
         uncounted.signedInPDF(boon.downloadURL, "Downloading the boon ${boon.name}")
+    }
 
     /** Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it. */
     override suspend fun cardPDF(link: OrganizedPlayCardLink): ByteArray? {
         counted.expect(1)
-        return counted.signedInPDF(link.downloadURL, "Downloading your ${link.title} card")
+        return retry.run { counted.signedInPDF(link.downloadURL, "Downloading your ${link.title} card") }
     }
 
     /**
@@ -83,14 +93,18 @@ class OrganizedPlayClient(
      */
     override suspend fun rewardCatalog(): RewardCatalog {
         counted.expect(1)
-        val page = counted.signedInPage(endpoints.boonsPage, "Reading the Boons tab")
+        val lists = retry.run {
+            val page = counted.signedInPage(endpoints.boonsPage, "Reading the Boons tab")
+            RewardListParser.links(page)
+        }
         val offers = mutableListOf<RewardOffer>()
-        val lists = RewardListParser.links(page)
         counted.expect(lists.size)
         for (list in lists) {
             val url = endpoints.ajaxUpdate(list.link.path, list.link.containerID)
-            val response = counted.ajaxGet(url, "Reading the list of ${list.title}")
-            offers += RewardListParser.offers(response.text, list.title)
+            offers += retry.run {
+                val response = counted.ajaxGet(url, "Reading the list of ${list.title}")
+                RewardListParser.offers(response.text, list.title)
+            }
         }
         return RewardCatalog(offers, Instant.now().truncatedTo(ChronoUnit.SECONDS))
     }

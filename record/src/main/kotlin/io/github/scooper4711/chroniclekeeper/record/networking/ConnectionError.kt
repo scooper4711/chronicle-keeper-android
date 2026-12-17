@@ -6,6 +6,7 @@ import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.MalformedURLException
 import java.net.NoRouteToHostException
+import java.net.ProtocolException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -32,6 +33,7 @@ class ConnectionError(val code: Code) : IOException(code.description) {
         DnsLookupFailed("The name of the server could not be looked up."),
         BadUrl("The address is not one the app can open."),
         SecureConnectionFailed("A secure connection to the server could not be made."),
+        BadServerResponse("The server sent an answer the app could not read."),
         Other("The request failed.")
     }
 
@@ -56,6 +58,8 @@ class ConnectionError(val code: Code) : IOException(code.description) {
             is ConnectException, is NoRouteToHostException -> Code.CannotConnectToHost
             is SSLException -> Code.SecureConnectionFailed
             is MalformedURLException -> Code.BadUrl
+            // OkHttp's answer to a status line or headers that aren't HTTP: the Swift's `.badServerResponse`.
+            is ProtocolException -> Code.BadServerResponse
             is SocketException, is EOFException -> Code.NetworkConnectionLost
             // OkHttp's call timeout is an InterruptedIOException that says "timeout".
             is InterruptedIOException -> Code.TimedOut
