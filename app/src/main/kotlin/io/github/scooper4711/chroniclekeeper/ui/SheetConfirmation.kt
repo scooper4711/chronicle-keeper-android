@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -23,9 +25,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +43,9 @@ import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.screens.SheetConfirmationState
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
 
 /**
@@ -95,9 +99,7 @@ private fun SheetPageView(state: SheetConfirmationState, modifier: Modifier) {
     var turns by rememberSaveable(state.sessionId) { mutableIntStateOf(0) }
     val file = rememberTemporaryCopy(state.pdf)
     Box(modifier.clipToBounds().semantics { contentDescription = SHEET_PAGE_LABEL }.testTag(SHEET_PAGE)) {
-        file?.let { copy ->
-            PdfPages(copy, Modifier.fillMaxSize().graphicsLayer { rotationZ = turns * QUARTER_TURN })
-        }
+        file?.let { copy -> TurnedPages(copy, turns) }
         Row(
             Modifier.align(Alignment.BottomCenter).padding(12.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).padding(horizontal = 6.dp),
@@ -106,6 +108,19 @@ private fun SheetPageView(state: SheetConfirmationState, modifier: Modifier) {
             TurnButton(ROTATE_LEFT_SYMBOL, ROTATE_LEFT) { turns = (turns + TURNS - 1) % TURNS }
             TurnButton(ROTATE_RIGHT_SYMBOL, ROTATE_RIGHT) { turns = (turns + 1) % TURNS }
         }
+    }
+}
+
+/**
+ * The pages turned by quarter turns. A turn is drawn after layout, so a sideways page is laid out in the box's
+ * shape with its sides swapped and then turned, which makes it fill the box instead of keeping the upright shape.
+ */
+@Composable
+private fun BoxScope.TurnedPages(copy: File, turns: Int) {
+    BoxWithConstraints(Modifier.matchParentSize()) {
+        val sideways = turns % 2 == 1
+        val size = if (sideways) Modifier.requiredSize(maxHeight, maxWidth) else Modifier.fillMaxSize()
+        PdfPages(copy, Modifier.align(Alignment.Center).then(size).graphicsLayer { rotationZ = turns * QUARTER_TURN })
     }
 }
 
@@ -124,10 +139,16 @@ private fun TurnButton(symbol: String, label: String, onClick: () -> Unit) {
 private fun rememberTemporaryCopy(pdf: ByteArray): File? {
     val cache = LocalContext.current.cacheDir
     val copy by produceState<File?>(null, pdf) {
-        val made = withContext(Dispatchers.IO) { written(cache, pdf) }
-        value = made
-        // A copy finished after the confirmation closed is left to the next start's sweep.
-        awaitDispose { made?.delete() }
+        // The holder is set inside the block, before withContext can throw on a close that came during the write
+        // (its result is dropped then), so finally deletes the copy on every path.
+        val made = AtomicReference<File?>()
+        try {
+            withContext(Dispatchers.IO) { made.set(written(cache, pdf)) }
+            value = made.get()
+            awaitCancellation()
+        } finally {
+            made.get()?.delete()
+        }
     }
     return copy
 }

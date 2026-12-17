@@ -24,14 +24,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 
 /**
  * What the user does with a session's chronicle sheet (`ChronicleSheetSection`, `ChronicleMenu`, `SheetConfirmation`):
  * a PDF the user chose goes to the confirmation, whose fields the user types, and only Keep gives it to the store
  * (cancel leaves the store as it was, as in the Swift); a sheet is removed, and an unreported one deleted, attached
- * to a listed adventure or moved to the character it seems to be for. Every change goes through the store's lane and runs
- * only when the store shown has the character: a change that arrives after the demo ended must not reach the user's
- * own store (see `CharacterPageScreen.actOn`). `now` is the day a new sheet starts on.
+ * to a listed adventure or moved to the character it seems to be for. Every change goes through the store's lane and
+ * runs only when the store shown has the character: a change that arrives after the demo ended must not reach the
+ * user's own store (see `CharacterPageScreen.actOn`). `now` is the day a new sheet starts on.
  */
 class ChronicleScreen internal constructor(
     private val session: SessionLane,
@@ -68,8 +69,10 @@ class ChronicleScreen internal constructor(
             made.store.followLatest { store ->
                 combine(store.roster, candidate) { roster, waiting ->
                     waiting?.let { open ->
-                        roster.characters.firstOrNull { it.id == open.characterId }
-                            ?.let { SheetConfirmations.of(open, it, roster) }
+                        val record = roster.characters.firstOrNull { it.id == open.characterId }
+                        // A character gone in a refresh closes the confirmation for good, and drops the PDF's bytes.
+                        if (record == null) candidate.compareAndSet(open, null)
+                        record?.let { SheetConfirmations.of(open, it, roster) }
                     }
                 }
             }
@@ -105,12 +108,13 @@ class ChronicleScreen internal constructor(
 
     /** The user typed in a field. */
     fun type(field: SheetField, text: String) {
-        candidate.value = candidate.value?.let { it.withDraft(it.draft.with(field, text)) }
+        // One atomic change: a keystroke racing Keep's clearing on the lane must not bring the kept candidate back.
+        candidate.update { it?.withDraft(it.draft.with(field, text)) }
     }
 
     /** The user chose the day played, for a sheet added ahead of its report. */
     fun setDay(day: Instant) {
-        candidate.value = candidate.value?.let { it.withDraft(it.draft.copy(day = day)) }
+        candidate.update { it?.withDraft(it.draft.copy(day = day)) }
     }
 
     /**

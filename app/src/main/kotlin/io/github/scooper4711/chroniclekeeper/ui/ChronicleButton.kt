@@ -40,10 +40,14 @@ fun ChronicleButton(sessionId: String, chronicle: ChronicleButtons, modifier: Mo
         ChronicleButtonState.Kind.Attached -> Icons.Default.Check to MaterialTheme.colorScheme.onSurfaceVariant
         ChronicleButtonState.Kind.Add -> Icons.Default.Add to MaterialTheme.colorScheme.onSurfaceVariant
     }
-    IconButton(
-        onClick = { chronicle.onOpen(sessionId) },
-        modifier.size(BUTTON_SIDE).testTag(chronicleButtonTag(sessionId)).semantics { contentDescription = state.help }
-    ) { Icon(icon, contentDescription = state.label, Modifier.size(ICON_SIDE), tint = tint) }
+    // TalkBack says the label once; the help is the long press's, as the Swift's `.help`.
+    Explained(state.help, modifier) {
+        IconButton(
+            onClick = { chronicle.onOpen(sessionId) },
+            Modifier.size(BUTTON_SIDE).testTag(chronicleButtonTag(sessionId))
+                .semantics { contentDescription = state.label }
+        ) { Icon(icon, contentDescription = null, Modifier.size(ICON_SIDE), tint = tint) }
+    }
 }
 
 /**
