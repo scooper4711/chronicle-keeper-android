@@ -11,10 +11,11 @@ import okhttp3.EventListener
  */
 internal class ClientSettings(
     /**
-     * How long the server may say nothing, while connected: the Swift's 60 seconds
-     * (`timeoutIntervalForRequest`), which start again whenever bytes arrive.
+     * How long the server may say nothing, while connected: the Swift's 30 seconds (`timeoutIntervalForRequest`,
+     * 60 until #158), which start again whenever bytes arrive. A retry follows a timeout, so a stuck call doesn't
+     * hold the refresh up for long. The connect and call timeouts have no counterpart in that change and stay.
      */
-    val readTimeout: Duration = Duration.ofSeconds(60),
+    val readTimeout: Duration = Duration.ofSeconds(30),
     val connectTimeout: Duration = Duration.ofSeconds(20),
     /**
      * The whole call, answer included. The Swift sets no such limit (URLSession's own is a week); this one only

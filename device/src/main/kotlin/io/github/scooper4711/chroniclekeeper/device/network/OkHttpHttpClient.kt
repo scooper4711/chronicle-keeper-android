@@ -24,7 +24,7 @@ import kotlin.coroutines.resumeWithException
 
 /**
  * `HttpClient` on OkHttp: the Swift's `URLSessionHTTPClient`. Cookies live in memory only, nothing is cached, a server
- * that says nothing for 60 seconds has timed out, and every request names the app.
+ * that says nothing for 30 seconds has timed out, and every request names the app.
  *
  * **The password goes only where `bodyHosts` says.** A request with a body (the sign-in form is one) is refused,
  * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`. OkHttp's own redirect
