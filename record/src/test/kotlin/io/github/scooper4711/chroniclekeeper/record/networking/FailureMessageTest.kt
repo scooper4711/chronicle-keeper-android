@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class FailureMessageTest {
     @Test
-    fun siteChangesSayWhereToFindAnUpdate() {
+    fun siteChangesSayToTryAgainThenWhereToFindAnUpdate() {
         val errors = listOf<Throwable>(
             ParsingError("Reading the Summary tab", "there is no character table"),
             OrganizedPlayError.SignInChanged("a new flow"),
@@ -23,7 +23,11 @@ class FailureMessageTest {
         for (error in errors) {
             assertTrue(FailureMessage.isSiteChange(error), "$error")
             val text = FailureMessage.text(error)
-            assertTrue(text.startsWith("Paizo's website has changed"), "$error")
+            assertTrue(text.startsWith("Chronicle Keeper couldn't read paizo.com"), "$error")
+            assertTrue(
+                text.contains("try again in a few minutes. If it keeps happening, Paizo's website may have changed."),
+                "$error"
+            )
             assertTrue(text.endsWith(FailureMessage.remedy), "$error")
         }
     }

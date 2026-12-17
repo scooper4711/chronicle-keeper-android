@@ -40,7 +40,10 @@ object FailureMessage {
         }
     }
 
-    /** True when Paizo's pages or answers no longer look the way the app reads them. */
+    /**
+     * True when Paizo's pages or answers don't look the way the app reads them: a passing hiccup, nearly always, or
+     * else a change on the site.
+     */
     fun isSiteChange(error: Throwable): Boolean = when (error) {
         is ParsingError, is OrganizedPlayError.SignInChanged, is OrganizedPlayError.UnexpectedPage,
         is OrganizedPlayError.IncompletePaging -> true
@@ -48,9 +51,13 @@ object FailureMessage {
         else -> false
     }
 
-    /** Says what happened and where to find a version that follows the change. */
+    /**
+     * Says what happened, to try again first, since paizo.com often fails for a moment and a second try nearly always
+     * works (#154), and where to find a version that follows a change that lasts.
+     */
     fun siteChanged(detail: String): String =
-        "Paizo's website has changed, and this version of Chronicle Keeper can't read it ($detail). " + remedy
+        "Chronicle Keeper couldn't read paizo.com ($detail). paizo.com often stumbles for a moment, so try again in " +
+            "a few minutes. If it keeps happening, Paizo's website may have changed. " + remedy
 
     /** A `ParsingError`'s message is the Swift's `description`: "operation failed: reason". */
     private fun detail(error: Throwable): String = descriptionOf(error).trim('.', ' ')
