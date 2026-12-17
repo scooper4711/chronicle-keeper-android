@@ -15,7 +15,7 @@ object SummaryPageParser {
     private val standingNames = setOf("Fame", "Total Reputation", "Prestige", "Total Prestige")
     private val numberPattern = Regex("#$SPACE*(\\d+-\\d+)")
     private val cardTitlePattern = Regex("Download Your$SPACE+(.+?)$SPACE+Card")
-    private val valuePattern = Regex("(.+?):$SPACE*(-?\\d+)")
+    private val valuePattern = Regex("(.+?):$SPACE*(-?\\d[\\d,]*)")
 
     fun characters(html: String): List<CharacterSummary> {
         val document = parseDocument(html, OPERATION)
@@ -52,7 +52,7 @@ object SummaryPageParser {
         )
     }
 
-    /** "Horizon Hunters: 68", "Fame: 89", each in its own `nobr`. */
+    /** "Horizon Hunters: 68", "Fame: 1,089", each in its own `nobr`. */
     private fun values(cell: Element): Pair<List<NamedValue>, List<NamedValue>> {
         val pairs = cell.select("nobr").mapNotNull { namedValue(it.text()) }
         val (standing, factions) = pairs.partition { it.name in standingNames }
@@ -61,7 +61,7 @@ object SummaryPageParser {
 
     private fun namedValue(text: String): NamedValue? {
         val match = valuePattern.matchEntire(text) ?: return null
-        return NamedValue(name = match.groupValues[1], value = PageText.integer(match.groupValues[2]) ?: 0)
+        return NamedValue(name = match.groupValues[1], value = PageText.pageNumber(match.groupValues[2]) ?: 0)
     }
 }
 

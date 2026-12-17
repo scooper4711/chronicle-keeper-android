@@ -22,7 +22,7 @@ data class SessionsPage(
 /** Reads the Sessions tab of My Organized Play. */
 object SessionsPageParser {
     private const val OPERATION = "Reading a Sessions page"
-    private val rangePattern = Regex("(\\d+)$SPACE+to$SPACE+(\\d+)$SPACE+of$SPACE+(\\d+)")
+    private val rangePattern = Regex("(\\d[\\d,]*)$SPACE+to$SPACE+(\\d[\\d,]*)$SPACE+of$SPACE+(\\d[\\d,]*)")
 
     fun page(html: String): SessionsPage {
         val document = parseDocument(html, OPERATION)
@@ -44,9 +44,9 @@ object SessionsPageParser {
         val match = rangePattern.find(document.text()) ?: return null
         val (first, last, total) = match.destructured
         return PageRange(
-            first = PageText.integer(first) ?: 0,
-            last = PageText.integer(last) ?: 0,
-            total = PageText.integer(total) ?: 0
+            first = PageText.pageNumber(first) ?: 0,
+            last = PageText.pageNumber(last) ?: 0,
+            total = PageText.pageNumber(total) ?: 0
         )
     }
 
