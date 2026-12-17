@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.parsing
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -94,5 +95,28 @@ class SessionsPageParserTest {
         val row = document.select("tr").first { row -> row.children().count { it.tagName() == "td" } == 13 }
         row.children().filter { it.tagName() == "td" }[3].html(withPointsOfFirstRow)
         return document.html()
+    }
+}
+
+/** paizo.com writes a thousand sessions as "1,234" (Apple #171). */
+class SessionsPageRangeTest {
+    @Test
+    fun readsATotalWithAThousandsComma() {
+        val page = SessionsPageParser.page("<html><body><p>1 to 50 of 1,234</p></body></html>")
+        assertEquals(PageRange(first = 1, last = 50, total = 1234), page.range)
+        assertEquals(false, page.range?.isLastPage)
+    }
+
+    @Test
+    fun readsTheLastPageOfThousands() {
+        val page = SessionsPageParser.page("<html><body><p>1,201 to 1,234 of 1,234</p></body></html>")
+        assertEquals(PageRange(first = 1201, last = 1234, total = 1234), page.range)
+        assertEquals(true, page.range?.isLastPage)
+    }
+
+    @Test
+    fun plansEveryPageOfThousands() {
+        val range = PageRange(first = 1, last = 50, total = 1234)
+        assertEquals(24, OrganizedPlayClient.pagesAfter(range, maximum = 199))
     }
 }

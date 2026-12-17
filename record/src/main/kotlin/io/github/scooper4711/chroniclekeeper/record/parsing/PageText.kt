@@ -27,6 +27,12 @@ object PageText {
     fun integer(text: String): Int? = if (integerPattern.matches(text)) text.toIntOrNull() else null
 
     /**
+     * A whole number as paizo.com's pages write it, with commas between the thousands ("1,234", Apple #171), or
+     * null. As the Swift's `PageNumber.value`, it takes the commas out and reads the rest as `integer` does.
+     */
+    fun pageNumber(text: String): Int? = integer(text.replace(",", ""))
+
+    /**
      * A decimal number: ASCII digits, an optional sign and an optional decimal point, or null. Kotlin's `toDouble`
      * also reads "NaN", "Infinity", "1f" and "1e3", which a page must never give us as a number: the saved format
      * can't hold NaN.

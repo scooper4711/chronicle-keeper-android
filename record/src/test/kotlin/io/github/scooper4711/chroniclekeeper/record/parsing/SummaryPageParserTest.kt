@@ -30,6 +30,20 @@ class SummaryPageParserTest {
     }
 
     @Test
+    fun readsFameWithAThousandsComma() {
+        val html = Fixture.text("summary").replace("Fame: 89", "Fame: 1,089")
+        val character = assertNotNull(SummaryPageParser.characters(html).firstOrNull { it.number == "123456-2002" })
+        assertEquals(listOf(NamedValue(name = "Fame", value = 1089)), character.standing)
+    }
+
+    @Test
+    fun readsANegativeValue() {
+        val html = Fixture.text("summary").replace("Fame: 89", "Fame: -3")
+        val character = assertNotNull(SummaryPageParser.characters(html).firstOrNull { it.number == "123456-2002" })
+        assertEquals(listOf(NamedValue(name = "Fame", value = -3)), character.standing)
+    }
+
+    @Test
     fun readsStarfinderFirstEditionTotalReputation() {
         val characters = SummaryPageParser.characters(Fixture.text("summary"))
         val character = assertNotNull(characters.firstOrNull { it.campaign == Campaign.Starfinder1 })
