@@ -34,11 +34,15 @@ class RetryPolicy(
 
     /**
      * Runs `body`, and runs it again after a wait for each failure that passes, at most `retries` more times.
+     * `onRetry` hears of each retry, with its number and its wait, before the wait.
      *
      * A cancellation is never retried: it is rethrown at once, and one that comes during the wait ends the retries
      * after it (the Swift's `Task.checkCancellation`), even with a `sleep` that doesn't notice it.
      */
-    suspend fun <T> run(body: suspend () -> T): T {
+    suspend fun <T> run(
+        onRetry: suspend (retry: Int, wait: Duration) -> Unit = { _, _ -> },
+        body: suspend () -> T
+    ): T {
         var retry = 0
         while (true) {
             try {
@@ -46,6 +50,7 @@ class RetryPolicy(
             } catch (error: Exception) {
                 if (error is CancellationException || retry >= retries || !isPassing(error)) throw error
                 retry += 1
+                onRetry(retry, wait(retry))
                 sleep(wait(retry))
                 currentCoroutineContext().ensureActive()
             }

@@ -16,14 +16,23 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Signs in to paizo.com and reads the player's characters, sessions and boons, and the lists of free rewards. It only
  * ever reads.
  *
  * The Swift's is an actor, but it holds nothing that changes, so a plain class does the same here; the requests go
- * one at a time because the `HttpClient` it is given is a `PacedHttpClient`. Five arguments, as the Swift has them:
- * the last three have defaults and are given by name.
+ * one at a time because the `HttpClient` it is given is a `PacedHttpClient`. Six arguments, as the Swift has them:
+ * the last four have defaults and are given by name.
  */
 class OrganizedPlayClient(
     private val http: HttpClient,
@@ -32,8 +41,16 @@ class OrganizedPlayClient(
     /** Told of each request coming and each answer, for a refresh's progress bar (R1.18). */
     tally: RequestTally? = null,
     /** How a step is tried again when paizo.com stumbles (R9.8); the app passes `RetryPolicy.PAIZO`. */
-    private val retry: RetryPolicy = RetryPolicy.NONE
+    private val retry: RetryPolicy = RetryPolicy.NONE,
+    /** How long an answer may take before the status bar says paizo.com is slow (#158). */
+    private val slowAnswer: Duration = 5.seconds
 ) : BoonSource, RewardCatalogSource, OrganizedPlayCardSource {
+    /**
+     * Told what the calls wait on, for counted and uncounted reads alike: the Swift notes to its one `tally`, and a
+     * boon's download is noted too.
+     */
+    private val notes = tally
+
     /** Reads whose requests the refresh's progress bar counts. */
     private val counted = Reader(tally)
 
@@ -43,7 +60,7 @@ class OrganizedPlayClient(
     /** Signs in with new credentials and keeps them only when paizo.com accepts them. */
     suspend fun signIn(account: Credentials) {
         counted.expect(3)
-        retry.run {
+        retrying {
             val reply = counted.submitSignIn(account)
             val check = counted.get(endpoints.summaryPage, "Checking the sign-in")
             SignInReply.check(reply = reply, accountPage = check.text)
@@ -54,13 +71,13 @@ class OrganizedPlayClient(
     suspend fun fetchAccount(): AccountSnapshot {
         // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
         counted.expect(3)
-        val (characters, card) = retry.run {
+        val (characters, card) = retrying {
             val summary = counted.signedInPage(endpoints.summaryPage, "Reading the Summary tab")
             Pair(SummaryPageParser.characters(summary), SummaryPageParser.cardLink(summary, endpoints.base))
         }
         // The Sessions tab's pages chain, so a failure anywhere reads them again from the first.
-        val sessions = retry.run { allSessions() }
-        val boons = retry.run {
+        val sessions = retrying { allSessions() }
+        val boons = retrying {
             val boonsPage = counted.signedInPage(endpoints.boonsPage, "Reading the Boons tab")
             BoonsPageParser.boons(boonsPage, endpoints.base)
         }
@@ -77,14 +94,14 @@ class OrganizedPlayClient(
      * Downloads a boon's PDF, signing in first when paizo.com asks for it.
      * Boons download after the refresh, with their own count (R1.7), so the refresh's bar doesn't count them.
      */
-    override suspend fun pdf(boon: Boon): ByteArray? = retry.run {
+    override suspend fun pdf(boon: Boon): ByteArray? = retrying {
         uncounted.signedInPDF(boon.downloadURL, "Downloading the boon ${boon.name}")
     }
 
     /** Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it. */
     override suspend fun cardPDF(link: OrganizedPlayCardLink): ByteArray? {
         counted.expect(1)
-        return retry.run { counted.signedInPDF(link.downloadURL, "Downloading your ${link.title} card") }
+        return retrying { counted.signedInPDF(link.downloadURL, "Downloading your ${link.title} card") }
     }
 
     /**
@@ -93,7 +110,7 @@ class OrganizedPlayClient(
      */
     override suspend fun rewardCatalog(): RewardCatalog {
         counted.expect(1)
-        val lists = retry.run {
+        val lists = retrying {
             val page = counted.signedInPage(endpoints.boonsPage, "Reading the Boons tab")
             RewardListParser.links(page)
         }
@@ -101,7 +118,7 @@ class OrganizedPlayClient(
         counted.expect(lists.size)
         for (list in lists) {
             val url = endpoints.ajaxUpdate(list.link.path, list.link.containerID)
-            offers += retry.run {
+            offers += retrying {
                 val response = counted.ajaxGet(url, "Reading the list of ${list.title}")
                 RewardListParser.offers(response.text, list.title)
             }
@@ -203,11 +220,56 @@ class OrganizedPlayClient(
         suspend fun ajaxGet(url: String, operation: String): HttpResponse =
             answer(HttpRequest.ajaxGet(url)).validated(operation)
 
-        /** paizo.com's answer, counted for the progress bar whatever its status. */
+        /**
+         * paizo.com's answer, counted for the progress bar whatever its status. An answer that takes longer than
+         * `slowAnswer` is noted in the status bar while it is awaited.
+         */
         private suspend fun answer(request: HttpRequest): HttpResponse {
-            val response = http.send(request)
+            val response = watchingForASlowAnswer { http.send(request) }
             tally?.received()
             return response
+        }
+    }
+
+    /**
+     * `send`, watched by a coroutine beside it that notes a slow answer once `slowAnswer` has passed. The watch is
+     * stopped when the answer comes, or the call fails or is canceled, and its note, if it gave one, is taken back:
+     * the Swift's `settle`, which runs whatever happens, so it runs here outside the cancellation.
+     */
+    private suspend fun <T> watchingForASlowAnswer(send: suspend () -> T): T = coroutineScope {
+        val noted = AtomicBoolean(false)
+        val watch = launch {
+            delay(slowAnswer)
+            notes?.note(CallNote.SLOW)
+            noted.set(true)
+        }
+        try {
+            send()
+        } finally {
+            withContext(NonCancellable) {
+                watch.cancelAndJoin()
+                if (noted.get()) notes?.note(null)
+            }
+        }
+    }
+
+    /**
+     * A step run through the retry policy, with the status bar told while it waits to try again, and then that it is
+     * trying again. The note is taken back however the step ends: the Swift does so after a success and in its
+     * `catch`, which a cancellation reaches too, so `finally` is the same.
+     */
+    private suspend fun <T> retrying(body: suspend () -> T): T {
+        var retried = 0
+        try {
+            return retry.run(onRetry = { number, wait ->
+                retried = number
+                notes?.note(CallNote.retrying(number, retry.retries, wait))
+            }) {
+                if (retried > 0) notes?.note(CallNote.retrying(retried, retry.retries))
+                body()
+            }
+        } finally {
+            if (retried > 0) notes?.note(null)
         }
     }
 

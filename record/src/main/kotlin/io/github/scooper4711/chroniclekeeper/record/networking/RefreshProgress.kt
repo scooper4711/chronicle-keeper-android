@@ -15,10 +15,19 @@ interface RequestTally {
 
     /** An answer came back. */
     fun received()
+
+    /**
+     * What the calls are waiting on, such as a retry or a slow answer, for the status bar; null when nothing is.
+     * It has no default, so every tally that shows a bar is sure to hear of it.
+     */
+    fun note(text: String?)
 }
 
-/** How many requests a refresh expects, and how many have been answered. */
-data class RequestCount(val expected: Int = 0, val answered: Int = 0) {
+/**
+ * How many requests a refresh expects, and how many have been answered; and what the calls are waiting on, so a slow
+ * paizo.com doesn't look like a hung app (#158).
+ */
+data class RequestCount(val expected: Int = 0, val answered: Int = 0, val note: String? = null) {
     /** The share answered, from 0 to 1; 0 before anything is expected. */
     val fraction: Double
         get() = if (expected > 0) minOf(1.0, answered.toDouble() / expected) else 0.0
@@ -46,12 +55,20 @@ class RefreshProgress : RequestTally {
     val fraction: Double
         get() = current.value.fraction
 
+    /** What the calls are waiting on, so a slow paizo.com doesn't look like a hung app (#158). */
+    val note: String?
+        get() = current.value.note
+
     override fun expect(count: Int) {
         current.update { it.copy(expected = it.expected + count) }
     }
 
     override fun received() {
         current.update { it.copy(answered = it.answered + 1, expected = maxOf(it.expected, it.answered + 1)) }
+    }
+
+    override fun note(text: String?) {
+        current.update { it.copy(note = text) }
     }
 
     /** Starts over, for a new refresh. */
