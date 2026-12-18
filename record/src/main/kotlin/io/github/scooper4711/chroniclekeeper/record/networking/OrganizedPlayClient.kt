@@ -59,16 +59,17 @@ class OrganizedPlayClient(
     private val uncounted = Reader(null)
 
     /**
-     * Signs in with new credentials and keeps them only when paizo.com accepts them. Two steps, so that a retry of the
-     * check never sends the password again once paizo.com has answered it (Maud's finding on #74).
+     * Signs in with new credentials and keeps them only when paizo.com accepts them. Each request is its own step, so
+     * a password paizo.com answered is never sent again (Maud's finding on #74). The POST is tried again at most once,
+     * with the same form, for an answer lost on the way: paizo.com may have refused it, and a new sign-in page in a
+     * session it accepted may have no password field (chronicle-keeper#196).
      */
     suspend fun signIn(account: Credentials) {
         counted.expect(3)
-        val reply = retrying { counted.submitSignIn(account) }
-        retrying {
-            val check = counted.get(endpoints.summaryPage, "Checking the sign-in")
-            SignInReply.check(reply = reply, accountPage = check.text)
-        }
+        val request = retrying { counted.signInRequest(account) }
+        val reply = retrying(retry.limited(to = 1)) { counted.post(request) }
+        val check = retrying { counted.get(endpoints.summaryPage, "Checking the sign-in") }
+        SignInReply.check(reply = reply, accountPage = check.text)
         credentials.save(account)
     }
 
@@ -219,7 +220,10 @@ class OrganizedPlayClient(
         }
 
         /** Submits the sign-in form and returns paizo.com's answer. */
-        suspend fun submitSignIn(account: Credentials): String {
+        suspend fun submitSignIn(account: Credentials): String = post(signInRequest(account))
+
+        /** Opens the sign-in page and fills in its form. */
+        suspend fun signInRequest(account: Credentials): HttpRequest {
             val page = get(endpoints.signInPage, "Opening the sign-in page")
             SignInReply.checkSupported(page.text)
             // No password field at all is an error or maintenance page, sent with an OK status during an outage.
@@ -230,9 +234,11 @@ class OrganizedPlayClient(
             if (!PasswordDestination.isOnTheSiteOf(endpoints.base, url)) {
                 throw OrganizedPlayError.SignInChanged("paizo.com now signs in on another site")
             }
-            val request = HttpRequest.postAjaxForm(url, form.fields(account))
-            return answer(request).validated("Signing in").text
+            return HttpRequest.postAjaxForm(url, form.fields(account))
         }
+
+        /** Sends the filled-in sign-in form and returns paizo.com's answer. */
+        suspend fun post(request: HttpRequest): String = answer(request).validated("Signing in").text
 
         suspend fun get(url: String, operation: String): HttpResponse =
             answer(HttpRequest(url)).validated(operation)
@@ -278,14 +284,14 @@ class OrganizedPlayClient(
      * trying again. The note is taken back however the step ends: the Swift does so after a success and in its
      * `catch`, which a cancellation reaches too, so `finally` is the same.
      */
-    private suspend fun <T> retrying(body: suspend () -> T): T {
+    private suspend fun <T> retrying(policy: RetryPolicy = retry, body: suspend () -> T): T {
         var retried = 0
         try {
-            return retry.run(onRetry = { number, wait ->
+            return policy.run(onRetry = { number, wait ->
                 retried = number
-                notes?.note(CallNote.retrying(number, retry.retries, wait))
+                notes?.note(CallNote.retrying(number, policy.retries, wait))
             }) {
-                if (retried > 0) notes?.note(CallNote.retrying(retried, retry.retries))
+                if (retried > 0) notes?.note(CallNote.retrying(retried, policy.retries))
                 body()
             }
         } catch (stopped: NotRetried) {

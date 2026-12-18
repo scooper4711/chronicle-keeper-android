@@ -29,6 +29,18 @@ class RetryPolicyTest {
     }
 
     @Test
+    fun aLimitedPolicyRetriesAtMostItsLimitWithTheSameWaits() = runTest {
+        val waits = Waits()
+        val tries = Tries()
+        assertFailsWith<ParsingError> {
+            policy(waits).limited(to = 1).run { tries.next(failing = 99, error = pageChanged) }
+        }
+        assertEquals(2, tries.made)
+        assertEquals(listOf(1.seconds), waits.all)
+        assertEquals(5, policy(waits).limited(to = 9).retries)
+    }
+
+    @Test
     fun itGivesUpAfterFiveRetries() = runTest {
         val waits = Waits()
         val tries = Tries()

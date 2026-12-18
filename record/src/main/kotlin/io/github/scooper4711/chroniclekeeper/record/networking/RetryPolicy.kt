@@ -29,6 +29,9 @@ class RetryPolicy(
     /** Waits out the backoff; tests pass one that only records it. */
     private val sleep: suspend (Duration) -> Unit = { delay(it) }
 ) {
+    /** The same policy with at most `retries` retries, as for the POST of a password the user just typed (#196). */
+    fun limited(to: Int): RetryPolicy = RetryPolicy(minOf(retries, to), step, sleep)
+
     /** The wait before retry number `retry` (from 1). */
     fun wait(retry: Int): Duration = step * retry
 
