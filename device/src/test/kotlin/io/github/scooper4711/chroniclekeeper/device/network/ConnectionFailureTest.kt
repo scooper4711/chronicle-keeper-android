@@ -66,7 +66,7 @@ class ConnectionFailureTest {
         assertFalse((failure as Throwable) is CancellationException)
     }
 
-    /** The 60 seconds are for silence: an answer that takes longer than that but keeps arriving is read whole. */
+    /** The 30 seconds are for silence: an answer that takes longer than that but keeps arriving is read whole. */
     @Test
     fun anAnswerThatKeepsArrivingIsNotCutOffByTheSilenceItNeverHad() = runTest {
         val server = sites.start()

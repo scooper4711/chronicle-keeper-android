@@ -80,7 +80,7 @@ private fun RowScope.StatusText(status: StatusLine) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (status) {
-            is StatusLine.Reading -> Reading(status.fraction)
+            is StatusLine.Reading -> Reading(status.fraction, status.note)
             is StatusLine.Failed -> Failed(status.message)
             is StatusLine.DownloadingBoons -> DownloadingBoons(status)
             is StatusLine.Read -> Read(status.at)
@@ -91,7 +91,7 @@ private fun RowScope.StatusText(status: StatusLine) {
 
 /** A bar that fills as paizo.com answers, or a spinner before the first request is known (`RefreshProgressView`). */
 @Composable
-private fun Reading(fraction: Double?) {
+private fun Reading(fraction: Double?, note: String?) {
     val label = stringResource(R.string.reading_paizo_progress)
     val indicator = Modifier.size(16.dp).semantics { contentDescription = label }
     if (fraction != null) {
@@ -99,7 +99,8 @@ private fun Reading(fraction: Double?) {
     } else {
         CircularProgressIndicator(modifier = indicator, strokeWidth = 2.dp)
     }
-    Text(stringResource(R.string.reading_paizo), maxLines = 1)
+    // What the calls wait on, when they do, so a slow paizo.com doesn't look like a hung app.
+    Text(note ?: stringResource(R.string.reading_paizo), maxLines = 1)
 }
 
 /** What went wrong, never cut short: a site-change message ends with where to find an update. */
@@ -119,7 +120,7 @@ private fun DownloadingBoons(status: StatusLine.DownloadingBoons) {
         progress = { status.fraction.toFloat() },
         modifier = Modifier.width(120.dp).semantics { contentDescription = label },
     )
-    Text(stringResource(R.string.downloading_boons, status.done, status.total), maxLines = 1)
+    Text(status.note ?: stringResource(R.string.downloading_boons, status.done, status.total), maxLines = 1)
 }
 
 /** "Read 5 minutes ago", said again each minute. */

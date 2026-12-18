@@ -143,6 +143,17 @@ private fun SignInError(message: String) {
 }
 
 @Composable
+private fun SignInNote(note: String) {
+    Text(
+        note,
+        modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
 private fun Buttons(state: SignInState, onSignIn: () -> Unit, onDemo: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Button(onClick = onSignIn, enabled = state.canSignIn) {
@@ -152,6 +163,8 @@ private fun Buttons(state: SignInState, onSignIn: () -> Unit, onDemo: () -> Unit
                 Text(stringResource(R.string.sign_in))
             }
         }
+        // What the sign-in waits on, when paizo.com is slow or a call is retried (#158).
+        state.note?.let { SignInNote(it) }
         TextButton(onClick = onDemo) { Text(stringResource(R.string.try_the_demo)) }
     }
 }

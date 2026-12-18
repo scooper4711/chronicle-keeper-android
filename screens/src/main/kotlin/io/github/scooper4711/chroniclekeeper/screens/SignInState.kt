@@ -10,7 +10,12 @@ data class SignInState(
     /** Why the last sign-in failed, shown under the fields; null when it didn't. */
     val error: String? = null,
     /** Both fields are filled in (the email trimmed of spaces) and no sign-in is under way. */
-    val canSignIn: Boolean = false
+    val canSignIn: Boolean = false,
+    /**
+     * What the sign-in waits on, when paizo.com is slow or a call is retried (#158), shown under the button; null
+     * when nothing is, and always when no sign-in is under way.
+     */
+    val note: String? = null
 ) {
     /** The fields take no typing while a sign-in is under way. */
     val areFieldsEnabled: Boolean

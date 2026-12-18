@@ -1,0 +1,85 @@
+package io.github.scooper4711.chroniclekeeper.record.networking
+
+import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.test.runTest
+
+/**
+ * A password paizo.com has answered is never sent again by a retry (Maud's finding on #74): a wrong one sent six
+ * times could lock the account. Only the read after the sign-in is tried again.
+ */
+class SignInRetryTest {
+    private val policy = RetryPolicy(retries = 5, step = 1.seconds) { }
+
+    @Test
+    fun aRefusedPasswordIsSentOnceWhenTheCheckPageFails() = runTest {
+        val stub = signedInStub()
+        stub.on("/ajax/", HttpMethod.Post) { html(Fixture.text("sign-in-rejected-ajax")) }
+        stub.on("myAccount/player") { unavailable() }
+        val store = InMemoryCredentialStore()
+        val client = OrganizedPlayClient(stub, store, retry = policy)
+        val error = assertFailsWith<OrganizedPlayError.Http> { client.signIn(sampleAccount) }
+        assertEquals(503, error.status)
+        assertEquals(1, posts(stub))
+        assertNull(store.load())
+    }
+
+    @Test
+    fun anAcceptedSignInWhoseCheckPageFailsOnceIsSentOnceAndKept() = runTest {
+        val stub = signedInStub()
+        val summary = Fixture.text("summary")
+        var answered = 0
+        stub.on("myAccount/player") { answered += 1; if (answered == 1) unavailable() else html(summary) }
+        val store = InMemoryCredentialStore()
+        val client = OrganizedPlayClient(stub, store, retry = policy)
+        client.signIn(sampleAccount)
+        assertEquals(1, posts(stub))
+        assertEquals(sampleAccount, store.load())
+    }
+
+    @Test
+    fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePageAfterFails() = runTest {
+        val stub = signInThenUnavailable("myAccount/player")
+        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(sampleAccount), retry = policy)
+        val error = assertFailsWith<OrganizedPlayError.Http> { client.fetchAccount() }
+        assertEquals(503, error.status)
+        assertEquals(1, posts(stub))
+    }
+
+    @Test
+    fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePDFAfterFails() = runTest {
+        val stub = signInThenUnavailable("downloadOrgPlayCard")
+        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(sampleAccount), retry = policy)
+        val link = OrganizedPlayCardLink(title = "Venture-Captain", downloadURL = CARD)
+        val error = assertFailsWith<OrganizedPlayError.Http> { client.cardPDF(link) }
+        assertEquals(503, error.status)
+        assertEquals(1, posts(stub))
+    }
+
+    /**
+     * paizo.com when signed out and stumbling: `path` asks for a password and then fails, by turns, and a submitted
+     * password is refused. Each try of a step meets the sign-in page again, so a retry of the whole step would send
+     * the password each time.
+     */
+    private fun signInThenUnavailable(path: String): StubHttpClient {
+        val stub = signedInStub()
+        val signIn = Fixture.text("sign-in")
+        var answered = 0
+        stub.on(path) { answered += 1; if (answered % 2 == 1) html(signIn) else unavailable() }
+        stub.on("/ajax/", HttpMethod.Post) { html(Fixture.text("sign-in-rejected-ajax")) }
+        return stub
+    }
+
+    private fun unavailable() = HttpResponse(ByteArray(0), statusCode = 503)
+
+    private fun posts(stub: StubHttpClient) = stub.sentRequests.count { it.method == HttpMethod.Post }
+
+    private companion object {
+        const val CARD = "https://paizo.com/organizedplay/myAccount/downloadOrgPlayCard?file=OrgPlayIDCard.pdf"
+    }
+}
