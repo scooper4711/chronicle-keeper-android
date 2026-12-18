@@ -19,6 +19,7 @@ import java.time.temporal.ChronoUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
@@ -57,11 +58,14 @@ class OrganizedPlayClient(
     /** Reads with their own count, which the refresh's bar leaves out: the boon PDFs (R1.7). */
     private val uncounted = Reader(null)
 
-    /** Signs in with new credentials and keeps them only when paizo.com accepts them. */
+    /**
+     * Signs in with new credentials and keeps them only when paizo.com accepts them. Two steps, so that a retry of the
+     * check never sends the password again once paizo.com has answered it (Maud's finding on #74).
+     */
     suspend fun signIn(account: Credentials) {
         counted.expect(3)
+        val reply = retrying { counted.submitSignIn(account) }
         retrying {
-            val reply = counted.submitSignIn(account)
             val check = counted.get(endpoints.summaryPage, "Checking the sign-in")
             SignInReply.check(reply = reply, accountPage = check.text)
         }
@@ -180,7 +184,7 @@ class OrganizedPlayClient(
             if (!SignInFormParser.isSignInPage(response.text)) return response.text
             expect(3)
             val reply = submitSignIn(storedAccount())
-            val retry = get(url, operation)
+            val retry = afterSignIn(reply) { get(url, operation) }
             SignInReply.check(reply = reply, accountPage = retry.text)
             return retry.text
         }
@@ -192,10 +196,26 @@ class OrganizedPlayClient(
             if (!SignInFormParser.isSignInPage(response.text)) return null
             expect(3)
             val reply = submitSignIn(storedAccount())
-            val retry = get(url, operation)
+            val retry = afterSignIn(reply) { get(url, operation) }
             if (isPDF(retry.data)) return retry.data
             SignInReply.check(reply = reply, accountPage = retry.text)
             return null
+        }
+
+        /**
+         * The read after a sign-in. When paizo.com answered the sign-in with its form again, the password may have
+         * been refused, and only this read can tell: if it fails, the step ends here, since trying it again would send
+         * the password again (Maud's finding on #74).
+         */
+        private suspend fun <T> afterSignIn(reply: String, read: suspend () -> T): T {
+            if (!SignInFormParser.isSignInPage(reply)) return read()
+            try {
+                return read()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                throw NotRetried(error)
+            }
         }
 
         /** Submits the sign-in form and returns paizo.com's answer. */
@@ -268,10 +288,15 @@ class OrganizedPlayClient(
                 if (retried > 0) notes?.note(CallNote.retrying(retried, retry.retries))
                 body()
             }
+        } catch (stopped: NotRetried) {
+            throw stopped.failure
         } finally {
             if (retried > 0) notes?.note(null)
         }
     }
+
+    /** A failure that ends its step without a retry, which `retrying` passes on as `failure` itself. */
+    private class NotRetried(val failure: Exception) : Exception(failure)
 
     companion object {
         /** A guard against a pager that never ends. */
