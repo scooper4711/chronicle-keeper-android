@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
+import java.net.SocketTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -39,6 +40,39 @@ class SignInRetryTest {
         val client = OrganizedPlayClient(stub, store, retry = policy)
         client.signIn(sampleAccount)
         assertEquals(1, posts(stub))
+        assertEquals(sampleAccount, store.load())
+    }
+
+    /**
+     * A typed password's POST that times out is tried once more, not five times: paizo.com may have refused it before
+     * its answer was lost (Maud and Alex, chronicle-keeper#196).
+     */
+    @Test
+    fun aTypedPasswordWhosePostTimesOutIsSentTwice() = runTest {
+        val stub = signedInStub()
+        stub.on("/ajax/", HttpMethod.Post) { throw SocketTimeoutException("timeout") }
+        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), retry = policy)
+        assertFailsWith<SocketTimeoutException> { client.signIn(sampleAccount) }
+        assertEquals(2, posts(stub))
+    }
+
+    /**
+     * The POST's retry sends the form of the first try and doesn't open the sign-in page again: if paizo.com took the
+     * first POST and only its answer was lost, a new sign-in page in that signed-in session may have no password field.
+     */
+    @Test
+    fun aRetriedPostReusesTheFormItWasGiven() = runTest {
+        val stub = signedInStub()
+        var answered = 0
+        stub.on("/ajax/", HttpMethod.Post) {
+            answered += 1
+            if (answered == 1) throw SocketTimeoutException("timeout") else html("<html></html>")
+        }
+        val store = InMemoryCredentialStore()
+        val client = OrganizedPlayClient(stub, store, retry = policy)
+        client.signIn(sampleAccount)
+        assertEquals(1, stub.sentRequests.count { "DirectAction/signIn" in it.url })
+        assertEquals(2, posts(stub))
         assertEquals(sampleAccount, store.load())
     }
 
