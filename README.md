@@ -13,8 +13,10 @@ sessions behind "Show Sessions" links, and doesn't help with slow track.
 [Chronicle Keeper](https://github.com/scooper4711/chronicle-keeper) keeps that record on the Mac, the iPad and the
 iPhone. This repository is the same app for Android phones and tablets.
 
-**It is being written, and there is nothing to install yet.** Releases will appear on the
-[releases page](https://github.com/scooper4711/chronicle-keeper-android/releases).
+**Install it** from the [releases page](https://github.com/scooper4711/chronicle-keeper-android/releases): download the
+`.apk` on your phone or tablet and open it (Android asks you to allow installs from your browser once). It is a first
+version: it reads your record and keeps your gold, notes and chronicle sheets, without the painted look of the Apple
+apps yet. Updates come the same way, signed with the same key.
 
 The app is unofficial, free and open source, and reads only your own account.
 

@@ -6,3 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+- Sign in with your paizo.com account and see each character's level, XP, reputation and sessions, with slow track and
+  starting levels, as Chronicle Keeper shows them on the Mac, iPad and iPhone
+- Your boons and Organized Play ID card, "Who Can Play...?", notes and portraits
+- A gold ledger for each character, and the free rewards that are ready to claim
+- Attach a chronicle sheet's PDF and type in its values
+- A demo account to look around without signing in
