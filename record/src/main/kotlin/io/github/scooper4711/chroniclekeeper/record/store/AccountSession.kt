@@ -197,8 +197,10 @@ class AccountSession(
         } catch (error: Exception) {
             mutableSignInError.value = FailureMessage.text(error)
         }
-        live.client.signOut()
+        // The refresh first: a request still under way could answer after the session was forgotten and set its
+        // cookies again.
         signInRefresh?.cancel()
+        live.client.signOut()
         liveStore.signOut()
         mutableStore.value = liveStore
         mutableMode.value = Mode.SignedOut

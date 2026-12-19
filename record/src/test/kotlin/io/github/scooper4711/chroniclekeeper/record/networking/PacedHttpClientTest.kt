@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 /** Answers after a short wait, failing when asked to, and notes how many requests were ever under way at once. */
-private class SlowHttpClient(private val failing: Set<String> = emptySet()) : HttpClient {
+private class SlowHttpClient(private val failing: Set<String> = emptySet()) : CookielessHttpClient {
     private val lock = Any()
     private var running = 0
     private var mostAtOnce = 0
@@ -103,7 +103,7 @@ class PacedHttpClientTest {
     fun thePauseIsMeasuredFromWhenTheLastRequestFinished() = runTest {
         val clock = TestTimeSource()
         val pauses = PauseRecorder()
-        val base = object : HttpClient {
+        val base = object : CookielessHttpClient {
             override suspend fun send(request: HttpRequest): HttpResponse {
                 clock += 300.milliseconds // a slow answer: the pause starts after it, not when it was sent
                 return html("ok")
@@ -123,7 +123,7 @@ class PacedHttpClientTest {
     fun aRequestCanceledWhileItWaitsAtTheGateLeavesItFree() = runTest {
         val answer = CompletableDeferred<HttpResponse>()
         val sent = mutableListOf<String>()
-        val base = object : HttpClient {
+        val base = object : CookielessHttpClient {
             override suspend fun send(request: HttpRequest): HttpResponse {
                 sent += request.url.substringAfterLast("/")
                 return if (sent.size == 1) answer.await() else html("later")
@@ -146,7 +146,7 @@ class PacedHttpClientTest {
     fun aRequestCanceledInFlightLeavesTheGateFree() = runTest {
         val sent = mutableListOf<String>()
         val pauses = PauseRecorder()
-        val base = object : HttpClient {
+        val base = object : CookielessHttpClient {
             override suspend fun send(request: HttpRequest): HttpResponse {
                 sent += request.url.substringAfterLast("/")
                 if (sent.size == 1) awaitCancellation()

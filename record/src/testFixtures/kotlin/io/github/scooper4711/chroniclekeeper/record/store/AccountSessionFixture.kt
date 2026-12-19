@@ -45,6 +45,15 @@ class HeldHttpClient(private val inner: HttpClient, private val fragment: String
     val gate = Gate()
     private var held = false
 
+    /**
+     * The same holding, also for a sign-in's own session: the clients these tests wrap keep no cookies, so their fresh
+     * session is themselves. The forgetting is passed on.
+     */
+    override fun freshSession(): HttpClient =
+        if (inner.freshSession() === inner) this else error("these tests wrap a cookieless client")
+
+    override fun forgetSession() = inner.forgetSession()
+
     override suspend fun send(request: HttpRequest): HttpResponse {
         if (!held && fragment in request.url) {
             held = true

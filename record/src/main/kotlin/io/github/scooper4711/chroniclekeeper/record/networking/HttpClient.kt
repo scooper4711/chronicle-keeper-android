@@ -8,15 +8,13 @@ interface HttpClient {
 
     /**
      * Another session with the same settings but cookies of its own, such as for checking a new password without
-     * touching the signed-in session. A client without cookies gives itself; a wrapper must pass it on (the pacing
-     * keeps its one queue).
+     * touching the signed-in session. No default, as in the Swift: a wrapper must pass it on (the pacing keeps its one
+     * queue), and a default that gave the client itself would check a new password in the signed-in session (#44).
      */
-    fun freshSession(): HttpClient = this
+    fun freshSession(): HttpClient
 
     /** Drops the session's cookies, so the next page that needs a sign-in asks for one. */
-    fun forgetSession() {
-        // A client without cookies has nothing to forget.
-    }
+    fun forgetSession()
 }
 
 /** The two methods paizo.com is asked with. */
