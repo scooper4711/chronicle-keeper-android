@@ -5,6 +5,18 @@ import java.net.URLEncoder
 /** The network access the app needs. Tests replace it with a stub; the real one is on OkHttp, in the app. */
 interface HttpClient {
     suspend fun send(request: HttpRequest): HttpResponse
+
+    /**
+     * Another session with the same settings but cookies of its own, such as for checking a new password without
+     * touching the signed-in session. A client without cookies gives itself; a wrapper must pass it on (the pacing
+     * keeps its one queue).
+     */
+    fun freshSession(): HttpClient = this
+
+    /** Drops the session's cookies, so the next page that needs a sign-in asks for one. */
+    fun forgetSession() {
+        // A client without cookies has nothing to forget.
+    }
 }
 
 /** The two methods paizo.com is asked with. */

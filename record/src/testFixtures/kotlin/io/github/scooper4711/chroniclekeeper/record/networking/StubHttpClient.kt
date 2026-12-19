@@ -25,6 +25,19 @@ class StubHttpClient : HttpClient {
 
     val sentRequests: List<HttpRequest>
         get() = synchronized(lock) { requests.toList() }
+
+    /** What `freshSession` gives when a test sets it: a site of its own, such as one where nobody is signed in. */
+    var fresh: StubHttpClient? = null
+
+    /** How many times the session was forgotten. */
+    var forgotten = 0
+        private set
+
+    override fun freshSession(): HttpClient = fresh ?: this
+
+    override fun forgetSession() {
+        synchronized(lock) { forgotten += 1 }
+    }
 }
 
 /** An answer of HTML text with an OK status. */

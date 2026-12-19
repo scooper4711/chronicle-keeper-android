@@ -21,10 +21,15 @@ class Pacing(
  * Sends one request at a time, and waits a pause between one answer and the next request (R9.7). paizo.com's
  * Organized Play pages run on an old server, and a refresh, or a new user's first, is many requests in a row.
  */
-class PacedHttpClient(private val base: HttpClient, pacing: Pacing = Pacing()) : HttpClient {
-    private val gate = RequestGate(pacing)
+class PacedHttpClient private constructor(private val base: HttpClient, private val gate: RequestGate) : HttpClient {
+    constructor(base: HttpClient, pacing: Pacing = Pacing()) : this(base, RequestGate(pacing))
 
     override suspend fun send(request: HttpRequest): HttpResponse = gate.letThrough { base.send(request) }
+
+    /** A fresh session of the base behind the same queue, so paizo.com still gets one call at a time. */
+    override fun freshSession(): HttpClient = PacedHttpClient(base.freshSession(), gate)
+
+    override fun forgetSession() = base.forgetSession()
 
     companion object {
         /** The pause paizo.com gets between one answer and the next request. */

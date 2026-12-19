@@ -197,6 +197,7 @@ class AccountSession(
         } catch (error: Exception) {
             mutableSignInError.value = FailureMessage.text(error)
         }
+        live.client.signOut()
         signInRefresh?.cancel()
         liveStore.signOut()
         mutableStore.value = liveStore

@@ -93,6 +93,17 @@ class AccountSessionTest {
         assertTrue(session.store.value.roster.value.characters.isEmpty())
     }
 
+    /** Sign Out drops paizo.com's session too, so the next sign-in is checked from scratch (#44). */
+    @Test
+    fun signingOutForgetsPaizosSession() = storeTest { scope ->
+        val stub = accountStub()
+        val session = AccountSession(liveAccount(stub, base, InMemoryCredentialStore()), scope)
+        session.signIn(account)
+        val before = stub.forgotten
+        session.signOut()
+        assertEquals(before + 1, stub.forgotten)
+    }
+
     @Test
     fun theDemoShowsTheDemoAccountAndLeavesAgain() = storeTest { scope ->
         val session = scope.session(credentials = InMemoryCredentialStore(account))
