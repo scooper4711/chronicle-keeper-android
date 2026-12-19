@@ -53,10 +53,10 @@ class OrganizedPlayClient(
     private val notes = tally
 
     /** Reads whose requests the refresh's progress bar counts. */
-    private val counted = Reader(tally)
+    private val counted = Reader(tally, http)
 
     /** Reads with their own count, which the refresh's bar leaves out: the boon PDFs (R1.7). */
-    private val uncounted = Reader(null)
+    private val uncounted = Reader(null, http)
 
     /**
      * Signs in with new credentials and keeps them only when paizo.com accepts them. Each request is its own step, so
@@ -65,13 +65,20 @@ class OrganizedPlayClient(
      * session it accepted may have no password field (chronicle-keeper#196).
      */
     suspend fun signIn(account: Credentials) {
-        counted.expect(3)
-        val request = retrying { counted.signInRequest(account) }
-        val reply = retrying(retry.limited(to = 1)) { counted.post(request) }
-        val check = retrying { counted.get(endpoints.summaryPage, "Checking the sign-in") }
+        // A session of its own (#44): a session already signed in can't make a wrong password look right, and a
+        // failed check can't leave the working session on another account. Once kept, the working session is dropped.
+        val checking = Reader(notes, http.freshSession())
+        checking.expect(3)
+        val request = retrying { checking.signInRequest(account) }
+        val reply = retrying(retry.limited(to = 1)) { checking.post(request) }
+        val check = retrying { checking.get(endpoints.summaryPage, "Checking the sign-in") }
         SignInReply.check(reply = reply, accountPage = check.text)
         credentials.save(account)
+        http.forgetSession()
     }
+
+    /** Drops paizo.com's session, after the password was forgotten (#44). */
+    fun signOut() = http.forgetSession()
 
     suspend fun fetchAccount(): AccountSnapshot {
         // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
@@ -174,7 +181,7 @@ class OrganizedPlayClient(
      * The requests of one kind of read, told to `tally` when it is given. The Swift passes `counted: Bool` along
      * instead; a reader with no tally is the uncounted one.
      */
-    private inner class Reader(private val tally: RequestTally?) {
+    private inner class Reader(private val tally: RequestTally?, private val client: HttpClient) {
         fun expect(count: Int) {
             tally?.expect(count)
         }
@@ -251,7 +258,7 @@ class OrganizedPlayClient(
          * `slowAnswer` is noted in the status bar while it is awaited.
          */
         private suspend fun answer(request: HttpRequest): HttpResponse {
-            val response = watchingForASlowAnswer { http.send(request) }
+            val response = watchingForASlowAnswer { client.send(request) }
             tally?.received()
             return response
         }
