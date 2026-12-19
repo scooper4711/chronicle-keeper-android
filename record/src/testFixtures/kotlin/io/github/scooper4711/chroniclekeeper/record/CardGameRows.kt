@@ -22,6 +22,18 @@ object CardGameRows {
   </tr>
 """
 
+    /** A card game session from the Adventure Card Guild's years, in 12 cells. */
+    const val GUILD_SESSION = """<tr>
+    <td><time datetime="2016-01-09T08:00:00Z">Jan 9, 2016</time></td>
+    <td></td><td><a href="https://paizo.com/products/btq0guild">ACG #9-1: The Made-Up Harbor</a></td>
+    <td></td><td>1234567</td><td>A Made-Up Game Store</td><td>3</td><td>123456-9001</td>
+    <td>&mdash;</td><td></td><td></td><td>Edit</td>
+  </tr>
+"""
+
+    /** A card game session named by its scenario code alone, as paizo.com lists some, in 12 cells. */
+    fun named(adventure: String): String = GUILD_SESSION.replace("ACG #9-1: The Made-Up Harbor", adventure)
+
     /** A dated row of 12 cells whose adventure is no card game's: paizo.com changed something. */
     const val NOT_A_CARD_GAME = """<tr>
     <td><time datetime="2026-01-09T08:00:00Z">Jan 9, 2026</time></td>

@@ -34,11 +34,20 @@ class SessionsPageParserTest {
 
     @Test
     fun countsACardGameSessionWithoutReadingIt() {
-        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION + CardGameRows.SESSION)
+        val rows = CardGameRows.SESSION + CardGameRows.GUILD_SESSION
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
         val page = SessionsPageParser.page(html)
         assertEquals(27, page.sessions.size)
         assertEquals(2, page.cardGameRows)
         assertTrue(page.sessions.none { "Invented Deck" in it.adventure.title })
+    }
+
+    @Test
+    fun countsCardGameSessionsByEveryNameTheReporterLists() {
+        val names = listOf("9-9X: The Made-Up Cellar", "9-9: The Made-Up Tower", "Curse of the Crimson Throne 9Z: Up")
+        val rows = names.joinToString("") { CardGameRows.named(it) }
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
+        assertEquals(3, SessionsPageParser.page(html).cardGameRows)
     }
 
     @Test
