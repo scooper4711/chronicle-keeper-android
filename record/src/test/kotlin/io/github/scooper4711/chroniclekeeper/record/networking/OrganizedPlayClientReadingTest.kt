@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
+import io.github.scooper4711.chroniclekeeper.record.CardGameRows
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,6 +64,41 @@ class OrganizedPlayClientReadingTest {
         assertEquals(OrganizedPlayError.IncompletePaging(read = 50 + 50 + 27, total = 77), error)
         assertEquals(4, progress.answered)
         assertEquals(5, progress.expected)
+    }
+
+    @Test
+    fun cardGameSessionsCountTowardTheTotalButAreNotKept() = runTest {
+        val stub = signedInStub()
+        stub.on("myAccount/allsessions") { html(withRange(Fixture.text("sessions-page1"), "1 to 50 of 80")) }
+        val last = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION.repeat(3))
+        stub.on("/ajax/") { html(withRange(last, "51 to 80 of 80")) }
+        val account = OrganizedPlayClient(stub, InMemoryCredentialStore()).fetchAccount()
+        assertEquals(77, account.sessions.size)
+    }
+
+    @Test
+    fun aMissingSessionIsStillFoundBesideCardGameSessions() = runTest {
+        val stub = signedInStub()
+        stub.on("myAccount/allsessions") { html(withRange(Fixture.text("sessions-page1"), "1 to 50 of 81")) }
+        val last = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION.repeat(3))
+        stub.on("/ajax/") { html(withRange(last, "51 to 81 of 81")) }
+        val error = assertFailsWith<OrganizedPlayError.IncompletePaging> {
+            OrganizedPlayClient(stub, InMemoryCredentialStore()).fetchAccount()
+        }
+        assertEquals(OrganizedPlayError.IncompletePaging(read = 80, total = 81), error)
+    }
+
+    @Test
+    fun aRowOfTwelveCellsThatIsNoCardGameStillStopsTheRefresh() = runTest {
+        val stub = signedInStub()
+        stub.on("myAccount/allsessions") { html(withRange(Fixture.text("sessions-page1"), "1 to 50 of 81")) }
+        val rows = CardGameRows.SESSION.repeat(3) + CardGameRows.NOT_A_CARD_GAME
+        val last = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
+        stub.on("/ajax/") { html(withRange(last, "51 to 81 of 81")) }
+        val error = assertFailsWith<OrganizedPlayError.IncompletePaging> {
+            OrganizedPlayClient(stub, InMemoryCredentialStore()).fetchAccount()
+        }
+        assertEquals(OrganizedPlayError.IncompletePaging(read = 80, total = 81), error)
     }
 
     /** The page with its "1 to 50 of 77" written as `range` instead. */

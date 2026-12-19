@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A refresh no longer stops when an account also has Adventure Card Society sessions, which the app doesn't show
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

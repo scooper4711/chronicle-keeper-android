@@ -142,6 +142,7 @@ class OrganizedPlayClient(
         val first = counted.signedInPage(endpoints.sessionsPage, "Reading the Sessions tab")
         var page = SessionsPageParser.page(first)
         val sessions = page.sessions.toMutableList()
+        var cardGameRows = page.cardGameRows
         val expectedTotal = page.range?.total
         var pagesRead = 1
         var pagesExpected = 1 + pagesAfter(page.range, MAXIMUM_PAGES - 1)
@@ -156,9 +157,11 @@ class OrganizedPlayClient(
             val response = counted.ajaxGet(url, "Reading page ${pagesRead + 1} of the Sessions tab")
             page = SessionsPageParser.page(response.text)
             sessions += page.sessions
+            cardGameRows += page.cardGameRows
             pagesRead += 1
         }
-        checkComplete(sessions, expectedTotal)
+        // The total counts the Adventure Card Society's sessions too, which the app leaves out (Stephen, 2026-12-19: "We don't support those").
+        checkComplete(sessions.size + cardGameRows, expectedTotal)
         return sessions
     }
 
@@ -166,9 +169,9 @@ class OrganizedPlayClient(
     private fun nextPage(page: SessionsPage, pagesRead: Int) =
         page.nextPage?.takeIf { page.range?.isLastPage == false && pagesRead < MAXIMUM_PAGES }
 
-    private fun checkComplete(sessions: List<PlayedSession>, total: Int?) {
-        if (total == null || sessions.size == total) return
-        throw OrganizedPlayError.IncompletePaging(read = sessions.size, total = total)
+    private fun checkComplete(rowsRead: Int, total: Int?) {
+        if (total == null || rowsRead == total) return
+        throw OrganizedPlayError.IncompletePaging(read = rowsRead, total = total)
     }
 
     private fun storedAccount(): Credentials {
