@@ -61,5 +61,9 @@ internal const val SAMPLE_PASSWORD = "sample-password"
 internal fun answer(body: String = "", code: Int = 200): MockResponse =
     MockResponse.Builder().code(code).body(body).build()
 
+/** A cookie the way a server sends it. */
+internal fun cookieAnswer(cookie: String): MockResponse =
+    MockResponse.Builder().addHeader("Set-Cookie", cookie).body("ok").build()
+
 internal fun redirect(code: Int, to: String): MockResponse =
     MockResponse.Builder().code(code).addHeader("Location", to).build()

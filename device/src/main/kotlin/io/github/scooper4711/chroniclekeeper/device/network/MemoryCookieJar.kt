@@ -33,6 +33,11 @@ internal class MemoryCookieJar(private val clock: () -> Long = System::currentTi
         kept.filter { it.matches(url) }.sortedByDescending { it.path.length }
     }
 
+    /** Drops every cookie: the session is forgotten (#44). */
+    fun clear() {
+        synchronized(lock) { kept.clear() }
+    }
+
     private fun isSameCookie(first: Cookie, second: Cookie): Boolean =
         first.name == second.name && first.domain == second.domain && first.path == second.path &&
             first.hostOnly == second.hostOnly

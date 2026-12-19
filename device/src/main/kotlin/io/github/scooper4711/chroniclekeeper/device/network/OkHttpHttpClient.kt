@@ -36,8 +36,8 @@ import kotlin.coroutines.resumeWithException
  * system can tell the two apart; the class needs no `Context` that way, so its tests run on the JVM.
  */
 class OkHttpHttpClient internal constructor(
-    version: String,
-    bodyHosts: Set<String>,
+    private val version: String,
+    private val allowedBodyHosts: Set<String>,
     private val isOnline: () -> Boolean,
     private val settings: ClientSettings
 ) : HttpClient {
@@ -46,8 +46,14 @@ class OkHttpHttpClient internal constructor(
         this(version, bodyHosts, isOnline, ClientSettings())
 
     private val userAgent = userAgent(version)
-    private val bodyHosts = bodyHosts.map { it.lowercase(Locale.ROOT) }.toSet()
-    private val client = makeClient(settings)
+    private val bodyHosts = allowedBodyHosts.map { it.lowercase(Locale.ROOT) }.toSet()
+    private val cookies = MemoryCookieJar()
+    private val client = makeClient(settings, cookies)
+
+    /** A client with the same settings and a cookie jar of its own (the Swift's new ephemeral session). */
+    override fun freshSession(): HttpClient = OkHttpHttpClient(version, allowedBodyHosts, isOnline, settings)
+
+    override fun forgetSession() = cookies.clear()
 
     override suspend fun send(request: HttpRequest): HttpResponse {
         val first = prepared(request)
@@ -166,8 +172,8 @@ class OkHttpHttpClient internal constructor(
         internal fun userAgent(version: String): String =
             "$CHROME ChronicleKeeperAndroid/$version (Tableside Toolkit; +https://www.tablesidetoolkit.com)"
 
-        private fun makeClient(settings: ClientSettings): OkHttpClient = OkHttpClient.Builder()
-            .cookieJar(MemoryCookieJar())
+        private fun makeClient(settings: ClientSettings, jar: MemoryCookieJar): OkHttpClient = OkHttpClient.Builder()
+            .cookieJar(jar)
             .cache(null)
             .followRedirects(false)
             .followSslRedirects(false)
