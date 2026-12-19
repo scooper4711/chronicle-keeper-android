@@ -34,7 +34,8 @@ class SessionsPageParserTest {
 
     @Test
     fun countsACardGameSessionWithoutReadingIt() {
-        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION + CardGameRows.SESSION)
+        val rows = CardGameRows.SESSION + CardGameRows.GUILD_SESSION
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
         val page = SessionsPageParser.page(html)
         assertEquals(27, page.sessions.size)
         assertEquals(2, page.cardGameRows)
