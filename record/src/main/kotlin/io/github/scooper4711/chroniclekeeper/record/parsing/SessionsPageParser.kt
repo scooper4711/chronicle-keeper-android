@@ -25,7 +25,9 @@ data class SessionsPage(
 object SessionsPageParser {
     private const val OPERATION = "Reading a Sessions page"
     private const val SESSION_CELLS = 13
-    private val cardGameAdventure = Regex("""\bPACS\b|\bACG\b|Adventure Card""")
+    private val cardGameAdventure = Regex(
+        """\bPACS\b|\bACG\b|Adventure Card|(?:^|\s)\d+-\d+[A-Z]?:|\bCurse of the Crimson Throne \d+[A-Z]?:"""
+    )
     private val rangePattern = Regex("(\\d[\\d,]*)$SPACE+to$SPACE+(\\d[\\d,]*)$SPACE+of$SPACE+(\\d[\\d,]*)")
 
     fun page(html: String): SessionsPage {
@@ -47,7 +49,8 @@ object SessionsPageParser {
 
     /**
      * An Adventure Card Society session has no Reputation cell: 12 cells (a tester's account, 2026-12-19), with an
-     * adventure such as "PACS Standalone Adventure #1", or "ACG #3-1" from the Adventure Card Guild's years. Any
+     * adventure such as "PACS Standalone Adventure #1", "ACG #3-1", "4-6A: …" or "Curse of the Crimson Throne 1D:
+     * …" (the names paizo.com's event reporter lists for the card game, 2026-12-19). Any
      * other row of 12 cells still counts as unread, so that a change on paizo.com isn't left out silently (Mary;
      * the same rule as chronicle-keeper#206).
      */

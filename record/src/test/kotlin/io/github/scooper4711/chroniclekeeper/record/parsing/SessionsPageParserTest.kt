@@ -43,6 +43,14 @@ class SessionsPageParserTest {
     }
 
     @Test
+    fun countsCardGameSessionsByEveryNameTheReporterLists() {
+        val names = listOf("9-9X: The Made-Up Cellar", "9-9: The Made-Up Tower", "Curse of the Crimson Throne 9Z: Up")
+        val rows = names.joinToString("") { CardGameRows.named(it) }
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
+        assertEquals(3, SessionsPageParser.page(html).cardGameRows)
+    }
+
+    @Test
     fun aRowOfTwelveCellsThatIsNoCardGameIsNotCounted() {
         val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.NOT_A_CARD_GAME)
         val page = SessionsPageParser.page(html)

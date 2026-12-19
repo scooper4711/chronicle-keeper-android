@@ -31,6 +31,9 @@ object CardGameRows {
   </tr>
 """
 
+    /** A card game session named by its scenario code alone, as paizo.com lists some, in 12 cells. */
+    fun named(adventure: String): String = GUILD_SESSION.replace("ACG #9-1: The Made-Up Harbor", adventure)
+
     /** A dated row of 12 cells whose adventure is no card game's: paizo.com changed something. */
     const val NOT_A_CARD_GAME = """<tr>
     <td><time datetime="2026-01-09T08:00:00Z">Jan 9, 2026</time></td>
