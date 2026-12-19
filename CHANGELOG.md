@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
 ### Fixed
 - A refresh no longer stops when an account also has Adventure Card Society sessions, which the app doesn't show
+
+[0.1.1]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.1.1
 
 ## [0.1.0] - 2026-12-19
 
