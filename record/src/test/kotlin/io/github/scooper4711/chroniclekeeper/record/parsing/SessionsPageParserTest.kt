@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.record.CardGameRows
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
@@ -29,6 +30,23 @@ class SessionsPageParserTest {
         assertEquals(27, page.sessions.size)
         assertEquals(true, page.range?.isLastPage)
         assertNull(page.nextPage)
+    }
+
+    @Test
+    fun countsACardGameSessionWithoutReadingIt() {
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION + CardGameRows.SESSION)
+        val page = SessionsPageParser.page(html)
+        assertEquals(27, page.sessions.size)
+        assertEquals(2, page.cardGameRows)
+        assertTrue(page.sessions.none { "Invented Deck" in it.adventure.title })
+    }
+
+    @Test
+    fun aRowOfTwelveCellsThatIsNoCardGameIsNotCounted() {
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.NOT_A_CARD_GAME)
+        val page = SessionsPageParser.page(html)
+        assertEquals(0, page.cardGameRows)
+        assertEquals(0, Fixture.sessionsPage1().cardGameRows)
     }
 
     @Test
