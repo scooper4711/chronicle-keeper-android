@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A file named "..pdf" is no longer taken for a character sheet, as in Chronicle Keeper on the Mac, iPad and iPhone
+
 ## [0.1.2] - 2026-12-19
 
 ### Fixed

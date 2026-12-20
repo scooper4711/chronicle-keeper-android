@@ -97,6 +97,9 @@ class CharacterSheetFileTest {
         assertEquals(CharacterSheetFile.Kind.Pdf, CharacterSheetFile.Kind.of("a.b.pdf"))
         assertEquals(CharacterSheetFile.Kind.Pdf, CharacterSheetFile.Kind.of("folder.json/a.PDF"))
         assertNull(CharacterSheetFile.Kind.of(".pdf"))
+        // A name of dots before the extension is no sheet, as in the Apple app (chronicle-keeper 793015e).
+        assertNull(CharacterSheetFile.Kind.of("..pdf"))
+        assertNull(CharacterSheetFile.Kind.of("folder/..pdf"))
         assertNull(CharacterSheetFile.Kind.of("pdf"))
         assertNull(CharacterSheetFile.Kind.of("a.pdf."))
         assertNull(CharacterSheetFile.Kind.of("a.pdf.txt"))
@@ -201,7 +204,7 @@ class CharacterSheetFileTest {
     @Test
     fun aNameWhoseStemOrEndIsLostInCleaningStaysASheet() {
         val names = mapOf(
-            " .pdf" to "File.pdf", "..pdf" to "File.pdf", ". .json" to "File.json",
+            " .pdf" to "File.pdf", ". .json" to "File.json",
             "sheet.pdf/" to "sheet.pdf", "Sample Hero.PDF//" to "Sample Hero.PDF", "a/b:c.json" to "a-b-c.json"
         )
         for ((given, kept) in names) {
