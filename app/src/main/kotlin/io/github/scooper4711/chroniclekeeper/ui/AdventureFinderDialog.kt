@@ -40,6 +40,7 @@ import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.AdventureFinderScreen
 import io.github.scooper4711.chroniclekeeper.screens.AdventureFinderState
+import io.github.scooper4711.chroniclekeeper.screens.EmptyFinder
 
 /**
  * "Who can play...?" (`AdventureFinderView`), over the whole window while it is open: the search field and the
@@ -90,6 +91,11 @@ private fun FinderPage(state: AdventureFinderState, finder: AdventureFinderScree
 private fun AdventureList(state: AdventureFinderState, finder: AdventureFinderScreen, portraits: PortraitStore) {
     Column(Modifier.fillMaxSize()) {
         Filters(state, finder)
+        val nothingYet = state.nothingYet
+        if (nothingYet != null) {
+            NothingYet(nothingYet)
+            return
+        }
         if (state.matches.isEmpty()) {
             NoResults(state.question.text)
             return
@@ -138,6 +144,18 @@ private fun Filters(state: AdventureFinderState, finder: AdventureFinderScreen) 
     }
 }
 
+/** What the list says when nothing was searched for and there are no adventures (the Swift's "No Adventures Yet"). */
+@Composable
+private fun NothingYet(empty: EmptyFinder) {
+    Column(
+        Modifier.fillMaxWidth().padding(24.dp).testTag(FINDER_NOTHING_YET),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(empty.title, style = MaterialTheme.typography.titleMedium)
+        Text(empty.description, style = MaterialTheme.typography.bodyMedium, color = quiet())
+    }
+}
+
 /** What the list says when nothing matches (the system's own "no results" view in the Swift). */
 @Composable
 private fun NoResults(text: String) {
@@ -157,6 +175,7 @@ const val FINDER_TEXT = "finder.text"
 const val FINDER_DONE = "finder.done"
 const val FINDER_RESULTS = "finder.results"
 const val FINDER_NO_RESULTS = "finder.none"
+const val FINDER_NOTHING_YET = "finder.nothingYet"
 const val OTHER_ADVENTURES = "finder.other"
 
 fun finderResultTag(adventureId: String): String = "finder.result.$adventureId"
