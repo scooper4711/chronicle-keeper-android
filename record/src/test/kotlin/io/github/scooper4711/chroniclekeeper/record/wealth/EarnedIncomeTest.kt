@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.wealth
 
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateFactory
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.FileCharacterRepository
@@ -63,6 +64,47 @@ class EarnedIncomeTest {
     fun aFileWithoutIncomeReadsAsNone() {
         val text = """{"earned": {}, "purchases": {}, "sheetReadings": {}, "replays": {}}"""
         assertTrue(SavedFormat.json.decodeFromString(CharacterWealth.serializer(), text).earnedIncome.isEmpty())
+    }
+
+    // The ledger
+
+    @Test
+    fun incomeFollowsTheGoldAndCountsInTheBalance() {
+        val wealth = CharacterWealth(
+            earned = mapOf(WealthFactory.key(1) to 1_400L), earnedIncome = mapOf(WealthFactory.key(1) to 300L)
+        )
+        val ledger = WealthLedger(WealthFactory.record(sessions = 2, wealth = wealth))
+        assertEquals(listOf("start"), ledger.groups[0].lines.map { it.id })
+        assertEquals(listOf("earned", "earnedIncome"), ledger.groups[1].lines.map { it.id })
+        assertEquals(listOf(2_900L, 3_200L), ledger.groups[1].lines.map { it.balance })
+        assertEquals(3_200L, ledger.balance)
+    }
+
+    @Test
+    fun anEmptyIncomeFieldCountsAsNothingAndIsntMissingGold() {
+        val ledger = WealthLedger(WealthFactory.record(sessions = 2))
+        assertEquals(LedgerLine.Entry.EarnedIncome(null), ledger.groups[1].lines[1].entry)
+        assertEquals(0L, ledger.groups[1].lines[1].amount)
+        assertEquals(2, ledger.adventuresWithoutGold)
+    }
+
+    @Test
+    fun purchasesOfAnAdventureNoLongerListedGetNoIncomeLine() {
+        val wealth = CharacterWealth().add(WealthFactory.purchase("rope", price = 400, after = "gone"))
+        val unlisted = WealthLedger(WealthFactory.record(sessions = 1, wealth = wealth)).groups.last()
+        assertEquals("unlisted", unlisted.id)
+        assertEquals(listOf("purchase-rope"), unlisted.lines.map { it.id })
+    }
+
+    @Test
+    fun aRepeatThatDoesntCountGetsNoIncomeLine() {
+        val wheels = "#6-08: Sample Wheels"
+        val sessions = listOf(DuplicateFactory.session(wheels, day = 1), DuplicateFactory.session(wheels, day = 2))
+        val groups = WealthLedger(DuplicateFactory.record(sessions)).groups
+        assertEquals(
+            listOf(listOf("start"), listOf("earned", "earnedIncome"), listOf("earned")),
+            groups.map { group -> group.lines.map { it.id } }
+        )
     }
 
     // Moving a session's data
