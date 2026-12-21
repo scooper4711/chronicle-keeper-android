@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gold & Purchases has an "Income earned" line under each adventure's gold, for income earned after the session
   that isn't on the chronicle sheet, such as Earn Income in downtime, as in Chronicle Keeper on the Mac, iPad and
   iPhone
+- The Reputation section folds away to one line of faction codes, such as "EA 12 · GA 4 · Fame 56", as paizo.com's
+  session reporting form writes them; a screen reader says the factions' full names. As in Chronicle Keeper on the
+  Mac, iPad and iPhone
 
 ### Fixed
 - An amount typed in credits, such as "5 cr", is no longer taken as gold pieces in a Pathfinder ledger
