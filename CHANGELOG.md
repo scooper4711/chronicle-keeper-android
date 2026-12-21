@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - A file named "..pdf" is no longer taken for a character sheet, as in Chronicle Keeper on the Mac, iPad and iPhone
+- A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of being read
+  as session 0, and what you kept for it, its chronicle sheet included, moves along with it
 
 ## [0.1.2] - 2026-12-19
 

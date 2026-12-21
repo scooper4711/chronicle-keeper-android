@@ -94,3 +94,7 @@ UnreportedStoreTests/UnreportedStoreTests/aSheetWhosePDFIsOnlyInICloudIsFiledAtO
 PortraitSourcesTests/PortraitEditorTests/pastingAPictureMakesItThePortrait	later	Pastes from the clipboard, which the app module gives (device)
 PortraitSourcesTests/PortraitEditorTests/pastingWithNoPictureSaysSoAndKeepsThePortrait	later	Pastes from the clipboard, which the app module gives (device)
 CoverFinderTests/CoverHostTests/paizosAndWarhornsServersAreAllowed	left-out	Stephen's decision on chronicle-keeper#134 (Warhorn keeps no covers) came before the Apple app's: allowsPaizosServers is its kit successor
+# Ported ahead of the pin, from chronicle-keeper fd36163 (session numbers with commas): fileUnderFullNumbers saves
+# every character's change in one saveSettings call, where the Swift saves after each; a stop between the Swift's
+# saves strands links nothing retries. Keep it one call when the pin moves past fd36163, and the PDF's own rule by the
+# roster (requirement A2.4). Rows for NumberedSessions and NumberedSessionTests come with that move. See design.md.

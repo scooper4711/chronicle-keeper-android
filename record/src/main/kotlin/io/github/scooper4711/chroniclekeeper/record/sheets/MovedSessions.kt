@@ -32,7 +32,8 @@ internal object MovedSessions {
             val own = record.sessions.map { it.session.keyWithinCharacter }.toSet()
             (record.settings.reportedSessionKeys - own).sorted().mapNotNull { key ->
                 val owner = owners[key]
-                if (owner == null || owner.first == record.id) {
+                // "event#0" isn't one session: in 0.1.2 and earlier every long number read as 0 (`NumberedSessions`).
+                if (key.endsWith("#0") || owner == null || owner.first == record.id) {
                     null
                 } else {
                     MovedSession(key, record.id, owner.second, owner.first)

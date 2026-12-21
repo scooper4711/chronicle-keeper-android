@@ -38,3 +38,9 @@ differs.
 - A2.3 What the user keeps in the app stays on the one device: the app takes no part in Android's backup to the
   user's account, nor in its transfer to a new device. An export of everything to one file, and its import, may
   come later.
+- A2.4 R1.16's session number with commas: what 0.1.2 and earlier kept under the event and 0 moves to the full number
+  as in the Apple app, and only after a refresh has read paizo.com. Its sheet's PDF follows its reading, as there,
+  and also follows when the user's data names nothing for it but the character's list names the session clearly (no
+  session listed at 0 any more, exactly one of 1,000 or more in that event). On Android a PDF can be kept with no
+  values, when the settings couldn't be saved at Keep, and such a PDF has no reading to follow. A reading still kept
+  under 0 keeps its PDF, and nothing moves while the settings can't be read.
