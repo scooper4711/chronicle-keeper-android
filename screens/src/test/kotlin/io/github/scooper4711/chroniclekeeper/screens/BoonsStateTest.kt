@@ -82,8 +82,8 @@ class BoonsStateTest {
     }
 
     @Test
-    fun aBoonThatIsNotConsumableShowsItsQuantityOnlyAboveOne() {
-        assertEquals("\u00D73", stateOf(listOf(boon(BoonFields(quantity = 3)))).rows.single().usesNote)
+    fun aBoonThatIsNotConsumableShowsNoQuantityAsItCountsTheWholeAccount() {
+        assertNull(stateOf(listOf(boon(BoonFields(quantity = 4)))).rows.single().usesNote)
         assertNull(stateOf(listOf(boon(BoonFields(quantity = 1)))).rows.single().usesNote)
     }
 

@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Mac, iPad and iPhone
 
 ### Fixed
+- A boon no longer shows "×4" when it was bought for four characters: paizo.com counts the whole account there,
+  not the character
 - Who Can Play…? says "No Adventures Yet" when nothing was searched and there are no sessions, instead of "No
   Results"
 - An amount typed in credits, such as "5 cr", is no longer taken as gold pieces in a Pathfinder ledger
