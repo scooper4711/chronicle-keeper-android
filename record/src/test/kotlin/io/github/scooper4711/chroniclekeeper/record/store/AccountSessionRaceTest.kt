@@ -114,7 +114,7 @@ class AccountSessionRaceTest {
     }
 
     @Test
-    fun aPasswordThatCantBeForgottenShowsWhy() = storeTest { scope ->
+    fun aPasswordThatCantBeForgottenKeepsTheAccountAndSaysWhy() = storeTest { scope ->
         val credentials = object : CredentialStore {
             override fun load(): Credentials? = first
 
@@ -124,7 +124,10 @@ class AccountSessionRaceTest {
         }
         val session = AccountSession(liveAccount(accountStub(), base, credentials), scope)
         session.signOut()
-        assertEquals("Forgetting the password failed: the store is locked", session.signInError.value)
-        assertEquals(AccountSession.Mode.SignedOut, session.mode.value)
+        assertEquals(
+            "Forgetting the password failed: the store is locked", session.store.value.errorMessage.value
+        )
+        assertEquals(AccountSession.Mode.SignedIn(first.email), session.mode.value)
+        assertSame(session.liveStore, session.store.value)
     }
 }
