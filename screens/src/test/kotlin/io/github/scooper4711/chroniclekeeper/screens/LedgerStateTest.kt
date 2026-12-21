@@ -83,12 +83,13 @@ class LedgerStateTest {
     fun theStripesAlternateAcrossGroupsAsASpreadsheetsRowsDo() = storeTest { lane ->
         val ledger = ledgerDemo(lane, base, LedgerCharacters.VALERIA).ledger()
         val firsts = ledger.groups.map { it.firstRow }
-        assertEquals(listOf(0, 4, 6, 7, 8, 9, 12, 13), firsts)
+        // Each adventure that counts has its gold and its income line (R5.14).
+        assertEquals(listOf(0, 4, 7, 9, 11, 13, 17, 19), firsts)
         assertEquals(listOf(false, true, false, true), (0..3).map { ledger.groups[0].isStriped(it) })
         // The second group's first line is the ledger's fifth (number 4), which is not filled.
         assertFalse(ledger.groups[1].isStriped(0))
         assertTrue(ledger.groups[1].isStriped(1))
-        assertTrue(ledger.groups[2].isStriped(1))
+        assertTrue(ledger.groups[2].isStriped(0))
     }
 
     @Test

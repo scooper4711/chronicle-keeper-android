@@ -13,12 +13,13 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.PurchaseLegality
 import io.github.scooper4711.chroniclekeeper.record.wealth.fundsHint
 import io.github.scooper4711.chroniclekeeper.record.wealth.startingFunds
 
-/** Builds a ledger line's state (`OpeningLine`, `PurchaseLine`, `SaleLine`). */
+/** Builds a ledger line's state (`OpeningLine`, `EarnedIncomeLine`, `PurchaseLine`, `SaleLine`). */
 internal object LedgerRows {
     fun of(line: LedgerLine, group: LedgerGroup, context: LedgerContext): LedgerRowState =
         when (val entry = line.entry) {
             is LedgerLine.Entry.StartingFunds, is LedgerLine.Entry.Earned, is LedgerLine.Entry.NotCounted ->
                 opening(line, group, context)
+            is LedgerLine.Entry.EarnedIncome -> income(line, group, context)
             is LedgerLine.Entry.PurchaseMade -> purchase(line, entry, group, context)
             is LedgerLine.Entry.Sale -> sale(line, entry.purchase, context)
         }
@@ -34,6 +35,18 @@ internal object LedgerRows {
             sessionKey = progress?.session?.keyWithinCharacter.orEmpty(),
             fundsNote = if (progress == null) FundsNote.None else fundsNote(group.id, context),
             duplicateNote = if (progress != null && !progress.counts) DuplicateText.GOLD_NOTE else null
+        )
+    }
+
+    /** The line under an adventure's gold for income earned after it and not on its sheet (R5.14). */
+    private fun income(line: LedgerLine, group: LedgerGroup, context: LedgerContext): OpeningRow {
+        val field = MoneyFieldState(
+            LedgerText.incomeLabel(LedgerText.title(group)), context.record.settings.wealth.earnedIncome[group.id],
+            LedgerText.NOT_ON_SHEET, MoneyTarget.EarnedIncome(group.id), isEnabled = true
+        )
+        return OpeningRow(
+            id = line.id, balance = context.figure(line.balance), label = LedgerText.INCOME_EARNED, field = field,
+            sessionKey = group.id, fundsNote = FundsNote.None, duplicateNote = null
         )
     }
 

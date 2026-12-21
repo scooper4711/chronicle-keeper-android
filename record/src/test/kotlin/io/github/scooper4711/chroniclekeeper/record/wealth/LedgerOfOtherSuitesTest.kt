@@ -71,7 +71,7 @@ class LedgerOfOtherSuitesTest {
         val ledger = WealthLedger(roster.characters[0])
         val group = ledger.groups.last()
         assertEquals("unreported/a", group.id)
-        assertEquals(listOf(1_400L, -50L), group.lines.map { it.amount })
+        assertEquals(listOf(1_400L, 0L, -50L), group.lines.map { it.amount })
         assertEquals(1_500L + 1_400L - 50L, ledger.balance)
         assertEquals(1, ledger.adventuresWithoutGold)
     }

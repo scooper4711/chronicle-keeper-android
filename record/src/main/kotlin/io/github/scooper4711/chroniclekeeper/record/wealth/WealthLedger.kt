@@ -24,6 +24,9 @@ data class LedgerLine(
          */
         data class NotCounted(val amount: Long?) : Entry
 
+        /** Income earned after the adventure and not on its sheet (R5.14), or null when the field is empty. */
+        data class EarnedIncome(val amount: Long?) : Entry
+
         data class PurchaseMade(val purchase: Purchase, val marks: List<LegalityMark>) : Entry
 
         data class Sale(val purchase: Purchase) : Entry
@@ -33,6 +36,7 @@ data class LedgerLine(
         get() = when (entry) {
             is Entry.StartingFunds -> "start"
             is Entry.Earned, is Entry.NotCounted -> "earned"
+            is Entry.EarnedIncome -> "earnedIncome"
             is Entry.PurchaseMade -> "purchase-${entry.purchase.id}"
             is Entry.Sale -> "sale-${entry.purchase.id}"
         }
@@ -43,6 +47,7 @@ data class LedgerLine(
             is Entry.StartingFunds -> entry.amount
             is Entry.Earned -> entry.amount ?: 0
             is Entry.NotCounted -> 0
+            is Entry.EarnedIncome -> entry.amount ?: 0
             is Entry.PurchaseMade -> -entry.purchase.cost
             is Entry.Sale -> entry.purchase.saleValue
         }
@@ -105,7 +110,8 @@ data class LedgerGroup(
 
 /**
  * A character's ledger worked out from their record (R5.6): starting funds, then for each adventure, oldest first
- * in the order credit was banked, the gold it gave, the sales and then the purchases made after it.
+ * in the order credit was banked, the gold it gave, the income earned after it, the sales and then the purchases
+ * made after it.
  */
 class WealthLedger(record: CharacterRecord) {
     val currency: Currency
@@ -173,6 +179,7 @@ private class LedgerGroupBuilder(
         val isBoughtHere = { purchase: Purchase -> purchase.boughtAfter == purchase.soldAfter }
         val entries = mutableListOf<LedgerLine.Entry>()
         opening(place)?.let { entries.add(it) }
+        earnedIncome(place)?.let { entries.add(it) }
         entries += sales.filterNot(isBoughtHere).map { LedgerLine.Entry.Sale(it) }
         entries += purchases(place) { it.boughtAfter }.map {
             LedgerLine.Entry.PurchaseMade(it, PurchaseLegality.marks(it, level, record.campaign))
@@ -192,6 +199,15 @@ private class LedgerGroupBuilder(
             )
         is LedgerGroup.Place.Session -> earned(place.progress)
         LedgerGroup.Place.Unlisted -> null
+    }
+
+    /**
+     * The income earned after an adventure that counts (R5.14): none for the start, the unlisted purchases or a
+     * duplicate credit, whose gold doesn't count either.
+     */
+    private fun earnedIncome(place: LedgerGroup.Place): LedgerLine.Entry? {
+        if (place !is LedgerGroup.Place.Session || !place.progress.counts) return null
+        return LedgerLine.Entry.EarnedIncome(wealth.earnedIncome[place.progress.session.keyWithinCharacter])
     }
 
     /** The gold the adventure gave, which a duplicate credit's doesn't count (R5.12). */
