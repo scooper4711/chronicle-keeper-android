@@ -47,8 +47,25 @@ class MoneyTest {
     }
 
     @Test
+    fun rejectsWhatGoldCannotHold() {
+        val texts = listOf(
+            "92233720368547758 gp 8 cp", "92233720368547758.08", "100000000000000000", "9".repeat(41),
+            "0.050000000000000000000000000000000000000000001", "5 cr", "5 credits"
+        )
+        for (text in texts) assertNull(Money.parse(text, Currency.Gold, english), "\"$text\"")
+    }
+
+    @Test
+    fun readsGroupingTheSameWayEveryTime() {
+        val readings = (0 until 20).map { Money.parse("1,000 000", Currency.Gold, english) }.toSet()
+        assertEquals(setOf(100_000_000L), readings)
+    }
+
+    @Test
     fun parsesCredits() {
-        val cases = listOf("112" to 1_120L, "2,700 credits" to 27_000L, "12.5" to 125L, "150 cr" to 1_500L)
+        val cases = listOf(
+            "112" to 1_120L, "2,700 credits" to 27_000L, "12.5" to 125L, "150 cr" to 1_500L, "5 credits" to 50L
+        )
         assertParses(cases, Currency.Credits, english)
     }
 

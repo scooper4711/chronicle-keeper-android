@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   iPhone
 
 ### Fixed
+- An amount typed in credits, such as "5 cr", is no longer taken as gold pieces in a Pathfinder ledger
 - Signing out when the password can't be removed from the device keeps you signed in and says why, instead of
   saying you're signed out while the password stays
 
