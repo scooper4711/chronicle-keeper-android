@@ -93,15 +93,54 @@ SheetStoreTests/SheetStoreTests/readingAPDFGivesItsValuesAndWhereTheyAre	left-ou
 UnreportedStoreTests/UnreportedStoreTests/aSheetWhosePDFIsOnlyInICloudIsFiledAtOnceAndItsPDFFollows	left-out	A PDF only in iCloud; Android has no iCloud (requirement A1.6)
 PortraitSourcesTests/PortraitEditorTests/pastingAPictureMakesItThePortrait	later	Pastes from the clipboard, which the app module gives (device)
 PortraitSourcesTests/PortraitEditorTests/pastingWithNoPictureSaysSoAndKeepsThePortrait	later	Pastes from the clipboard, which the app module gives (device)
-CoverFinderTests/CoverHostTests/paizosAndWarhornsServersAreAllowed	left-out	Stephen's decision on chronicle-keeper#134 (Warhorn keeps no covers) came before the Apple app's: allowsPaizosServers is its kit successor
-# Ported ahead of the pin, from chronicle-keeper fd36163 (session numbers with commas): fileUnderFullNumbers saves
-# every character's change in one saveSettings call, where the Swift saves after each; a stop between the Swift's
-# saves strands links nothing retries. Keep it one call when the pin moves past fd36163, and the PDF's own rule by the
-# roster (requirement A2.4). Rows for NumberedSessions and NumberedSessionTests come with that move. See design.md.
-# Ported ahead of the pin, from chronicle-keeper 59a7ee4 (income earned after an adventure, R5.14): earnedIncome in
-# CharacterWealth, SheetTransfer and the ledger's "earnedIncome" line; the Kotlin tests carry EarnedIncomeTests' names.
-# The port vectors are the pin's plus d7a2627's 13 "earnedIncome" lines in four characters/ files: update-fixtures.sh
-# at this pin drops them and breaks the vector test, so don't run it until the pin is past 59a7ee4. Moving it there
-# owes the rows for NumberedSessions and NumberedSessionTests (above) and this one for earnedIncome, as later, with
-# sync (WealthMerge isn't ported): EarnedIncomeTests/EarnedIncomeTests/incomeTypedOnTwoDevicesBothSurvive. See
-# design.md.
+# From the pin's move to chronicle-keeper 59a7ee4: what the port already had under a name of its own, and what waits
+# for #72. A row that says "the port does this" owes only the test.
+OrganizedPlayClient+SignIn	as:SignedInReader	The sign-in with the typed or the stored password is SignedInReader's; Kotlin has no extension files
+AdventureRows	as:AdventuresState	The rule is AdventuresState.isWide; the app module's AdventureRows.kt draws the rows and decides nothing
+AdventureRowsTests	left-out	The port's rule knows no kind of device: the section's width alone decides, from 600 dp, which AdventuresStateTest.theColumnsComeFromSixHundredDpUp proves
+LatinLookalikes	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
+LatinLookalikesTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the letters a scan mistakes for Latin ones
+FactionAbbreviation	left-out	Not ported yet (#72): the Reputation section doesn't fold to one line of faction codes here; a source's row can't say later
+FactionAbbreviationTests	later	#72: the Reputation section's fold to one line of faction codes isn't ported
+CharacterList	left-out	Not ported yet (#72): the character list has no sort, filter or search here; a source's row can't say later
+CharacterListTests	later	#72: sort, filter and search in the character list aren't ported
+LibraryFolderTests	later	#72: nothing here shows a character's chronicle sheets or boons in a files app (chronicle-keeper 84df163); the app's folder is private to it, so it needs a decision first
+ShownTitleTests	later	#72: Starfinder Society's first season is still shown by paizo.com's full title (AdventureTitle.shown, chronicle-keeper 691c261 and c8a02e8)
+EarnedIncomeTests/EarnedIncomeTests/incomeTypedOnTwoDevicesBothSurvive	later	Merges two devices' ledgers with WealthMerge, which waits for sync between Android devices (#86)
+AccountSessionTests/AccountSessionTests/aSignInCanceledWhilePaizoAnswersKeepsNothing	later	#72: no test here cancels a sign-in while paizo.com answers, and signIn has no check of its own before it keeps the password (chronicle-keeper 9d5a9e4)
+AccountSessionTests/AccountSessionTests/signingInAsSomeoneElseForgetsTheFirstAccountsCharacters	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out, and signing out forgets the characters
+AccountSessionTests/AccountSessionTests/signingInAgainAsTheSameAccountKeepsItsCharacters	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out
+AccountSessionTests/AccountSessionTests/aKeychainThatKeepsThePasswordKeepsTheAccountAndSaysWhy	later	#72: signOut here signs out even when the password can't be removed and only notes the failure, where chronicle-keeper 9d5a9e4 keeps the account and says why
+AccountSessionTests/AccountSessionTests/theAccountSettingsNamePaizoOrganizedPlay	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out
+AccountSessionTests/AccountSessionTests/theDemoIsSignedInAsTheDemoAccountAndSigningOutLeavesIt	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out; the demo is left with leaveDemo
+SessionSiteTests/SessionSiteTests/aSignInWhoseCheckFailsLeavesTheWorkingSessionOnTheKeptAccount	later	#72: the port does this (signIn checks in a fresh session and drops the working one only once the password is kept), but no test here fails the check while another account is signed in
+SessionSiteTests/SessionSiteTests/aRetriedSignInStartsEachTryInANewSession	left-out	A sign-in is one fresh session on both sides since chronicle-keeper 9b51bdd; a check that fails once and is read again is proved by SignInRetryTest.anAcceptedSignInWhoseCheckPageFailsOnceIsSentOnceAndKept
+SessionSiteTests/SessionSiteTests/aWrongPasswordIsRefusedWhileTheAccountIsSignedIn	left-out	The port's own test, on two stub sessions: SignInSessionTest.aWrongPasswordIsRefusedThoughTheWorkingSessionIsSignedIn
+SessionSiteTests/SessionSiteTests/aKeptSignInReadsTheNewAccountNext	left-out	The port's own test, on two stub sessions: SignInSessionTest.anAcceptedPasswordIsKeptAndTheWorkingSessionDropped
+SessionSiteTests/SessionSiteTests/signingOutDropsPaizosSession	left-out	The port's own tests: SignInSessionTest.signingOutForgetsTheSession and AccountSessionTest.signingOutForgetsPaizosSession
+SignInRetryTests/SignInRetryTests/aRefusedSignInWhoseCheckFailsIsSentOnce	left-out	Ported before the Apple app's fix, under the port's own name: SignInRetryTest.aRefusedPasswordIsSentOnceWhenTheCheckPageFails
+SignInRetryTests/SignInRetryTests/anAcceptedSignInWhoseCheckFailsOnceIsSentOnceAndKept	left-out	Ported before the Apple app's fix, under the port's own name: SignInRetryTest.anAcceptedSignInWhoseCheckPageFailsOnceIsSentOnceAndKept
+SignInRetryTests/SignInRetryTests/aRefreshSendsARefusedStoredPasswordOnce	left-out	Ported before the Apple app's fix, under the port's own name: SignInRetryTest.aStoredPasswordThatIsRefusedIsSentOnceWhenThePageAfterFails
+SignInRetryTests/SignInRetryTests/aPDFSendsARefusedStoredPasswordOnce	left-out	Ported before the Apple app's fix, under the port's own name: SignInRetryTest.aStoredPasswordThatIsRefusedIsSentOnceWhenThePDFAfterFails
+PacedRequestsTests/PacedHTTPClientTests/aFreshSessionGoesOneAtATimeWithTheWorkingOne	later	#72: the port does this (a fresh session shares PacedHttpClient's gate), but its test isn't ported
+OrganizedPlayClientTests/OrganizedPlayClientTests/aFormThatLeadsAwayFromPaizoIsNotSent	left-out	The port's own tests, written before the Apple app's and with more addresses: OrganizedPlayClientTest.aSignInFormThatPostsToAnotherHostSendsNothing and aSignInFormThatPostsOverHttpSendsNothing
+RedirectRuleTests/RedirectRuleTests/aFormKeepingItsBodyStaysOnItsHost	left-out	The rule is the device module's RedirectPolicy: RedirectPolicyTest.aRedirectOfAPostOverHttpsFollowsOnlyTheSameSchemeHostAndPort
+RedirectRuleTests/RedirectRuleTests/aFormKeepingItsBodyFollowsOnItsOwnHost	left-out	The rule is the device module's RedirectPolicy: the same test's first case, and PasswordGateTest.aRedirectOfAPostToTheSameOriginKeepsTheBodyOnA307
+RedirectRuleTests/RedirectRuleTests/aRedirectWithoutTheBodyIsFollowed	left-out	Stricter here on purpose (the password goes only to https paizo.com): a form's redirect to another host is never followed, with or without its body (PasswordGateTest.aRedirectOfAPostToAnotherHostSendsTheOtherServerNothing); on its own host a 303 is (aRedirectOfAPostToTheSameOriginSendsNoBodyOnA303)
+URLSessionHTTPClientTests/URLSessionHTTPClientTests/userAgentIsTheSuitesAndNamesNoBrowser	later	#72: the port still sends a browser's User-Agent with the app's name after it; chronicle-keeper c908cc6 sends only the suite's
+MoneyTests/MoneyTests/rejectsWhatGoldCannotHold	later	#72: "5 cr" and "5 credits" still read as gold pieces here (chronicle-keeper f907dde); the amounts too large to keep are refused, which MoneyTest.anAmountThatOverflowsIsRefused proves
+MoneyTests/MoneyTests/readsTheLargestAmountThatFits	left-out	The port's own tests hold the same amounts: MoneyTest.theLargestAmountThatFitsIsReadAndShown and anAmountThatOverflowsIsRefused
+MoneyTests/MoneyTests/readsGroupingTheSameWayEveryTime	later	#72: the port does this (plainNumbers tries the separators in a fixed order, the locale's first), but its test isn't ported
+CharacterSheetFileTests/CharacterSheetFileTests/aNameThatWouldLoseItsExtensionStillGivesTheSheet	left-out	The port's own tests, written before the Apple app's fix: CharacterSheetFileTest.aNameTooLongForAFileIsCutInItsStemAndStaysTheCharactersSheet and aNameWhoseStemOrEndIsLostInCleaningStaysASheet
+CharacterSheetFileTests/CharacterSheetFileTests/aNameDifferingOnlyInCaseStillGivesTheSheet	left-out	The app's files folder on Android tells names apart by case, so the second name is another file and the first is removed, as CharacterSheetFileTest.aNewFileTakesTheOldOnesPlace proves
+ChronicleLibraryTests/ChronicleLibraryTests/aLongBoonNameIsCutWhereItWasBefore	left-out	The port's own test: DocumentFileNameTest.aNameIsCutAtOneHundredTwentyCharacters
+ChronicleLibraryTests/ChronicleLibraryTests/aFileKeepsItsExtension	left-out	The port has no keepingExtension: a sheet's name is made inside saveCharacterSheet, and CharacterSheetFileTest.aNameTooLongForAFileIsCutInItsStemAndStaysTheCharactersSheet and aNameWhoseStemOrEndIsLostInCleaningStaysASheet prove these names through it
+ChronicleLibraryTests/ChronicleLibraryTests/aNameWithoutAnExtensionIsCleanedAsBefore	left-out	The port has no keepingExtension: saveCharacterSheet refuses a name without a sheet's extension before any name is made (CharacterSheetFileTest.aFileOfAnotherKindIsRefused)
+CoverFinderTests/CoverHostTests/paizosServersAreAllowed	left-out	Ported from the kit before the Apple app's change (chronicle-keeper#134): CoverHostTest.allowsPaizosServers
+CoverFinderTests/CoverHostTests/aPathThatDoesntDecodeIsLeftOut	left-out	The port reads a path as it is written and never decodes it, so it has no isInFolder; this test's path is refused for its escaped dot segment (CoverHostTest.aPathThatStepsOutOfPaizosFolderIsLeftOut). A bad escape elsewhere in Paizo's folder is allowed here and refused there
+CardGameSessionTests/CardGameSessionTests/skipsACardGameRowAndCountsIt	left-out	Written here before the Apple app's fix, with the same rule: SessionsPageParserTest.countsACardGameSessionWithoutReadingIt
+CardGameSessionTests/CardGameSessionTests/countsAnAdventureCardGuildRow	left-out	Written here before the Apple app's fix, with the same rule: SessionsPageParserTest.countsACardGameSessionWithoutReadingIt, whose second row is the Guild's
+CardGameSessionTests/CardGameSessionTests/countsACardGameTitleOfOtherShapes	left-out	Written here before the Apple app's fix, with the same rule: SessionsPageParserTest.countsCardGameSessionsByEveryNameTheReporterLists
+CardGameSessionTests/CardGameSessionTests/doesNotCountATwelveCellRowOfAnotherKind	left-out	Written here before the Apple app's fix, with the same rule: SessionsPageParserTest.aRowOfTwelveCellsThatIsNoCardGameIsNotCounted
+CardGameSessionTests/CardGameSessionTests/refreshesAnAccountWithCardGameSessions	left-out	Written here before the Apple app's fix, with the same rule: OrganizedPlayClientReadingTest.cardGameSessionsCountTowardTheTotalButAreNotKept
+CardGameSessionTests/CardGameSessionTests/stillStopsWhenAnUnknownRowIsMissingFromTheTotal	left-out	Written here before the Apple app's fix, with the same rule: OrganizedPlayClientReadingTest.aRowOfTwelveCellsThatIsNoCardGameStillStopsTheRefresh
