@@ -38,6 +38,22 @@ class AdventureFinderStateTest {
     }
 
     @Test
+    fun withNothingTypedAndNoSessionsTheFinderSaysThereAreNoAdventuresYet() {
+        val noSessions = CharacterRoster(emptyList(), emptyList())
+        val empty = AdventureFinderState.of(noSessions, emptyMap(), FinderQuestion("  "), null)
+        assertEquals(EmptyFinder.NOTHING_YET, empty.nothingYet)
+        assertEquals("No Adventures Yet", empty.nothingYet?.title)
+        assertEquals("", empty.note, "no note about a list that isn't there")
+    }
+
+    @Test
+    fun aSearchThatMatchesNothingOrAListWithAdventuresIsNotNothingYet() {
+        assertNull(stateOf("no such adventure").nothingYet)
+        assertTrue(stateOf("no such adventure").matches.isEmpty())
+        assertNull(stateOf().nothingYet)
+    }
+
+    @Test
     fun theTextMatchesACodeOrATitleWithoutRegardToCase() {
         assertEquals(listOf("#6-09: Tides of the Glass Sea"), stateOf("6-09").titles())
         assertEquals(listOf("#6-09: Tides of the Glass Sea"), stateOf("  GLASS sea ").titles())
