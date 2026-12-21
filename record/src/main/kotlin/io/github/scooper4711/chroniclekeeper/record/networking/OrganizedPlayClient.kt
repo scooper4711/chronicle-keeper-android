@@ -12,20 +12,11 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.PageRange
 import io.github.scooper4711.chroniclekeeper.record.parsing.RewardListParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPage
 import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPageParser
-import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Signs in to paizo.com and reads the player's characters, sessions and boons, and the lists of free rewards. It only
@@ -53,10 +44,10 @@ class OrganizedPlayClient(
     private val notes = tally
 
     /** Reads whose requests the refresh's progress bar counts. */
-    private val counted = Reader(tally, http)
+    private val counted = SignedInReader(tally, http, readerSettings())
 
     /** Reads with their own count, which the refresh's bar leaves out: the boon PDFs (R1.7). */
-    private val uncounted = Reader(null, http)
+    private val uncounted = SignedInReader(null, http, readerSettings())
 
     /**
      * Signs in with new credentials and keeps them only when paizo.com accepts them. Each request is its own step, so
@@ -67,7 +58,7 @@ class OrganizedPlayClient(
     suspend fun signIn(account: Credentials) {
         // A session of its own (#44): a session already signed in can't make a wrong password look right, and a
         // failed check can't leave the working session on another account. Once kept, the working session is dropped.
-        val checking = Reader(notes, http.freshSession())
+        val checking = SignedInReader(notes, http.freshSession(), readerSettings())
         checking.expect(3)
         val request = retrying { checking.signInRequest(account) }
         val reply = retrying(retry.limited(to = 1)) { checking.post(request) }
@@ -160,7 +151,8 @@ class OrganizedPlayClient(
             cardGameRows += page.cardGameRows
             pagesRead += 1
         }
-        // The total counts the Adventure Card Society's sessions too, which the app leaves out (Stephen, 2026-12-19: "We don't support those").
+        // The total counts the Adventure Card Society's sessions too, which the app leaves out (Stephen, 2026-12-19:
+        // "We don't support those").
         checkComplete(sessions.size + cardGameRows, expectedTotal)
         return sessions
     }
@@ -174,119 +166,13 @@ class OrganizedPlayClient(
         throw OrganizedPlayError.IncompletePaging(read = rowsRead, total = total)
     }
 
+    private fun readerSettings() =
+        SignedInReader.Settings(endpoints, ::storedAccount, SlowAnswerWatch(notes, slowAnswer))
+
     private fun storedAccount(): Credentials {
         val account = credentials.load()
         if (account != null && account.isComplete) return account
         throw OrganizedPlayError.NoCredentials()
-    }
-
-    /**
-     * The requests of one kind of read, told to `tally` when it is given. The Swift passes `counted: Bool` along
-     * instead; a reader with no tally is the uncounted one.
-     */
-    private inner class Reader(private val tally: RequestTally?, private val client: HttpClient) {
-        fun expect(count: Int) {
-            tally?.expect(count)
-        }
-
-        /** A page's HTML, signing in with the stored credentials first when paizo.com asks for them. */
-        suspend fun signedInPage(url: String, operation: String): String {
-            val response = get(url, operation)
-            if (!SignInFormParser.isSignInPage(response.text)) return response.text
-            expect(3)
-            val reply = submitSignIn(storedAccount())
-            val retry = afterSignIn(reply) { get(url, operation) }
-            SignInReply.check(reply = reply, accountPage = retry.text)
-            return retry.text
-        }
-
-        /** A PDF, signing in first when paizo.com asks for it; null when the site answers with a page instead. */
-        suspend fun signedInPDF(url: String, operation: String): ByteArray? {
-            val response = get(url, operation)
-            if (isPDF(response.data)) return response.data
-            if (!SignInFormParser.isSignInPage(response.text)) return null
-            expect(3)
-            val reply = submitSignIn(storedAccount())
-            val retry = afterSignIn(reply) { get(url, operation) }
-            if (isPDF(retry.data)) return retry.data
-            SignInReply.check(reply = reply, accountPage = retry.text)
-            return null
-        }
-
-        /**
-         * The read after a sign-in. When paizo.com answered the sign-in with its form again, the password may have
-         * been refused, and only this read can tell: if it fails, the step ends here, since trying it again would send
-         * the password again (Maud's finding on #74).
-         */
-        private suspend fun <T> afterSignIn(reply: String, read: suspend () -> T): T {
-            if (!SignInFormParser.isSignInPage(reply)) return read()
-            try {
-                return read()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                throw NotRetried(error)
-            }
-        }
-
-        /** Submits the sign-in form and returns paizo.com's answer. */
-        suspend fun submitSignIn(account: Credentials): String = post(signInRequest(account))
-
-        /** Opens the sign-in page and fills in its form. */
-        suspend fun signInRequest(account: Credentials): HttpRequest {
-            val page = get(endpoints.signInPage, "Opening the sign-in page")
-            SignInReply.checkSupported(page.text)
-            // No password field at all is an error or maintenance page, sent with an OK status during an outage.
-            if (!SignInFormParser.isSignInPage(page.text)) throw OrganizedPlayError.SignInPageMissing()
-            val form = SignInFormParser.form(page.text)
-            val url = endpoints.ajaxUpdate(form.ajaxActionPath, form.containerID)
-            // The form is Paizo's page, and its action can name another site: the password goes only to paizo.com.
-            if (!PasswordDestination.isOnTheSiteOf(endpoints.base, url)) {
-                throw OrganizedPlayError.SignInChanged("paizo.com now signs in on another site")
-            }
-            return HttpRequest.postAjaxForm(url, form.fields(account))
-        }
-
-        /** Sends the filled-in sign-in form and returns paizo.com's answer. */
-        suspend fun post(request: HttpRequest): String = answer(request).validated("Signing in").text
-
-        suspend fun get(url: String, operation: String): HttpResponse =
-            answer(HttpRequest(url)).validated(operation)
-
-        suspend fun ajaxGet(url: String, operation: String): HttpResponse =
-            answer(HttpRequest.ajaxGet(url)).validated(operation)
-
-        /**
-         * paizo.com's answer, counted for the progress bar whatever its status. An answer that takes longer than
-         * `slowAnswer` is noted in the status bar while it is awaited.
-         */
-        private suspend fun answer(request: HttpRequest): HttpResponse {
-            val response = watchingForASlowAnswer { client.send(request) }
-            tally?.received()
-            return response
-        }
-    }
-
-    /**
-     * `send`, watched by a coroutine beside it that notes a slow answer once `slowAnswer` has passed. The watch is
-     * stopped when the answer comes, or the call fails or is canceled, and its note, if it gave one, is taken back:
-     * the Swift's `settle`, which runs whatever happens, so it runs here outside the cancellation.
-     */
-    private suspend fun <T> watchingForASlowAnswer(send: suspend () -> T): T = coroutineScope {
-        val noted = AtomicBoolean(false)
-        val watch = launch {
-            delay(slowAnswer)
-            notes?.note(CallNote.SLOW)
-            noted.set(true)
-        }
-        try {
-            send()
-        } finally {
-            withContext(NonCancellable) {
-                watch.cancelAndJoin()
-                if (noted.get()) notes?.note(null)
-            }
-        }
     }
 
     /**
@@ -310,9 +196,6 @@ class OrganizedPlayClient(
             if (retried > 0) notes?.note(null)
         }
     }
-
-    /** A failure that ends its step without a retry, which `retrying` passes on as `failure` itself. */
-    private class NotRetried(val failure: Exception) : Exception(failure)
 
     companion object {
         /** A guard against a pager that never ends. */
