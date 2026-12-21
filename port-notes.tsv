@@ -98,3 +98,10 @@ CoverFinderTests/CoverHostTests/paizosAndWarhornsServersAreAllowed	left-out	Step
 # every character's change in one saveSettings call, where the Swift saves after each; a stop between the Swift's
 # saves strands links nothing retries. Keep it one call when the pin moves past fd36163, and the PDF's own rule by the
 # roster (requirement A2.4). Rows for NumberedSessions and NumberedSessionTests come with that move. See design.md.
+# Ported ahead of the pin, from chronicle-keeper 59a7ee4 (income earned after an adventure, R5.14): earnedIncome in
+# CharacterWealth, SheetTransfer and the ledger's "earnedIncome" line; the Kotlin tests carry EarnedIncomeTests' names.
+# The port vectors are the pin's plus d7a2627's 13 "earnedIncome" lines in four characters/ files: update-fixtures.sh
+# at this pin drops them and breaks the vector test, so don't run it until the pin is past 59a7ee4. Moving it there
+# owes the rows for NumberedSessions and NumberedSessionTests (above) and this one for earnedIncome, as later, with
+# sync (WealthMerge isn't ported): EarnedIncomeTests/EarnedIncomeTests/incomeTypedOnTwoDevicesBothSurvive. See
+# design.md.
