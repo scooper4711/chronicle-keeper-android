@@ -2,12 +2,15 @@ package io.github.scooper4711.chroniclekeeper.record.wealth
 
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 import io.github.scooper4711.chroniclekeeper.record.storage.SortedMapSerializer
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /**
  * A character's ledger as the user entered it (R5): the starting funds when they changed them, the gold each
  * adventure gave, and the purchases. The maps are saved with their keys in order.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CharacterWealth(
     /** The starting funds in copper when the user changed them; null means the campaign's amount (R5.1). */
@@ -32,7 +35,15 @@ data class CharacterWealth(
      * is the user's own record, as paizo.com shows Replays only as a count, so it is kept with the ledger.
      */
     @Serializable(with = SortedMapSerializer::class)
-    val replays: Map<String, Boolean> = emptyMap()
+    val replays: Map<String, Boolean> = emptyMap(),
+    /**
+     * Income earned after each adventure and not on its chronicle sheet (R5.14), in copper, keyed like `earned`.
+     * The sheet's own Earn Income box is part of `earned` (R5.2). Unlike the maps above, it is left out while empty,
+     * so a ledger without income is saved as before instead of gaining the key at its next save.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @Serializable(with = SortedMapSerializer::class)
+    val earnedIncome: Map<String, Long> = emptyMap()
 ) {
     val isEmpty: Boolean
         get() = this == CharacterWealth()

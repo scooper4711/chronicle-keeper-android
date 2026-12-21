@@ -28,6 +28,11 @@ written through one `Json`, `SavedFormat` in `record/`: pretty-printed, nulls le
 unknown keys, because a file this build can't fully read must fail loudly: read leniently, it would be saved again
 without what it didn't understand, and that data would be lost.
 
+One property is left out while empty, against "defaults written": `CharacterWealth.earnedIncome`
+(`@EncodeDefault(NEVER)`). Written always, every `wealth.json` would gain the key at its next save; left out, only a
+ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should
+do the same.
+
 An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
 text to the second in UTC, and a sheet's day stays the text it is.
 
@@ -64,7 +69,8 @@ is `../chronicle-keeper`, beside this one.
   the pin beside each copy: `fixtures` (the pages and tables its tests read) and `port-vectors` (what it computes
   for its demo account: each character's progress, wealth and rewards, and who can play what). The port's tests
   read the same fixtures, and must arrive at the same vectors. Neither is ever edited by hand: change them
-  upstream, move the pin, copy again.
+  upstream, move the pin, copy again. A change ported ahead of the pin may take the vectors its upstream commit
+  changed, as they are there; `port-notes.tsv` then says which, and that the copy waits for the pin.
 
 ## The store's lane
 
@@ -102,6 +108,15 @@ under "event#0". The Apple app's fix (chronicle-keeper#195) is ported with two d
 
 The move runs only after a fresh read of paizo.com (`readAndSave`), never at start-up: the saved account still lists
 the session at "event#0" until then.
+
+## Income earned (ahead of the pin)
+
+The Apple app's income earned after an adventure (R5.14, chronicle-keeper 59a7ee4) is ported before the pin moves
+past it. Copper is a `Long`, as for `earned`. It moves with a session's gold (`SheetTransfer`), so the move of long
+session numbers takes a session whose only kept value is income. The Swift merges it per key between devices
+(`WealthMerge`); Android has no sync, so that test waits. The ledger's line is the opening line's shape
+(`OpeningRow`), so the composables draw it with nothing of their own. The four character vectors are the pin's plus
+the Apple app's d7a2627, which added only the 13 income lines.
 
 ## The paizo.com account
 

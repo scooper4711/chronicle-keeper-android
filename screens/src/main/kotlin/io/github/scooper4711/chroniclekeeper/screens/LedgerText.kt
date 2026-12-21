@@ -28,6 +28,8 @@ object LedgerText {
     const val BALANCE = "Balance"
     const val STARTING_FUNDS_LABEL = "Starting funds"
     const val FROM_THE_CHRONICLE = "From the chronicle"
+    const val INCOME_EARNED = "Income earned"
+    const val NOT_ON_SHEET = "Not on sheet"
     const val BACK = "Back"
     const val FOLDED = "Collapsed"
     const val UNFOLDED = "Expanded"
@@ -98,6 +100,9 @@ object LedgerText {
     }
 
     fun earnedLabel(groupTitle: String): String = "Earned on $groupTitle"
+
+    /** The income field's label, which names the adventure it followed (R5.14). */
+    fun incomeLabel(groupTitle: String): String = "Income earned after $groupTitle"
 
     fun upTo(amount: String): String = "up to $amount"
 

@@ -110,6 +110,18 @@ class NumberedSessionTest {
         assertEquals(1, counting.settingsSaves)
     }
 
+    /** Income (R5.14) is something kept too: with nothing else under the old key, it still moves, in the one save. */
+    @Test
+    fun incomeAloneMovesToTheFullNumber() = storeTest { scope ->
+        val onlyIncome = """{"format": 1, "content": {"$HERO": {"earnedIncome": {"$oldKey": 250}}}}"""
+        val counting = SettingsSaveCounter(repository)
+        val store = scope.storeBefore(readInFull(), onlyIncome, NumberedSessionFiles.EMPTY, counting)
+        store.refresh()
+        assertEquals(mapOf(newKey to 250L), store.settings(HERO).wealth.earnedIncome)
+        assertEquals(1, counting.settingsSaves)
+        assertFalse("\"$oldKey\"" in wealthFile.readText())
+    }
+
     @Test
     fun movingAgainChangesNeitherFile() = storeTest { scope ->
         val store = scope.storeBefore(readInFull())

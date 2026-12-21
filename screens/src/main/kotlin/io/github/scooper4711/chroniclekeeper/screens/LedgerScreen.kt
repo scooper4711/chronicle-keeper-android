@@ -87,7 +87,8 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
     fun commit(characterId: String, target: MoneyTarget, amount: Long?) = change(characterId) { wealth, _ ->
         when (target) {
             MoneyTarget.StartingFunds -> wealth.copy(startingFunds = amount)
-            is MoneyTarget.Earned -> wealth.copy(earned = earned(wealth.earned, target.key, amount))
+            is MoneyTarget.Earned -> wealth.copy(earned = keyed(wealth.earned, target.key, amount))
+            is MoneyTarget.EarnedIncome -> wealth.copy(earnedIncome = keyed(wealth.earnedIncome, target.key, amount))
         }
     }
 
@@ -118,8 +119,8 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
         actOn(characterId) { store -> store.link(purchaseId, characterId, to) }
 
     /** Swift's `wealth.earned[key] = amount`: nil removes the key. */
-    private fun earned(earned: Map<String, Long>, key: String, amount: Long?): Map<String, Long> =
-        if (amount == null) earned - key else earned + (key to amount)
+    private fun keyed(amounts: Map<String, Long>, key: String, amount: Long?): Map<String, Long> =
+        if (amount == null) amounts - key else amounts + (key to amount)
 
     private fun actOn(characterId: String, work: (CharacterStore) -> Unit) = session.act { made ->
         val store = made.store.value

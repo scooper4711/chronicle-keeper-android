@@ -35,9 +35,9 @@ class WealthLedgerTest {
         val ledger = WealthLedger(record(wealth = wealth))
         assertEquals(listOf("", key(1), key(2), key(3)), ledger.groups.map { it.id })
         assertEquals(listOf(1_500L, 1_100L), ledger.groups[0].lines.map { it.balance })
-        assertEquals(listOf(2_500L, 1_500L), ledger.groups[1].lines.map { it.balance })
-        assertEquals(listOf("earned", "sale-rope"), ledger.groups[2].lines.map { it.id })
-        assertEquals(listOf(1_500L, 1_700L), ledger.groups[2].lines.map { it.balance })
+        assertEquals(listOf(2_500L, 2_500L, 1_500L), ledger.groups[1].lines.map { it.balance })
+        assertEquals(listOf("earned", "earnedIncome", "sale-rope"), ledger.groups[2].lines.map { it.id })
+        assertEquals(listOf(1_500L, 1_500L, 1_700L), ledger.groups[2].lines.map { it.balance })
         assertEquals(1_700L, ledger.balance)
         assertEquals(2, ledger.adventuresWithoutGold)
         assertFalse(ledger.isOverspent)
@@ -77,7 +77,7 @@ class WealthLedgerTest {
             .add(purchase("new", price = 1_000, after = key(1)))
             .sell("old", after = key(1), order = LedgerOrder(listOf(key(1))))
         val lines = WealthLedger(record(sessions = 1, wealth = wealth)).groups[1].lines
-        assertEquals(listOf("earned", "sale-old", "purchase-new"), lines.map { it.id })
+        assertEquals(listOf("earned", "earnedIncome", "sale-old", "purchase-new"), lines.map { it.id })
     }
 
     @Test
@@ -89,8 +89,10 @@ class WealthLedgerTest {
             .sell("old", after = key(1), order = order)
             .sell("rope", after = key(1), order = order)
         val lines = WealthLedger(record(sessions = 1, wealth = wealth)).groups[1].lines
-        assertEquals(listOf("earned", "sale-old", "purchase-rope", "sale-rope"), lines.map { it.id })
-        assertEquals(listOf(500L, 1_000L, 990L, 995L), lines.map { it.balance })
+        assertEquals(
+            listOf("earned", "earnedIncome", "sale-old", "purchase-rope", "sale-rope"), lines.map { it.id }
+        )
+        assertEquals(listOf(500L, 500L, 1_000L, 990L, 995L), lines.map { it.balance })
     }
 
     @Test
