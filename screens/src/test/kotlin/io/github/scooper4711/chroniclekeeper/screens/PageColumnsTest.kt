@@ -109,7 +109,7 @@ class PageColumnsTest {
     private fun pageOf(hasReputation: Boolean, hasLedger: Boolean) = CharacterPageState(
         id = "123456-2001", name = "Sample Hero", initials = "SH", portraitFileName = "", subtitle = "",
         levelText = "", progress = 0.0, nextLevel = 2, unreported = null,
-        reputation = if (hasReputation) ReputationState(emptyList(), false, null) else null,
+        reputation = if (hasReputation) ReputationState(emptyList(), false, null, "", "") else null,
         hasLedger = hasLedger,
         settings = SettingsFormState(listOf(1), 1, Track.Normal, ""),
         sheet = SheetState.Empty(""),

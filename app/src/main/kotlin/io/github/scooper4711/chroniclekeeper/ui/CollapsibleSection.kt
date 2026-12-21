@@ -38,7 +38,9 @@ import io.github.scooper4711.chroniclekeeper.R
  * The title is one button for the screen reader, saying whether the section is expanded or collapsed. Both slots stay
  * while the section is folded: `badge` is drawn right after the title, such as the boons' sparkle; `trailing` at the
  * end of the title's line, such as the ledger's balance (the Swift's `CollapsibleSection` header). Without a badge
- * the title's button fills the line up to `trailing`, so a tap anywhere there folds the section.
+ * the title's button fills the line up to `trailing`, so a tap anywhere there folds the section. `folded` is drawn
+ * instead of the content while the section is folded, such as Reputation's line of faction codes; without it a
+ * folded section is its title alone.
  */
 @Composable
 fun CollapsibleSection(
@@ -47,6 +49,7 @@ fun CollapsibleSection(
     modifier: Modifier = Modifier,
     badge: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    folded: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isCollapsed by rememberSaveable(id) { mutableStateOf(false) }
@@ -58,7 +61,7 @@ fun CollapsibleSection(
             badge?.invoke()
             trailing?.invoke()
         }
-        if (!isCollapsed) content()
+        if (!isCollapsed) content() else folded?.invoke()
     }
 }
 
