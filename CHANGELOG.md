@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that isn't on the chronicle sheet, such as Earn Income in downtime, as in Chronicle Keeper on the Mac, iPad and
   iPhone
 
+### Fixed
+- An amount typed in credits, such as "5 cr", is no longer taken as gold pieces in a Pathfinder ledger
+
 ## [0.1.3] - 2026-12-21
 
 ### Fixed
