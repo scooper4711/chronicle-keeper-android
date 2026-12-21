@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-21
+
 ### Fixed
 - A file named "..pdf" is no longer taken for a character sheet, as in Chronicle Keeper on the Mac, iPad and iPhone
 - A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of being read
@@ -14,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   character's sessions in the same event both have such numbers, what you kept for them was shared between the two
   and can't be told apart: nothing of it is deleted, but it isn't shown any more, so add the sheet and its values
   again to the right session
+
+[0.1.3]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.1.3
 
 ## [0.1.2] - 2026-12-19
 
