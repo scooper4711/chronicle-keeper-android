@@ -86,6 +86,23 @@ gives up "the main thread":
 - Signing out ends a refresh for the screens at once. What a refresh still waiting for paizo.com reads afterward is
   dropped, and it doesn't keep the next sign-in's refresh from starting. The Apple app waits for it instead.
 
+## Session numbers with commas
+
+0.1.2 and earlier read a session number paizo.com writes with commas as 0, and filed what the user kept for it
+under "event#0". The Apple app's fix (chronicle-keeper#195) is ported with two differences, both on purpose:
+
+- **One save for the move.** `fileUnderFullNumbers` makes every character's change, the own move and the relinking
+  of purchases on other characters, in one `updateAll`, so one `saveSettings` call. The Swift saves after each, and
+  a stop between its own move and the relinks leaves purchases linked to the old sheet, which nothing retries,
+  since the full key then holds data. Keep it one call when porting a later change of the Apple app's. That call is
+  still two files, `wealth.json` then `settings.json`: a stop between the two leaves the correction under its old
+  names. The window is two renames, and the order strands the smaller half.
+- **The PDF also follows the roster** (requirement A2.4). Keep saves the PDF before the reading, so settings that
+  can't be saved leave a PDF with no reading for the Swift's rule to follow.
+
+The move runs only after a fresh read of paizo.com (`readAndSave`), never at start-up: the saved account still lists
+the session at "event#0" until then.
+
 ## The paizo.com account
 
 The Apple app keeps the email address and password in the Keychain. Android has no such item, so the `device`
