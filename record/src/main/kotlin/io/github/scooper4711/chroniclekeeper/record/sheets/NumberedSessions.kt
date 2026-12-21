@@ -46,7 +46,7 @@ internal object NumberedSessions {
         }
     }
 
-    /** Whether anything is filed under a key: a sheet, gold, a correction, a Replay or a purchase after it. */
+    /** Whether anything is filed under a key: a sheet, gold, income, a correction, a Replay or a purchase after it. */
     private fun holds(key: String, settings: CharacterSettings): Boolean =
         key in settings.reportedSessionKeys || settings.wealth.purchaseCount(key) > 0
 }
