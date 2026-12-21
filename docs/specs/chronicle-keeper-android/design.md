@@ -65,6 +65,11 @@ is `../chronicle-keeper`, beside this one.
 - A test counts when it is written, so a green row says the tests are there. CI says they run.
 - `scripts/upstream-changes.sh` fetches the Apple app and lists the commits since the pin that touch its model,
   views, tests or specs. Run it before moving the pin; moving it is a change of its own.
+- Moving the pin ports nothing. It accounts for every change in between, so that the census has nothing missing at
+  the new pin: a test the port already has under a name of its own gets a `left-out` row that names it; what the
+  port doesn't do yet gets a `later` row with its ticket, also where the port does it and only the test is owed. A
+  source's row can't say `later`, so a source that isn't ported yet is `left-out` with a reason that starts "Not
+  ported yet" and names the ticket.
 - `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `record/src/test/resources` and notes
   the pin beside each copy: `fixtures` (the pages and tables its tests read) and `port-vectors` (what it computes
   for its demo account: each character's progress, wealth and rewards, and who can play what). The port's tests
@@ -109,14 +114,13 @@ under "event#0". The Apple app's fix (chronicle-keeper#195) is ported with two d
 The move runs only after a fresh read of paizo.com (`readAndSave`), never at start-up: the saved account still lists
 the session at "event#0" until then.
 
-## Income earned (ahead of the pin)
+## Income earned
 
-The Apple app's income earned after an adventure (R5.14, chronicle-keeper 59a7ee4) is ported before the pin moves
-past it. Copper is a `Long`, as for `earned`. It moves with a session's gold (`SheetTransfer`), so the move of long
-session numbers takes a session whose only kept value is income. The Swift merges it per key between devices
-(`WealthMerge`); Android has no sync, so that test waits. The ledger's line is the opening line's shape
-(`OpeningRow`), so the composables draw it with nothing of their own. The four character vectors are the pin's plus
-the Apple app's d7a2627, which added only the 13 income lines.
+The Apple app's income earned after an adventure (R5.14, chronicle-keeper 59a7ee4) is ported. Copper is a `Long`,
+as for `earned`. It moves with a session's gold (`SheetTransfer`), so the move of long session numbers takes a
+session whose only kept value is income. The Swift merges it per key between devices (`WealthMerge`); Android has
+no sync, so that test is `later` in `port-notes.tsv`. The ledger's line is the opening line's shape (`OpeningRow`),
+so the composables draw it with nothing of their own.
 
 ## The paizo.com account
 
