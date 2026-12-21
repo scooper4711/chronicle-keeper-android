@@ -103,9 +103,9 @@ data class AdventureFinderState(
     val title: String
         get() = chosen?.adventure?.title ?: TITLE
 
-    /** What the list holds, when that isn't simply every match. */
+    /** What the list holds, when that isn't simply every match; nothing when there is no list (`nothingYet`). */
     val note: String
-        get() = if (question.text.isBlank()) NOTE_FOR_NO_TEXT else ""
+        get() = if (question.text.isBlank() && matches.isNotEmpty()) NOTE_FOR_NO_TEXT else ""
 
     /**
      * What an empty list says: with nothing typed, that there are no adventures yet, since "No Results" would answer

@@ -43,6 +43,7 @@ class AdventureFinderStateTest {
         val empty = AdventureFinderState.of(noSessions, emptyMap(), FinderQuestion("  "), null)
         assertEquals(EmptyFinder.NOTHING_YET, empty.nothingYet)
         assertEquals("No Adventures Yet", empty.nothingYet?.title)
+        assertEquals("", empty.note, "no note about a list that isn't there")
     }
 
     @Test
