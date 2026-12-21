@@ -79,6 +79,17 @@ data class ChosenAdventureState(
     val cannotPlay: List<CandidateRowState>
 )
 
+/** The finder's empty state when nothing was searched for: its title and what it says. */
+data class EmptyFinder(val title: String, val description: String) {
+    companion object {
+        /**
+         * The Swift adds "Type a code or title to search the published adventures.": they aren't searched on
+         * Android yet (`NOTE_FOR_NO_TEXT`), so it says only what the list will hold.
+         */
+        val NOTHING_YET = EmptyFinder("No Adventures Yet", "The adventures your characters played show here.")
+    }
+}
+
 /** "Who can play...?" (`AdventureFinderView`): the question, the adventures that match and the one picked. */
 data class AdventureFinderState(
     val isOpen: Boolean = false,
@@ -92,9 +103,16 @@ data class AdventureFinderState(
     val title: String
         get() = chosen?.adventure?.title ?: TITLE
 
-    /** What the list holds, when that isn't simply every match. */
+    /** What the list holds, when that isn't simply every match; nothing when there is no list (`nothingYet`). */
     val note: String
-        get() = if (question.text.isBlank()) NOTE_FOR_NO_TEXT else ""
+        get() = if (question.text.isBlank() && matches.isNotEmpty()) NOTE_FOR_NO_TEXT else ""
+
+    /**
+     * What an empty list says: with nothing typed, that there are no adventures yet, since "No Results" would answer
+     * a search nobody made (the Swift's #148); otherwise null, and the list says nothing matches what was typed.
+     */
+    val nothingYet: EmptyFinder?
+        get() = if (matches.isEmpty() && question.text.isBlank()) EmptyFinder.NOTHING_YET else null
 
     companion object {
         const val TITLE = "Who Can Play…?"
