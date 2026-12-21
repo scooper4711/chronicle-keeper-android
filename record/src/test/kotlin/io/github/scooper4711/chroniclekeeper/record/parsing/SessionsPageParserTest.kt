@@ -101,7 +101,7 @@ class SessionsPageParserTest {
     @Test
     fun readsARowWhosePointsTheAppDoesNotKnow() {
         for (points in listOf("", "\u2014", "2 Fame", "0.00 Adventure Card Guild Points")) {
-            val page = SessionsPageParser.page(firstPage(withPointsOfFirstRow = points))
+            val page = SessionsPageParser.page(firstPage(replacingCell = 3, with = points))
             assertEquals(50, page.sessions.size, "\"$points\"")
             val session = page.sessions.first()
             assertEquals(0.0, session.points.achievementPoints, "\"$points\"")
@@ -116,11 +116,23 @@ class SessionsPageParserTest {
         assertFailsWith<ParsingError> { SessionsPageParser.page(html) }
     }
 
-    /** The first page, with the Points cell of its first session row replaced. */
-    private fun firstPage(withPointsOfFirstRow: String): String {
+    /**
+     * paizo.com writes a long session number with commas (Apple #116), and "1,234" reads as 1234. Anything else
+     * that isn't a number reads as 0.
+     */
+    @Test
+    fun readsASessionNumber() {
+        for ((text, number) in listOf("1,234,567" to 1_234_567, "1,234" to 1_234, "12" to 12, "1.234" to 0, "" to 0)) {
+            val page = SessionsPageParser.page(firstPage(replacingCell = 6, with = text))
+            assertEquals(number, page.sessions.first().sessionNumber, "\"$text\"")
+        }
+    }
+
+    /** The first page, with one cell of its first session row replaced. */
+    private fun firstPage(replacingCell: Int, with: String): String {
         val document = Jsoup.parse(Fixture.text("sessions-page1"))
         val row = document.select("tr").first { row -> row.children().count { it.tagName() == "td" } == 13 }
-        row.children().filter { it.tagName() == "td" }[3].html(withPointsOfFirstRow)
+        row.children().filter { it.tagName() == "td" }[replacingCell].html(with)
         return document.html()
     }
 }

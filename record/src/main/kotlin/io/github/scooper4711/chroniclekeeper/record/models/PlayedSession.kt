@@ -94,6 +94,13 @@ data class PlayedSession(
     val keyWithinCharacter: String
         get() = unreportedKey ?: "$eventCode#$sessionNumber"
 
+    /**
+     * The key this session had in 0.1.2 and earlier, when a number paizo.com writes with commas ("1,234,567") read
+     * as 0 (Apple #116); null for a number below 1,000, which has no comma.
+     */
+    val keyReadAsZero: String?
+        get() = if (isReported && sessionNumber >= 1_000) "$eventCode#0" else null
+
     private val unreportedKey: String?
         get() = unreportedID?.let(UnreportedSheet::key)
 
