@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that isn't on the chronicle sheet, such as Earn Income in downtime, as in Chronicle Keeper on the Mac, iPad and
   iPhone
 
+### Fixed
+- Signing out when the password can't be removed from the device keeps you signed in and says why, instead of
+  saying you're signed out while the password stays
+
 ## [0.1.3] - 2026-12-21
 
 ### Fixed

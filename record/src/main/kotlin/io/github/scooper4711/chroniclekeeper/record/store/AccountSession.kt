@@ -190,12 +190,17 @@ class AccountSession(
         started?.join()
     }
 
-    /** Forgets the password and the site data. The user's own settings stay. */
+    /**
+     * Forgets the password and the site data. The user's own settings stay. A password that can't be removed keeps
+     * the account signed in, with the reason on its screen, as in the Apple app (#93): signing out anyway would say
+     * signed out while the password stays on the device, to be found at the next start.
+     */
     fun signOut() {
         try {
             live.credentials.delete()
         } catch (error: Exception) {
-            mutableSignInError.value = FailureMessage.text(error)
+            liveStore.mutableErrorMessage.value = FailureMessage.text(error)
+            return
         }
         // The refresh first: a request still under way could answer after the session was forgotten and set its
         // cookies again.
