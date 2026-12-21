@@ -100,8 +100,6 @@ AdventureRows	as:AdventuresState	The rule is AdventuresState.isWide; the app mod
 AdventureRowsTests	left-out	The port's rule knows no kind of device: the section's width alone decides, from 600 dp, which AdventuresStateTest.theColumnsComeFromSixHundredDpUp proves
 LatinLookalikes	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 LatinLookalikesTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the letters a scan mistakes for Latin ones
-FactionAbbreviation	left-out	Not ported yet (#72): the Reputation section doesn't fold to one line of faction codes here; a source's row can't say later
-FactionAbbreviationTests	later	#72: the Reputation section's fold to one line of faction codes isn't ported
 CharacterList	left-out	Not ported yet (#72): the character list has no sort, filter or search here; a source's row can't say later
 CharacterListTests	later	#72: sort, filter and search in the character list aren't ported
 LibraryFolderTests	later	#72: nothing here shows a character's chronicle sheets or boons in a files app (chronicle-keeper 84df163); the app's folder is private to it, so it needs a decision first
