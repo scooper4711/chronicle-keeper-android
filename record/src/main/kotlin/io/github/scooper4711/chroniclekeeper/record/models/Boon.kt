@@ -10,6 +10,10 @@ data class Boon(
     val characterName: String,
     val name: String,
     val summary: String,
+    /**
+     * The Quantity column, which counts the boon across the whole account: every character's row of a boon bought
+     * for four characters says 4. Each character's copy is a row of its own, so this isn't one character's count.
+     */
     val quantity: Int,
     val isConsumable: Boolean,
     /** Uses left on a consumable boon, when the site shows a number. */

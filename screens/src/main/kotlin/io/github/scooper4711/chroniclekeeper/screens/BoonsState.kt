@@ -108,7 +108,8 @@ data class BoonsState(
         }
 
         private fun usesNote(boon: Boon): String? {
-            if (!boon.isConsumable) return if (boon.quantity > 1) "×${boon.quantity}" else null
+            // Not `quantity`: paizo.com counts the whole account there, so it isn't this character's (Apple #178).
+            if (!boon.isConsumable) return null
             return boon.remainingUses?.let { "Consumable · $it left" } ?: "Consumable"
         }
 
