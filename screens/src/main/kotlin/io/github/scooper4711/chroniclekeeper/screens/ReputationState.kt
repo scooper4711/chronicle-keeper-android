@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
+import io.github.scooper4711.chroniclekeeper.record.models.FactionAbbreviation
 import io.github.scooper4711.chroniclekeeper.record.models.NamedValue
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.rules.ReputationLadder
@@ -13,7 +14,14 @@ data class ReputationState(
     /** The campaign gives statuses (R2.10), so every tile has room for a status line and the grid stays even. */
     val hasStatuses: Boolean,
     /** Said instead of the tiles when paizo.com has shown none; null otherwise. */
-    val emptyNote: String?
+    val emptyNote: String?,
+    /**
+     * The one line the section shows when folded, "EA 12 · GA 4 · Fame 56"; the empty note when there is one,
+     * since a folded section with nothing to say still says why.
+     */
+    val folded: String,
+    /** The folded line for the screen reader, with the full names: "Envoy's Alliance 12, Grand Archive 4, Fame 56". */
+    val foldedDescription: String
 ) {
     companion object {
         const val EMPTY_NOTE = "paizo.com shows no reputation for this character yet."
@@ -30,14 +38,21 @@ data class ReputationState(
         /** How many tiles fit across `widthDp`: the grid wraps, and one is the least. */
         fun columns(widthDp: Int): Int = maxOf(1, (widthDp + GAP) / (MINIMUM_TILE_WIDTH + GAP))
 
+        /** The factions and the standing by their full names, as the Swift's folded line's accessibility label. */
+        private fun spoken(summary: CharacterSummary): String =
+            (summary.factions + summary.standing).joinToString(", ") { "${it.name} ${it.value}" }
+
         fun of(summary: CharacterSummary, rules: CampaignRules): ReputationState {
             val ladder = rules.reputationLadder
             val factions = summary.factions.map { ReputationTileState.of(it, ladder) }
             val standing = summary.standing.map { ReputationTileState.of(it, ReputationLadder.none) }
+            val emptyNote = if (factions.isEmpty() && standing.isEmpty()) EMPTY_NOTE else null
             return ReputationState(
                 tiles = factions + standing,
                 hasStatuses = !ladder.isEmpty,
-                emptyNote = if (factions.isEmpty() && standing.isEmpty()) EMPTY_NOTE else null
+                emptyNote = emptyNote,
+                folded = emptyNote ?: FactionAbbreviation.summary(summary),
+                foldedDescription = emptyNote ?: spoken(summary)
             )
         }
     }
