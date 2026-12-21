@@ -385,12 +385,19 @@ class CharacterStore(
 
     /** Changes one character's settings and saves them. `change` returns the changed copy. */
     fun update(number: String, change: (CharacterSettings) -> CharacterSettings) {
+        updateAll { all -> all + (number to change(all[number] ?: CharacterSettings())) }
+    }
+
+    /**
+     * Changes several characters' settings and saves them in one `saveSettings` call. Not in the Swift, which
+     * saves after each character's change: see `fileUnderFullNumbers` for why one call matters there.
+     */
+    internal fun updateAll(change: (Map<String, CharacterSettings>) -> Map<String, CharacterSettings>) {
         if (unreadableSettings != null) {
             mutableErrorMessage.value = unsavedMessage
             return
         }
-        val changed = change(settings(number))
-        mutableAllSettings.value = allSettings.value + (number to changed)
+        mutableAllSettings.value = change(allSettings.value)
         saveSettings()
     }
 
