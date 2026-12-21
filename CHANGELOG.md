@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 - Gold & Purchases has an "Income earned" line under each adventure's gold, for income earned after the session
   that isn't on the chronicle sheet, such as Earn Income in downtime, as in Chronicle Keeper on the Mac, iPad and
@@ -23,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An amount typed in credits, such as "5 cr", is no longer taken as gold pieces in a Pathfinder ledger
 - Signing out when the password can't be removed from the device keeps you signed in and says why, instead of
   saying you're signed out while the password stays
+
+[0.2.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.2.0
 
 ## [0.1.3] - 2026-12-21
 
