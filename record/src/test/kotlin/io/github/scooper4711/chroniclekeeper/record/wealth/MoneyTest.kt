@@ -63,7 +63,9 @@ class MoneyTest {
 
     @Test
     fun parsesCredits() {
-        val cases = listOf("112" to 1_120L, "2,700 credits" to 27_000L, "12.5" to 125L, "150 cr" to 1_500L)
+        val cases = listOf(
+            "112" to 1_120L, "2,700 credits" to 27_000L, "12.5" to 125L, "150 cr" to 1_500L, "5 credits" to 50L
+        )
         assertParses(cases, Currency.Credits, english)
     }
 
