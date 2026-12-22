@@ -64,21 +64,31 @@ fun ChronicleMenu(sheet: ChronicleSheetState, screen: CharacterPageScreen, onOpe
     }
     Box {
         OutlinedButton(onClick = { isOpen = true }, Modifier.testTag(CHRONICLE_MENU)) { Text(sheet.menuLabel) }
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            for (item in sheet.items) {
-                DropdownMenuItem(
-                    text = { Text(item.title) },
-                    onClick = {
-                        isOpen = false
-                        run(item)
-                    },
-                    modifier = Modifier.testTag(chronicleItemTag(item))
-                )
-            }
+        ChronicleItems(sheet.items, isOpen, onDismiss = { isOpen = false }) { item ->
+            isOpen = false
+            run(item)
         }
     }
     val removal = sheet.removal
     if (asksRemoval && removal != null) RemovalDialog(removal, sheet, screen) { asksRemoval = false }
+}
+
+@Composable
+private fun ChronicleItems(
+    items: List<ChronicleItem>,
+    isOpen: Boolean,
+    onDismiss: () -> Unit,
+    onChoose: (ChronicleItem) -> Unit
+) {
+    DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
+        for (item in items) {
+            DropdownMenuItem(
+                text = { Text(item.title) },
+                onClick = { onChoose(item) },
+                modifier = Modifier.testTag(chronicleItemTag(item))
+            )
+        }
+    }
 }
 
 /**

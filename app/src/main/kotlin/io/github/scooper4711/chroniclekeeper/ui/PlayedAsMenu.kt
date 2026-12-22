@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.scooper4711.chroniclekeeper.screens.PlayedAsChoice
 import io.github.scooper4711.chroniclekeeper.screens.PlayedAsState
 
 /**
@@ -41,24 +42,30 @@ fun PlayedAsMenu(sessionId: String, playedAs: PlayedAsState, choose: (level: Int
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             for (choice in playedAs.choices) {
-                DropdownMenuItem(
-                    text = { Text(choice.text) },
-                    leadingIcon = {
-                        if (choice.isChecked) {
-                            Icon(Icons.Default.Check, contentDescription = null)
-                        } else {
-                            Box(Modifier.width(24.dp))
-                        }
-                    },
-                    onClick = {
-                        isOpen = false
-                        choose(choice.level)
-                    },
-                    modifier = Modifier.testTag(playedAsChoiceTag(choice.text)).semantics { selected = choice.isChecked }
-                )
+                PlayedAsItem(choice) {
+                    isOpen = false
+                    choose(choice.level)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun PlayedAsItem(choice: PlayedAsChoice, onChoose: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(choice.text) },
+        leadingIcon = {
+            if (choice.isChecked) {
+                Icon(Icons.Default.Check, contentDescription = null)
+            } else {
+                Box(Modifier.width(24.dp))
+            }
+        },
+        onClick = onChoose,
+        modifier = Modifier.testTag(playedAsChoiceTag(choice.text))
+            .semantics { selected = choice.isChecked }
+    )
 }
 
 /** The menu's button, the Swift's `played-as`. */
