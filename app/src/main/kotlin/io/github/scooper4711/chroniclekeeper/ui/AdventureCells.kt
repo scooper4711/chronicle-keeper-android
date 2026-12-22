@@ -164,7 +164,10 @@ fun TrackMenu(position: Int, row: AdventureRowState, actions: RowActions, modifi
     }
 }
 
-/** "10/12" with a short bar, matching the header's level summary but sized for a table row. */
+/**
+ * "10/12" with a short bar, matching the header's level summary but sized for a table row; a dash alone for a held
+ * Chronicle that hasn't applied yet.
+ */
 @Composable
 fun ProgressCell(
     row: AdventureRowState,
@@ -177,10 +180,12 @@ fun ProgressCell(
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
         Text(row.progress.text, style = tabular(style), color = color)
-        LinearProgressIndicator(
-            progress = { row.progress.fraction.toFloat() },
-            modifier = Modifier.width(PROGRESS_BAR.dp)
-        )
+        if (row.progress.isApplied) {
+            LinearProgressIndicator(
+                progress = { row.progress.fraction.toFloat() },
+                modifier = Modifier.width(PROGRESS_BAR.dp)
+            )
+        }
     }
 }
 

@@ -66,7 +66,10 @@ class MovedSessionTest {
         }
         val heroRecord = record(HERO, store)
         store.update(HERO) { settings ->
-            val wealth = settings.wealth.copy(earned = settings.wealth.earned + (sessionKey to 900L))
+            val wealth = settings.wealth.copy(
+                earned = settings.wealth.earned + (sessionKey to 900L),
+                pregenLevels = settings.wealth.pregenLevels + (sessionKey to 3)
+            )
             settings.copy(wealth = wealth).withOverride(SessionOverride(track = Track.Slow), herosSession)
         }
         store.update(FRIEND) { settings ->
@@ -144,6 +147,8 @@ class MovedSessionTest {
             val atHero = saved[HERO]?.wealth?.earned?.get(sessionKey) != null
             val atFriend = saved[FRIEND]?.wealth?.earned?.get(sessionKey) != null
             assertNotEquals(atHero, atFriend, "the gold is under both or neither")
+            val markAtFriend = saved[FRIEND]?.wealth?.pregenLevels?.get(sessionKey) != null
+            assertEquals(atFriend, markAtFriend, "the pregen mark is left behind")
             val wand = saved[FRIEND]?.wealth?.purchases?.get("wand")?.accessLink
             assertEquals(atHero, wand == oldLink, "the link points at a sheet that isn't there")
         }
