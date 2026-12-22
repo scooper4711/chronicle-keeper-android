@@ -1,6 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterSort
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
@@ -28,9 +30,18 @@ import kotlinx.coroutines.flow.map
 class BrowserScreen internal constructor(
     private val session: SessionLane,
     selected: String?,
-    portraits: PortraitPlaces
+    portraits: PortraitPlaces,
+    listChoices: ChoiceStore
 ) {
     private val selection = MutableStateFlow(selected)
+
+    private val ownList = CharacterListChoices(listChoices)
+
+    /** The list's choices: the user's, kept on the device, or a demo's, kept in memory for that demo only. */
+    private val shownList = MutableStateFlow(ownList)
+
+    /** Not kept, as in the Swift. */
+    private val searchText = MutableStateFlow("")
 
     private val mutableSidebar = MutableStateFlow(SidebarState(selected = selected))
     val sidebar: StateFlow<SidebarState> = mutableSidebar.asStateFlow()
@@ -77,6 +88,12 @@ class BrowserScreen internal constructor(
         session.show(mutablePortraits) { made -> made.mode.map(portraits::of) }
         session.show(mutableIsDemo) { made -> made.mode.map(AccountSession.Mode.Demo::equals) }
         session.show(mutableAccountMenu) { made -> made.mode.map(AccountMenuItem.Companion::of) }
+        session.show(shownList) { made ->
+            made.mode.map(AccountSession.Mode.Demo::equals).distinctUntilChanged().map { isDemo ->
+                // Not in the Swift, which shares them: a game hidden in the demo stays shown in the user's list.
+                if (isDemo) CharacterListChoices(MemoryChoiceStore()) else ownList
+            }
+        }
         session.act(::followLives)
     }
 
@@ -93,11 +110,38 @@ class BrowserScreen internal constructor(
         carriedIntoDemo = id
     }
 
+    /** The list's search: names and numbers holding `text`. */
+    fun search(text: String) {
+        searchText.value = text
+    }
+
+    fun sortBy(sort: CharacterSort) = shownList.value.sortBy(sort)
+
+    fun setShown(game: Campaign, isShown: Boolean) = shownList.value.setShown(game, isShown)
+
+    fun setLowestLevel(level: Int) = shownList.value.setLowest(level)
+
+    fun setHighestLevel(level: Int) = shownList.value.setHighest(level)
+
+    /** Every game and level again, the menu's and the note's "Show All Characters"; the search stays. */
+    fun clearFilters() = shownList.value.clear()
+
+    /** No search and no filter: "Show All Characters" where nothing matches. */
+    fun showAllCharacters() {
+        searchText.value = ""
+        clearFilters()
+    }
+
     /** Reads the account again, when the session allows it (the toolbar's Refresh). */
     fun refresh() = session.act(::refreshIfAllowed)
 
     private fun sidebarOf(store: CharacterStore): Flow<SidebarState> =
-        combine(store.roster, store.claimableRewards, selection, SidebarState.Companion::of)
+        combine(store.roster, store.claimableRewards, selection, listView()) { roster, claimable, selected, view ->
+            view.sidebar(roster, claimable, selected)
+        }
+
+    private fun listView(): Flow<ListView> =
+        combine(shownList.followLatest(CharacterListChoices::choices), searchText, ::ListView)
 
     private fun detailOf(store: CharacterStore): Flow<DetailState> =
         combine(store.roster, selection, DetailState.Companion::of)
