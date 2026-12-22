@@ -62,7 +62,7 @@ object DuplicateText {
      * and when.
      */
     fun alreadyEarned(earlier: SessionProgress): String {
-        val title = earlier.session.adventure.title
+        val title = earlier.session.adventure.shownTitle
         val earlierDay = day(earlier.date)
         val when_ = if (earlier.session.isGameMaster) "GM credit, $earlierDay" else "played $earlierDay"
         val which = if (earlier.isReported) {
