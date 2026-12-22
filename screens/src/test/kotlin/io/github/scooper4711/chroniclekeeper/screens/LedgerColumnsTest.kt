@@ -19,8 +19,8 @@ class LedgerColumnsTest {
 
     @Test
     fun aFoldIsKeptUnderTheSwiftsKey() {
-        assertEquals("ledger.123456-2001.start.folded", LedgerFolds.key("123456-2001", "start"))
-        assertEquals("ledger.123456-2001.9001#1.folded", LedgerFolds.key("123456-2001", "9001#1"))
+        assertEquals("ledger.123456-2001.start.folded", Folds.ledgerKey("123456-2001", "start"))
+        assertEquals("ledger.123456-2001.9001#1.folded", Folds.ledgerKey("123456-2001", "9001#1"))
     }
 
     @Test

@@ -18,7 +18,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,9 +44,7 @@ fun WealthSection(
 ) {
     val ledger = page.ledger
     val editing by context.screen.ledger.editing.collectAsStateWithLifecycle()
-    val android = LocalContext.current
-    val given = LocalLedgerFolds.current
-    val folds = remember(android, given) { given ?: PreferenceLedgerFolds(android) }
+    val folds = rememberFolds(PreferenceFolds.LEDGER)
     CollapsibleSection(ledger.title, LEDGER_SECTION, modifier, trailing = { Balance(ledger) }) {
         LedgerNotesView(ledger.notes)
         BoxWithConstraints {

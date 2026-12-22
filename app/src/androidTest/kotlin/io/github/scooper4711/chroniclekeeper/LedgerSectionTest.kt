@@ -19,7 +19,8 @@ import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
 import io.github.scooper4711.chroniclekeeper.ui.LEDGER_BALANCE
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_CANCEL
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_EDITOR
-import io.github.scooper4711.chroniclekeeper.ui.PreferenceLedgerFolds
+import io.github.scooper4711.chroniclekeeper.screens.Folds
+import io.github.scooper4711.chroniclekeeper.ui.PreferenceFolds
 import io.github.scooper4711.chroniclekeeper.ui.ledgerAddTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerChoiceTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerGroupTag
@@ -51,7 +52,7 @@ class LedgerSectionTest {
 
     @Before
     fun startWithNoFoldsKept() {
-        context.getSharedPreferences("ledger-folds", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(PreferenceFolds.LEDGER, Context.MODE_PRIVATE).edit().clear().commit()
     }
 
     @After
@@ -129,7 +130,7 @@ class LedgerSectionTest {
         compose.waitForTag(ledgerGroupTag("9001#1"))
         compose.onNodeWithTag(earned).assertDoesNotExist()
         // The demo keeps its folds in memory (#52's rule: the demo writes nothing of the user's).
-        assertFalse(PreferenceLedgerFolds(context).isFolded(valeria, "9001#1"))
+        assertFalse(PreferenceFolds(context, PreferenceFolds.LEDGER).isFolded(Folds.ledgerKey(valeria, "9001#1")))
     }
 
     private companion object {
