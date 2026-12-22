@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterSort
 import io.github.scooper4711.chroniclekeeper.record.roster.LevelEnds
@@ -47,22 +48,25 @@ import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
 import io.github.scooper4711.chroniclekeeper.screens.ChoiceStore
 import io.github.scooper4711.chroniclekeeper.screens.ListMenuState
 import io.github.scooper4711.chroniclekeeper.screens.SidebarState
+import kotlinx.coroutines.Dispatchers
 
 /** The list's search field and its sort and filter menu, above the characters (`searchable`, `CharacterListMenu`). */
 @Composable
 fun CharacterListBar(browser: BrowserScreen, sidebar: SidebarState) {
+    // Read in the frame it was typed in, as the sign-in fields are (`SignInView`): the sidebar comes from the lane.
+    val searchText by browser.searchText.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OutlinedTextField(
-            value = sidebar.searchText,
+            value = searchText,
             onValueChange = browser::search,
             modifier = Modifier.weight(1f).testTag(CHARACTER_SEARCH),
             placeholder = { Text(stringResource(R.string.character_search)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
-                if (sidebar.searchText.isNotEmpty()) {
+                if (searchText.isNotEmpty()) {
                     IconButton(onClick = { browser.search("") }) {
                         Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.clear_search))
                     }

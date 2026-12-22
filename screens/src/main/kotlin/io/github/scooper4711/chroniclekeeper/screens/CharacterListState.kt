@@ -22,7 +22,6 @@ data class ListView(val choices: ListChoices = ListChoices(), val searchText: St
             sections = sections,
             unmatched = SidebarState.unmatchedLines(roster),
             selected = selected,
-            searchText = searchText,
             menu = menu(roster.campaigns),
             note = note(isEmpty = sections.isEmpty(), hasCharacters = roster.characters.isNotEmpty())
         )

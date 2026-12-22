@@ -62,22 +62,26 @@ data class ListChoices(
  * are both open.
  */
 class CharacterListChoices(private val store: ChoiceStore) {
+    // Each change reads the choices and writes them in several steps: one at a time, from whichever thread.
+    private val lock = Any()
+
     private val mutableChoices = MutableStateFlow(read())
     val choices: StateFlow<ListChoices> = mutableChoices.asStateFlow()
 
-    fun sortBy(sort: CharacterSort) = save(choices.value.copy(sort = sort))
+    fun sortBy(sort: CharacterSort) = change { it.copy(sort = sort) }
 
-    fun setShown(game: Campaign, isShown: Boolean) {
-        val hidden = choices.value.hiddenGames
-        save(choices.value.copy(hiddenGames = if (isShown) hidden - game.shortName else hidden + game.shortName))
+    fun setShown(game: Campaign, isShown: Boolean) = change {
+        it.copy(hiddenGames = if (isShown) it.hiddenGames - game.shortName else it.hiddenGames + game.shortName)
     }
 
-    fun setLowest(level: Int) = save(choices.value.copy(ends = choices.value.ends.withLowest(level)))
+    fun setLowest(level: Int) = change { it.copy(ends = it.ends.withLowest(level)) }
 
-    fun setHighest(level: Int) = save(choices.value.copy(ends = choices.value.ends.withHighest(level)))
+    fun setHighest(level: Int) = change { it.copy(ends = it.ends.withHighest(level)) }
 
     /** Shows every game and level again; the sort stays, as in the Swift. */
-    fun clear() = save(choices.value.copy(hiddenGames = emptySet(), ends = LevelEnds()))
+    fun clear() = change { it.copy(hiddenGames = emptySet(), ends = LevelEnds()) }
+
+    private fun change(make: (ListChoices) -> ListChoices) = synchronized(lock) { save(make(choices.value)) }
 
     private fun save(changed: ListChoices) {
         store.setText(SORT, changed.sort.savedName)

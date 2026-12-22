@@ -19,7 +19,6 @@ data class SidebarState(
     /** The lines of the "Not Matched" section, which shows only when there are some. */
     val unmatched: List<String> = emptyList(),
     val selected: String? = null,
-    val searchText: String = "",
     val menu: ListMenuState = ListMenuState(),
     val note: ListNote = ListNote.None
 ) {

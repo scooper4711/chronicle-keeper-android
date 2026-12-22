@@ -40,8 +40,13 @@ class BrowserScreen internal constructor(
     /** The list's choices: the user's, kept on the device, or a demo's, kept in memory for that demo only. */
     private val shownList = MutableStateFlow(ownList)
 
-    /** Not kept, as in the Swift. */
-    private val searchText = MutableStateFlow("")
+    private val mutableSearchText = MutableStateFlow("")
+
+    /**
+     * The list's search, not kept, as in the Swift. The field reads it here, not from `sidebar`, which is made on the
+     * lane: a field shown text that comes back later loses the keys typed meanwhile.
+     */
+    val searchText: StateFlow<String> = mutableSearchText.asStateFlow()
 
     private val mutableSidebar = MutableStateFlow(SidebarState(selected = selected))
     val sidebar: StateFlow<SidebarState> = mutableSidebar.asStateFlow()
@@ -90,7 +95,9 @@ class BrowserScreen internal constructor(
         session.show(mutableAccountMenu) { made -> made.mode.map(AccountMenuItem.Companion::of) }
         session.show(shownList) { made ->
             made.mode.map(AccountSession.Mode.Demo::equals).distinctUntilChanged().map { isDemo ->
-                // Not in the Swift, which shares them: a game hidden in the demo stays shown in the user's list.
+                // Not in the Swift, which shares them: a game hidden in the demo stays shown in the user's list, and
+                // what was searched in one isn't searched in the other.
+                mutableSearchText.value = ""
                 if (isDemo) CharacterListChoices(MemoryChoiceStore()) else ownList
             }
         }
@@ -112,7 +119,7 @@ class BrowserScreen internal constructor(
 
     /** The list's search: names and numbers holding `text`. */
     fun search(text: String) {
-        searchText.value = text
+        mutableSearchText.value = text
     }
 
     fun sortBy(sort: CharacterSort) = shownList.value.sortBy(sort)
@@ -128,7 +135,7 @@ class BrowserScreen internal constructor(
 
     /** No search and no filter: "Show All Characters" where nothing matches. */
     fun showAllCharacters() {
-        searchText.value = ""
+        mutableSearchText.value = ""
         clearFilters()
     }
 
@@ -141,7 +148,7 @@ class BrowserScreen internal constructor(
         }
 
     private fun listView(): Flow<ListView> =
-        combine(shownList.followLatest(CharacterListChoices::choices), searchText, ::ListView)
+        combine(shownList.followLatest(CharacterListChoices::choices), mutableSearchText, ::ListView)
 
     private fun detailOf(store: CharacterStore): Flow<DetailState> =
         combine(store.roster, selection, DetailState.Companion::of)

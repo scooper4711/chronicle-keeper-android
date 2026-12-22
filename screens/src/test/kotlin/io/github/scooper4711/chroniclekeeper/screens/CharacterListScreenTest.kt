@@ -59,7 +59,7 @@ class CharacterListScreenTest {
         assertEquals(ListNote.NoMatches, hidden.note)
         val all = shown(browser) { browser.showAllCharacters() }
         assertEquals(8, all.sections.sumOf { it.rows.size })
-        assertEquals("", all.searchText)
+        assertEquals("", browser.searchText.value)
         assertEquals(ListNote.None, all.note)
         assertFalse(all.menu.isNarrowing)
     }
@@ -107,5 +107,17 @@ class CharacterListScreenTest {
         val browser = demo(lane, ScreenFixture.Setup(listChoices = own))
         shown(browser) { browser.setShown(Campaign.Pathfinder2, isShown = false) }
         assertNull(own.text(CharacterListChoices.HIDDEN_GAMES))
+    }
+
+    /** Nor its search: what was searched in the demo isn't searched in the user's list. */
+    @Test
+    fun leavingTheDemoClearsItsSearch() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base)
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        screens.browser.search("Zen")
+        screens.app.leaveDemo()
+        testScheduler.advanceUntilIdle()
+        assertEquals("", screens.browser.searchText.value)
     }
 }
