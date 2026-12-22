@@ -13,6 +13,20 @@
 
     <!-- The browser (MainWindow, CharacterSidebar, AccountMenu). -->
     <string name="characters">Characters</string>
+    <string name="character_search">Name or number</string>
+    <string name="clear_search">Clear the search</string>
+    <string name="sort_and_filter">Sort and Filter</string>
+    <string name="filtered">Filtered</string>
+    <string name="sort_by">Sort By</string>
+    <string name="games">Games</string>
+    <string name="levels">Levels</string>
+    <string name="from_level">From Level</string>
+    <string name="to_level">To Level</string>
+    <string name="any_level">Any</string>
+    <string name="show_all_characters">Show All Characters</string>
+    <string name="some_characters_hidden">Some characters are hidden.</string>
+    <string name="no_matching_characters">No Matching Characters</string>
+    <string name="no_matching_characters_detail">No character matches the search, the games shown and the levels chosen.</string>
     <string name="not_matched">Not Matched</string>
     <string name="progress_to_level">Progress to level %1$d</string>
     <string name="no_character_selected">No Character Selected</string>

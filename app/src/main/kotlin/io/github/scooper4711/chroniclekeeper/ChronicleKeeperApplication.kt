@@ -5,6 +5,7 @@ import android.util.Log
 import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
 import io.github.scooper4711.chroniclekeeper.screens.PortraitPlaces
+import io.github.scooper4711.chroniclekeeper.ui.PreferenceChoiceStore
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,8 @@ class ChronicleKeeperApplication : Application() {
         val startedAt = System.currentTimeMillis()
         lane.launch { TemporaryCards.sweep(cacheDir, startedAt) }
         val portraits = PortraitPlaces(SessionPlaces.portraits(filesDir), SessionPlaces.demoPortraits(cacheDir))
-        appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits)
+        val listChoices = PreferenceChoiceStore(this)
+        appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits, listChoices = listChoices)
     }
 
     private companion object {
