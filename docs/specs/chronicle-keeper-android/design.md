@@ -31,7 +31,10 @@ without what it didn't understand, and that data would be lost.
 One property is left out while empty, against "defaults written": `CharacterWealth.earnedIncome`
 (`@EncodeDefault(NEVER)`). Written always, every `wealth.json` would gain the key at its next save; left out, only a
 ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should
-do the same.
+do the same, and `pregenLevels` and `creditTimings` (R2.13) do. `creditTimings` keeps each choice as its raw text, so
+a value this version doesn't know reads as no choice and is written back as it was. A 0.3 ledger read by 0.2.0 is
+called "can't be read", not "saved by a newer version", because the format number stays 1 and the unknown key is
+found later, when the content is read (`SavedFileFormat.decode`); `earnedIncome` and `pregenLevels` did the same.
 
 An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
 text to the second in UTC, and a sheet's day stays the text it is.

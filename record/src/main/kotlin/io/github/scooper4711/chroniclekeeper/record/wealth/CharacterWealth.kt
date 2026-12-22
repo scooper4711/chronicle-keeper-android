@@ -52,7 +52,16 @@ data class CharacterWealth(
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = SortedMapSerializer::class)
-    val pregenLevels: Map<String, Int> = emptyMap()
+    val pregenLevels: Map<String, Int> = emptyMap(),
+    /**
+     * When the player chose to apply a credit given to a 1st-level character below its adventure's range (R2.13): a
+     * `CreditTiming`'s raw value, keyed like `earned`. Kept as text, so a value a later version adds stays in the
+     * file; read it through `creditTiming(key)`. A choice stays even when it equals the default. Left out while
+     * empty, like `earnedIncome`.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @Serializable(with = SortedMapSerializer::class)
+    val creditTimings: Map<String, String> = emptyMap()
 ) {
     val isEmpty: Boolean
         get() = this == CharacterWealth()
