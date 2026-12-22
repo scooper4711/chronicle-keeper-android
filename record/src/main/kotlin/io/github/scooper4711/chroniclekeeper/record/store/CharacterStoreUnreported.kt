@@ -96,8 +96,14 @@ private fun CharacterStore.file(match: PendingSheetMatcher.Match) {
     val key = match.sheet.keyWithinCharacter
     val pendingFile = ChronicleLibrary.pendingFile(match.from, id)
     if (match.from == match.to) {
-        update(match.from) { it.adopt(key, match.session, pendingFile) }
-        relink(match)
+        // One save, as in `moveSheet`: a stop between the two would leave the purchases linked to the sheet's old
+        // ID, and nothing comes back to it, since the sheet is no longer pending.
+        val relinking = relinkingFor(match)
+        updateAll { all ->
+            val own = all[match.from] ?: CharacterSettings()
+            val adopted = all + (match.from to own.adopt(key, match.session, pendingFile))
+            relinking?.let { adopted.relinked(it) } ?: adopted
+        }
         return
     }
     // The purchases made after it are the first character's own, and stay in that ledger.
@@ -112,7 +118,7 @@ private fun CharacterStore.file(match: PendingSheetMatcher.Match) {
  * files it under `match.to` and points the purchases linked to the sheet there (R5.10), in one `updateAll`, so one
  * save. The Swift saves after each step, and a stop after the first save loses what was taken: it is gone from the
  * old character, not yet filed under the new one, and nothing retries it (#100). Nothing is filed when `take` took
- * nothing.
+ * nothing. The two characters must differ: what is filed is made from `match.to`'s settings before the take.
  */
 internal fun CharacterStore.moveSheet(match: PendingSheetMatcher.Match, take: (CharacterSettings) -> SheetTaken) {
     val relinking = relinkingFor(match)
@@ -123,13 +129,6 @@ internal fun CharacterStore.moveSheet(match: PendingSheetMatcher.Match, take: (C
         val moved = all + (match.from to taken.settings) + (match.to to filed)
         relinking?.let { moved.relinked(it) } ?: moved
     }
-}
-
-/** Points every purchase linked to the sheet, on any character, at the session it now belongs to (R5.10). */
-internal fun CharacterStore.relink(match: PendingSheetMatcher.Match) {
-    val relinking = relinkingFor(match) ?: return
-    if (roster.value.characters.none { it.settings.wealth.hasLink(relinking.old) }) return
-    updateAll { it.relinked(relinking) }
 }
 
 /** The sheet's old link, the link its purchases get, and the characters whose purchases may hold it. */

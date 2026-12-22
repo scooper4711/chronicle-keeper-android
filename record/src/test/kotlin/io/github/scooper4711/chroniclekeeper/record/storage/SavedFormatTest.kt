@@ -17,7 +17,9 @@ import kotlinx.serialization.builtins.serializer
 /**
  * The files of a released version are never edited: `saved-format/<version>/` holds what that version wrote, as
  * made-up data. A later version adds a folder of its own and must still read every older one, because users' data has
- * to survive an update. Each file ends in one newline, which the editors and git want and the encoder doesn't write.
+ * to survive an update. A later folder holds only the files whose form changed (`SavedFormat02Test`); every other
+ * type's file is the newest older folder's. Each file ends in one newline, which the editors and git want and the
+ * encoder doesn't write.
  */
 class SavedFormatTest {
     private val version = "0.1"
