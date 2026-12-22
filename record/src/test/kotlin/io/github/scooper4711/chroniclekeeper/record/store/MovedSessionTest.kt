@@ -3,7 +3,6 @@ package io.github.scooper4711.chroniclekeeper.record.store
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
-import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory.FRIEND
@@ -123,6 +122,8 @@ class MovedSessionTest {
         assertEquals(900L, saved[FRIEND]?.wealth?.earned?.get(sessionKey))
         assertEquals("6-05", saved[FRIEND]?.wealth?.sheetReadings?.get(sessionKey)?.code)
         assertEquals(Track.Slow, saved[FRIEND]?.overrideFor(friendsSession)?.track)
+        val link = AccessLink(friendsSession, record(FRIEND, store))
+        assertEquals(link, saved[FRIEND]?.wealth?.purchases?.get("wand")?.accessLink)
     }
 
     @Test
@@ -190,17 +191,3 @@ class MovedSessionTest {
     }
 }
 
-/** Writes the given number of settings saves and then no more, as an app that stops writes nothing after it. */
-private class StoppingRepository(private val inner: CharacterRepository) : CharacterRepository by inner {
-    private var savesLeft = Int.MAX_VALUE
-
-    fun stopAfter(saves: Int) {
-        savesLeft = saves
-    }
-
-    override fun saveSettings(settings: Map<String, CharacterSettings>) {
-        check(savesLeft > 0) { "Saving settings: the app stopped" }
-        savesLeft -= 1
-        inner.saveSettings(settings)
-    }
-}
