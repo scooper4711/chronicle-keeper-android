@@ -53,7 +53,6 @@ import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
 import io.github.scooper4711.chroniclekeeper.screens.CardState
 import io.github.scooper4711.chroniclekeeper.screens.DetailState
-import io.github.scooper4711.chroniclekeeper.screens.MemoryFolds
 import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
 
 /**
@@ -63,10 +62,8 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
  */
 @Composable
 fun CharacterBrowser(appScreen: AppScreen) {
-    val isDemo by appScreen.browser.isDemo.collectAsStateWithLifecycle()
-    // The demo's ledger folds are kept in memory, a fresh set for each demo; the user's own in their preferences.
-    // One for the ledger's groups and the sections: their keys differ, and in memory no file keeps them apart.
-    val demoFolds = remember(isDemo) { if (isDemo) MemoryFolds() else null }
+    // The demo's folds are kept in memory, a fresh set for each demo; the user's own in their preferences.
+    val demoFolds by appScreen.browser.demoFolds.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalFolds provides demoFolds) { BrowserBody(appScreen) }
 }
 
