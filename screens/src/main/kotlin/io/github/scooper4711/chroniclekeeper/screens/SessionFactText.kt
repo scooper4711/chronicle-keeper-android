@@ -19,17 +19,21 @@ object SessionFactText {
         return "$kind \u00B7 ${range.displayText}"
     }
 
-    fun level(progress: SessionProgress): String =
-        if (progress.isOutOfLevelRange) {
-            "Credited at level ${progress.creditLevel}, played at level ${progress.levelWhenPlayed}"
-        } else {
-            "Level ${progress.creditLevel} when played"
+    fun level(progress: SessionProgress): String {
+        val level = progress.waitsForLevel
+        return when {
+            level != null -> "Waits for level $level, played at level ${progress.levelWhenPlayed}"
+            progress.isOutOfLevelRange || progress.wasHeld ->
+                "Credited at level ${progress.creditLevel}, played at level ${progress.levelWhenPlayed}"
+            else -> "Level ${progress.creditLevel} when played"
         }
+    }
 
     /** "4 XP awarded", with what was lost of it. */
     fun xp(progress: SessionProgress): String {
         val awarded = "${XPText.of(progress.xp)} XP awarded"
         if (!progress.counts) return "$awarded, not counted"
+        if (progress.waitsForLevel != null) return "$awarded, not counted yet"
         return if (progress.xpLost > 0) "$awarded, ${XPText.of(progress.xpLost)} lost" else awarded
     }
 

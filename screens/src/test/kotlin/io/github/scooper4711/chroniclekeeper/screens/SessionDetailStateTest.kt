@@ -73,9 +73,12 @@ class SessionDetailStateTest {
         assertEquals(FactValue.TrackChoice(detail.row.track), detail.fact(SessionFactKind.Track).value)
         assertEquals(detail.row.track.help, detail.fact(SessionFactKind.Track).note)
         assertEquals(SessionExplanation.xp(progress), detail.fact(SessionFactKind.Xp).note)
-        val gauge = assertIs<FactValue.Gauge>(detail.fact(SessionFactKind.Progress).value)
-        assertEquals(SessionFactText.progress(progress, valeria.level.xpPerLevel), gauge.text)
-        assertEquals(detail.row.progress.fraction, gauge.fraction)
+        // The demo's first session still waits for level 7, so it has moved the character nowhere yet.
+        assertEquals(FactValue.Line("Not applied yet"), detail.fact(SessionFactKind.Progress).value)
+        val applied = valeria.sessions.last()
+        val gauge = assertIs<FactValue.Gauge>(detailOf(valeria, applied).fact(SessionFactKind.Progress).value)
+        assertEquals(SessionFactText.progress(applied, valeria.level.xpPerLevel), gauge.text)
+        assertEquals(detailOf(valeria, applied).row.progress.fraction, gauge.fraction)
     }
 
     @Test

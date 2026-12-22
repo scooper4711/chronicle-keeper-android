@@ -40,10 +40,10 @@ class SessionFactTextTest {
     @Test
     fun theLevelLineSaysWhereAHeldChronicleWasCredited() {
         assertEquals("Level ${plain.creditLevel} when played", SessionFactText.level(plain))
-        assertEquals(
-            "Credited at level ${held.creditLevel}, played at level ${held.levelWhenPlayed}",
-            SessionFactText.level(held)
-        )
+        // The demo's held Chronicle still waits; once applied, it says where it landed.
+        assertEquals("Waits for level 7, played at level 1", SessionFactText.level(held))
+        val applied = held.copy(waitsForLevel = null)
+        assertEquals("Credited at level 7, played at level 1", SessionFactText.level(applied))
     }
 
     @Test
@@ -52,6 +52,7 @@ class SessionFactTextTest {
         assertEquals("4 XP awarded, 1.5 lost", SessionFactText.xp(plain.copy(xpLost = 1.5)))
         val repeated = roster.characters.first { it.id == "123456-2002" }.sessions.first { it.duplicate != null }
         assertEquals("${repeated.xp.toInt()} XP awarded, not counted", SessionFactText.xp(repeated))
+        assertEquals("4 XP awarded, not counted yet", SessionFactText.xp(held))
     }
 
     @Test

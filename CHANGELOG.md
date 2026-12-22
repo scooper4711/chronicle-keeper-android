@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paizo.com writes it out ("Starfinder Society Scenario #1-10: …")
 
 ### Fixed
+- A Chronicle the Guide to Organized Play holds until the character reaches the adventure's levels no longer says
+  "4 lost" and "0/12" while it waits: it says "not counted yet", its progress is a dash, and its page says which
+  level it waits for. As in Chronicle Keeper on the Mac, iPad and iPhone
 - A folded section of a character's page stays folded when the page changes between its narrow and wide layout, for
   every character and after the app is started again, as in Chronicle Keeper on the Mac, iPad and iPhone; its title
   is a heading for TalkBack
