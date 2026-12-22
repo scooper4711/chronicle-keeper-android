@@ -1,10 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.store
 
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardSource
-import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureEntry
 import io.github.scooper4711.chroniclekeeper.record.catalog.CoverFinder
-import io.github.scooper4711.chroniclekeeper.record.catalog.adventureEntry
-import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalogSource
 import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
@@ -29,7 +26,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
 
 /**
  * What the app shows: the roster, built from the saved site data and the user's settings.
@@ -153,11 +149,9 @@ class CharacterStore(
 
     /** Looks covers up; null for an account that has none to find, such as the demo. */
     internal var coverFinder: CoverFinder? = null
-        private set
 
     /** The cover pass under way, which signing out stops. */
     internal var coverPass: Job? = null
-        private set
 
     /** The lookup of unreported sheets' adventures under way (see `CharacterStoreUnreported`). */
     internal var namingPass: Job? = null
@@ -302,59 +296,6 @@ class CharacterStore(
             return false
         }
         return true
-    }
-
-    /**
-     * Starts looking covers up, beginning with the adventures of the account that is already saved, and waits for
-     * that pass.
-     */
-    suspend fun useCoverFinder(finder: CoverFinder) {
-        coverFinder = finder
-        startCoverPass()
-        nameUnreportedSheets()
-        waitForCovers()
-    }
-
-    /** Waits for the cover pass under way, if there is one. */
-    internal suspend fun waitForCovers() {
-        coverPass?.join()
-    }
-
-    /** Where the cover of a session's adventure is, as text, once it has been looked up. */
-    fun cover(session: PlayedSession): String? = covers.value[session.adventureEntry.id]
-
-    /**
-     * Looks up the cover of each adventure in the sessions that has none yet and saves them with the account, so
-     * that showing one later asks nobody. A numbered adventure the catalog doesn't have is asked for again next time.
-     * One pass runs at a time; adventures that are new while it runs wait for the next refresh.
-     */
-    private fun startCoverPass() {
-        val finder = coverFinder ?: return
-        if (coverPass != null) return
-        val adventures = adventuresWithoutCover().take(COVERS_PER_PASS)
-        if (adventures.isEmpty()) return
-        scope.launchKept({ coverPass = it }) {
-            keep(finder.covers(adventures))
-        }
-    }
-
-    /**
-     * Adds the covers a pass found to the account as it is now, which loading it again during the pass may have
-     * replaced, and saves them. A pass that signing out canceled keeps nothing.
-     */
-    private suspend fun keep(found: Map<String, String>) {
-        if (!currentCoroutineContext().isActive) return
-        coverPass = null
-        val current = snapshot
-        if (found.isEmpty() || current == null) return
-        val merged = current.copy(covers = current.covers + found)
-        snapshot = merged
-        attempt { repository.saveSnapshot(merged) }
-    }
-
-    private fun adventuresWithoutCover(): List<AdventureEntry> {
-        val known = covers.value.keys.toMutableSet()
-        return snapshot?.sessions.orEmpty().map { it.adventureEntry }.filter { known.add(it.id) }
     }
 
     /** Forgets the site data (the user's settings stay). */
