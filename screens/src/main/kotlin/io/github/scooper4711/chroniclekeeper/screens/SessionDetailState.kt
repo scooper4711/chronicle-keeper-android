@@ -154,6 +154,7 @@ internal object SessionDetails {
         }
 
     private fun gauge(progress: SessionProgress, record: CharacterRecord, row: AdventureRowState): FactValue {
+        if (!row.progress.isApplied) return FactValue.Line(ProgressCellState.NOT_APPLIED)
         val text = SessionFactText.progress(progress, record.level.xpPerLevel)
         return FactValue.Gauge(text, row.progress.fraction)
     }

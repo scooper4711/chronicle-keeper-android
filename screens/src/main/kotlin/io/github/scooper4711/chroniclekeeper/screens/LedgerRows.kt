@@ -70,7 +70,7 @@ internal object LedgerRows {
 
     /** The most the adventure could have given at the level it was played, only as a hint (R5.2). */
     private fun hint(place: LedgerGroup.Place.Session, context: LedgerContext): String =
-        context.rules.fundsHint(place.progress.levelWhenPlayed)?.let { LedgerText.upTo(context.format(it)) }
+        context.rules.fundsHint(place.progress.goldLevel)?.let { LedgerText.upTo(context.format(it)) }
             ?: LedgerText.FROM_THE_CHRONICLE
 
     /** A mark when the amount is the chronicle sheet's, or the warning when the sheet gives another. */

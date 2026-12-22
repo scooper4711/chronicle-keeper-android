@@ -21,17 +21,46 @@ object TrackExplanation {
 
 /** A session's numbers spelled out, for the adventures table's help and the session's details. */
 object SessionExplanation {
-    /** Why a held Chronicle shows the level it does (R2.6). */
-    fun heldChronicle(progress: SessionProgress): String =
-        "The character was level ${progress.levelWhenPlayed} when this was played, outside the " +
+    /**
+     * Why a held Chronicle, or a pregen's, shows the level it does (R2.6, R2.13); empty when there's nothing to say.
+     */
+    fun heldChronicle(progress: SessionProgress): String {
+        val pregen = progress.pregenLevel
+        if (pregen != null) return pregenNote(progress, pregen)
+        val level = progress.waitsForLevel
+        if (level != null) {
+            return "The character was level ${progress.levelWhenPlayed} when this was played, below the " +
+                "adventure's level range. The Guide to Organized Play holds a Chronicle like this until the " +
+                "character reaches level $level. It applies then."
+        }
+        if (!progress.isOutOfLevelRange) return ""
+        return "The character was level ${progress.levelWhenPlayed} when this was played, outside the " +
             "adventure's level range. The Guide to Organized Play holds a Chronicle like this until " +
             "the character reaches the pregen's level, so it's shown credited at ${progress.creditLevel}, " +
             "the nearest level in range."
+    }
+
+    private fun pregenNote(progress: SessionProgress, pregen: Int): String {
+        val level = progress.waitsForLevel
+        return when {
+            level != null ->
+                "Played as a level $pregen pregen. The Guide to Organized Play holds its Chronicle until the " +
+                    "character reaches level $level. It applies then."
+            progress.wasHeld ->
+                "Played as a level $pregen pregen. The Guide to Organized Play held its Chronicle until the " +
+                    "character reached level ${progress.creditLevel}, and it applied then."
+            progress.levelWhenPlayed == 1 ->
+                "Played as a level $pregen pregen and given to a 1st-level character: the Chronicle applies at " +
+                    "once, with gold as if at 1st level."
+            else -> ""
+        }
+    }
 
     /** Why some XP didn't count, or that the XP is an estimate; empty when there is nothing to say. */
     fun xp(progress: SessionProgress): String {
         val duplicate = progress.duplicate
         if (duplicate != null && !progress.counts) return DuplicateText.explanation(duplicate, isReplayed = false)
+        if (progress.waitsForLevel != null) return ""
         if (progress.xpLost > 0) {
             return "${XPText.of(progress.xpLost)} XP didn't count: the character's level can't pass this " +
                 "adventure's own highest level (see the Guide to Organized Play's \"Applying Credit\")."
