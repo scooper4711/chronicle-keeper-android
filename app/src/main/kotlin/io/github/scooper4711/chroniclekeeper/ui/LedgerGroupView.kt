@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -96,7 +97,8 @@ private fun AddOrEdit(group: LedgerGroupState, context: LedgerLineContext, editi
             Editor(fresh, context)
         } else if (group.canAdd) {
             val description = "${LedgerText.ADD_PURCHASE}. ${group.addHint}"
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Wraps where the two don't fit on one line: a phone with a large font.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(
                     { context.screen.add(context.characterId, group.id) },
                     Modifier.testTag(ledgerAddTag(group.foldingKey)).semantics { contentDescription = description }

@@ -6,15 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,8 +56,8 @@ fun SellInventoryButton(group: LedgerGroupState, context: LedgerLineContext) {
         { isChoosing = true },
         Modifier.testTag(ledgerSellTag(group.foldingKey)).semantics { contentDescription = description }
     ) {
-        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, Modifier.size(18.dp))
-        Text(LedgerText.SELL_INVENTORY, Modifier.padding(start = 6.dp))
+        // No icon: Material's core set has none for a sale, and its door-and-arrow reads as "go in".
+        Text(LedgerText.SELL_INVENTORY)
     }
     if (isChoosing) {
         SellInventoryDialog(sale, onClose = { isChoosing = false }) { ids ->
