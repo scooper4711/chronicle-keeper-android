@@ -136,10 +136,15 @@ class CharacterPageTest {
     @Test
     fun theMenuOfAPortraitWithoutAPictureOffersPhotosAndFiles() {
         open(valeria.name)
-        compose.onNodeWithTag(PORTRAIT_BUTTON).performClick()
-        compose.onNodeWithText("Choose from Photos\u2026").assertIsDisplayed()
+        compose.onNodeWithTag(PORTRAIT_BUTTON).performScrollTo().performClick()
+        // The menu is a popup that comes in with an animation: after other tests it wasn't always shown yet (#109).
+        waitUntilDisplayed("Choose from Photos\u2026")
         compose.onNodeWithText("Choose from Files\u2026").assertIsDisplayed()
         compose.onNode(hasText("Remove Portrait")).assertDoesNotExist()
+    }
+
+    private fun waitUntilDisplayed(text: String) = compose.waitUntil(TIMEOUT_MILLIS) {
+        runCatching { compose.onNodeWithText(text).assertIsDisplayed() }.isSuccess
     }
 
     private companion object {
