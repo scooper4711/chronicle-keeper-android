@@ -33,6 +33,17 @@ internal object AdventureTitle {
 
     private val accentPattern = Regex("\\p{M}+")
 
+    /** Starfinder Society's first season as paizo.com writes it out: "Starfinder Society Scenario #1-10: …". */
+    private val longStarfinderPrefix = Regex("^Starfinder Society (?:Scenario )?(?=(?:Special )?#)")
+
+    /**
+     * The title as the app shows it. paizo.com wrote Starfinder Society's first season out in full ("Starfinder
+     * Society Scenario #1-10: Rites of Rekindling"), where every other adventure starts at its code ("#6-03: …",
+     * "Special #6-99: …"); shown that way, it matches the rest. Only for showing: what is stored and matched keeps
+     * paizo.com's title.
+     */
+    fun shown(title: String): String = title.replaceFirst(longStarfinderPrefix, "")
+
     /**
      * Whether two titles name one adventure: the same words, or one title's words inside the other's, as in
      * "Adventure: Battle for Sample Port" and "Free RPG Day: Battle for Sample Port". A short name has to match

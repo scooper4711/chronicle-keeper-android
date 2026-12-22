@@ -109,7 +109,7 @@ class SheetChecker(private val record: CharacterRecord, roster: CharacterRoster)
         if (code == reported) return null
         return SheetMismatch.of(
             SheetMismatch.Kind.Adventure, code,
-            "The sheet is for $code. This session is ${session.adventure.title}."
+            "The sheet is for $code. This session is ${session.adventure.shownTitle}."
         )
     }
 

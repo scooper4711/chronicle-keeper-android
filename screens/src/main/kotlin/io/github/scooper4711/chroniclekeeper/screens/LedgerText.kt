@@ -29,7 +29,7 @@ object LedgerText {
     const val STARTING_FUNDS_LABEL = "Starting funds"
     const val FROM_THE_CHRONICLE = "From the chronicle"
     const val INCOME_EARNED = "Income earned"
-    const val NOT_ON_SHEET = "Not on sheet"
+    const val OFF_SHEET = "Off sheet"
     const val BACK = "Back"
     const val FOLDED = "Collapsed"
     const val UNFOLDED = "Expanded"

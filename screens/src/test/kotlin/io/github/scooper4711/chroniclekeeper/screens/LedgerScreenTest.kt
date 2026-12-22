@@ -138,7 +138,7 @@ class LedgerScreenTest {
         assertEquals(LedgerText.INCOME_EARNED, row.label)
         assertEquals(
             MoneyFieldState(
-                "Income earned after #6-02: The Lantern Fair (1\u20134)", null, "Not on sheet",
+                "Income earned after #6-02: The Lantern Fair (1\u20134)", null, "Off sheet",
                 MoneyTarget.EarnedIncome("9001#1"), isEnabled = true
             ),
             row.field

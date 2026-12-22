@@ -42,7 +42,7 @@ internal object LedgerRows {
     private fun income(line: LedgerLine, group: LedgerGroup, context: LedgerContext): OpeningRow {
         val field = MoneyFieldState(
             LedgerText.incomeLabel(LedgerText.title(group)), context.record.settings.wealth.earnedIncome[group.id],
-            LedgerText.NOT_ON_SHEET, MoneyTarget.EarnedIncome(group.id), isEnabled = true
+            LedgerText.OFF_SHEET, MoneyTarget.EarnedIncome(group.id), isEnabled = true
         )
         return OpeningRow(
             id = line.id, balance = context.figure(line.balance), label = LedgerText.INCOME_EARNED, field = field,

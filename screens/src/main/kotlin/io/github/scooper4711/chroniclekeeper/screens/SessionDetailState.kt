@@ -93,7 +93,7 @@ internal object SessionDetails {
         return SessionDetailState(
             sessionId = progress.id,
             characterId = record.id,
-            title = progress.session.adventure.title,
+            title = progress.session.adventure.shownTitle,
             unreportedBanner = if (progress.isReported) null else UnreportedText.BANNER,
             duplicate = progress.duplicate?.let {
                 DuplicateBannerState(DuplicateText.explanation(it, progress.isReplayed), progress.isReplayed)

@@ -101,7 +101,6 @@ AdventureRowsTests	left-out	The port's rule knows no kind of device: the section
 LatinLookalikes	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 LatinLookalikesTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the letters a scan mistakes for Latin ones
 LibraryFolderTests	later	#72: nothing here shows a character's chronicle sheets or boons in a files app (chronicle-keeper 84df163); the app's folder is private to it, so it needs a decision first
-ShownTitleTests	later	#72: Starfinder Society's first season is still shown by paizo.com's full title (AdventureTitle.shown, chronicle-keeper 691c261 and c8a02e8)
 EarnedIncomeTests/EarnedIncomeTests/incomeTypedOnTwoDevicesBothSurvive	later	Merges two devices' ledgers with WealthMerge, which waits for sync between Android devices (#86)
 AccountSessionTests/AccountSessionTests/aSignInCanceledWhilePaizoAnswersKeepsNothing	later	#72: no test here cancels a sign-in while paizo.com answers, and signIn has no check of its own before it keeps the password (chronicle-keeper 9d5a9e4)
 AccountSessionTests/AccountSessionTests/signingInAsSomeoneElseForgetsTheFirstAccountsCharacters	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out, and signing out forgets the characters

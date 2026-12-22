@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
+import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureTitle
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
@@ -21,9 +22,13 @@ data class AdventureReference(
      */
     val titleWithLevels: String
         get() {
-            val range = AdventureClassifier.levelRange(this) ?: return title
-            return "$title (${range.shortText})"
+            val range = AdventureClassifier.levelRange(this) ?: return shownTitle
+            return "$shownTitle (${range.shortText})"
         }
+
+    /** The title as the app shows it (`AdventureTitle.shown`). */
+    val shownTitle: String
+        get() = AdventureTitle.shown(title)
 }
 
 /** The Points column: Achievement Points and GM credit. */
