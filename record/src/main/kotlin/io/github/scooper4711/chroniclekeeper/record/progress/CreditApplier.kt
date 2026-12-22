@@ -42,11 +42,11 @@ internal class CreditApplier(
 
         for ((index, session) in sessions.withIndex()) {
             val before = levelOf(bank.xp)
-            val range = AdventureClassifier.levelRange(session.session.adventure)
+            val holdLevel = holdLevel(session, before)
             if (!session.counts) {
                 order += 1
                 resolved[index] = notCounted(session, before, order, bank.xp)
-            } else if (range != null && before.level < range.lowest) {
+            } else if (holdLevel != null && before.level < holdLevel) {
                 held.addLast(Held(index, holding(session, before)))
             } else {
                 order += 1
@@ -66,12 +66,26 @@ internal class CreditApplier(
     }
 
     private fun isEligible(session: SessionProgress, bankedXP: Double): Boolean {
-        val range = AdventureClassifier.levelRange(session.session.adventure) ?: return true
-        return levelOf(bankedXP).level >= range.lowest
+        val level = holdLevel(session, before = null) ?: return true
+        return levelOf(bankedXP).level >= level
+    }
+
+    /**
+     * The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13). A
+     * pregen's Chronicle given to a 1st-level character applies at once; null when nothing is waited for.
+     */
+    private fun holdLevel(session: SessionProgress, before: CharacterLevel?): Int? {
+        val range = AdventureClassifier.levelRange(session.session.adventure) ?: return null
+        val pregen = session.pregenLevel ?: return range.lowest
+        if (before?.level == 1) return null
+        return maxOf(pregen, range.lowest)
     }
 
     private fun holding(session: SessionProgress, before: CharacterLevel): SessionProgress =
-        session.copy(levelWhenPlayed = before.level, isOutOfLevelRange = true)
+        session.copy(levelWhenPlayed = before.level, isOutOfLevelRange = isBelowRange(session, before), wasHeld = true)
+
+    private fun isBelowRange(session: SessionProgress, before: CharacterLevel): Boolean =
+        AdventureClassifier.levelRange(session.session.adventure)?.let { before.level < it.lowest } ?: false
 
     private fun applyImmediately(
         session: SessionProgress,
@@ -79,7 +93,9 @@ internal class CreditApplier(
         order: Int,
         bank: Bank
     ): SessionProgress {
-        val credited = creditedAt(session.copy(levelWhenPlayed = before.level), before)
+        // Only a pregen's Chronicle given to a 1st-level character applies at once below the range (R2.13).
+        val played = session.copy(levelWhenPlayed = before.level, isOutOfLevelRange = isBelowRange(session, before))
+        val credited = creditedAt(played, before)
         bank.xp += credited.xp
         return credited.copy(totalXP = bank.xp, applyOrder = order)
     }
@@ -114,10 +130,10 @@ internal class CreditApplier(
         return credited.copy(xpLost = credited.xp, totalXP = bankedXP, applyOrder = order)
     }
 
-    /** A held session the character never caught back up to: its credit was never banked. */
+    /** A held session the character hasn't caught up to yet: its credit isn't banked, and waits for that level. */
     private fun neverReached(session: SessionProgress, order: Int, bankedXP: Double): SessionProgress {
-        val range = AdventureClassifier.levelRange(session.session.adventure)
-        val credited = if (range != null) session.copy(creditLevel = range.lowest) else session
+        val level = holdLevel(session, before = null)
+        val credited = if (level != null) session.copy(creditLevel = level, waitsForLevel = level) else session
         return credited.copy(xpLost = credited.xp, totalXP = bankedXP, applyOrder = order)
     }
 

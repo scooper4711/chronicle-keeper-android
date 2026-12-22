@@ -43,7 +43,16 @@ data class CharacterWealth(
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = SortedMapSerializer::class)
-    val earnedIncome: Map<String, Long> = emptyMap()
+    val earnedIncome: Map<String, Long> = emptyMap(),
+    /**
+     * The level of the pregen each adventure was played as (R2.13), keyed like `earned`; none means the character
+     * itself. A credit rule's input, not money, kept here for the Swift's reason: an older version there rewrites the
+     * settings without the fields it doesn't know, while the ledger's JSON keeps them whole. Left out while empty,
+     * like `earnedIncome`.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @Serializable(with = SortedMapSerializer::class)
+    val pregenLevels: Map<String, Int> = emptyMap()
 ) {
     val isEmpty: Boolean
         get() = this == CharacterWealth()

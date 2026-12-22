@@ -44,8 +44,28 @@ class ProgressCalculator(
         }
         return SessionProgress(
             session = session, date = eventDates.date(session), kind = kind, track = track,
-            trackSource = trackSource, xp = xp, xpSource = xpSource
+            trackSource = trackSource, xp = xp, xpSource = xpSource, pregenLevel = pregenLevel(session, settings)
         )
+    }
+
+    /**
+     * Whether a session can be marked as played with a pregen (R2.13): a played session, not GM credit, which nobody
+     * earned by playing; second edition only, whose guides are the ones read; and only for an adventure whose level
+     * range is known.
+     */
+    fun offersPregen(session: PlayedSession): Boolean =
+        !session.isGameMaster && rules.campaign in SECOND_EDITION &&
+            AdventureClassifier.levelRange(session.adventure) != null
+
+    /**
+     * The stored pregen level, where the session can have one and the level is one of the adventure's. Another
+     * device or a file can hold anything, and a level past the range would hold the credit only to lose it.
+     */
+    private fun pregenLevel(session: PlayedSession, settings: CharacterSettings): Int? {
+        if (!offersPregen(session)) return null
+        val range = AdventureClassifier.levelRange(session.adventure) ?: return null
+        val level = settings.wealth.pregenLevels[session.keyWithinCharacter] ?: return null
+        return level.takeIf { it in range.lowest..range.highest }
     }
 
     /**
@@ -168,6 +188,8 @@ class ProgressCalculator(
     }
 
     private companion object {
+        val SECOND_EDITION = setOf(Campaign.Pathfinder2, Campaign.Starfinder2)
+
         /** The XP an adventure can give on normal track: a scenario's, a long adventure's, a quest's and a bounty's. */
         val XP_AWARDS: List<Double> = listOf(4.0, 12.0, 2.0, 1.0)
 

@@ -9,15 +9,16 @@ import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 /**
  * What the user keeps for a chronicle sheet's session, lifted out of a character's settings to be filed under
  * another session (R1.15): what was read, the gold it gave, the income earned after it (R5.14), the correction to
- * its track or XP, and whether a Replay covers it (R2.12). A session paizo.com moved to another character (#55) may
- * have gold and no sheet.
+ * its track or XP, whether a Replay covers it (R2.12) and the pregen it was played as (R2.13). A session paizo.com
+ * moved to another character (#55) may have gold and no sheet.
  */
 data class SheetTransfer(
     val reading: SheetReading? = null,
     val earned: Long? = null,
     val correction: SessionOverride? = null,
     val replay: Boolean? = null,
-    val earnedIncome: Long? = null
+    val earnedIncome: Long? = null,
+    val pregenLevel: Int? = null
 )
 
 /**
@@ -34,7 +35,8 @@ data class SheetTaken(val settings: CharacterSettings, val transfer: SheetTransf
 fun CharacterSettings.takeSheet(key: String): SheetTaken {
     val reading = wealth.sheetReadings[key] ?: return SheetTaken(this, null)
     val transfer = SheetTransfer(
-        reading, wealth.earned[key], overrides[key], wealth.replays[key], wealth.earnedIncome[key]
+        reading, wealth.earned[key], overrides[key], wealth.replays[key], wealth.earnedIncome[key],
+        wealth.pregenLevels[key]
     )
     return SheetTaken(copy(overrides = overrides - key, wealth = wealth.without(key)), transfer)
 }
@@ -47,24 +49,28 @@ fun CharacterSettings.takeSheet(key: String): SheetTaken {
 fun CharacterSettings.takeSession(key: String): SheetTaken {
     val correction = overrides[key]
     val transfer = SheetTransfer(
-        wealth.sheetReadings[key], wealth.earned[key], correction, wealth.replays[key], wealth.earnedIncome[key]
+        wealth.sheetReadings[key], wealth.earned[key], correction, wealth.replays[key], wealth.earnedIncome[key],
+        wealth.pregenLevels[key]
     )
     val kept = overrides.filterKeys { it != key && !it.startsWith("$key#") }
     val found = transfer.takeUnless { it == SheetTransfer() }
     return SheetTaken(copy(overrides = kept, wealth = wealth.without(key)), found)
 }
 
-/** The ledger without what a transfer takes out for a key: its sheet, gold, income and Replay. */
+/** The ledger without what a transfer takes out for a key: its sheet, gold, income, Replay and pregen. */
 private fun CharacterWealth.without(key: String): CharacterWealth = copy(
     sheetReadings = sheetReadings - key, earned = earned - key, replays = replays - key,
-    earnedIncome = earnedIncome - key
+    earnedIncome = earnedIncome - key, pregenLevels = pregenLevels - key
 )
 
-/** The reported sessions' keys the user kept something for: a sheet, gold, income, a correction or a Replay. */
+/**
+ * The reported sessions' keys the user kept something for: a sheet, gold, income, a correction, a Replay or a
+ * pregen.
+ */
 val CharacterSettings.reportedSessionKeys: Set<String>
     get() {
         val keys = wealth.sheetReadings.keys + wealth.earned.keys + overrides.keys + wealth.replays.keys +
-            wealth.earnedIncome.keys
+            wealth.earnedIncome.keys + wealth.pregenLevels.keys
         return keys.filter { UnreportedSheet.idOfKey(it) == null }.toSet()
     }
 
@@ -88,6 +94,9 @@ fun CharacterSettings.file(transfer: SheetTransfer, session: PlayedSession): Cha
     }
     if (filed.replays[key] == null && transfer.replay != null) {
         filed = filed.copy(replays = filed.replays + (key to transfer.replay))
+    }
+    if (filed.pregenLevels[key] == null && transfer.pregenLevel != null) {
+        filed = filed.copy(pregenLevels = filed.pregenLevels + (key to transfer.pregenLevel))
     }
     val result = copy(wealth = filed)
     val correction = transfer.correction

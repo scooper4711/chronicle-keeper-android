@@ -37,10 +37,14 @@ class SessionCaptionTest {
         assertEquals("Scenario \u00B7 4 XP", SessionCaption.text(progress(reputation = 4.0), showsReputation = false))
     }
 
+    /**
+     * A held Chronicle the character hasn't reached yet isn't lost: it waits (R2.6). The Swift renamed this test
+     * aWaitingChronicleIsNotCountedYet in c7f0219; the name follows when the port's pin moves there.
+     */
     @Test
     fun lostXPFollowsTheXP() {
         val caption = SessionCaption.text(progress(reputation = 4.0, xp = 50.0, held = true), showsReputation = true)
-        assertEquals("Scenario \u00B7 50 XP (50 lost) \u00B7 4 Rep", caption)
+        assertEquals("Scenario \u00B7 50 XP (not counted yet) \u00B7 4 Rep", caption)
     }
 
     @Test
