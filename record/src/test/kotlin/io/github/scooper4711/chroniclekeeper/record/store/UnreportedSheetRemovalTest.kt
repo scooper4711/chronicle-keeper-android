@@ -18,6 +18,7 @@ import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -118,6 +119,27 @@ class UnreportedSheetRemovalTest : UnreportedStoreTesting() {
         assertEquals(4.0, theirs.settings.wealth.sheetReadings["9999#2"]?.xp)
         assertEquals(mapOf("9999#2" to 1_400L), theirs.settings.wealth.earned)
         assertEquals(mapOf(friends.id to library.file(friend, friends)), store.chronicleFiles.value)
+    }
+
+    /** Moving it is one save: no save has its gold under both characters or under neither (chronicle-keeper#215). */
+    @Test
+    fun noSaveHoldsHalfOfAMoveToAnotherCharacter() = storeTest { scope ->
+        val account = account()
+        val recording = SaveRecordingRepository()
+        val store = scope.store(account, repository = recording)
+        add(UnreportedFactory.reading(eventCode = "9999"), store)
+        account.report(listOf(UnreportedFactory.friendsSession("#6-05: Sample Scenario 5", eventCode = "9999")))
+        store.refresh()
+        val match = assertNotNull(store.sessionElsewhere(sheet(store), record(hero, store)))
+        recording.forget()
+        store.attach(match)
+        val saves = recording.savedSettings
+        assertTrue(saves.isNotEmpty())
+        for (saved in saves) {
+            val atHero = saved[hero]?.wealth?.earned?.isEmpty() == false
+            val atFriend = saved[friend]?.wealth?.earned?.get("9999#2") != null
+            assertNotEquals(atHero, atFriend, "the gold is under both or neither")
+        }
     }
 
     @Test

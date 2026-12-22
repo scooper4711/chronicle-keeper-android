@@ -116,9 +116,9 @@ private fun CharacterStore.file(match: PendingSheetMatcher.Match) {
 /**
  * Takes what was kept for a sheet out of `match.from` (`take` gives the settings without it, and what it took),
  * files it under `match.to` and points the purchases linked to the sheet there (R5.10), in one `updateAll`, so one
- * save. The Swift saves after each step, and a stop after the first save loses what was taken: it is gone from the
- * old character, not yet filed under the new one, and nothing retries it (#100). Nothing is filed when `take` took
- * nothing. The two characters must differ: what is filed is made from `match.to`'s settings before the take.
+ * save, as the Swift's since chronicle-keeper#216: a save after each step could lose what was taken, gone from the
+ * old character and not yet filed under the new one, with nothing to retry it (#100). Nothing is filed when `take`
+ * took nothing. The two characters must differ: what is filed is made from `match.to`'s settings before the take.
  */
 internal fun CharacterStore.moveSheet(match: PendingSheetMatcher.Match, take: (CharacterSettings) -> SheetTaken) {
     val relinking = relinkingFor(match)
@@ -131,21 +131,22 @@ internal fun CharacterStore.moveSheet(match: PendingSheetMatcher.Match, take: (C
     }
 }
 
-/** The sheet's old link, the link its purchases get, and the characters whose purchases may hold it. */
-private class Relinking(val old: String, val link: AccessLink, val characters: Set<String>)
+/** The sheet's old link and the link its purchases get. */
+private class Relinking(val old: String, val link: AccessLink)
 
 /** Null when the character the sheet goes to isn't in the roster, as nothing can link to it then. */
 private fun CharacterStore.relinkingFor(match: PendingSheetMatcher.Match): Relinking? {
     val characters = roster.value.characters
     val owner = characters.firstOrNull { it.id == match.to } ?: return null
     val old = AccessLink.chronicleID(match.from, match.sheet.keyWithinCharacter)
-    return Relinking(old, AccessLink(match.session, owner), characters.map { it.id }.toSet())
+    return Relinking(old, AccessLink(match.session, owner))
 }
 
+/** Every character with settings, listed or not, as the Swift's `relink` since chronicle-keeper#216. */
 private fun Map<String, CharacterSettings>.relinked(relinking: Relinking): Map<String, CharacterSettings> =
-    mapValues { (number, settings) ->
+    mapValues { (_, settings) ->
         val wealth = settings.wealth
-        if (number in relinking.characters && wealth.hasLink(relinking.old)) {
+        if (wealth.hasLink(relinking.old)) {
             settings.copy(wealth = wealth.relink(relinking.old, relinking.link))
         } else {
             settings

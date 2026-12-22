@@ -102,7 +102,7 @@ LatinLookalikes	left-out	Android reads nothing from a sheet: the user types its 
 LatinLookalikesTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the letters a scan mistakes for Latin ones
 LibraryFolderTests	later	#72: nothing here shows a character's chronicle sheets or boons in a files app (chronicle-keeper 84df163); the app's folder is private to it, so it needs a decision first
 EarnedIncomeTests/EarnedIncomeTests/incomeTypedOnTwoDevicesBothSurvive	later	Merges two devices' ledgers with WealthMerge, which waits for sync between Android devices (#86)
-AccountSessionTests/AccountSessionTests/aSignInCanceledWhilePaizoAnswersKeepsNothing	later	#72: no test here cancels a sign-in while paizo.com answers, and signIn has no check of its own before it keeps the password (chronicle-keeper 9d5a9e4)
+AccountSessionTests/AccountSessionTests/aSignInCanceledWhilePaizoAnswersKeepsNothing	left-out	Android's sign-in is a screen with no Cancel; its way out was Try the Demo, which now waits for the sign-in: SignInScreenTest.theDemoCannotStartWhileSigningIn (#107)
 AccountSessionTests/AccountSessionTests/signingInAsSomeoneElseForgetsTheFirstAccountsCharacters	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out, and signing out forgets the characters
 AccountSessionTests/AccountSessionTests/signingInAgainAsTheSameAccountKeepsItsCharacters	later	#72: the shared account settings of chronicle-keeper 9d5a9e4 aren't ported; here a sign-in is offered only when signed out
 AccountSessionTests/AccountSessionTests/aKeychainThatKeepsThePasswordKeepsTheAccountAndSaysWhy	left-out	The port's own test, on a credential store whose delete throws: AccountSessionRaceTest.aPasswordThatCantBeForgottenKeepsTheAccountAndSaysWhy (#93)
@@ -137,3 +137,5 @@ CardGameSessionTests/CardGameSessionTests/countsACardGameTitleOfOtherShapes	left
 CardGameSessionTests/CardGameSessionTests/doesNotCountATwelveCellRowOfAnotherKind	left-out	Written here before the Apple app's fix, with the same rule: SessionsPageParserTest.aRowOfTwelveCellsThatIsNoCardGameIsNotCounted
 CardGameSessionTests/CardGameSessionTests/refreshesAnAccountWithCardGameSessions	left-out	Written here before the Apple app's fix, with the same rule: OrganizedPlayClientReadingTest.cardGameSessionsCountTowardTheTotalButAreNotKept
 CardGameSessionTests/CardGameSessionTests/stillStopsWhenAnUnknownRowIsMissingFromTheTotal	left-out	Written here before the Apple app's fix, with the same rule: OrganizedPlayClientReadingTest.aRowOfTwelveCellsThatIsNoCardGameStillStopsTheRefresh
+# From the pin's move to chronicle-keeper dce913d: #213's ledger layout is the iPad's and iPhone's (WealthRows, EarnedIncomeLine), with its
+# "Off sheet" ported in #106; #216's one-save moves were the port's already (#101, #103), and its no-op save and relink are ported.
