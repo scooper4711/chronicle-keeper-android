@@ -165,6 +165,6 @@ private fun Buttons(state: SignInState, onSignIn: () -> Unit, onDemo: () -> Unit
         }
         // What the sign-in waits on, when paizo.com is slow or a call is retried (#158).
         state.note?.let { SignInNote(it) }
-        TextButton(onClick = onDemo) { Text(stringResource(R.string.try_the_demo)) }
+        TextButton(onClick = onDemo, enabled = state.canTryTheDemo) { Text(stringResource(R.string.try_the_demo)) }
     }
 }

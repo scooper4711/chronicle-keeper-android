@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paizo.com writes it out ("Starfinder Society Scenario #1-10: …")
 
 ### Fixed
+- "Try the Demo Account" waits while a sign-in is under way: tapped then, the demo opened and the sign-in, when
+  paizo.com answered, kept the password and left the demo
 - A purchase linked to a sheet that isn't reported yet now follows it to its session in the same save, so the app
   stopping at that moment can no longer leave the purchase linked to nothing
 - When paizo.com moves a session to another character, the reading, gold, correction and Replay kept for it are
