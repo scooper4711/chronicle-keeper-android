@@ -132,6 +132,21 @@ class CharacterPageScreen internal constructor(
         }
     }
 
+    /**
+     * The user chose who played a session (R2.13): a pregen of a level, or the character itself (`null`). Kept at
+     * once; a session the store no longer has changes nothing.
+     */
+    fun setPregenLevel(characterId: String, sessionId: String, level: Int?) = session.act { made ->
+        val store = made.store.value
+        val played = playedSession(store, characterId, sessionId) ?: return@act
+        val key = played.keyWithinCharacter
+        store.update(characterId) { settings ->
+            val levels = settings.wealth.pregenLevels
+            val changed = if (level == null) levels - key else levels + (key to level)
+            settings.copy(wealth = settings.wealth.copy(pregenLevels = changed))
+        }
+    }
+
     // The character sheet's row
 
     /** Makes a link the sheet when the character has no file; the link it has already changes nothing. */

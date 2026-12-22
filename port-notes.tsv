@@ -139,3 +139,6 @@ CardGameSessionTests/CardGameSessionTests/refreshesAnAccountWithCardGameSessions
 CardGameSessionTests/CardGameSessionTests/stillStopsWhenAnUnknownRowIsMissingFromTheTotal	left-out	Written here before the Apple app's fix, with the same rule: OrganizedPlayClientReadingTest.aRowOfTwelveCellsThatIsNoCardGameStillStopsTheRefresh
 # From the pin's move to chronicle-keeper dce913d: #213's ledger layout is the iPad's and iPhone's (WealthRows, EarnedIncomeLine), with its
 # "Off sheet" ported in #106; #216's one-save moves were the port's already (#101, #103), and its no-op save and relink are ported.
+# From the pin's move to chronicle-keeper c7f0219 (#217, pregen Chronicles): rules, storage and texts in #112, the Played As menu
+# here; the merge of two devices' pregen marks waits for sync.
+PregenCreditTests/PregenCreditTests/pregenLevelsMergePerSession	later	Merges two devices' ledgers with WealthMerge; waits for sync (#86)

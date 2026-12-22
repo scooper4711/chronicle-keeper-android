@@ -127,16 +127,12 @@ data class LevelCellState(
         fun of(progress: SessionProgress): LevelCellState {
             val isMarked = progress.isOutOfLevelRange || progress.wasHeld
             val help = SessionExplanation.heldChronicle(progress)
-            if (!isMarked) return LevelCellState("${progress.creditLevel}", help, plainLabel(progress))
+            // A Chronicle that waits is always held (`wasHeld`), so an unmarked one has applied.
+            if (!isMarked) {
+                return LevelCellState("${progress.creditLevel}", help, "Level ${progress.creditLevel} when played")
+            }
             return LevelCellState("${progress.creditLevel}*", help, markedLabel(progress))
         }
-
-        private fun plainLabel(progress: SessionProgress): String =
-            if (progress.waitsForLevel != null) {
-                SessionFactText.level(progress)
-            } else {
-                "Level ${progress.creditLevel} when played"
-            }
 
         private fun markedLabel(progress: SessionProgress): String {
             if (progress.waitsForLevel != null) return SessionFactText.level(progress)

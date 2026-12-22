@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The character list can be searched by name or number, sorted by number, name, level or last played, and narrowed
   to some games or levels; the sort and filters are kept on the device, and "Show All Characters" brings everyone
   back. As in Chronicle Keeper on the Mac, iPad and iPhone
+- A session's page has "Played As": the character, or a pregen of one of the adventure's levels. A pregen's
+  Chronicle waits until the character reaches the pregen's level, as the Guide to Organized Play says, and applies at
+  once to a 1st-level character, with gold as if at 1st level. As in Chronicle Keeper on the Mac, iPad and iPhone
 
 ### Changed
 - Starfinder Society's first season is shown from its code like every other adventure ("#1-10: …"), not as
