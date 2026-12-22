@@ -20,6 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -124,6 +125,42 @@ class MovedSessionTest {
         assertEquals(Track.Slow, saved[FRIEND]?.overrideFor(friendsSession)?.track)
         val link = AccessLink(friendsSession, record(FRIEND, store))
         assertEquals(link, saved[FRIEND]?.wealth?.purchases?.get("wand")?.accessLink)
+    }
+
+    /**
+     * The move is one save: none leaves the gold under both characters or under neither, and the purchase linked to
+     * the sheet points at it where it is (chronicle-keeper#215).
+     */
+    @Test
+    fun noSaveHoldsHalfTheMove() = storeTest { scope ->
+        val recording = SaveRecordingRepository()
+        val (store, account) = scope.storeWithHerosSession(library(), repository = recording)
+        val oldLink = AccessLink(herosSession, record(HERO, store))
+        recording.forget()
+        moveToFriend(account, store)
+        val saves = recording.savedSettings
+        assertTrue(saves.isNotEmpty())
+        for (saved in saves) {
+            val atHero = saved[HERO]?.wealth?.earned?.get(sessionKey) != null
+            val atFriend = saved[FRIEND]?.wealth?.earned?.get(sessionKey) != null
+            assertNotEquals(atHero, atFriend, "the gold is under both or neither")
+            val wand = saved[FRIEND]?.wealth?.purchases?.get("wand")?.accessLink
+            assertEquals(atHero, wand == oldLink, "the link points at a sheet that isn't there")
+        }
+        assertEquals(900L, saves.last()[FRIEND]?.wealth?.earned?.get(sessionKey))
+    }
+
+    /** An update that changes nothing isn't saved, not even for a character without settings yet. */
+    @Test
+    fun anUpdateThatChangesNothingIsntSaved() = storeTest { scope ->
+        val recording = SaveRecordingRepository()
+        val store = scope.store(recording) { AccountBox(listOf(SessionFactory.session())).value }
+        store.refresh()
+        recording.forget()
+        store.update("123456-9999") { it }
+        store.update(HERO) { it.copy(wealth = it.wealth.copy(earned = it.wealth.earned + ("777#9" to 100L))) }
+        assertEquals(1, recording.savedSettings.size)
+        assertNull(recording.savedSettings.last()["123456-9999"])
     }
 
     @Test

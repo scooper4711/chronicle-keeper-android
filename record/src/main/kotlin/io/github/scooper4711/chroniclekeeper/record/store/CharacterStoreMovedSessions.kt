@@ -39,9 +39,9 @@ private class NumberedMove(val number: String, val numbered: NumberedSession, va
  * through.
  *
  * Every character's change, its own move and the relinking of purchases on any character, is made in one
- * `updateAll`, so one `saveSettings` call. The Swift saves after each, and a stop between its own move and the
- * relinks leaves purchases linked to the "event#0" sheet, which nothing retries: the full key then holds data, so
- * the move never runs again. Keep it one call when porting a later Swift change.
+ * `updateAll`, so one `saveSettings` call, as the Swift's since chronicle-keeper#216: a stop between its own move and
+ * the relinks would leave purchases linked to the "event#0" sheet, which nothing retries, since the full key then
+ * holds data and the move never runs again.
  *
  * That one call is still two files (`FileCharacterRepository.saveSettings`): `wealth.json`, then `settings.json`,
  * each written atomically. A stop between the two leaves the ledger's half moved (the reading, gold, Replay,
