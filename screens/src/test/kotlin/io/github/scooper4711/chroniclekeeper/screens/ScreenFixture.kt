@@ -38,7 +38,8 @@ class ScreenFixture(
         val credentials: InMemoryCredentialStore = InMemoryCredentialStore(),
         val repository: CharacterRepository = InMemoryCharacterRepository(),
         val progress: RefreshProgress? = null,
-        val selected: String? = null
+        val selected: String? = null,
+        val listChoices: ChoiceStore = MemoryChoiceStore()
     )
 
     /** The session, once the lane has made it. */
@@ -53,7 +54,8 @@ class ScreenFixture(
             session
         },
         PortraitPlaces(PortraitStore.under(folder), PortraitStore(File(folder, DEMO_PORTRAITS))),
-        setup.selected
+        setup.selected,
+        setup.listChoices
     )
 
     val signIn: SignInScreen

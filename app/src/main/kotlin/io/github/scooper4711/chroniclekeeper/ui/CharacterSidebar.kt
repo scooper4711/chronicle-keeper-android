@@ -36,19 +36,36 @@ import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
 import io.github.scooper4711.chroniclekeeper.screens.CharacterRowState
+import io.github.scooper4711.chroniclekeeper.screens.ListNote
 
-/** Every character, grouped by campaign, then what matched no character (`CharacterSidebar`). */
+/**
+ * The search and the menu, then the characters they show, grouped by campaign, then what matched no character
+ * (`CharacterSidebar`).
+ */
 @Composable
 fun CharacterSidebar(browser: BrowserScreen, portraits: PortraitStore, modifier: Modifier) {
     val sidebar by browser.sidebar.collectAsStateWithLifecycle()
-    LazyColumn(modifier.testTag(SIDEBAR)) {
-        for (section in sidebar.sections) {
-            item(key = "campaign:${section.name}") { SectionHeader(section.name) }
-            items(section.rows, key = { it.id }) { row ->
-                CharacterRow(row, portraits, isSelected = row.id == sidebar.selected) { browser.select(row.id) }
+    Column(modifier) {
+        CharacterListBar(browser, sidebar)
+        LazyColumn(Modifier.weight(1f).testTag(SIDEBAR)) {
+            for (section in sidebar.sections) {
+                item(key = "campaign:${section.name}") { SectionHeader(section.name) }
+                items(section.rows, key = { it.id }) { row ->
+                    CharacterRow(row, portraits, isSelected = row.id == sidebar.selected) { browser.select(row.id) }
+                }
             }
+            listNote(sidebar.note, browser)
+            unmatched(sidebar.unmatched)
         }
-        unmatched(sidebar.unmatched)
+    }
+}
+
+/** What the list says about the characters it doesn't show, with the way back to them. */
+private fun LazyListScope.listNote(note: ListNote, browser: BrowserScreen) {
+    when (note) {
+        ListNote.SomeHidden -> item(key = "someHidden") { HiddenCharactersNote(browser::clearFilters) }
+        ListNote.NoMatches -> item(key = "noMatches") { NoMatchingCharacters(browser::showAllCharacters) }
+        ListNote.None -> Unit
     }
 }
 

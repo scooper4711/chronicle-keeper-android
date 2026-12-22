@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The character list can be searched by name or number, sorted by number, name, level or last played, and narrowed
+  to some games or levels; the sort and filters are kept on the device, and "Show All Characters" brings everyone
+  back. As in Chronicle Keeper on the Mac, iPad and iPhone
+
 ### Fixed
 - A purchase linked to a sheet that isn't reported yet now follows it to its session in the same save, so the app
   stopping at that moment can no longer leave the purchase linked to nothing

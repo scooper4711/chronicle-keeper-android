@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.map
  * in the screens may be read from any thread; the actions may be called from any thread.
  *
  * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the browser shows first, such
- * as the one shown before Android ended the process.
+ * as the one shown before Android ended the process. `listChoices` keeps the character list's sort and filters: the
+ * device's preferences in the app.
  *
  * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
  */
@@ -25,7 +26,8 @@ class AppScreen(
     lane: CoroutineScope,
     makeSession: () -> AccountSession,
     private val portraits: PortraitPlaces,
-    selected: String? = null
+    selected: String? = null,
+    listChoices: ChoiceStore = MemoryChoiceStore()
 ) {
     private val mutableAccount = MutableStateFlow<AccountState>(AccountState.Loading)
 
@@ -36,7 +38,7 @@ class AppScreen(
 
     val signIn: SignInScreen = SignInScreen(session)
 
-    val browser: BrowserScreen = BrowserScreen(session, selected, portraits)
+    val browser: BrowserScreen = BrowserScreen(session, selected, portraits, listChoices)
 
     private val hasAppeared = AtomicBoolean(false)
 
