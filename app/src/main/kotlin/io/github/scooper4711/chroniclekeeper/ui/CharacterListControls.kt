@@ -98,7 +98,7 @@ private fun CharacterListMenu(browser: BrowserScreen, menu: ListMenuState) {
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             SortChoices(menu.sort) { browser.sortBy(it); isOpen = false }
             GameChoices(browser, menu)
-            LevelChoices(browser, menu)
+            LevelChoices(browser, menu) { isOpen = false }
             if (menu.isNarrowing) {
                 HorizontalDivider()
                 DropdownMenuItem(
@@ -137,13 +137,13 @@ private fun GameChoices(browser: BrowserScreen, menu: ListMenuState) {
     }
 }
 
-/** "From Level" and "To Level", each opening a list of "Any" and 1 to 20. */
+/** "From Level" and "To Level", each opening a list of "Any" and 1 to 20; a choice closes the menu, as in the Swift. */
 @Composable
-private fun LevelChoices(browser: BrowserScreen, menu: ListMenuState) {
+private fun LevelChoices(browser: BrowserScreen, menu: ListMenuState, onChosen: () -> Unit) {
     HorizontalDivider()
     MenuHeading(stringResource(R.string.levels))
-    LevelChoice(stringResource(R.string.from_level), menu.lowest, browser::setLowestLevel)
-    LevelChoice(stringResource(R.string.to_level), menu.highest, browser::setHighestLevel)
+    LevelChoice(stringResource(R.string.from_level), menu.lowest) { browser.setLowestLevel(it); onChosen() }
+    LevelChoice(stringResource(R.string.to_level), menu.highest) { browser.setHighestLevel(it); onChosen() }
 }
 
 @Composable
@@ -152,7 +152,12 @@ private fun LevelChoice(name: String, level: Int, onChoose: (Int) -> Unit) {
     val any = stringResource(R.string.any_level)
     val levelName = { value: Int -> if (value == 0) any else value.toString() }
     Box {
-        DropdownMenuItem(text = { Text("$name: ${levelName(level)}") }, onClick = { isOpen = true })
+        // The room of a check, so the words line up with the sort's and the games'.
+        DropdownMenuItem(
+            text = { Text("$name: ${levelName(level)}") },
+            onClick = { isOpen = true },
+            leadingIcon = { Chosen(false) },
+        )
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             for (value in listOf(0) + LevelEnds.LEVELS) {
                 DropdownMenuItem(
