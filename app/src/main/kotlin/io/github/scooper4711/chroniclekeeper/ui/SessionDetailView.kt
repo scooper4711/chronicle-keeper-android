@@ -72,7 +72,10 @@ private fun SessionDetailView(detail: SessionDetailState, screen: CharacterPageS
             }
             SessionHeader(detail)
             HorizontalDivider()
-            SessionFacts(detail, actions)
+            SessionFacts(
+                detail,
+                FactActions(actions) { level -> screen.setPregenLevel(detail.characterId, detail.sessionId, level) }
+            )
             HorizontalDivider()
             ChronicleSheetSection(detail, screen)
         }

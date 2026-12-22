@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
 import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
@@ -56,6 +57,7 @@ enum class SessionFactKind(val label: String) {
     Adventure("Adventure"),
     Level("Level"),
     Track("Track"),
+    PlayedAs("Played As"),
     Xp("XP"),
     Progress("Progress"),
     Reputation("Reputation"),
@@ -70,6 +72,9 @@ sealed interface FactValue {
     data class Line(val text: String) : FactValue
 
     data class TrackChoice(val track: TrackCellState) : FactValue
+
+    /** The "Played As" menu (R2.13). */
+    data class PlayedAsChoice(val playedAs: PlayedAsState) : FactValue
 
     /** `fraction` is how far into the level the credit left the character, from 0 to 1. */
     data class Gauge(val text: String, val fraction: Double) : FactValue
@@ -136,6 +141,7 @@ internal object SessionDetails {
             SessionFactState(SessionFactKind.Adventure, FactValue.Line(SessionFactText.adventure(progress))),
             SessionFactState(SessionFactKind.Level, FactValue.Line(SessionFactText.level(progress)), row.level.help),
             SessionFactState(SessionFactKind.Track, FactValue.TrackChoice(row.track), row.track.help),
+            playedAs(progress, record),
             SessionFactState(SessionFactKind.Xp, FactValue.Line(SessionFactText.xp(progress)), row.xp.help),
             SessionFactState(SessionFactKind.Progress, gauge(progress, record, row)),
             fact(SessionFactKind.Reputation, reputation, reputation.isNotEmpty()),
@@ -143,6 +149,13 @@ internal object SessionDetails {
             fact(SessionFactKind.Event, SessionFactText.event(session), session.isReported),
             fact(SessionFactKind.Notes, session.notes, session.notes.isNotEmpty())
         )
+    }
+
+    /** "Played As", for a session that can be a pregen's (`offersPregen`); none for any other. */
+    private fun playedAs(progress: SessionProgress, record: CharacterRecord): SessionFactState? {
+        if (!ProgressCalculator(record.campaign).offersPregen(progress.session)) return null
+        val state = PlayedAsState.of(progress) ?: return null
+        return SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(state))
     }
 
     /** The Swift's last fact, "Ready to Claim", with the rewards this session earned; none when it earned none. */
