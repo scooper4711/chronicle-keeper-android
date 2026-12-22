@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import io.github.scooper4711.chroniclekeeper.screens.LedgerEditing
-import io.github.scooper4711.chroniclekeeper.screens.LedgerFolds
+import io.github.scooper4711.chroniclekeeper.screens.Folds
 import io.github.scooper4711.chroniclekeeper.screens.LedgerGroupState
 import io.github.scooper4711.chroniclekeeper.screens.LedgerText
 import io.github.scooper4711.chroniclekeeper.screens.PurchaseRow
@@ -49,14 +49,14 @@ import io.github.scooper4711.chroniclekeeper.screens.PurchaseRow
  * is half opaque. The Swift's drops onto a group are the rows' menus here.
  */
 @Composable
-fun LedgerGroupView(group: LedgerGroupState, context: LedgerLineContext, folds: LedgerFolds, editing: LedgerEditing) {
+fun LedgerGroupView(group: LedgerGroupState, context: LedgerLineContext, folds: Folds, editing: LedgerEditing) {
     var isFolded by remember(context.characterId, group.foldingKey) {
-        mutableStateOf(folds.isFolded(context.characterId, group.foldingKey))
+        mutableStateOf(folds.isFolded(Folds.ledgerKey(context.characterId, group.foldingKey)))
     }
     Column(Modifier.fillMaxWidth()) {
         GroupTitle(group, isFolded) {
             isFolded = !isFolded
-            folds.setFolded(context.characterId, group.foldingKey, isFolded)
+            folds.setFolded(Folds.ledgerKey(context.characterId, group.foldingKey), isFolded)
         }
         if (!isFolded) {
             Column(Modifier.alpha(if (group.isLocked) LOCKED_ALPHA else 1f)) {

@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paizo.com writes it out ("Starfinder Society Scenario #1-10: …")
 
 ### Fixed
+- A folded section of a character's page stays folded when the page changes between its narrow and wide layout, for
+  every character and after the app is started again, as in Chronicle Keeper on the Mac, iPad and iPhone; its title
+  is a heading for TalkBack
 - "Try the Demo Account" waits while a sign-in is under way: tapped then, the demo opened and the sign-in, when
   paizo.com answered, kept the password and left the demo
 - A purchase linked to a sheet that isn't reported yet now follows it to its session in the same save, so the app

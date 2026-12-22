@@ -7,7 +7,9 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.TestScope
@@ -119,5 +121,24 @@ class CharacterListScreenTest {
         screens.app.leaveDemo()
         testScheduler.advanceUntilIdle()
         assertEquals("", screens.browser.searchText.value)
+    }
+
+    /** Its folds too: a fresh set for each demo, the same one while it lasts, and none of them the user's. */
+    @Test
+    fun eachDemoHasFoldsOfItsOwn() = storeTest { lane ->
+        val screens = ScreenFixture(lane, base)
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.browser.demoFolds.value)
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        val first = assertNotNull(screens.browser.demoFolds.value)
+        first.setFolded(Folds.sectionKey("boons"), isFolded = true)
+        assertSame(first, screens.browser.demoFolds.value)
+        screens.app.leaveDemo()
+        testScheduler.advanceUntilIdle()
+        assertNull(screens.browser.demoFolds.value)
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        assertFalse(assertNotNull(screens.browser.demoFolds.value).isFolded(Folds.sectionKey("boons")))
     }
 }

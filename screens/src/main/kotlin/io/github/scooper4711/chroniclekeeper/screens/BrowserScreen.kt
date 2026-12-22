@@ -42,6 +42,15 @@ class BrowserScreen internal constructor(
 
     private val mutableSearchText = MutableStateFlow("")
 
+    private val mutableDemoFolds = MutableStateFlow<Folds?>(null)
+
+    /**
+     * The demo's folds of the ledger and the sections, kept in memory for that demo only; null for the user's own, which
+     * the app keeps in its preferences. Held here, not in a composable, so they outlive the activity being made again
+     * when the window changes size (#98).
+     */
+    val demoFolds: StateFlow<Folds?> = mutableDemoFolds.asStateFlow()
+
     /**
      * The list's search, not kept, as in the Swift. The field reads it here, not from `sidebar`, which is made on the
      * lane: a field shown text that comes back later loses the keys typed meanwhile.
@@ -98,6 +107,7 @@ class BrowserScreen internal constructor(
                 // Not in the Swift, which shares them: a game hidden in the demo stays shown in the user's list, and
                 // what was searched in one isn't searched in the other.
                 mutableSearchText.value = ""
+                mutableDemoFolds.value = if (isDemo) MemoryFolds() else null
                 if (isDemo) CharacterListChoices(MemoryChoiceStore()) else ownList
             }
         }
