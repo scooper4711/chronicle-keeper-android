@@ -20,6 +20,8 @@ data class LedgerGroupState(
     /** Whether "Add Purchase" shows. */
     val canAdd: Boolean,
     val addHint: String,
+    /** Sell Inventory beside "Add Purchase" (R5.15); never shown where "Add Purchase" isn't. */
+    val sellInventory: SellInventoryState,
     val rows: List<LedgerRowState>
 ) {
     /** Whether the stripe of the line at `index` of this group is filled: they alternate across groups. */
@@ -39,6 +41,7 @@ internal object LedgerGroups {
     private fun group(group: LedgerGroup, firstRow: Int, context: LedgerContext): LedgerGroupState {
         val title = LedgerText.title(group)
         val isSession = group.place is LedgerGroup.Place.Session
+        val canAdd = group.place != LedgerGroup.Place.Unlisted && !group.isLocked
         return LedgerGroupState(
             id = group.id,
             foldingKey = group.foldingKey,
@@ -47,8 +50,9 @@ internal object LedgerGroups {
             summary = group.foldedSummary(context.currency),
             isLocked = group.isLocked,
             firstRow = firstRow,
-            canAdd = group.place != LedgerGroup.Place.Unlisted && !group.isLocked,
+            canAdd = canAdd,
             addHint = LedgerText.addHint(title),
+            sellInventory = if (canAdd) SellInventoryState.of(group, title, context) else SellInventoryState.none,
             rows = group.lines.map { LedgerRows.of(it, group, context) }
         )
     }

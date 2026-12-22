@@ -10,6 +10,7 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import io.github.scooper4711.chroniclekeeper.record.wealth.LedgerOrder
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import io.github.scooper4711.chroniclekeeper.record.wealth.WealthLedger
+import io.github.scooper4711.chroniclekeeper.record.wealth.sell
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,6 +71,13 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
 
     fun sell(characterId: String, purchaseId: String, after: String) =
         change(characterId) { wealth, order -> wealth.sell(purchaseId, after, order) }
+
+    /**
+     * Sell Inventory (R5.15): sells what was ticked after the adventure with this key, in one change. One sold by now
+     * stays where it was sold.
+     */
+    fun sell(characterId: String, purchaseIds: List<String>, after: String) =
+        change(characterId) { wealth, order -> wealth.sell(purchaseIds, after, order) }
 
     fun undoSale(characterId: String, purchaseId: String) =
         change(characterId) { wealth, _ -> wealth.undoSale(purchaseId) }
