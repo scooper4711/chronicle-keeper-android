@@ -6,6 +6,7 @@ import io.github.scooper4711.chroniclekeeper.record.roster.CharacterSort
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
+import io.github.scooper4711.chroniclekeeper.record.store.refresh
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

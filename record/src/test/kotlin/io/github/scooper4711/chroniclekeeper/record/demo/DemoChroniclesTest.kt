@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.sheets.SheetMismatch
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
+import io.github.scooper4711.chroniclekeeper.record.store.refresh
 import io.github.scooper4711.chroniclekeeper.record.store.sheetWarnings
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import io.github.scooper4711.chroniclekeeper.record.store.useChronicleLibrary

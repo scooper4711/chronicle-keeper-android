@@ -21,14 +21,16 @@ import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * What the app shows: the roster, built from the saved site data and the user's settings.
+ *
+ * This file holds the store's state and how it starts. What is done to it is in the files beside it: those that follow
+ * the Swift's `CharacterStore+…` extensions, and three of Kotlin's own for what the Swift keeps in this class,
+ * `CharacterStoreRefresh.kt`, `CharacterStoreCovers.kt` and `CharacterStoreSettings.kt`.
  *
  * **One at a time.** The Swift class is `@MainActor`, and every read and write of its state happens on that one
  * thread, which is what makes the refresh, the boon downloads, the cover pass, the reward reading and signing out
@@ -57,16 +59,16 @@ import kotlinx.coroutines.flow.asStateFlow
 class CharacterStore(
     internal val repository: CharacterRepository,
     internal val scope: CoroutineScope,
-    private val fetchAccount: suspend () -> AccountSnapshot,
+    internal val fetchAccount: suspend () -> AccountSnapshot,
     internal val clock: Clock = Clock.systemUTC()
 ) {
     private val mutableRoster = MutableStateFlow(CharacterRoster(emptyList(), emptyList()))
     val roster: StateFlow<CharacterRoster> = mutableRoster.asStateFlow()
 
-    private val mutableLastRefresh = MutableStateFlow<Instant?>(null)
+    internal val mutableLastRefresh = MutableStateFlow<Instant?>(null)
     val lastRefresh: StateFlow<Instant?> = mutableLastRefresh.asStateFlow()
 
-    private val mutableIsRefreshing = MutableStateFlow(false)
+    internal val mutableIsRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = mutableIsRefreshing.asStateFlow()
 
     internal val mutableErrorMessage = MutableStateFlow<String?>(null)
@@ -222,62 +224,6 @@ class CharacterStore(
         } catch (error: Exception) {
             mutableErrorMessage.value = FailureMessage.text(error)
         }
-    }
-
-    /**
-     * Reads the account again, then starts looking up the covers of any adventures that are new, without waiting
-     * for them: a first pass over a long history takes a while, and signing in shouldn't. The saved data stays as
-     * it was when reading fails.
-     */
-    suspend fun refresh() {
-        readAccount()
-        startCoverPass()
-        nameUnreportedSheets()
-        startRewardFetch()
-    }
-
-    private suspend fun readAccount() {
-        if (mutableIsRefreshing.value) return
-        mutableIsRefreshing.value = true
-        val signOutsBefore = signOuts
-        try {
-            if (!readAndSave()) return
-            downloadCard()
-            // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
-            startBoonDownloads()
-        } finally {
-            // Signing out ended this refresh for everyone else, and another may have begun since: that one's to end.
-            if (signOuts == signOutsBefore) mutableIsRefreshing.value = false
-        }
-    }
-
-    /**
-     * The Swift's `do` block of `readAccount`: fetches the account and saves it unless the user signed out while it
-     * was read. False when the refresh ends here.
-     */
-    private suspend fun readAndSave(): Boolean {
-        refreshProgress.value?.reset()
-        val signOutsBefore = signOuts
-        try {
-            val read = fetchAccount()
-            if (signOuts != signOutsBefore) return false
-            val fresh = read.copy(covers = snapshot?.covers.orEmpty())
-            repository.saveSnapshot(fresh)
-            snapshot = fresh
-            mutableLastRefresh.value = fresh.fetchedAt
-            mutableErrorMessage.value = null
-            rebuild()
-            // Only a roster just read from paizo.com says a session moved: another device's may be older (#55).
-            followMovedSessions()
-            locateChronicleFiles()
-            findClaimableRewards()
-        } catch (error: Exception) {
-            // Only this refresh's own cancellation goes through: a timeout inside the fetch is a failure like another.
-            currentCoroutineContext().ensureActive()
-            mutableErrorMessage.value = FailureMessage.text(error)
-            return false
-        }
-        return true
     }
 
     /** Forgets the site data (the user's settings stay). */

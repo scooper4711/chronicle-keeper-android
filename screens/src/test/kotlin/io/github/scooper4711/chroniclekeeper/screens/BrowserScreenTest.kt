@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import io.github.scooper4711.chroniclekeeper.record.store.accountStub
+import io.github.scooper4711.chroniclekeeper.record.store.refresh
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import java.io.File
 import kotlin.test.Test
