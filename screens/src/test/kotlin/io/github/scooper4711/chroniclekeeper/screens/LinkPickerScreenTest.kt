@@ -134,7 +134,8 @@ class LinkPickerScreenTest {
     }
 
     private fun beaconOption(screens: ScreenFixture) =
-        assertNotNull(screens.picker.state.value).groups.first().rows.single { it.option.title == "Drift Beacon" }.option
+        assertNotNull(screens.picker.state.value).groups.first().rows
+            .single { it.option.title == "Drift Beacon" }.option
 
     private val ScreenFixture.picker: LinkPickerScreen
         get() = ledgerScreen.linkPicker

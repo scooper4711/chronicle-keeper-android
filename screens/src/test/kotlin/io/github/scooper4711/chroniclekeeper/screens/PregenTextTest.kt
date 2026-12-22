@@ -21,10 +21,21 @@ class PregenTextTest {
     private val waitingPregen = waiting.copy(pregenLevel = 8, wasHeld = true, waitsForLevel = 8, creditLevel = 8)
 
     /** Marked as a level 8 pregen and applied once the character reached level 8. */
-    private val appliedLater = waitingPregen.copy(levelWhenPlayed = 6, waitsForLevel = null, isOutOfLevelRange = false, xpLost = 0.0)
+    private val appliedLater = waitingPregen.copy(
+        levelWhenPlayed = 6,
+        waitsForLevel = null,
+        isOutOfLevelRange = false,
+        xpLost = 0.0
+    )
 
     /** A level 8 pregen's Chronicle given to a 1st-level character: applied at once. */
-    private val firstLevel = waiting.copy(pregenLevel = 8, wasHeld = false, waitsForLevel = null, creditLevel = 1, xpLost = 0.0)
+    private val firstLevel = waiting.copy(
+        pregenLevel = 8,
+        wasHeld = false,
+        waitsForLevel = null,
+        creditLevel = 1,
+        xpLost = 0.0
+    )
 
     @Test
     fun anUnmarkedWaitingChronicleIsNotCountedYet() {
@@ -49,7 +60,10 @@ class PregenTextTest {
         assertEquals("8*", cell.text)
         assertEquals("Waits for level 8, played at level 1", cell.label)
         assertEquals("(not counted yet)", SessionCaption.lostText(waitingPregen))
-        assertEquals(ProgressCellState("\u2013", "Not applied yet", 0.0, isApplied = false), progressCell(waitingPregen))
+        assertEquals(
+            ProgressCellState("\u2013", "Not applied yet", 0.0, isApplied = false),
+            progressCell(waitingPregen)
+        )
     }
 
     @Test

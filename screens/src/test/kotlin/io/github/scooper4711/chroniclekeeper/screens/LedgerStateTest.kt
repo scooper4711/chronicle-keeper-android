@@ -205,7 +205,10 @@ class LedgerStateTest {
             menu.map { it::class }
         )
         val sold = ledger.purchase("demo-leatherarmor").menu
-        assertEquals(listOf(MenuItem.Edit::class, MenuItem.MoveTo::class, MenuItem.Remove::class), sold.map { it::class })
+        assertEquals(
+            listOf(MenuItem.Edit::class, MenuItem.MoveTo::class, MenuItem.Remove::class),
+            sold.map { it::class }
+        )
         val moveTo = assertIs<MenuItem.MoveTo>(menu[2])
         assertEquals("Before the First Adventure", moveTo.places.first().title)
         assertEquals(8, moveTo.places.size)
