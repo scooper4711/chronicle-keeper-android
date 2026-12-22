@@ -21,6 +21,8 @@ import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_CANCEL
 import io.github.scooper4711.chroniclekeeper.ui.PURCHASE_EDITOR
 import io.github.scooper4711.chroniclekeeper.screens.Folds
 import io.github.scooper4711.chroniclekeeper.ui.PreferenceFolds
+import io.github.scooper4711.chroniclekeeper.ui.LEDGER_SECTION
+import io.github.scooper4711.chroniclekeeper.ui.sectionToggleTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerAddTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerChoiceTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerGroupTag
@@ -52,7 +54,9 @@ class LedgerSectionTest {
 
     @Before
     fun startWithNoFoldsKept() {
-        context.getSharedPreferences(PreferenceFolds.LEDGER, Context.MODE_PRIVATE).edit().clear().commit()
+        for (file in listOf(PreferenceFolds.LEDGER, PreferenceFolds.SECTIONS)) {
+            context.getSharedPreferences(file, Context.MODE_PRIVATE).edit().clear().commit()
+        }
     }
 
     @After
@@ -131,6 +135,19 @@ class LedgerSectionTest {
         compose.onNodeWithTag(earned).assertDoesNotExist()
         // The demo keeps its folds in memory (#52's rule: the demo writes nothing of the user's).
         assertFalse(PreferenceFolds(context, PreferenceFolds.LEDGER).isFolded(Folds.ledgerKey(valeria, "9001#1")))
+    }
+
+    /** A section's fold is one for every character, as the Swift keeps it, and the demo's stays in memory too (#98). */
+    @Test
+    fun aFoldedSectionStaysFoldedOnAnotherCharactersPage() {
+        open(valeria)
+        compose.onNodeWithTag(sectionToggleTag(LEDGER_SECTION)).performScrollTo().performClick()
+        compose.waitForNoTag(ledgerGroupTag("9001#1"))
+        AppLaunch.app.appScreen.browser.select(morrow)
+        compose.waitForText("Morrow Ashgrove")
+        compose.onNodeWithTag(sectionToggleTag(LEDGER_SECTION)).performScrollTo()
+        compose.onNodeWithTag(ledgerGroupTag("start")).assertDoesNotExist()
+        assertFalse(PreferenceFolds(context, PreferenceFolds.SECTIONS).isFolded(Folds.sectionKey(LEDGER_SECTION)))
     }
 
     private companion object {
