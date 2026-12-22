@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.progress
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 
 /**
  * Applies every session's XP in the order the Guide to Organized Play's "Applying Credit" rules give it, not
@@ -72,13 +73,13 @@ internal class CreditApplier(
 
     /**
      * The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13). A
-     * pregen's Chronicle given to a 1st-level character applies at once; null when nothing is waited for.
+     * credit given to a 1st-level character applies at once when its timing says so; null when nothing is waited
+     * for.
      */
     private fun holdLevel(session: SessionProgress, before: CharacterLevel?): Int? {
         val range = AdventureClassifier.levelRange(session.session.adventure) ?: return null
-        val pregen = session.pregenLevel ?: return range.lowest
-        if (before?.level == 1) return null
-        return maxOf(pregen, range.lowest)
+        if (before?.level == 1 && session.creditTiming == CreditTiming.AtOnce) return null
+        return maxOf(session.pregenLevel ?: range.lowest, range.lowest)
     }
 
     private fun holding(session: SessionProgress, before: CharacterLevel): SessionProgress =
@@ -93,7 +94,7 @@ internal class CreditApplier(
         order: Int,
         bank: Bank
     ): SessionProgress {
-        // Only a pregen's Chronicle given to a 1st-level character applies at once below the range (R2.13).
+        // Only a credit given at once to a 1st-level character applies below the range (R2.13).
         val played = session.copy(levelWhenPlayed = before.level, isOutOfLevelRange = isBelowRange(session, before))
         val credited = creditedAt(played, before)
         bank.xp += credited.xp
