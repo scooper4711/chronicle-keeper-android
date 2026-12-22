@@ -17,7 +17,9 @@ internal fun CharacterStore.sheetOf(record: CharacterRecord, session: PlayedSess
     val parts = SheetParts(
         file = chronicleFiles.value[session.id],
         warnings = sheetWarnings(session, record),
-        elsewhere = match?.let { ElsewhereState(UnreportedText.elsewhere(it.session.adventure.shownTitle, name), name) },
+        elsewhere = match?.let {
+            ElsewhereState(UnreportedText.elsewhere(it.session.adventure.shownTitle, name), name)
+        },
         // Every row's menu asks in the Swift; only an unreported sheet's removal uses the adventures.
         withoutSheet = if (session.isReported) emptyList() else sessionsWithoutSheet(record)
     )

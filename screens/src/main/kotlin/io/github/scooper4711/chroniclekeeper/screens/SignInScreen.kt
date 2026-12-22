@@ -50,7 +50,7 @@ class SignInScreen internal constructor(private val session: SessionLane) {
 
     init {
         session.show(mutableState) { made ->
-            combine(email, password, made.isSigningIn, made.signInError, noteOf(made), ::stateOf)
+            combine(account(), made.isSigningIn, made.signInError, noteOf(made), ::stateOf)
         }
         session.act(::followTheScreen)
     }
@@ -105,11 +105,10 @@ class SignInScreen internal constructor(private val session: SessionLane) {
 
     private fun noteIn(count: RequestCount?): String? = count?.note
 
-    // Five arguments: the five flows `state` follows.
-    private fun stateOf(email: String, password: String, isSigningIn: Boolean, error: String?, note: String?) =
-        SignInState(
-            isSigningIn, error, credentials(email, password).isComplete && !isSigningIn, note.takeIf { isSigningIn }
-        )
+    private fun account(): Flow<Credentials> = combine(email, password, ::credentials)
+
+    private fun stateOf(account: Credentials, isSigningIn: Boolean, error: String?, note: String?) =
+        SignInState(isSigningIn, error, account.isComplete && !isSigningIn, note.takeIf { isSigningIn })
 
     private fun credentials(email: String, password: String) =
         Credentials(email = PageText.trimmedOfSpaces(email), password = password)

@@ -16,9 +16,9 @@ import kotlinx.coroutines.flow.map
  * main thread. The session is made there with `makeSession`, and every action runs there on it. The flows here and
  * in the screens may be read from any thread; the actions may be called from any thread.
  *
- * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the browser shows first, such
- * as the one shown before Android ended the process. `listChoices` keeps the character list's sort and filters: the
- * device's preferences in the app.
+ * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the
+ * browser shows first, such as the one shown before Android ended the process. `listChoices` keeps the character
+ * list's sort and filters: the device's preferences in the app.
  *
  * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
  */
