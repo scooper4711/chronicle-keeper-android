@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- When paizo.com moves a session to another character, the reading, gold, correction and Replay kept for it are
+  saved in one step, so the app stopping during the move can no longer lose them
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
