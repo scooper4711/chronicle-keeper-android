@@ -83,7 +83,10 @@ private fun LinkPickerDialog(state: LinkPickerState, screen: LinkPickerScreen) {
 
 @Composable
 private fun Controls(state: LinkPickerState, screen: LinkPickerScreen) {
-    val kinds = listOf(AccessLink.Kind.Boon to LinkPickerText.BOONS, AccessLink.Kind.Chronicle to LinkPickerText.CHRONICLES)
+    val kinds = listOf(
+        AccessLink.Kind.Boon to LinkPickerText.BOONS,
+        AccessLink.Kind.Chronicle to LinkPickerText.CHRONICLES
+    )
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         kinds.forEachIndexed { index, (kind, label) ->
             SegmentedButton(
@@ -135,7 +138,11 @@ private fun OptionRow(row: AccessLinkRow, onPick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(row.option.title, color = if (row.hint == null) MaterialTheme.colorScheme.onSurface else quiet())
             row.option.day?.let { day ->
-                Text(rememberDayFormats().abbreviated.format(day), style = MaterialTheme.typography.bodySmall, color = quiet())
+                Text(
+                    rememberDayFormats().abbreviated.format(day),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = quiet()
+                )
             }
         }
         row.uses?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }

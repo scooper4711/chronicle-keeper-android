@@ -38,28 +38,24 @@ fun LegalitySignView(sign: LegalitySign, tag: String, onLink: (() -> Unit)?, onU
     when (sign) {
         LegalitySign.None -> Unit
         is LegalitySign.Warning -> SignButton(
-            Icons.Default.Warning, warningInk(), "${sign.label}. ${sign.hint}", sign.why, tag,
+            SignFace(Icons.Default.Warning, warningInk(), "${sign.label}. ${sign.hint}"), sign.why, tag,
             action = onLink?.let { LedgerText.LINK to it }
         )
         is LegalitySign.Check -> SignButton(
-            Icons.Default.CheckCircle, CHECK_GREEN, "${sign.label}. ${sign.why}", sign.why, tag,
+            SignFace(Icons.Default.CheckCircle, CHECK_GREEN, "${sign.label}. ${sign.why}"), sign.why, tag,
             action = LedgerText.UNLINK to onUnlink
         )
     }
 }
 
+/** How a sign looks: its `icon` in its `tint`, and the `description` TalkBack reads. */
+private class SignFace(val icon: ImageVector, val tint: Color, val description: String)
+
 @Composable
-private fun SignButton(
-    icon: ImageVector,
-    tint: Color,
-    description: String,
-    why: String,
-    tag: String,
-    action: Pair<String, () -> Unit>?
-) {
+private fun SignButton(face: SignFace, why: String, tag: String, action: Pair<String, () -> Unit>?) {
     var isShowing by remember { mutableStateOf(false) }
     IconButton({ isShowing = true }, Modifier.size(SIGN_BUTTON.dp).testTag(tag)) {
-        Icon(icon, contentDescription = description, Modifier.size(SIGN_ICON.dp), tint = tint)
+        Icon(face.icon, contentDescription = face.description, Modifier.size(SIGN_ICON.dp), tint = face.tint)
     }
     DropdownMenu(isShowing, { isShowing = false }) {
         Column(Modifier.widthIn(max = POPOVER_WIDTH.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {

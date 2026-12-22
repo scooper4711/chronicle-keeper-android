@@ -83,7 +83,8 @@ private fun Identity(page: CharacterPageState) {
 private fun UnreportedLine(note: String) {
     Row(
         // One node for TalkBack and the tests: the clock says nothing of its own.
-        Modifier.testTag(UNREPORTED_TOTALS).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.testTag(UNREPORTED_TOTALS).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(ClockIcon, contentDescription = null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)
@@ -112,7 +113,10 @@ private fun PortraitButton(page: CharacterPageState, context: PageContext) {
         ) {
             PortraitView(PortraitLook(page), context.portraits, side = PORTRAIT_SIDE)
         }
-        PortraitMenu(isOpen, hasClipboardImage, page, onDismiss = { isOpen = false }, screen = context.screen)
+        PortraitMenu(
+            PortraitMenuOpening(isOpen, hasClipboardImage), page,
+            onDismiss = { isOpen = false }, screen = context.screen
+        )
     }
 }
 
