@@ -1,6 +1,7 @@
 // The port of the Apple app's ChronicleKeeperKit: the rules, the parsing and the record. No Android here.
 plugins {
     id("tabletopkit.kotlin-module")
+    id("tabletopkit.code-limits")
     // The stubs of paizo.com and the store's test scope, which the screens' tests use too.
     `java-test-fixtures`
     alias(libs.plugins.kotlin.serialization)

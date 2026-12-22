@@ -29,7 +29,9 @@ brew install --cask android-commandlinetools
 sdkmanager "platform-tools" "platforms;android-37.2"
 
 make test   # the record's and the screens' unit tests, on this Mac
-make check  # what CI runs: tests, coverage, Lint and a debug and a release build
+make check  # what CI runs: tests, coverage, code limits, Lint and a debug and a release build
+make limits # the code limits alone: the Swift apps' SwiftLint limits, through detekt
+make hooks  # run make limits before each commit that has Kotlin in it
 make app    # build the debug APK
 ```
 

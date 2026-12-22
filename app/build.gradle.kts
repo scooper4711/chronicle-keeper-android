@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("tabletopkit.code-limits")
 }
 
 /** The build's number is the number of commits, as in the Apple apps; 1 where there is no history. */

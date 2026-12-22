@@ -5,17 +5,23 @@ export ANDROID_HOME ?= /opt/homebrew/share/android-commandlinetools
 ADB := $(ANDROID_HOME)/platform-tools/adb
 PACKAGE := io.github.scooper4711.chroniclekeeper
 
-.PHONY: test check census app install run clean
+.PHONY: test check limits hooks census app install run clean
 
 test: ## The unit tests of the record, the screens, the kit's skins, the device and the app, on this Mac (no emulator)
 	./gradlew :record:test :screens:test :kit-skins:test :device:testDebugUnitTest :app:testDebugUnitTest
 
-check: ## What CI runs: tests, coverage, Lint and a debug and a release build
+check: ## What CI runs: tests, coverage, code limits, Lint and a debug and a release build
 	@# The v1 compose test rules recompose on a worker thread (#64); only the v2 ones may be used.
 	@! grep -rn 'androidx.compose.ui.test.junit4.create' --include='*.kt' */src/androidTest \
 		|| (echo 'Use androidx.compose.ui.test.junit4.v2 rules (#64)'; exit 1)
 	./gradlew :record:check :screens:check :kit-skins:test :device:testDebugUnitTest :app:testDebugUnitTest \
-		:device:lintDebug :app:lintDebug :app:assembleDebug :app:assembleRelease
+		:device:codeLimits :app:codeLimits :device:lintDebug :app:lintDebug :app:assembleDebug :app:assembleRelease
+
+limits: ## The code limits (the Swift repos' SwiftLint limits) of every module, as the pre-commit hook runs them
+	./gradlew --quiet codeLimits
+
+hooks: ## Use the repo's git hooks (.githooks): before a commit with Kotlin in it, `make limits`
+	git config core.hooksPath .githooks
 
 census: ## What the port has of each Swift file of the Apple app, at the commit in PORTED_FROM
 	scripts/port-census.sh
