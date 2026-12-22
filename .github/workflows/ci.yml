@@ -41,7 +41,7 @@ jobs:
 
       # The kit's skins are built with this build's versions of Kotlin and its libraries, so their tests run here
       # too; their coverage gate is the kit's own business.
-      - name: Test the record and the screens, with coverage, and the kit's skins
+      - name: Test the record and the screens, with coverage and code limits, and the kit's skins
         run: ./gradlew :record:check :screens:check :kit-skins:test --console=plain
 
       # Sonar reads the coverage of the modules the build holds to a gate, as JaCoCo's XML; the folders are kept.
@@ -57,8 +57,10 @@ jobs:
       - name: Test the device module and the app on the JVM
         run: ./gradlew :device:testDebugUnitTest :app:testDebugUnitTest --console=plain
 
-      - name: Lint and build the app
-        run: ./gradlew :device:lintDebug :app:lintDebug :app:assembleDebug --console=plain
+      - name: Code limits, Lint and a build of the app
+        run: >-
+          ./gradlew :device:codeLimits :app:codeLimits :device:lintDebug :app:lintDebug :app:assembleDebug
+          --console=plain
 
       # Unsigned: R8 shrinks the app the way a release does, and fails here on what it would break.
       - name: Build a release

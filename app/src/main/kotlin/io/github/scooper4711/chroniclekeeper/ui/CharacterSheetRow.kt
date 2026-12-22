@@ -72,7 +72,7 @@ fun CharacterSheetRow(page: CharacterPageState, context: PageContext, modifier: 
             is SheetState.Stored -> FileRow(sheet.file, page, context, chooseFile)
             is SheetState.Link ->
                 if (isEditingLink) LinkField(page, context, sheet.address) { isEditingLink = false }
-                else LinkRow(sheet, page, context, chooseFile) { isEditingLink = true }
+                else LinkRow(sheet, page, context, LinkRowActions(chooseFile) { isEditingLink = true })
             is SheetState.Empty -> EmptyRow(page, context, sheet, chooseFile)
         }
     }
@@ -136,14 +136,11 @@ private fun LinkField(
     )
 }
 
+/** What a link's menu can do besides removing it: swap it for a file, or edit the address. */
+private class LinkRowActions(val chooseFile: () -> Unit, val editLink: () -> Unit)
+
 @Composable
-private fun LinkRow(
-    sheet: SheetState.Link,
-    page: CharacterPageState,
-    context: PageContext,
-    chooseFile: () -> Unit,
-    editLink: () -> Unit
-) {
+private fun LinkRow(sheet: SheetState.Link, page: CharacterPageState, context: PageContext, actions: LinkRowActions) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(sheet.site, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
@@ -151,8 +148,8 @@ private fun LinkRow(
                 OutlinedButton(onClick = { context.opener.open(sheet) }) { Text(stringResource(R.string.open)) }
             }
             SheetMenu {
-                Item(R.string.edit_link, editLink)
-                Item(R.string.choose_file_instead, chooseFile)
+                Item(R.string.edit_link, actions.editLink)
+                Item(R.string.choose_file_instead, actions.chooseFile)
                 Item(R.string.remove, { context.screen.removeSheetLink(page.id) }, isDestructive = true)
             }
         }

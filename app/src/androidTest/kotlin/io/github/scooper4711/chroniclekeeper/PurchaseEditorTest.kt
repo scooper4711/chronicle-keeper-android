@@ -41,7 +41,8 @@ import org.junit.runner.RunWith
 
 /**
  * The purchase editor and the money field on the demo account (Valeria): adding a custom item, editing a purchase's
- * quantity, typing an adventure's gold, and linking Zix-7's drone to his boon. The demo's store is made afresh at each start, so nothing is undone.
+ * quantity, typing an adventure's gold, and linking Zix-7's drone to his boon. The demo's store is made afresh at
+ * each start, so nothing is undone.
  */
 @RunWith(AndroidJUnit4::class)
 class PurchaseEditorTest {

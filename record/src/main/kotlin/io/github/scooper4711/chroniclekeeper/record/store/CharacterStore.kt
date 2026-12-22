@@ -1,10 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.store
 
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardSource
-import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureEntry
 import io.github.scooper4711.chroniclekeeper.record.catalog.CoverFinder
-import io.github.scooper4711.chroniclekeeper.record.catalog.adventureEntry
-import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalogSource
 import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
@@ -24,15 +21,16 @@ import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
 
 /**
  * What the app shows: the roster, built from the saved site data and the user's settings.
+ *
+ * This file holds the store's state and how it starts. What is done to it is in the files beside it: those that follow
+ * the Swift's `CharacterStore+…` extensions, and three of Kotlin's own for what the Swift keeps in this class,
+ * `CharacterStoreRefresh.kt`, `CharacterStoreCovers.kt` and `CharacterStoreSettings.kt`.
  *
  * **One at a time.** The Swift class is `@MainActor`, and every read and write of its state happens on that one
  * thread, which is what makes the refresh, the boon downloads, the cover pass, the reward reading and signing out
@@ -61,16 +59,16 @@ import kotlinx.coroutines.isActive
 class CharacterStore(
     internal val repository: CharacterRepository,
     internal val scope: CoroutineScope,
-    private val fetchAccount: suspend () -> AccountSnapshot,
+    internal val fetchAccount: suspend () -> AccountSnapshot,
     internal val clock: Clock = Clock.systemUTC()
 ) {
     private val mutableRoster = MutableStateFlow(CharacterRoster(emptyList(), emptyList()))
     val roster: StateFlow<CharacterRoster> = mutableRoster.asStateFlow()
 
-    private val mutableLastRefresh = MutableStateFlow<Instant?>(null)
+    internal val mutableLastRefresh = MutableStateFlow<Instant?>(null)
     val lastRefresh: StateFlow<Instant?> = mutableLastRefresh.asStateFlow()
 
-    private val mutableIsRefreshing = MutableStateFlow(false)
+    internal val mutableIsRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = mutableIsRefreshing.asStateFlow()
 
     internal val mutableErrorMessage = MutableStateFlow<String?>(null)
@@ -153,11 +151,9 @@ class CharacterStore(
 
     /** Looks covers up; null for an account that has none to find, such as the demo. */
     internal var coverFinder: CoverFinder? = null
-        private set
 
     /** The cover pass under way, which signing out stops. */
     internal var coverPass: Job? = null
-        private set
 
     /** The lookup of unreported sheets' adventures under way (see `CharacterStoreUnreported`). */
     internal var namingPass: Job? = null
@@ -174,7 +170,7 @@ class CharacterStore(
             mutableCardTitle.value = value?.card?.title
         }
 
-    private val mutableAllSettings = MutableStateFlow<Map<String, CharacterSettings>>(emptyMap())
+    internal val mutableAllSettings = MutableStateFlow<Map<String, CharacterSettings>>(emptyMap())
 
     /**
      * Every character's settings as they were last read or changed, by character number. The Swift's `settings`
@@ -184,7 +180,7 @@ class CharacterStore(
     val allSettings: StateFlow<Map<String, CharacterSettings>> = mutableAllSettings.asStateFlow()
 
     /** Why the user's settings couldn't be read, or null when they were (see `loadSettings`). */
-    private var unreadableSettings: String? = null
+    internal var unreadableSettings: String? = null
         set(value) {
             field = value
             mutableCanSaveSettings.value = value == null
@@ -192,7 +188,7 @@ class CharacterStore(
 
     private val mutableCanSaveSettings = MutableStateFlow(true)
 
-    private val mutableSettingsAreFromNewerVersion = MutableStateFlow(false)
+    internal val mutableSettingsAreFromNewerVersion = MutableStateFlow(false)
 
     /**
      * Whether the user's settings couldn't be read because a newer version of the app wrote them, so a screen can
@@ -203,7 +199,7 @@ class CharacterStore(
     /** Whether the user's settings were read, so changes to them can be saved. */
     val canSaveSettings: StateFlow<Boolean> = mutableCanSaveSettings.asStateFlow()
 
-    private val unsavedMessage: String
+    internal val unsavedMessage: String
         get() = "${unreadableSettings.orEmpty()} Changes to notes, corrections and the ledger aren't saved until " +
             "it can be read."
 
@@ -228,133 +224,6 @@ class CharacterStore(
         } catch (error: Exception) {
             mutableErrorMessage.value = FailureMessage.text(error)
         }
-    }
-
-    /**
-     * Reads the user's settings. When they can't be read, nothing is saved until they can: saving the little that
-     * was read would overwrite the files.
-     */
-    private fun loadSettings() {
-        try {
-            mutableAllSettings.value = repository.loadSettings()
-            unreadableSettings = null
-            mutableSettingsAreFromNewerVersion.value = false
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            unreadableSettings = FailureMessage.text(error)
-            mutableSettingsAreFromNewerVersion.value = (error as? RepositoryError)?.isFromNewerVersion == true
-            mutableErrorMessage.value = unsavedMessage
-        }
-    }
-
-    /**
-     * Reads the account again, then starts looking up the covers of any adventures that are new, without waiting
-     * for them: a first pass over a long history takes a while, and signing in shouldn't. The saved data stays as
-     * it was when reading fails.
-     */
-    suspend fun refresh() {
-        readAccount()
-        startCoverPass()
-        nameUnreportedSheets()
-        startRewardFetch()
-    }
-
-    private suspend fun readAccount() {
-        if (mutableIsRefreshing.value) return
-        mutableIsRefreshing.value = true
-        val signOutsBefore = signOuts
-        try {
-            if (!readAndSave()) return
-            downloadCard()
-            // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
-            startBoonDownloads()
-        } finally {
-            // Signing out ended this refresh for everyone else, and another may have begun since: that one's to end.
-            if (signOuts == signOutsBefore) mutableIsRefreshing.value = false
-        }
-    }
-
-    /**
-     * The Swift's `do` block of `readAccount`: fetches the account and saves it unless the user signed out while it
-     * was read. False when the refresh ends here.
-     */
-    private suspend fun readAndSave(): Boolean {
-        refreshProgress.value?.reset()
-        val signOutsBefore = signOuts
-        try {
-            val read = fetchAccount()
-            if (signOuts != signOutsBefore) return false
-            val fresh = read.copy(covers = snapshot?.covers.orEmpty())
-            repository.saveSnapshot(fresh)
-            snapshot = fresh
-            mutableLastRefresh.value = fresh.fetchedAt
-            mutableErrorMessage.value = null
-            rebuild()
-            // Only a roster just read from paizo.com says a session moved: another device's may be older (#55).
-            followMovedSessions()
-            locateChronicleFiles()
-            findClaimableRewards()
-        } catch (error: Exception) {
-            // Only this refresh's own cancellation goes through: a timeout inside the fetch is a failure like another.
-            currentCoroutineContext().ensureActive()
-            mutableErrorMessage.value = FailureMessage.text(error)
-            return false
-        }
-        return true
-    }
-
-    /**
-     * Starts looking covers up, beginning with the adventures of the account that is already saved, and waits for
-     * that pass.
-     */
-    suspend fun useCoverFinder(finder: CoverFinder) {
-        coverFinder = finder
-        startCoverPass()
-        nameUnreportedSheets()
-        waitForCovers()
-    }
-
-    /** Waits for the cover pass under way, if there is one. */
-    internal suspend fun waitForCovers() {
-        coverPass?.join()
-    }
-
-    /** Where the cover of a session's adventure is, as text, once it has been looked up. */
-    fun cover(session: PlayedSession): String? = covers.value[session.adventureEntry.id]
-
-    /**
-     * Looks up the cover of each adventure in the sessions that has none yet and saves them with the account, so
-     * that showing one later asks nobody. A numbered adventure the catalog doesn't have is asked for again next time.
-     * One pass runs at a time; adventures that are new while it runs wait for the next refresh.
-     */
-    private fun startCoverPass() {
-        val finder = coverFinder ?: return
-        if (coverPass != null) return
-        val adventures = adventuresWithoutCover().take(COVERS_PER_PASS)
-        if (adventures.isEmpty()) return
-        scope.launchKept({ coverPass = it }) {
-            keep(finder.covers(adventures))
-        }
-    }
-
-    /**
-     * Adds the covers a pass found to the account as it is now, which loading it again during the pass may have
-     * replaced, and saves them. A pass that signing out canceled keeps nothing.
-     */
-    private suspend fun keep(found: Map<String, String>) {
-        if (!currentCoroutineContext().isActive) return
-        coverPass = null
-        val current = snapshot
-        if (found.isEmpty() || current == null) return
-        val merged = current.copy(covers = current.covers + found)
-        snapshot = merged
-        attempt { repository.saveSnapshot(merged) }
-    }
-
-    private fun adventuresWithoutCover(): List<AdventureEntry> {
-        val known = covers.value.keys.toMutableSet()
-        return snapshot?.sessions.orEmpty().map { it.adventureEntry }.filter { known.add(it.id) }
     }
 
     /** Forgets the site data (the user's settings stay). */
@@ -395,34 +264,6 @@ class CharacterStore(
         }
     }
 
-    /**
-     * Changes several characters' settings as one and saves once, so a stop between the steps of a move can't save
-     * half of it (#215 there): one character without what it gave, the other without what it took. Nothing is saved
-     * when nothing changed.
-     */
-    internal fun updateAll(change: (Map<String, CharacterSettings>) -> Map<String, CharacterSettings>) {
-        if (unreadableSettings != null) {
-            mutableErrorMessage.value = unsavedMessage
-            return
-        }
-        val changed = change(allSettings.value)
-        if (changed == allSettings.value) return
-        mutableAllSettings.value = changed
-        saveSettings()
-    }
-
-    private fun saveSettings() {
-        try {
-            repository.saveSettings(allSettings.value)
-            mutableErrorMessage.value = null
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            mutableErrorMessage.value = FailureMessage.text(error)
-        }
-        rebuild()
-    }
-
     /** Runs work that may fail, showing its error the way a failed refresh shows; null when it failed. */
     fun <T> attempt(work: () -> T): T? =
         try {
@@ -439,7 +280,7 @@ class CharacterStore(
         mutableErrorMessage.value = FailureMessage.text(error)
     }
 
-    private fun rebuild() {
+    internal fun rebuild() {
         val built = CharacterRoster(
             snapshot?.characters.orEmpty(), snapshot?.sessions.orEmpty(), allSettings.value
         )

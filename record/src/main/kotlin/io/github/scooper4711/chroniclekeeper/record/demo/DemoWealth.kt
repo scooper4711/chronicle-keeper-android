@@ -61,7 +61,8 @@ object DemoWealth {
         val credit = Money.COPPER_PER_CREDIT
         val medpatches = item("Medpatch", level = 0, price = 5 * credit, after = "").withQuantity(3)
         val beacon = DemoBoons.boons.firstOrNull { it.name == "Drift Beacon" }
-        val drone = item("Holo-Skin Drone", level = 1, price = 120 * credit, after = "9009#9").withRarity(Rarity.Uncommon)
+        val drone = item("Holo-Skin Drone", level = 1, price = 120 * credit, after = "9009#9")
+            .withRarity(Rarity.Uncommon)
             .let { purchase -> beacon?.let { purchase.linked(AccessLink(it)) } ?: purchase }
         return ledger(
             earned = mapOf("9009#9" to 140 * credit),

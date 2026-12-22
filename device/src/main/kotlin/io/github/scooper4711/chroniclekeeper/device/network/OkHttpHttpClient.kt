@@ -107,7 +107,7 @@ class OkHttpHttpClient internal constructor(
         val policy = RedirectPolicy(settings.allowsCleartext)
         while (true) {
             val answer = answer(request)
-            val next = policy.next(first, request, answer.status, answer.location, answer.url)
+            val next = policy.next(first, request, RedirectAnswer(answer.status, answer.location, answer.url))
             if (next == null) return HttpResponse(answer.data, answer.status, answer.url.toString())
             if (++redirects > MAXIMUM_REDIRECTS) throw ConnectionError(ConnectionError.Code.Other)
             request = next

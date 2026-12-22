@@ -14,7 +14,9 @@ interface Folds {
         /** A ledger group's key, as `WealthSection.swift` spells it. */
         fun ledgerKey(characterId: String, foldingKey: String): String = "ledger.$characterId.$foldingKey.folded"
 
-        /** A section's key, as `CollapsibleSection.swift` and `ReputationGrid.swift` spell it: one for every character. */
+        /**
+         * A section's key, as `CollapsibleSection.swift` and `ReputationGrid.swift` spell it: one for every character.
+         */
         fun sectionKey(id: String): String = "section.$id.collapsed"
     }
 }

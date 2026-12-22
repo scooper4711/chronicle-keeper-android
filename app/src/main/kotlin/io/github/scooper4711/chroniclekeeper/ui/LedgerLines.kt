@@ -48,7 +48,7 @@ fun LedgerLine(row: LedgerRowState, context: LedgerLineContext) {
 @Composable
 private fun OpeningLine(row: OpeningRow, context: LedgerLineContext) {
     LedgerLineLayout(
-        context.isColumns, row.balance, AmountColumn.Income,
+        LedgerLineFrame(context.isColumns, row.balance, AmountColumn.Income),
         label = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(row.label)
@@ -102,7 +102,7 @@ private fun PurchaseLine(row: PurchaseRow, context: LedgerLineContext) {
     val tap = if (row.isLocked) Modifier else Modifier.clickable(onClickLabel = LedgerText.EDIT, onClick = edit)
     Column(tap) {
         LedgerLineLayout(
-            context.isColumns, row.balance, AmountColumn.BoughtAndSold,
+            LedgerLineFrame(context.isColumns, row.balance, AmountColumn.BoughtAndSold),
             label = { PurchaseLabel(row, link, context) },
             amount = { LedgerFigure(row.change) },
             actions = { PurchaseMenu(row, context, edit, link) }
@@ -164,7 +164,7 @@ private fun SaleLine(row: SaleRow, context: LedgerLineContext) {
         onPlace = { item, place -> if (item is MenuItem.MoveSaleTo) screen.sell(id, row.purchaseId, place.id) }
     )
     LedgerLineLayout(
-        context.isColumns, row.balance, AmountColumn.BoughtAndSold,
+        LedgerLineFrame(context.isColumns, row.balance, AmountColumn.BoughtAndSold),
         label = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 ItemIcon(row.itemId, Modifier.alpha(SOLD_ALPHA))

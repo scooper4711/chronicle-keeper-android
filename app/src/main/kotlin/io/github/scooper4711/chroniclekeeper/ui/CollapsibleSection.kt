@@ -74,7 +74,13 @@ fun CollapsibleSection(
 fun sectionToggleTag(id: String): String = "section.$id.toggle"
 
 @Composable
-private fun SectionToggle(title: String, id: String, isCollapsed: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+private fun SectionToggle(
+    title: String,
+    id: String,
+    isCollapsed: Boolean,
+    modifier: Modifier = Modifier,
+    onToggle: () -> Unit
+) {
     val turn by animateFloatAsState(if (isCollapsed) 0f else OPEN_DEGREES, label = "chevron")
     val state = stringResource(if (isCollapsed) R.string.collapsed else R.string.expanded)
     val action = stringResource(if (isCollapsed) R.string.shows_section else R.string.hides_section)

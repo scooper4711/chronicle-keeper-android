@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.screens.AdventureRowState
 import io.github.scooper4711.chroniclekeeper.screens.DayFormats
+import io.github.scooper4711.chroniclekeeper.screens.TrackChoice
 import kotlinx.coroutines.launch
 
 // The pieces of a session's row (`AdventureCells`), shared by the five columns and the two lines.
@@ -143,25 +144,30 @@ fun TrackMenu(position: Int, row: AdventureRowState, actions: RowActions, modifi
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             for (choice in row.track.choices) {
-                DropdownMenuItem(
-                    text = { Text(choice.text) },
-                    leadingIcon = {
-                        if (choice.isChecked) {
-                            Icon(Icons.Default.Check, contentDescription = null)
-                        } else {
-                            Box(Modifier.width(24.dp))
-                        }
-                    },
-                    onClick = {
-                        isOpen = false
-                        actions.chooseTrack(row, choice.track)
-                    },
-                    modifier = Modifier.testTag(trackChoiceTag(position, choice.text))
-                        .semantics { selected = choice.isChecked }
-                )
+                TrackChoiceItem(position, choice) {
+                    isOpen = false
+                    actions.chooseTrack(row, choice.track)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun TrackChoiceItem(position: Int, choice: TrackChoice, onChoose: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(choice.text) },
+        leadingIcon = {
+            if (choice.isChecked) {
+                Icon(Icons.Default.Check, contentDescription = null)
+            } else {
+                Box(Modifier.width(24.dp))
+            }
+        },
+        onClick = onChoose,
+        modifier = Modifier.testTag(trackChoiceTag(position, choice.text))
+            .semantics { selected = choice.isChecked }
+    )
 }
 
 /**

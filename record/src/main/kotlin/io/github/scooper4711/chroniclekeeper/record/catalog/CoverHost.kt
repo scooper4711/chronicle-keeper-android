@@ -54,14 +54,22 @@ object CoverHost {
 
     /** Whether the app may load a cover from this address. */
     fun isAllowed(url: String): Boolean {
-        if (!url.startsWith(SCHEME) || url.any { it.isWhitespace() || it.isISOControl() || it == '\\' }) return false
+        if (!url.startsWith(SCHEME) || url.any(::isUnsafe)) return false
         val rest = url.substring(SCHEME.length)
-        val authorityEnd = rest.indexOfAny(charArrayOf('/', '?', '#')).let { if (it < 0) rest.length else it }
+        val authorityEnd = authorityEndOf(rest)
         val host = hostOf(rest.substring(0, authorityEnd)) ?: return false
         if (host == "paizo.com" || host.endsWith(".paizo.com") || host in paizoBuckets) return true
         val folder = paizoFolders[host] ?: return false
         return isInside(folder, pathOf(rest.substring(authorityEnd)))
     }
+
+    /** A character a second reader of the address could take differently: white space, a control or a backslash. */
+    private fun isUnsafe(character: Char): Boolean =
+        character.isWhitespace() || character.isISOControl() || character == '\\'
+
+    /** Where the authority ends in what follows the scheme: at the path, the query or the fragment. */
+    private fun authorityEndOf(rest: String): Int =
+        rest.indexOfAny(charArrayOf('/', '?', '#')).let { if (it < 0) rest.length else it }
 
     /** The host of an authority ("host:443"), in lower case, or null when it is anything but a host and a port. */
     private fun hostOf(authority: String): String? =

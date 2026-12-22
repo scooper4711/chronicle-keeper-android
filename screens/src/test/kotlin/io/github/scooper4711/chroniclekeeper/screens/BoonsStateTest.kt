@@ -15,7 +15,9 @@ import kotlin.test.assertNull
 
 /** The boons section (`BoonsSection`, `BoonRow`): what each boon says and the state of its PDF. */
 class BoonsStateTest {
-    private val roster = DemoAccount.snapshot().let { CharacterRoster(it.characters, it.sessions, DemoWealth.settings).attaching(it.boons) }
+    private val roster = DemoAccount.snapshot().let {
+        CharacterRoster(it.characters, it.sessions, DemoWealth.settings).attaching(it.boons)
+    }
     private val links = AccessLinkIndex(roster.characters)
     private val valeria = roster.boons("123456-2001")
     private val wayfinder = valeria.first { it.name == "Wayfinder" }
@@ -47,7 +49,10 @@ class BoonsStateTest {
     @Test
     fun theLibraryNoteShowsOnlyWhereTheAppKeepsPdfsAndThereAreBoons() {
         assertNull(stateOf(valeria, BoonInputs(hasLibrary = false)).libraryNote)
-        assertEquals("The PDFs are kept on this device only.", stateOf(valeria, BoonInputs(hasLibrary = true)).libraryNote)
+        assertEquals(
+            "The PDFs are kept on this device only.",
+            stateOf(valeria, BoonInputs(hasLibrary = true)).libraryNote
+        )
     }
 
     @Test
@@ -69,8 +74,12 @@ class BoonsStateTest {
     @Test
     fun withNoFileAndNoDownloadABoonIsNotDownloaded() {
         assertEquals(BoonStatus.NotDownloaded, stateOf(listOf(wayfinder)).rows.single().status)
-        assertEquals(BoonStatus.Downloading, stateOf(listOf(wayfinder), BoonInputs(isDownloading = true)).rows.single().status)
-        assertIs<BoonStatus.Saved>(stateOf(valeria, BoonInputs(files = mapOf(mentor.id to File("m.pdf")))).rows[1].status)
+        assertEquals(
+            BoonStatus.Downloading,
+            stateOf(listOf(wayfinder), BoonInputs(isDownloading = true)).rows.single().status
+        )
+        val saved = stateOf(valeria, BoonInputs(files = mapOf(mentor.id to File("m.pdf"))))
+        assertIs<BoonStatus.Saved>(saved.rows[1].status)
     }
 
     @Test

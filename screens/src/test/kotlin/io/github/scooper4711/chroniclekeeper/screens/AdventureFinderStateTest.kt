@@ -74,7 +74,10 @@ class AdventureFinderStateTest {
         assertEquals(CampaignChoice(null, "All"), choices.first())
         assertEquals(roster.campaigns.map { it.shortName }, choices.drop(1).map { it.label })
         val snapshot = DemoAccount.snapshot()
-        val single = CharacterRoster(snapshot.characters.filter { it.campaign == Campaign.Pathfinder2 }, snapshot.sessions)
+        val single = CharacterRoster(
+            snapshot.characters.filter { it.campaign == Campaign.Pathfinder2 },
+            snapshot.sessions
+        )
         assertEquals(emptyList(), AdventureFinderState.of(single, emptyMap(), FinderQuestion(), null).campaigns)
     }
 

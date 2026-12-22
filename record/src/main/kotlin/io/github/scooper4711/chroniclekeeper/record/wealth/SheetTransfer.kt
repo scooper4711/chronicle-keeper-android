@@ -86,23 +86,24 @@ fun CharacterSettings.file(transfer: SheetTransfer, session: PlayedSession): Cha
         val own = reading.copy(title = null, levels = null, playedOn = null, addedAt = null)
         filed = filed.copy(sheetReadings = filed.sheetReadings + (key to own))
     }
-    if (filed.earned[key] == null && transfer.earned != null) {
-        filed = filed.copy(earned = filed.earned + (key to transfer.earned))
-    }
-    if (filed.earnedIncome[key] == null && transfer.earnedIncome != null) {
-        filed = filed.copy(earnedIncome = filed.earnedIncome + (key to transfer.earnedIncome))
-    }
-    if (filed.replays[key] == null && transfer.replay != null) {
-        filed = filed.copy(replays = filed.replays + (key to transfer.replay))
-    }
-    if (filed.pregenLevels[key] == null && transfer.pregenLevel != null) {
-        filed = filed.copy(pregenLevels = filed.pregenLevels + (key to transfer.pregenLevel))
-    }
+    filed = filed.copy(
+        earned = filed.earned.keepingOwn(key, transfer.earned),
+        earnedIncome = filed.earnedIncome.keepingOwn(key, transfer.earnedIncome),
+        replays = filed.replays.keepingOwn(key, transfer.replay),
+        pregenLevels = filed.pregenLevels.keepingOwn(key, transfer.pregenLevel),
+    )
     val result = copy(wealth = filed)
     val correction = transfer.correction
     if (result.overrideFor(session) == null && correction != null) return result.withOverride(correction, session)
     return result
 }
+
+/**
+ * The map with `value` under `key`, unless the key has a value of its own or `value` is null: the Swift's
+ * `if map[key] == nil { map[key] = value }`.
+ */
+private fun <V : Any> Map<String, V>.keepingOwn(key: String, value: V?): Map<String, V> =
+    if (this[key] != null || value == null) this else this + (key to value)
 
 /**
  * Gives an unreported sheet of this character to one of its reported sessions, with the purchases bought and sold

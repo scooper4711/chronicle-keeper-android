@@ -111,7 +111,7 @@ internal object LedgerRows {
             change = context.changeFigure(line.amount),
             actionsLabel = LedgerText.actionsFor(purchase.name),
             isLocked = group.isLocked,
-            menu = purchaseMenu(purchase, marks, link, group.isLocked, context)
+            menu = purchaseMenu(entry, link, group, context)
         )
     }
 
@@ -132,16 +132,16 @@ internal object LedgerRows {
 
     /** In a locked group (a repeat no Replay covers, R5.12) a purchase can only be moved out or removed. */
     private fun purchaseMenu(
-        purchase: Purchase,
-        marks: List<LegalityMark>,
+        entry: LedgerLine.Entry.PurchaseMade,
         coveringLink: AccessLink?,
-        isLocked: Boolean,
+        group: LedgerGroup,
         context: LedgerContext
     ): List<MenuItem> = buildList {
-        if (!isLocked) {
+        val purchase = entry.purchase
+        if (!group.isLocked) {
             add(MenuItem.Edit)
             purchase.accessLink?.let { add(MenuItem.Unlink(it.unlinkTitle)) }
-            if (coveringLink == null && marks.isNotEmpty()) add(MenuItem.Link)
+            if (coveringLink == null && entry.marks.isNotEmpty()) add(MenuItem.Link)
             if (!purchase.isSold) add(MenuItem.SellAfter(context.destinations(purchase.boughtAfter)))
         }
         add(MenuItem.MoveTo(context.destinations()))
