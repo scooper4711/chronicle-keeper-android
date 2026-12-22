@@ -168,7 +168,7 @@ class CharacterStore(
             mutableCardTitle.value = value?.card?.title
         }
 
-    private val mutableAllSettings = MutableStateFlow<Map<String, CharacterSettings>>(emptyMap())
+    internal val mutableAllSettings = MutableStateFlow<Map<String, CharacterSettings>>(emptyMap())
 
     /**
      * Every character's settings as they were last read or changed, by character number. The Swift's `settings`
@@ -178,7 +178,7 @@ class CharacterStore(
     val allSettings: StateFlow<Map<String, CharacterSettings>> = mutableAllSettings.asStateFlow()
 
     /** Why the user's settings couldn't be read, or null when they were (see `loadSettings`). */
-    private var unreadableSettings: String? = null
+    internal var unreadableSettings: String? = null
         set(value) {
             field = value
             mutableCanSaveSettings.value = value == null
@@ -186,7 +186,7 @@ class CharacterStore(
 
     private val mutableCanSaveSettings = MutableStateFlow(true)
 
-    private val mutableSettingsAreFromNewerVersion = MutableStateFlow(false)
+    internal val mutableSettingsAreFromNewerVersion = MutableStateFlow(false)
 
     /**
      * Whether the user's settings couldn't be read because a newer version of the app wrote them, so a screen can
@@ -197,7 +197,7 @@ class CharacterStore(
     /** Whether the user's settings were read, so changes to them can be saved. */
     val canSaveSettings: StateFlow<Boolean> = mutableCanSaveSettings.asStateFlow()
 
-    private val unsavedMessage: String
+    internal val unsavedMessage: String
         get() = "${unreadableSettings.orEmpty()} Changes to notes, corrections and the ledger aren't saved until " +
             "it can be read."
 
@@ -221,24 +221,6 @@ class CharacterStore(
             throw error
         } catch (error: Exception) {
             mutableErrorMessage.value = FailureMessage.text(error)
-        }
-    }
-
-    /**
-     * Reads the user's settings. When they can't be read, nothing is saved until they can: saving the little that
-     * was read would overwrite the files.
-     */
-    private fun loadSettings() {
-        try {
-            mutableAllSettings.value = repository.loadSettings()
-            unreadableSettings = null
-            mutableSettingsAreFromNewerVersion.value = false
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            unreadableSettings = FailureMessage.text(error)
-            mutableSettingsAreFromNewerVersion.value = (error as? RepositoryError)?.isFromNewerVersion == true
-            mutableErrorMessage.value = unsavedMessage
         }
     }
 
@@ -336,34 +318,6 @@ class CharacterStore(
         }
     }
 
-    /**
-     * Changes several characters' settings as one and saves once, so a stop between the steps of a move can't save
-     * half of it (#215 there): one character without what it gave, the other without what it took. Nothing is saved
-     * when nothing changed.
-     */
-    internal fun updateAll(change: (Map<String, CharacterSettings>) -> Map<String, CharacterSettings>) {
-        if (unreadableSettings != null) {
-            mutableErrorMessage.value = unsavedMessage
-            return
-        }
-        val changed = change(allSettings.value)
-        if (changed == allSettings.value) return
-        mutableAllSettings.value = changed
-        saveSettings()
-    }
-
-    private fun saveSettings() {
-        try {
-            repository.saveSettings(allSettings.value)
-            mutableErrorMessage.value = null
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            mutableErrorMessage.value = FailureMessage.text(error)
-        }
-        rebuild()
-    }
-
     /** Runs work that may fail, showing its error the way a failed refresh shows; null when it failed. */
     fun <T> attempt(work: () -> T): T? =
         try {
@@ -380,7 +334,7 @@ class CharacterStore(
         mutableErrorMessage.value = FailureMessage.text(error)
     }
 
-    private fun rebuild() {
+    internal fun rebuild() {
         val built = CharacterRoster(
             snapshot?.characters.orEmpty(), snapshot?.sessions.orEmpty(), allSettings.value
         )
