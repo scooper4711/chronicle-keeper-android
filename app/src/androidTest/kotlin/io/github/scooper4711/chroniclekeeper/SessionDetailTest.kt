@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper
 
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -19,8 +20,11 @@ import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForNoTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
 import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
+import io.github.scooper4711.chroniclekeeper.screens.PlayedAsState
+import io.github.scooper4711.chroniclekeeper.screens.SessionFactKind
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
 import io.github.scooper4711.chroniclekeeper.ui.DUPLICATE_BANNER
+import io.github.scooper4711.chroniclekeeper.ui.PLAYED_AS
 import io.github.scooper4711.chroniclekeeper.ui.REMOVE_REPLAY
 import io.github.scooper4711.chroniclekeeper.ui.SESSION_DETAIL
 import io.github.scooper4711.chroniclekeeper.ui.SESSION_HEADER
@@ -29,6 +33,8 @@ import io.github.scooper4711.chroniclekeeper.ui.UNREPORTED_BANNER
 import io.github.scooper4711.chroniclekeeper.ui.USE_REPLAY
 import io.github.scooper4711.chroniclekeeper.ui.adventureRowTag
 import io.github.scooper4711.chroniclekeeper.ui.adventureTitleTag
+import io.github.scooper4711.chroniclekeeper.ui.playedAsChoiceTag
+import io.github.scooper4711.chroniclekeeper.ui.sessionFactTag
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -114,6 +120,37 @@ class SessionDetailTest {
         }
     }
 
+    /**
+     * Valeria's newest session was played, not GM credit, at 1st level: a pregen's Chronicle applies at once, and the
+     * level line says so (R2.13).
+     */
+    @Test
+    fun choosingAPregenFromPlayedAsChangesTheMenuAndTheLevelNote() {
+        openCharacter("Valeria Stonebrook")
+        openSession(0)
+        compose.onNodeWithTag(PLAYED_AS).performScrollTo().assertTextContains("This character")
+        try {
+            choose("A Level 8 Pregen")
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "A level 8 pregen") }
+            assertShows(sessionFactTag(SessionFactKind.Level), "Played as a level 8 pregen")
+        } finally {
+            choose(PlayedAsState.THIS_CHARACTER)
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "This character") }
+        }
+    }
+
+    /** Opens the menu and picks a choice once the popup has come in: tapped while it animates, a tap misses (#109). */
+    private fun choose(choice: String) {
+        compose.onNodeWithTag(PLAYED_AS).performScrollTo().performClick()
+        val item = compose.onNodeWithTag(playedAsChoiceTag(choice))
+        compose.waitUntil(TIMEOUT_MILLIS) { runCatching { item.assertIsDisplayed() }.isSuccess }
+        item.performClick()
+    }
+
+    private fun shows(tag: String, text: String): Boolean =
+        compose.onAllNodes(hasText(text) and hasTestTag(tag), useUnmergedTree = false).fetchSemanticsNodes()
+            .isNotEmpty()
+
     @Test
     fun aRepeatHasItsBannerAndMarkingAReplayUsedChangesItsBadgeToReplay() {
         openCharacter("Pip Underbough")
@@ -141,5 +178,9 @@ class SessionDetailTest {
         openCharacter("Pip Underbough")
         openSession(0)
         compose.onNodeWithTag(UNREPORTED_BANNER).assertIsDisplayed()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
     }
 }
