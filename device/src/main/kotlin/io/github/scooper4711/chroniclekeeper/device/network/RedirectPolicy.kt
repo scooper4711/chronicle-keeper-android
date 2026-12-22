@@ -3,6 +3,9 @@ package io.github.scooper4711.chroniclekeeper.device.network
 import okhttp3.HttpUrl
 import okhttp3.Request
 
+/** What the server answered a request with: its status, its `Location` header, and the address it answered from. */
+internal data class RedirectAnswer(val status: Int, val location: String?, val from: HttpUrl)
+
 /**
  * Which redirects the client follows, instead of OkHttp. OkHttp sends a POST's body again on a 307 or a 308, wherever
  * it leads; the sign-in's body holds the password.
@@ -16,7 +19,8 @@ import okhttp3.Request
  */
 internal class RedirectPolicy(private val allowsCleartext: Boolean) {
     /** The request that follows `current`'s answer, or null when it is not a redirect or isn't to be followed. */
-    fun next(first: Request, current: Request, status: Int, location: String?, from: HttpUrl): Request? {
+    fun next(first: Request, current: Request, answer: RedirectAnswer): Request? {
+        val (status, location, from) = answer
         if (status !in REDIRECTS || location == null) return null
         val target = from.resolve(location) ?: return null
         if (!isSchemeAllowed(from, target)) return null

@@ -19,7 +19,7 @@ class RedirectPolicyTest {
         request: Request,
         status: Int,
         location: String?
-    ): Request? = policy.next(request, request, status, location, request.url)
+    ): Request? = policy.next(request, request, RedirectAnswer(status, location, request.url))
 
     @Test
     fun aRedirectFromHttpsToHttpIsNeverFollowed() {
