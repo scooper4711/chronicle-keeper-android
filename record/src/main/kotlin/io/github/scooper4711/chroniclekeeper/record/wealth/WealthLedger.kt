@@ -145,7 +145,10 @@ class WealthLedger(record: CharacterRecord) {
         }
         groups = built.filter { group -> group.place != LedgerGroup.Place.Unlisted || group.lines.isNotEmpty() }
         currency = rules.currency
-        order = LedgerOrder(places.mapNotNull { sessionKey(it) })
+        order = LedgerOrder(
+            places.mapNotNull { sessionKey(it) },
+            locked = groups.filter { it.isLocked }.map { it.id }.toSet()
+        )
         adventuresWithoutGold = record.sessions.count {
             it.counts && wealth.earned[it.session.keyWithinCharacter] == null
         }

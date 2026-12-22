@@ -77,6 +77,7 @@ OrganizedPlayCard	as:OrganizedPlayCardLink	The link is OrganizedPlayCardLink, th
 CharacterStore+Boons	as:CharacterStoreBoons	Kotlin file names have no plus
 CharacterStore+Card	as:CharacterStoreCard	Kotlin file names have no plus
 CharacterStore+Rewards	as:CharacterStoreRewards	Kotlin file names have no plus
+CharacterWealth+Selling	as:CharacterWealthSelling	Kotlin file names have no plus
 CharacterStore+Replays	as:CharacterStoreReplays	Kotlin file names have no plus
 CharacterStore+AccessLinks	as:CharacterStoreAccessLinks	Kotlin file names have no plus
 CharacterStore+Chronicles	as:CharacterStoreChronicles	Kotlin file names have no plus
@@ -98,8 +99,6 @@ PortraitSourcesTests/PortraitEditorTests/pastingWithNoPictureSaysSoAndKeepsThePo
 OrganizedPlayClient+SignIn	as:SignedInReader	The sign-in with the typed or the stored password is SignedInReader's; Kotlin has no extension files
 AdventureRows	as:AdventuresState	The rule is AdventuresState.isWide; the app module's AdventureRows.kt draws the rows and decides nothing
 AdventureRowsTests	left-out	The port's rule knows no kind of device: the section's width alone decides, from 600 dp, which AdventuresStateTest.theColumnsComeFromSixHundredDpUp proves
-LatinLookalikes	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
-LatinLookalikesTests	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2): tests the letters a scan mistakes for Latin ones
 LibraryFolderTests	later	#72: nothing here shows a character's chronicle sheets or boons in a files app (chronicle-keeper 84df163); the app's folder is private to it, so it needs a decision first
 EarnedIncomeTests/EarnedIncomeTests/incomeTypedOnTwoDevicesBothSurvive	later	Merges two devices' ledgers with WealthMerge, which waits for sync between Android devices (#86)
 AccountSessionTests/AccountSessionTests/aSignInCanceledWhilePaizoAnswersKeepsNothing	left-out	Android's sign-in is a screen with no Cancel; its way out was Try the Demo, which now waits for the sign-in: SignInScreenTest.theDemoCannotStartWhileSigningIn (#107)
