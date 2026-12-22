@@ -3,11 +3,14 @@ package io.github.scooper4711.chroniclekeeper.record.store
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory.FRIEND
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory.HERO
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
+import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
+import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
@@ -50,10 +53,11 @@ class MovedSessionTest {
      */
     private suspend fun CoroutineScope.storeWithHerosSession(
         library: ChronicleLibrary,
-        hasSheet: Boolean = true
+        hasSheet: Boolean = true,
+        repository: CharacterRepository = InMemoryCharacterRepository()
     ): Pair<CharacterStore, AccountBox> {
         val account = AccountBox(listOf(SessionFactory.session(), herosSession))
-        val store = store { account.value }
+        val store = store(repository) { account.value }
         store.refresh()
         store.useChronicleLibrary(library)
         if (hasSheet) {
@@ -104,6 +108,21 @@ class MovedSessionTest {
         assertEquals(Track.Slow, friendRecord.settings.overrideFor(friendsSession)?.track)
         val link = AccessLink(friendsSession, friendRecord)
         assertEquals(link, friendRecord.settings.wealth.purchases["wand"]?.accessLink)
+    }
+
+    /** What a stopped app leaves on disk: the move is one save, so the data is in one of the two characters (#100). */
+    @Test
+    fun aStopDuringTheMoveLosesNothing() = storeTest { scope ->
+        val disk = InMemoryCharacterRepository()
+        val stopping = StoppingRepository(disk)
+        val (store, account) = scope.storeWithHerosSession(library(), repository = stopping)
+        stopping.stopAfter(saves = 1)
+        moveToFriend(account, store)
+        val saved = disk.loadSettings()
+        assertNull(saved[HERO]?.wealth?.earned?.get(sessionKey))
+        assertEquals(900L, saved[FRIEND]?.wealth?.earned?.get(sessionKey))
+        assertEquals("6-05", saved[FRIEND]?.wealth?.sheetReadings?.get(sessionKey)?.code)
+        assertEquals(Track.Slow, saved[FRIEND]?.overrideFor(friendsSession)?.track)
     }
 
     @Test
@@ -168,5 +187,20 @@ class MovedSessionTest {
         store.refresh()
         assertNotNull(store.settings(HERO).wealth.sheetReadings[sessionKey])
         assertNull(store.settings(FRIEND).wealth.sheetReadings[sessionKey])
+    }
+}
+
+/** Writes the given number of settings saves and then no more, as an app that stops writes nothing after it. */
+private class StoppingRepository(private val inner: CharacterRepository) : CharacterRepository by inner {
+    private var savesLeft = Int.MAX_VALUE
+
+    fun stopAfter(saves: Int) {
+        savesLeft = saves
+    }
+
+    override fun saveSettings(settings: Map<String, CharacterSettings>) {
+        check(savesLeft > 0) { "Saving settings: the app stopped" }
+        savesLeft -= 1
+        inner.saveSettings(settings)
     }
 }

@@ -8,8 +8,6 @@ import io.github.scooper4711.chroniclekeeper.record.sheets.NumberedSessions
 import io.github.scooper4711.chroniclekeeper.record.sheets.PendingSheetMatcher
 import io.github.scooper4711.chroniclekeeper.record.sheets.filedUnderFullNumber
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
-import io.github.scooper4711.chroniclekeeper.record.wealth.SheetTransfer
-import io.github.scooper4711.chroniclekeeper.record.wealth.file
 import io.github.scooper4711.chroniclekeeper.record.wealth.hasLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.relink
 import io.github.scooper4711.chroniclekeeper.record.wealth.takeSession
@@ -71,13 +69,11 @@ private fun CharacterStore.follow(moved: MovedSession) {
     val hasTwoSheets = settings(moved.from).wealth.sheetReadings[moved.key] != null &&
         settings(moved.to).wealth.sheetReadings[moved.key] != null
     if (hasTwoSheets) return
-    var taken: SheetTransfer? = null
-    update(moved.from) { settings ->
-        val result = settings.takeSession(moved.key)
-        taken = result.transfer
-        result.settings
-    }
-    val transfer = taken ?: return
-    update(moved.to) { it.file(transfer, moved.session) }
-    relink(PendingSheetMatcher.Match(sheet = moved.session, from = moved.from, session = moved.session, to = moved.to))
+    val match = PendingSheetMatcher.Match(
+        sheet = moved.session,
+        from = moved.from,
+        session = moved.session,
+        to = moved.to
+    )
+    moveSheet(match) { it.takeSession(moved.key) }
 }
