@@ -28,7 +28,7 @@ data class AdventureEntryRowState(
     companion object {
         fun of(entry: AdventureEntry) = AdventureEntryRowState(
             id = entry.id,
-            title = entry.title,
+            title = entry.shownTitle,
             details = details(entry),
             // The number and its colon leave no letter of the name behind.
             initials = BrowserText.initials(entry.title.substringAfter(": ", entry.title))

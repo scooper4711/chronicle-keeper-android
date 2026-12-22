@@ -122,7 +122,7 @@ object SheetConfirmations {
             sessionId = session.id,
             pdf = candidate.pdf,
             isAttached = candidate.isAttached,
-            adventure = if (isNew) SheetConfirmationText.NEW_SHEET else session.adventure.title,
+            adventure = if (isNew) SheetConfirmationText.NEW_SHEET else session.adventure.shownTitle,
             isReported = session.isReported,
             adventureWarning = if (session.isReported) message(mismatches, SheetMismatch.Kind.Adventure) else null,
             note = if (candidate.kept != null) SheetConfirmationText.KEPT_NOTE else SheetConfirmationText.TYPED_NOTE,
