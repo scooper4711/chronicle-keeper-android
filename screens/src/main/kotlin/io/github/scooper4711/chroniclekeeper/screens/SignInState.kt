@@ -20,4 +20,11 @@ data class SignInState(
     /** The fields take no typing while a sign-in is under way. */
     val areFieldsEnabled: Boolean
         get() = !isSigningIn
+
+    /**
+     * "Try the Demo Account" waits for a sign-in under way, which would otherwise keep the password and leave the demo
+     * when paizo.com answers. The Apple app's sign-in form is a sheet over the screen, so its demo can't be reached.
+     */
+    val canTryTheDemo: Boolean
+        get() = !isSigningIn
 }

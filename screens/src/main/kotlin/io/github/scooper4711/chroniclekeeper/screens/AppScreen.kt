@@ -48,6 +48,8 @@ class AppScreen(
 
     /** Shows the fictional demo account (the sign-in screen's "Try the Demo Account"). */
     fun startDemo() = session.act { made ->
+        // Not while a sign-in is under way (`SignInState.canTryTheDemo`): its answer would leave the demo.
+        if (made.isSigningIn.value) return@act
         portraits.clearDemo()
         made.startDemo()
     }
