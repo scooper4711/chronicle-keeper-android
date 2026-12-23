@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.screens.FundsNote
 import io.github.scooper4711.chroniclekeeper.screens.LedgerRowState

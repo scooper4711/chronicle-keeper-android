@@ -212,15 +212,6 @@ fun Explained(help: String, modifier: Modifier = Modifier, content: @Composable 
     )
 }
 
-/** The text style with digits of one width, so numbers line up (the Swift's `monospacedDigit`). */
-@Composable
-fun tabular(base: TextStyle = MaterialTheme.typography.bodyMedium): TextStyle =
-    base.copy(fontFeatureSettings = TABULAR_DIGITS)
-
-/** The gray of small, secondary text (the Swift's `quiet`). */
-@Composable
-fun quiet(): Color = MaterialTheme.colorScheme.onSurfaceVariant
-
 /** The tag of an inferred date's info button, `adventure.date.<position>`. */
 fun dateInfoTag(position: Int): String = "adventure.date.$position"
 

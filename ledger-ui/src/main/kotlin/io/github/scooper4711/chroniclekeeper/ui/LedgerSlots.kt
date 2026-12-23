@@ -1,16 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.ui
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase

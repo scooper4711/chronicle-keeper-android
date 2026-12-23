@@ -15,7 +15,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -119,10 +118,6 @@ private fun SortChoice(sort: AdventureSort, onChoose: (AdventureSort) -> Unit) {
         }
     }
 }
-
-@Composable
-fun rememberDayFormats(): DayFormats =
-    remember { DayFormats(DatePatterns.abbreviatedDay(), DatePatterns.monthAndDay()) }
 
 /** The section's id, which keeps whether it is folded. */
 const val ADVENTURES_SECTION = "adventures"
