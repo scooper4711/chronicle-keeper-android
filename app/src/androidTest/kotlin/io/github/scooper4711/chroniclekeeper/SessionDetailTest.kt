@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -22,7 +23,9 @@ import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
 import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.PlayedAsState
 import io.github.scooper4711.chroniclekeeper.screens.SessionFactKind
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
+import io.github.scooper4711.chroniclekeeper.ui.CREDIT_TIMING
 import io.github.scooper4711.chroniclekeeper.ui.DUPLICATE_BANNER
 import io.github.scooper4711.chroniclekeeper.ui.PLAYED_AS
 import io.github.scooper4711.chroniclekeeper.ui.REMOVE_REPLAY
@@ -33,6 +36,7 @@ import io.github.scooper4711.chroniclekeeper.ui.UNREPORTED_BANNER
 import io.github.scooper4711.chroniclekeeper.ui.USE_REPLAY
 import io.github.scooper4711.chroniclekeeper.ui.adventureRowTag
 import io.github.scooper4711.chroniclekeeper.ui.adventureTitleTag
+import io.github.scooper4711.chroniclekeeper.ui.creditTimingChoiceTag
 import io.github.scooper4711.chroniclekeeper.ui.playedAsChoiceTag
 import io.github.scooper4711.chroniclekeeper.ui.sessionFactTag
 import org.junit.After
@@ -139,10 +143,32 @@ class SessionDetailTest {
         }
     }
 
+    /**
+     * Morrow's GM credit for a 3rd- to 6th-level adventure was given at 1st level and applied at once: "Applies"
+     * holds it until level 3, and back (R2.13).
+     */
+    @Test
+    fun holdingAGmCreditFromAppliesChangesTheMenuAndTheLevel() {
+        openCharacter("Morrow Ashgrove")
+        compose.onAllNodesWithText("The Gilded Cage", substring = true).onFirst().performScrollTo().performClick()
+        compose.waitForTag(SESSION_DETAIL)
+        compose.onNodeWithTag(CREDIT_TIMING).performScrollTo().assertTextContains("Now, at level 1")
+        try {
+            choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.Held))
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "Held until level 3") }
+            assertShows(sessionFactTag(SessionFactKind.Level), "Waits for level 3")
+        } finally {
+            choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.AtOnce))
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "Now, at level 1") }
+        }
+    }
+
+    private fun choose(choice: String) = choose(PLAYED_AS, playedAsChoiceTag(choice))
+
     /** Opens the menu and picks a choice once the popup has come in: tapped while it animates, a tap misses (#109). */
-    private fun choose(choice: String) {
-        compose.onNodeWithTag(PLAYED_AS).performScrollTo().performClick()
-        val item = compose.onNodeWithTag(playedAsChoiceTag(choice))
+    private fun choose(menu: String, choiceTag: String) {
+        compose.onNodeWithTag(menu).performScrollTo().performClick()
+        val item = compose.onNodeWithTag(choiceTag)
         compose.waitUntil(TIMEOUT_MILLIS) { runCatching { item.assertIsDisplayed() }.isSuccess }
         item.performClick()
     }

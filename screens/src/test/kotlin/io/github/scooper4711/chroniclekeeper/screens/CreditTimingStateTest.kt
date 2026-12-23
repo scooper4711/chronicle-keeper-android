@@ -1,0 +1,143 @@
+package io.github.scooper4711.chroniclekeeper.screens
+
+import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
+import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
+import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * The "Applies" menu on a session's page (R2.13, `CreditTimingMenu`): where it shows, for each kind of session, and
+ * its label and choices. Built from the demo's Morrow, whose GM credit for a 3rd- to 6th-level adventure was given
+ * at 1st level and applied at once, and whose 2nd- to 5th-level adventure played at 1st level was held.
+ */
+class CreditTimingStateTest {
+    private val roster = DemoAccount.snapshot().let { CharacterRoster(it.characters, it.sessions, DemoWealth.settings) }
+    private val morrow: CharacterRecord = roster.characters.first { it.id == MORROW }
+    private val credit: SessionProgress = morrow.sessions.first { it.session.keyWithinCharacter == CREDIT_KEY }
+    private val played: SessionProgress = morrow.sessions.first { it.session.keyWithinCharacter == HELD_KEY }
+    private val pathfinder = ProgressCalculator(Campaign.Pathfinder2)
+
+    private fun SessionDetailState.applies(): CreditTimingState? =
+        facts.firstOrNull { it.kind == SessionFactKind.Applies }
+            ?.let { assertIs<FactValue.CreditTimingChoice>(it.value) }?.timing
+
+    private fun progress(session: PlayedSession, sessions: List<PlayedSession>, settings: CharacterSettings) =
+        assertNotNull(pathfinder.history(sessions, settings).firstOrNull { it.session.id == session.id })
+
+    private fun pregenSettings(session: PlayedSession, level: Int) =
+        CharacterSettings(wealth = CharacterWealth(pregenLevels = mapOf(session.keyWithinCharacter to level)))
+
+    // The gate, kind by kind
+
+    @Test
+    fun gmCreditGivenAtFirstLevelBelowTheRangeShowsTheMenu() {
+        assertTrue(credit.session.isGameMaster && credit.levelWhenPlayed == 1 && credit.isOutOfLevelRange)
+        assertTrue(CreditTimingState.offers(credit))
+        assertNotNull(SessionDetails.of(credit, morrow).applies())
+    }
+
+    @Test
+    fun aSessionTheCharacterPlayedHidesTheMenuEvenWhenHeld() {
+        assertTrue(played.wasHeld && played.levelWhenPlayed == 1 && played.isOutOfLevelRange)
+        assertNull(played.creditTiming)
+        assertFalse(CreditTimingState.offers(played))
+        assertNull(SessionDetails.of(played, morrow).applies())
+    }
+
+    @Test
+    fun aPregenPlayedAtFirstLevelBelowTheRangeShowsTheMenu() {
+        val session = played.session
+        val pregen = progress(session, listOf(session), pregenSettings(session, level = 4))
+        assertEquals(CreditTiming.AtOnce, pregen.creditTiming)
+        assertEquals("Now, at level 1", assertNotNull(SessionDetails.of(pregen, morrow).applies()).label)
+    }
+
+    @Test
+    fun anUnreportedSessionFollowsTheSameGate() {
+        val unreported = credit.session.copy(unreportedID = "a", isGameMaster = false)
+        assertFalse(unreported.isReported)
+        val plain = progress(unreported, listOf(unreported), CharacterSettings())
+        assertNull(SessionDetails.of(plain, morrow).applies())
+        val pregen = progress(unreported, listOf(unreported), pregenSettings(unreported, level = 5))
+        assertEquals("Now, at level 1", assertNotNull(SessionDetails.of(pregen, morrow).applies()).label)
+    }
+
+    /** A repeat no Replay covers is credited at no level of its own, so it isn't below the range: no menu. */
+    @Test
+    fun aDuplicateGmCreditHidesTheMenu() {
+        val repeat = credit.session.copy(sessionNumber = 99, date = credit.session.date?.plusSeconds(86_400L))
+        val duplicate = progress(repeat, listOf(credit.session, repeat), CharacterSettings())
+        assertNotNull(duplicate.duplicate)
+        assertFalse(duplicate.counts || duplicate.isOutOfLevelRange)
+        assertNull(SessionDetails.of(duplicate, morrow).applies())
+    }
+
+    @Test
+    fun firstEditionHidesTheMenu() {
+        val firstEdition = ProgressCalculator(Campaign.Pathfinder1)
+        val session = credit.session
+        val progress = firstEdition.history(listOf(session), CharacterSettings()).first()
+        assertNull(progress.creditTiming)
+        assertFalse(CreditTimingState.offers(progress))
+        assertNull(CreditTimingState.of(progress))
+    }
+
+    @Test
+    fun gmCreditWithinTheRangeOrAboveFirstLevelHidesTheMenu() {
+        assertNull(CreditTimingState.of(credit.copy(isOutOfLevelRange = false)))
+        assertNull(CreditTimingState.of(credit.copy(levelWhenPlayed = 2)))
+    }
+
+    // The label and the choices
+
+    @Test
+    fun appliedAtOnceTheLabelSaysNowAndTheFirstChoiceIsChecked() {
+        val menu = assertNotNull(CreditTimingState.of(credit))
+        assertEquals("Now, at level 1", menu.label)
+        assertEquals(listOf("Now, at Level 1", "Hold Until Level 3"), menu.choices.map { it.text })
+        assertEquals(listOf(CreditTiming.AtOnce, CreditTiming.Held), menu.choices.map { it.timing })
+        assertEquals(listOf(true, false), menu.choices.map { it.isChecked })
+    }
+
+    @Test
+    fun heldTheLabelSaysUntilWhichLevel() {
+        val menu = assertNotNull(CreditTimingState.of(credit.copy(creditTiming = CreditTiming.Held)))
+        assertEquals("Held until level 3", menu.label)
+        assertEquals(listOf(false, true), menu.choices.map { it.isChecked })
+    }
+
+    @Test
+    fun aPregenAboveTheRangesLowestIsHeldUntilThePregensLevel() {
+        val pregen = credit.copy(pregenLevel = 5, creditTiming = CreditTiming.Held)
+        val menu = assertNotNull(CreditTimingState.of(pregen))
+        assertEquals("Held until level 5", menu.label)
+        assertEquals("Hold Until Level 5", menu.choices.last().text)
+    }
+
+    @Test
+    fun theMenuComesAfterTheTrackAndBeforeTheXP() {
+        val kinds = SessionDetails.of(credit, morrow).facts.map { it.kind }
+        assertEquals(kinds.indexOf(SessionFactKind.Level) + 2, kinds.indexOf(SessionFactKind.Applies))
+        assertEquals(kinds.indexOf(SessionFactKind.Applies) + 1, kinds.indexOf(SessionFactKind.Xp))
+    }
+
+    private companion object {
+        const val MORROW = "123456-2003"
+        const val CREDIT_KEY = "90013#13"
+        const val HELD_KEY = "90014#14"
+    }
+}
