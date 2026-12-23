@@ -39,6 +39,7 @@ class CardTrimmer(private val cacheFolder: File) {
         pdf
     }
 
+    @Suppress("kotlin:S899") // A copy that can't be deleted now is swept at the next start (`TemporaryCards`).
     private fun <T> withTemporaryFile(bytes: ByteArray, use: (File) -> T): T {
         val file = File.createTempFile(TemporaryCards.TRIMMER_PREFIX, TemporaryCards.SUFFIX, cacheFolder)
         try {

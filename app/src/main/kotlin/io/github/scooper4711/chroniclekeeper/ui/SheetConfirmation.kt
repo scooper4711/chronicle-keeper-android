@@ -135,6 +135,7 @@ private fun TurnButton(symbol: String, label: String, onClick: () -> Unit) {
  * The sheet's bytes in a file for the renderer, in the cache folder's root under the prefix the next start sweeps
  * (`TemporaryCards`), deleted when the confirmation closes. Null while it is written, or when it can't be.
  */
+@Suppress("kotlin:S899") // A copy that can't be deleted now is swept at the next start.
 @Composable
 private fun rememberTemporaryCopy(pdf: ByteArray): File? {
     val cache = LocalContext.current.cacheDir
