@@ -58,6 +58,7 @@ enum class SessionFactKind(val label: String) {
     Level("Level"),
     Track("Track"),
     PlayedAs("Played As"),
+    Applies("Applies"),
     Xp("XP"),
     Progress("Progress"),
     Reputation("Reputation"),
@@ -75,6 +76,9 @@ sealed interface FactValue {
 
     /** The "Played As" menu (R2.13). */
     data class PlayedAsChoice(val playedAs: PlayedAsState) : FactValue
+
+    /** The "Applies" menu (R2.13). */
+    data class CreditTimingChoice(val timing: CreditTimingState) : FactValue
 
     /** `fraction` is how far into the level the credit left the character, from 0 to 1. */
     data class Gauge(val text: String, val fraction: Double) : FactValue
@@ -142,6 +146,7 @@ internal object SessionDetails {
             SessionFactState(SessionFactKind.Level, FactValue.Line(SessionFactText.level(progress)), row.level.help),
             SessionFactState(SessionFactKind.Track, FactValue.TrackChoice(row.track), row.track.help),
             playedAs(progress, record),
+            applies(progress),
             SessionFactState(SessionFactKind.Xp, FactValue.Line(SessionFactText.xp(progress)), row.xp.help),
             SessionFactState(SessionFactKind.Progress, gauge(progress, record, row)),
             fact(SessionFactKind.Reputation, reputation, reputation.isNotEmpty()),
@@ -157,6 +162,12 @@ internal object SessionDetails {
         val state = PlayedAsState.of(progress) ?: return null
         return SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(state))
     }
+
+    /** "Applies", for a credit given at 1st level below the range (`CreditTimingMenu.offers`); none for any other. */
+    private fun applies(progress: SessionProgress): SessionFactState? =
+        CreditTimingState.of(progress)?.let {
+            SessionFactState(SessionFactKind.Applies, FactValue.CreditTimingChoice(it))
+        }
 
     /** The Swift's last fact, "Ready to Claim", with the rewards this session earned; none when it earned none. */
     private fun readyToClaim(rewards: List<ClaimableReward>): List<SessionFactState> =
