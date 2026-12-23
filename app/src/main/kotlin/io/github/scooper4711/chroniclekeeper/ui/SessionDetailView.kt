@@ -72,15 +72,19 @@ private fun SessionDetailView(detail: SessionDetailState, screen: CharacterPageS
             }
             SessionHeader(detail)
             HorizontalDivider()
-            SessionFacts(
-                detail,
-                FactActions(actions) { level -> screen.setPregenLevel(detail.characterId, detail.sessionId, level) }
-            )
+            SessionFacts(detail, factActions(detail, screen, actions))
             HorizontalDivider()
             ChronicleSheetSection(detail, screen)
         }
     }
 }
+
+/** What the facts' menus change: the track, who played the session and when its credit applies. */
+private fun factActions(detail: SessionDetailState, screen: CharacterPageScreen, row: RowActions) = FactActions(
+    row,
+    choosePregen = { level -> screen.setPregenLevel(detail.characterId, detail.sessionId, level) },
+    chooseTiming = { timing -> screen.setCreditTiming(detail.characterId, detail.sessionId, timing) }
+)
 
 /**
  * The top of the message: the adventure, who ran it and for which character, and when (`SessionHeader`). Covers

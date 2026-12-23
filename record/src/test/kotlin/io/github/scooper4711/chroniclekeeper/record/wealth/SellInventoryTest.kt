@@ -64,6 +64,13 @@ class SellInventoryTest {
     }
 
     @Test
+    fun nothingIsOfferedUnderALockedAdventure() {
+        val locked = LedgerOrder(listOf("a", "b", "c"), locked = setOf("b"))
+        assertTrue(wealth("gear" to "").sellableIDs(after = "b", order = locked).isEmpty())
+        assertEquals(listOf("gear"), wealth("gear" to "").sellableIDs(after = "c", order = locked))
+    }
+
+    @Test
     fun nothingIsOfferedAfterAKeyTheLedgerDoesntKnow() {
         assertTrue(wealth("gear" to "").sellableIDs(after = "unlisted").isEmpty())
     }

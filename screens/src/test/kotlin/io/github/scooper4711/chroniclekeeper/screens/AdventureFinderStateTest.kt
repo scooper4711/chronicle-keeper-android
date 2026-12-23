@@ -31,7 +31,7 @@ class AdventureFinderStateTest {
     fun withNoTextEveryAdventureOfTheSessionsIsListedInTheCatalogsOrder() {
         val state = stateOf()
         assertTrue(state.isOpen)
-        assertEquals("#6-02: The Lantern Fair", state.titles().first())
+        assertEquals("#6-01: Lanterns in the Fog", state.titles().first())
         assertEquals(1, state.titles().count { it == "#6-02: The Lantern Fair" })
         assertEquals(AdventureFinderState.NOTE_FOR_NO_TEXT, state.note)
         assertEquals(AdventureFinderState.TITLE, state.title)
@@ -99,7 +99,7 @@ class AdventureFinderStateTest {
         assertEquals("#6-05: Ashes Over Highhelm", state.title)
         assertTrue(chosen.canPlay.all { it.canPlay } && chosen.cannotPlay.none { it.canPlay })
         assertEquals(
-            listOf("Morrow Ashgrove", "Zenobia Everbright"), chosen.canPlay.map { it.character.name }
+            listOf("Zenobia Everbright", "Morrow Ashgrove"), chosen.canPlay.map { it.character.name }
         )
         assertEquals(listOf("Pip Underbough", "Valeria Stonebrook"), chosen.cannotPlay.map { it.character.name })
         assertTrue(chosen.canPlay.all { it.character.campaign == Campaign.Pathfinder2 })
@@ -112,7 +112,7 @@ class AdventureFinderStateTest {
         assertEquals("", played.canPlay.first().reason(formats))
         val levels = assertNotNull(stateOf(chosenId = stateOf("6-09").matches.single().id).chosen)
         assertEquals(4, levels.cannotPlay.size)
-        assertEquals("level 1, range Levels 3\u20136", levels.cannotPlay.last().reason(formats))
+        assertEquals("level 2, range Levels 3\u20136", levels.cannotPlay.last().reason(formats))
     }
 
     @Test

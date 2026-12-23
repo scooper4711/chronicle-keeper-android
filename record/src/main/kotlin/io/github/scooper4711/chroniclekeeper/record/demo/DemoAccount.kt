@@ -86,7 +86,7 @@ object DemoAccount {
     )
 
     internal val sessions: List<PlayedSession>
-        get() = valeriaSessions() + pipSessions() + starfinderSessions()
+        get() = valeriaSessions() + pipSessions() + morrowSessions() + starfinderSessions()
 
     private fun valeriaSessions(): List<PlayedSession> {
         val who = DemoCharacter("$PLAYER_NUMBER-2001", "Valeria Stonebrook")
@@ -117,6 +117,25 @@ object DemoAccount {
             slow.session(who, number = 7, daysAgo = 120, campaign = Campaign.Pathfinder2),
             credit.session(player, number = 8, daysAgo = 60, campaign = Campaign.Pathfinder2),
             repeated.session(player, number = 12, daysAgo = 20, campaign = Campaign.Pathfinder2)
+        )
+    }
+
+    /**
+     * GM credit for a 3rd- to 6th-level adventure given to her at 1st level and applied at once, as the Guide lets a
+     * 1st-level character (R2.13): she reaches level 2 sooner, which releases a Chronicle held for level 2.
+     */
+    private fun morrowSessions(): List<PlayedSession> {
+        val who = DemoCharacter("$PLAYER_NUMBER-2003", "Morrow Ashgrove")
+        val player = DemoCharacter(PLAYER_NUMBER, who.name)
+        val credit = DemoAdventure.scenario("#6-14: The Gilded Cage", levels = "3rd- through 6th", isCredit = true)
+        val waiting = DemoAdventure.scenario("#6-03: Salt and Silence", levels = "2nd- through 5th")
+        val first = DemoAdventure.scenario("#6-01: Lanterns in the Fog", levels = "1st- through 4th")
+        val second = DemoAdventure.scenario("#6-04: An Enkindled Carnival", levels = "1st- through 4th")
+        return listOf(
+            credit.session(player, number = 13, daysAgo = 250, campaign = Campaign.Pathfinder2),
+            waiting.session(who, number = 14, daysAgo = 200, campaign = Campaign.Pathfinder2),
+            first.session(who, number = 15, daysAgo = 150, campaign = Campaign.Pathfinder2),
+            second.session(who, number = 16, daysAgo = 100, campaign = Campaign.Pathfinder2)
         )
     }
 

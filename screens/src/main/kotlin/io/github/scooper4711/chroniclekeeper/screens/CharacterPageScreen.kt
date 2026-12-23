@@ -13,7 +13,9 @@ import io.github.scooper4711.chroniclekeeper.record.store.removeCharacterSheet
 import io.github.scooper4711.chroniclekeeper.record.store.removeReplay
 import io.github.scooper4711.chroniclekeeper.record.store.useCharacterSheetLink
 import io.github.scooper4711.chroniclekeeper.record.store.useReplay
-import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLinkIndex
+import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
+import io.github.scooper4711.chroniclekeeper.record.wealth.setCreditTiming
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,7 +68,7 @@ class CharacterPageScreen internal constructor(
     private val notes = MutableSharedFlow<NotesInput>(extraBufferCapacity = NOTES_BUFFER)
 
     init {
-        session.show(mutablePage) { made -> made.store.followLatest { pageOf(it, selection) } }
+        session.show(mutablePage) { made -> made.store.followLatest { characterPageOf(it, selection) } }
         session.show(mutableSessionPage) { made -> made.store.followLatest { sessionPageOf(it, selection) } }
         session.act { made ->
             NotesSaver(NotesSaver.QUIET_MILLIS) { saveNotes(made.store.value, it) }.run(notes)
@@ -136,16 +138,18 @@ class CharacterPageScreen internal constructor(
      * The user chose who played a session (R2.13): a pregen of a level, or the character itself (`null`). Kept at
      * once; a session the store no longer has changes nothing.
      */
-    fun setPregenLevel(characterId: String, sessionId: String, level: Int?) = session.act { made ->
-        val store = made.store.value
-        val played = playedSession(store, characterId, sessionId) ?: return@act
-        val key = played.keyWithinCharacter
-        store.update(characterId) { settings ->
-            val levels = settings.wealth.pregenLevels
-            val changed = if (level == null) levels - key else levels + (key to level)
-            settings.copy(wealth = settings.wealth.copy(pregenLevels = changed))
+    fun setPregenLevel(characterId: String, sessionId: String, level: Int?) =
+        changeLedger(characterId, sessionId) { wealth, key ->
+            val levels = wealth.pregenLevels
+            wealth.copy(pregenLevels = if (level == null) levels - key else levels + (key to level))
         }
-    }
+
+    /**
+     * The user chose when a credit given at 1st level applies (`CreditTimingMenu`, R2.13). Kept at once, even when
+     * it is the default; a session the store no longer has changes nothing.
+     */
+    fun setCreditTiming(characterId: String, sessionId: String, timing: CreditTiming) =
+        changeLedger(characterId, sessionId) { wealth, key -> wealth.setCreditTiming(timing, key) }
 
     // The character sheet's row
 
@@ -194,26 +198,6 @@ class CharacterPageScreen internal constructor(
         made.store.value.reportFailure(failure.error(name))
     }
 
-    private fun pageOf(store: CharacterStore, selection: Flow<String?>): Flow<CharacterPageState?> =
-        combine(
-            store.roster, store.characterSheetFiles, selection, boonInputs(store), store.claimableRewards
-        ) { roster, files, id, boons, rewards ->
-            roster.characters.firstOrNull { it.id == id }?.let { record ->
-                val claimable = rewards[record.id].orEmpty()
-                val links = AccessLinkIndex(roster.characters)
-                val state = BoonsState.of(roster.boons(record.id), boons, links, claimable)
-                val ledger = LedgerState.ofCampaign(record, roster, links)
-                CharacterPageState.of(record, PageParts(files[record.id], state, claimable, ledger))
-            }
-        }
-
-    /** What the store knows of the boons' PDFs, again whenever one of its flows changes. */
-    private fun boonInputs(store: CharacterStore): Flow<BoonInputs> =
-        combine(store.boonFiles, store.unavailableBoons, store.isDownloadingBoons, store.boonDownloads) {
-                files, unavailable, isDownloading, downloads ->
-            BoonInputs(files, unavailable, isDownloading, hasLibrary = downloads != null)
-        }
-
     /**
      * The open session's page, again whenever the roster, the selection or the open session changes. A session of
      * another character than the selected one is closed, and so is one whose page closes itself.
@@ -249,6 +233,17 @@ class CharacterPageScreen internal constructor(
 
     private fun changeSettings(id: String, change: (CharacterSettings) -> CharacterSettings) =
         actOn(id) { store -> store.update(id, change) }
+
+    /** Changes the ledger of a session's character, given the session's key; nothing for a session that is gone. */
+    private fun changeLedger(
+        characterId: String,
+        sessionId: String,
+        change: (CharacterWealth, String) -> CharacterWealth
+    ) = session.act { made ->
+        val store = made.store.value
+        val played = playedSession(store, characterId, sessionId) ?: return@act
+        store.update(characterId) { it.copy(wealth = change(it.wealth, played.keyWithinCharacter)) }
+    }
 
     /**
      * Runs `work` in the lane on the store shown now, only when it has the character `id`. A change that arrives late

@@ -4,9 +4,11 @@ import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import io.github.scooper4711.chroniclekeeper.record.wealth.Rarity
+import io.github.scooper4711.chroniclekeeper.record.wealth.setCreditTiming
 import java.time.Instant
 import java.util.Locale
 
@@ -21,8 +23,12 @@ object DemoWealth {
         get() = mapOf(
             "${DemoAccount.PLAYER_NUMBER}-2001" to settingsWith(valeria()),
             "${DemoAccount.PLAYER_NUMBER}-2002" to settingsWith(pip()),
+            "${DemoAccount.PLAYER_NUMBER}-2003" to settingsWith(morrow()),
             "${DemoAccount.PLAYER_NUMBER}-701" to settingsWith(zix())
         )
+
+    /** Her GM credit (`DemoAccount.morrowSessions`) applied at once, as the player chose (R2.13). */
+    private fun morrow(): CharacterWealth = CharacterWealth().setCreditTiming(CreditTiming.AtOnce, "90013#13")
 
     /**
      * Gold for her first four adventures, and for the newest from its chronicle sheet; a Healing Potion (Lesser)
