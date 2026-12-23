@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Guide to Organized Play allows. As in Chronicle Keeper on the Mac, iPad and iPhone
 - Typing a purchase's name suggests Pathfinder and Starfinder items; picking one fills in its price, level and rarity,
   and items have their own icons. As in Chronicle Keeper on the Mac, iPad and iPhone
+- "About Chronicle Keeper" in the Account menu: Paizo's notices, the credits, the licenses of the item data, and links
+  to the privacy policy, for reaching the author and for leaving a tip on Ko-fi
 
 ### Changed
 - Starfinder Society's first season is shown from its code like every other adventure ("#1-10: …"), not as
