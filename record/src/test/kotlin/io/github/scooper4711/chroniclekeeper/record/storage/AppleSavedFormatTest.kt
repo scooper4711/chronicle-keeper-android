@@ -1,28 +1,42 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSessionFields
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import io.github.scooper4711.chroniclekeeper.record.wealth.creditTiming
+import java.net.URL
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The ledger as the Apple app's released versions wrote it (`saved-format/ios/<version>/`, copied from its
- * `Tests/SavedFormats`, see the folder's README), read by Android's strict reader. Ported from the Swift's
- * `SavedFormatTests`. The Apple files are the bare map of characters, without Android's `{"format": 1, ...}`
- * wrapper, so their text is read with `SavedFormat.json` and the map serializers, not by `FileCharacterRepository`.
+ * The settings and the ledger as the Apple app's released versions wrote them (`saved-format/ios/<version>/`, copied
+ * from its `Tests/SavedFormats`; the folder's README says what isn't copied), read by Android's strict reader. Ported
+ * from the Swift's `SavedFormatTests`, which says which releases each folder speaks for. The Apple files are the bare
+ * map of characters, without Android's `{"format": 1, ...}` wrapper, so their text is read with `SavedFormat.json` and
+ * the map serializers, not by `FileCharacterRepository`.
  */
 class AppleSavedFormatTest {
-    private val versions = listOf("1.4.0", "1.5.0")
+    private val withLedger = listOf("1.2.0", "1.4.0", "1.5.0")
+    private val withFullSettings = listOf("1.0.0", "1.2.0", "1.5.0")
 
-    private fun text(version: String, file: String): String =
-        checkNotNull(javaClass.getResource("/saved-format/ios/$version/$file.json")) { "No Apple file $version/$file" }
-            .readText()
+    /** The session the settings hold a correction for. */
+    private val session = PlayedSession(
+        PlayedSessionFields(eventCode = "9001", sessionNumber = 1, characterName = "Valeria Stonebrook")
+    )
+
+    private fun file(version: String, name: String): URL? =
+        javaClass.getResource("/saved-format/ios/$version/$name.json")
+
+    private fun text(version: String, name: String): String =
+        checkNotNull(file(version, name)) { "No Apple file $version/$name" }.readText()
 
     private fun wealth(version: String): CharacterWealth {
         val ledgers = SavedFormat.json.decodeFromString(WholeFiles.wealthSerializer, text(version, "wealth"))
@@ -40,7 +54,7 @@ class AppleSavedFormatTest {
      */
     @Test
     fun todaysCodeReadsTheLedgerAVersionWrote() {
-        for (version in versions) {
+        for (version in withLedger) {
             val wealth = wealth(version)
             assertEquals(15 * GOLD, wealth.startingFunds, version)
             assertEquals(mapOf("9001#1" to 14 * GOLD, "9002#2" to 20 * GOLD), wealth.earned, version)
@@ -50,10 +64,19 @@ class AppleSavedFormatTest {
         }
     }
 
+    /** 1.0.0 had no ledger: there is no file of it, and its settings carry none. */
+    @Test
+    fun settingsFrom100HaveAnEmptyLedger() {
+        assertNull(file("1.0.0", "wealth"))
+        assertTrue(settings("1.0.0").wealth.isEmpty)
+    }
+
     /** Written before a choice existed: no session has one, so each keeps its default (R2.13). */
     @Test
-    fun aLedgerFrom140HasNoCreditTimings() {
-        assertTrue(wealth("1.4.0").creditTimings.isEmpty())
+    fun anOlderLedgerHasNoCreditTimings() {
+        for (version in listOf("1.2.0", "1.4.0")) {
+            assertTrue(wealth(version).creditTimings.isEmpty(), version)
+        }
     }
 
     @Test
@@ -71,14 +94,33 @@ class AppleSavedFormatTest {
         assertTrue(oldest.earnedIncome.isEmpty() && oldest.pregenLevels.isEmpty())
     }
 
-    /** The settings beside the ledgers hold the defaults, and the strict reader takes every key of them. */
+    /** Something in every field, so the strict reader meets every key the Apple app's settings have. */
+    @Test
+    fun todaysCodeReadsTheSettingsAVersionWrote() {
+        for (version in withFullSettings) {
+            val settings = settings(version)
+            assertEquals(Track.Slow, settings.defaultTrack, version)
+            assertEquals(3, settings.startingLevel, version)
+            assertEquals("Owes A. Player a healing potion", settings.notes, version)
+            assertEquals("portrait-1.png", settings.portraitFileName, version)
+            assertEquals("https://pathbuilder.example/launch.html?build=1", settings.characterSheetLink, version)
+            assertEquals(SessionOverride(track = Track.Slow, xp = 2.0), settings.overrideFor(session), version)
+        }
+    }
+
+    /** 1.0.0 filed a correction under the session's ID only; later versions under its key too. */
+    @Test
+    fun aCorrectionIsFiledAsItsVersionDid() {
+        assertEquals(setOf(session.id), settings("1.0.0").overrides.keys)
+        for (version in listOf("1.2.0", "1.5.0")) {
+            assertEquals(setOf(session.id, session.keyWithinCharacter), settings(version).overrides.keys, version)
+        }
+    }
+
+    /** 1.4.0's settings are all defaults, each written out. */
     @Test
     fun appleSettingsReadAsTheDefaults() {
-        for (version in versions) {
-            val settings = settings(version)
-            assertEquals(CharacterSettings(), settings, version)
-            assertEquals(Track.Normal, settings.defaultTrack, version)
-        }
+        assertEquals(CharacterSettings(), settings("1.4.0"))
     }
 
     private companion object {
