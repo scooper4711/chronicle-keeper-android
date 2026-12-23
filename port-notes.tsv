@@ -141,5 +141,5 @@ CardGameSessionTests/CardGameSessionTests/stillStopsWhenAnUnknownRowIsMissingFro
 # From the pin's move to chronicle-keeper c7f0219 (#217, pregen Chronicles): rules, storage and texts in #112, the Played As menu
 # here; the merge of two devices' pregen marks waits for sync.
 PregenCreditTests/PregenCreditTests/pregenLevelsMergePerSession	later	Merges two devices' ledgers with WealthMerge; waits for sync (#86)
-CreditTimingTests/CreditTimingTests/choicesMergePerSessionAndABackToHoldSurvives	left-out	Merges two devices' ledgers with WealthMerge; Android has no sync (requirements A1.1, A1.6)
+CreditTimingTests/CreditTimingTests/choicesMergePerSessionAndABackToHoldSurvives	later	Merges two devices' ledgers with WealthMerge; waits for sync (#86)
 CreditTimingTests/CreditTimingTests/aDeviceOnTheReleasedVersionKeepsTheChoice	left-out	An older Android build refuses a ledger with a key it doesn't know by design (SavedFormat.json has ignoreUnknownKeys = false), so it never rewrites one without the choice
