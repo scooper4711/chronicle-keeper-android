@@ -38,8 +38,8 @@ import org.junit.runner.RunWith
 
 /**
  * The free rewards waiting to be claimed, on the demo account: Valeria earned two boons by playing adventures and a
- * game reward by her reputation with the Horizon Hunters, Morrow has nothing. None of the tests presses "Claim on
- * paizo.com", which would open a browser on paizo.com.
+ * game reward by her reputation with the Horizon Hunters, Captain Oreth Vane has nothing. None of the tests presses
+ * "Claim on paizo.com", which would open a browser on paizo.com.
  */
 @RunWith(AndroidJUnit4::class)
 class ClaimSparkleTest {
@@ -47,7 +47,7 @@ class ClaimSparkleTest {
     val compose = createEmptyComposeRule()
 
     private val valeria = "123456-2001"
-    private val morrow = "123456-2003"
+    private val oreth = "123456-702"
     private val faction = "Horizon Hunters"
 
     private val page
@@ -106,7 +106,7 @@ class ClaimSparkleTest {
 
     @Test
     fun aCharacterWithNothingToClaimHasNoSparkleAndNoReadyToClaim() {
-        open(morrow)
+        open(oreth)
         compose.waitForTag(sectionToggleTag(BOONS_SECTION))
         compose.onNodeWithTag(BOONS_SPARKLE).assertDoesNotExist()
         compose.onAllNodesWithText(ClaimText.READY_TO_CLAIM, substring = true).assertCountEquals(0)

@@ -13,14 +13,14 @@ import org.junit.jupiter.api.io.TempDir
 
 /**
  * Where the demo's free rewards show: Valeria earned a pair of lettered boons and a boon by playing two adventures and
- * a game reward by her reputation with the Horizon Hunters; Morrow has none.
+ * a game reward by her reputation with the Horizon Hunters; Captain Oreth Vane has none.
  */
 class ClaimPlacesTest {
     @TempDir
     lateinit var base: File
 
     private val valeria = "123456-2001"
-    private val morrow = "123456-2003"
+    private val oreth = "123456-702"
 
     private fun TestScope.demo(lane: CoroutineScope, selected: String): ScreenFixture {
         val screens = ScreenFixture(lane, base)
@@ -45,7 +45,7 @@ class ClaimPlacesTest {
 
     @Test
     fun aCharacterWithNothingToClaimHasNoTitleAndNoSparkles() = storeTest { lane ->
-        val page = demo(lane, morrow).page()
+        val page = demo(lane, oreth).page()
         assertNull(page.boons.readyTitle)
         assertEquals(emptyList(), page.claimable)
         assertEquals(emptyList(), page.boons.claimable)
