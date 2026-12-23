@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Added
 - The character list can be searched by name or number, sorted by number, name, level or last played, and narrowed
   to some games or levels; the sort and filters are kept on the device, and "Show All Characters" brings everyone
@@ -47,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stopping at that moment can no longer leave the purchase linked to nothing
 - When paizo.com moves a session to another character, the reading, gold, correction and Replay kept for it are
   saved in one step, so the app stopping during the move can no longer lose them
+
+[0.3.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.3.0
 
 ## [0.2.0] - 2026-12-21
 
