@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 
 import android.content.ClipboardManager
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,8 +20,13 @@ class SystemClipboardTest {
     @Test
     fun copyReplacesWhatAClipboardHeld() {
         // From Android 10 only the app in the foreground reads the clipboard: the rule's activity is it.
-        compose.setContent { Text("Clipboard test") }
-        compose.waitForIdle()
+        // A system dialog left over from a slow start keeps the focus, and then the clipboard reads as empty.
+        var isFocused = false
+        compose.setContent {
+            isFocused = LocalWindowInfo.current.isWindowFocused
+            Text("Clipboard test")
+        }
+        compose.waitUntil("the test's window has the focus", timeoutMillis = 10_000) { isFocused }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnUiThread {
             val clipboard = SystemClipboard(context)

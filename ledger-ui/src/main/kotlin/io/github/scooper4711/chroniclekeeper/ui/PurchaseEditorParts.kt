@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -56,14 +57,17 @@ fun QuantityStepper(quantity: Int, onChange: (Int) -> Unit) {
 @Composable
 fun ItemSuggestions(rows: List<PurchaseDraft.SuggestionRow>, pick: (PricedItem) -> Unit) {
     if (rows.isEmpty()) return
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(6.dp))) {
-        for (row in rows) SuggestionLine(row) { pick(row.item) }
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(6.dp))
+    ) {
+        // On a phone the facts would leave a long name a few letters a line: they go under it, as at the largest text.
+        val isStacked = isLargeText() || maxWidth < FACTS_BESIDE_FROM
+        Column { for (row in rows) SuggestionLine(row, isStacked) { pick(row.item) } }
     }
 }
 
 @Composable
-private fun SuggestionLine(row: PurchaseDraft.SuggestionRow, onPick: () -> Unit) {
-    val isLarge = isLargeText()
+private fun SuggestionLine(row: PurchaseDraft.SuggestionRow, isStacked: Boolean, onPick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clickable(onClickLabel = PurchaseText.SUGGESTION_HINT, role = Role.Button, onClick = onPick)
@@ -72,10 +76,10 @@ private fun SuggestionLine(row: PurchaseDraft.SuggestionRow, onPick: () -> Unit)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ItemIcon(row.item.id)
             Text(row.item.name, Modifier.weight(1f))
-            if (!isLarge) SuggestionFacts(row)
+            if (!isStacked) SuggestionFacts(row)
         }
-        // Under the name at the largest text, each fact on the next line when it doesn't fit.
-        if (isLarge) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SuggestionFacts(row) }
+        // Each fact goes on the next line when it doesn't fit.
+        if (isStacked) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SuggestionFacts(row) }
     }
 }
 
@@ -85,6 +89,9 @@ private fun SuggestionFacts(row: PurchaseDraft.SuggestionRow) {
     Text(row.level, style = MaterialTheme.typography.labelSmall, color = quiet())
     Text(row.price, Modifier.widthIn(min = 90.dp), textAlign = TextAlign.End, style = tabular())
 }
+
+/** How wide the suggestions must be for an item's rarity, level and price beside its name. */
+private val FACTS_BESIDE_FROM = 420.dp
 
 /** Says whose price this is: the item data's overridden (with a way back), or a custom item's. */
 @Composable
