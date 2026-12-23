@@ -33,6 +33,7 @@ class AboutTest {
             compose.onNodeWithText(text(R.string.about)).performClick()
             compose.onNodeWithText("Chronicle Keeper is not published, endorsed", substring = true)
                 .performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Leave a Tip on Ko-fi").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Sample License").performScrollTo().performClick()
             compose.waitUntil(10_000) {
                 compose.onAllNodes(hasText("Nothing here is licensed content", substring = true))

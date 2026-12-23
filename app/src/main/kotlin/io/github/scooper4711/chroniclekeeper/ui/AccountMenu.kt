@@ -67,6 +67,7 @@ private fun aboutInfo() = AboutInfo(
     credits = stringArrayResource(R.array.about_credits).toList(),
     contactUrl = stringResource(R.string.url_contact),
     privacyUrl = stringResource(R.string.url_privacy),
+    tipUrl = stringResource(R.string.url_tip),
     licensesFolder = "items/Licenses"
 )
 

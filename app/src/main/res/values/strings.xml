@@ -50,6 +50,7 @@
     </string-array>
     <string name="url_contact" translatable="false">https://github.com/scooper4711/chronicle-keeper-android/issues</string>
     <string name="url_privacy" translatable="false">https://github.com/scooper4711/chronicle-keeper-android/blob/main/PRIVACY.md</string>
+    <string name="url_tip" translatable="false">https://ko-fi.com/coop207627</string>
 
     <!-- The status bar (StatusBar, StatusText, DemoControls). -->
     <string name="reading_paizo">Reading paizo.com&#8230;</string>
