@@ -31,6 +31,7 @@ sdkmanager "platform-tools" "platforms;android-37.2"
 make test   # the record's and the screens' unit tests, on this Mac
 make check  # what CI runs: tests, coverage, code limits, Lint and a debug and a release build
 make limits # the code limits alone: the Swift apps' SwiftLint limits, through detekt
+make code-lines # each module's size: 5,000 lines of code at most, or its ceiling in code-lines.tsv
 make hooks  # run make limits before each commit that has Kotlin in it
 make app    # build the debug APK
 ```

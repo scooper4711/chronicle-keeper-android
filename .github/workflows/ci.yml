@@ -36,6 +36,9 @@ jobs:
       - name: Check the Gradle wrapper
         run: scripts/check-gradle-wrapper.sh
 
+      - name: Check that no module is over 5,000 lines of code, or its ceiling
+        run: make code-lines
+
       - name: Test the port census
         run: python3 -m unittest discover -s scripts
 
