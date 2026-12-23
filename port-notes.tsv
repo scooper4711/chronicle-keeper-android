@@ -143,3 +143,6 @@ CardGameSessionTests/CardGameSessionTests/stillStopsWhenAnUnknownRowIsMissingFro
 PregenCreditTests/PregenCreditTests/pregenLevelsMergePerSession	later	Merges two devices' ledgers with WealthMerge; waits for sync (#86)
 CreditTimingTests/CreditTimingTests/choicesMergePerSessionAndABackToHoldSurvives	later	Merges two devices' ledgers with WealthMerge; waits for sync (#86)
 CreditTimingTests/CreditTimingTests/aDeviceOnTheReleasedVersionKeepsTheChoice	left-out	An older Android build refuses a ledger with a key it doesn't know by design (SavedFormat.json has ignoreUnknownKeys = false), so it never rewrites one without the choice
+SavedFormatTests/SavedFormatTests/todaysCodeReadsTheAccountAVersionWrote	left-out	The two apps write a campaign differently by design, and Android never reads an Apple account file (saved-format/ios/README.md); Android's own account files are in saved-format/0.1/
+SavedFormatTests/SavedFormatTests/todaysCodeReadsTheRecordAVersionSaved	left-out	Reads an iCloud record; Android has no sync (requirement A1.6)
+SavedFormatTests/SavedFormatTests/todaysCodeReadsTheSyncStateAVersionWrote	left-out	Reads the iCloud sync state; Android has no sync (requirement A1.6)
