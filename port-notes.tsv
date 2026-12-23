@@ -12,6 +12,8 @@ SettingsRecord	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsSyncCore	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 ICloudDocumentLibrary	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 ICloudDocumentsWatcher	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+SyncLedgerFile	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+AccountSession+Sync	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsSyncTests/SettingsRecordTests	left-out	Tests the iCloud glue (requirement A1.6)
 SettingsSyncTests/SettingsSyncCoreTests	left-out	Tests the iCloud glue (requirement A1.6)
 SettingsSyncTests/SettingsSyncRecoveryTests	left-out	Tests the iCloud glue (requirement A1.6)
@@ -146,3 +148,7 @@ CreditTimingTests/CreditTimingTests/aDeviceOnTheReleasedVersionKeepsTheChoice	le
 SavedFormatTests/SavedFormatTests/todaysCodeReadsTheAccountAVersionWrote	left-out	The two apps write a campaign differently by design, and Android never reads an Apple account file (saved-format/ios/README.md); Android's own account files are in saved-format/0.1/
 SavedFormatTests/SavedFormatTests/todaysCodeReadsTheRecordAVersionSaved	left-out	Reads an iCloud record; Android has no sync (requirement A1.6)
 SavedFormatTests/SavedFormatTests/todaysCodeReadsTheSyncStateAVersionWrote	left-out	Reads the iCloud sync state; Android has no sync (requirement A1.6)
+# From the pin's move to chronicle-keeper 1240dbb: #234 is iCloud sync; #237's stacked adventure row has no twin, since
+# the port's narrow row wraps between its facts (CompactRow); #230's and #237's other changes for the largest text are
+# in LargeText and its users; #235 and #238 change no Swift the port follows.
+SyncLedgerFileTests	left-out	Tests the iCloud glue (requirement A1.6)

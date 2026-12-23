@@ -5,8 +5,8 @@ import android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit
 import android.icu.text.RelativeDateTimeFormatter.Direction
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,12 +54,12 @@ fun StatusBar(browser: BrowserScreen, onLeaveDemo: () -> Unit) {
     val isDemo by browser.isDemo.collectAsStateWithLifecycle()
     Surface(tonalElevation = 3.dp) {
         CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.labelMedium) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(BAR_SIDES))
+            // The demo's controls go on a line of their own where both don't fit, so neither is cut short.
+            FlowRow(
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(BAR_SIDES))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 StatusText(status)
                 if (isDemo) DemoControls(onLeaveDemo)
@@ -71,11 +71,12 @@ fun StatusBar(browser: BrowserScreen, onLeaveDemo: () -> Unit) {
 /** The bar sits clear of the gesture bar and of a cutout at either side. */
 private val BAR_SIDES = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
 
-/** The bar's account of reading paizo.com (`StatusText`), taking the room the demo's controls leave. */
+/** The bar's account of reading paizo.com (`StatusText`). */
 @Composable
-private fun RowScope.StatusText(status: StatusLine) {
+private fun StatusText(status: StatusLine) {
     Row(
-        modifier = Modifier.weight(1f),
+        // Room before the demo's controls.
+        modifier = Modifier.padding(end = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -146,6 +147,8 @@ private fun ago(at: Long, now: Long): String =
 /** Leaving the demo, with a label that says it is the demo (`DemoControls`). */
 @Composable
 private fun DemoControls(onLeaveDemo: () -> Unit) {
-    Text(stringResource(R.string.demo_account), maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    TextButton(onClick = onLeaveDemo) { Text(stringResource(R.string.leave_the_demo), maxLines = 1) }
+    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.demo_account), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = onLeaveDemo) { Text(stringResource(R.string.leave_the_demo)) }
+    }
 }

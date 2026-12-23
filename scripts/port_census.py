@@ -21,7 +21,7 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = "Sources/ChronicleKeeperKit"
 TESTS = "Tests/ChronicleKeeperKitTests"
-MODULES = ("record", "screens", "device", "app")
+MODULES = ("record", "screens", "device", "ledger-ui", "app")
 ATTRIBUTES = r"(?:@\w+(?:\([^)]*\))?\s+)*"
 # A test's attribute starts its line, after other attributes at most: "@Test" in a comment or a string is none.
 SWIFT_TEST = re.compile(r"^\s*" + ATTRIBUTES + r"@Test(?![A-Za-z0-9_])")

@@ -9,6 +9,8 @@ The Apple files are the bare map of characters; Android's own files wrap it as `
 `AppleSavedFormatTest` reads the copies' text with `SavedFormat.json` and the map serializers, not through
 `FileCharacterRepository`.
 
+A version's folder copied here is read only once its name is in the version lists of `AppleSavedFormatTest`.
+
 ## What isn't copied
 
 - **`account.json`**: the two apps write a campaign differently, on purpose. Apple writes an object,

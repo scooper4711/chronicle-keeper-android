@@ -10,11 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,22 +63,27 @@ fun ItemSuggestions(rows: List<PurchaseDraft.SuggestionRow>, pick: (PricedItem) 
 
 @Composable
 private fun SuggestionLine(row: PurchaseDraft.SuggestionRow, onPick: () -> Unit) {
-    Row(
+    val isLarge = isLargeText()
+    Column(
         Modifier.fillMaxWidth()
             .clickable(onClickLabel = PurchaseText.SUGGESTION_HINT, role = Role.Button, onClick = onPick)
-            .padding(horizontal = 8.dp, vertical = 5.dp).testTag(suggestionTag(row.item.id)),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 8.dp, vertical = 5.dp).testTag(suggestionTag(row.item.id))
     ) {
-        ItemIcon(row.item.id)
-        Text(row.item.name, Modifier.weight(1f))
-        row.rarity?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = warningInk()) }
-        Text(row.level, style = MaterialTheme.typography.labelSmall, color = quiet())
-        Text(
-            row.price, Modifier.widthIn(min = 90.dp), textAlign = TextAlign.End,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ItemIcon(row.item.id)
+            Text(row.item.name, Modifier.weight(1f))
+            if (!isLarge) SuggestionFacts(row)
+        }
+        // Under the name at the largest text, each fact on the next line when it doesn't fit.
+        if (isLarge) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SuggestionFacts(row) }
     }
+}
+
+@Composable
+private fun SuggestionFacts(row: PurchaseDraft.SuggestionRow) {
+    row.rarity?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = warningInk()) }
+    Text(row.level, style = MaterialTheme.typography.labelSmall, color = quiet())
+    Text(row.price, Modifier.widthIn(min = 90.dp), textAlign = TextAlign.End, style = tabular())
 }
 
 /** Says whose price this is: the item data's overridden (with a way back), or a custom item's. */
@@ -111,13 +116,17 @@ fun CustomItemFields(level: Int, rarity: Rarity, onLevel: (Int) -> Unit, onRarit
             StepButton("\u2212", "Lower level") { onLevel(level - 1) }
             StepButton("+", "Higher level") { onLevel(level + 1) }
         }
-        SingleChoiceSegmentedButtonRow(Modifier.semantics { contentDescription = PurchaseText.RARITY }) {
-            Rarity.entries.forEachIndexed { index, each ->
-                SegmentedButton(
-                    selected = each == rarity,
-                    onClick = { onRarity(each) },
-                    shape = SegmentedButtonDefaults.itemShape(index, Rarity.entries.size)
-                ) { Text(PurchaseText.rarity(each)) }
+        // Chips, which wrap: in one segmented button of four parts, "Uncommon" broke inside the word on a phone.
+        FlowRow(
+            Modifier.selectableGroup().semantics { contentDescription = PurchaseText.RARITY },
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            for (each in Rarity.entries) {
+                FilterChip(
+                    selected = each == rarity, onClick = { onRarity(each) },
+                    label = { Text(PurchaseText.rarity(each)) },
+                    modifier = Modifier.semantics { role = Role.RadioButton }
+                )
             }
         }
     }

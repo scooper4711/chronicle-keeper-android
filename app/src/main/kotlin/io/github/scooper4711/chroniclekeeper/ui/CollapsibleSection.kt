@@ -41,7 +41,7 @@ import io.github.scooper4711.chroniclekeeper.screens.Folds
  * end of the title's line, such as the ledger's balance (the Swift's `CollapsibleSection` header). Without a badge
  * the title's button fills the line up to `trailing`, so a tap anywhere there folds the section. `folded` is drawn
  * instead of the content while the section is folded, such as Reputation's line of faction codes; without it a
- * folded section is its title alone.
+ * folded section is its title alone. At the largest text `trailing` goes under the title, which has no room beside it.
  */
 @Composable
 fun CollapsibleSection(
@@ -57,6 +57,7 @@ fun CollapsibleSection(
     // keeps its fold (#98).
     val folds = rememberFolds(PreferenceFolds.SECTIONS)
     var isCollapsed by remember(folds, id) { mutableStateOf(folds.isFolded(Folds.sectionKey(id))) }
+    val isLarge = isLargeText()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionToggle(title, id, isCollapsed, Modifier.weight(1f, fill = badge == null)) {
@@ -64,8 +65,9 @@ fun CollapsibleSection(
                 folds.setFolded(Folds.sectionKey(id), isCollapsed)
             }
             badge?.invoke()
-            trailing?.invoke()
+            if (!isLarge) trailing?.invoke()
         }
+        if (isLarge) trailing?.invoke()
         if (!isCollapsed) content() else folded?.invoke()
     }
 }
