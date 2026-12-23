@@ -43,10 +43,7 @@ import io.github.scooper4711.chroniclekeeper.screens.PurchaseText
 /** The game whose items the editor suggests, from the ledger being drawn; null where there is none. */
 val LocalItemGame = compositionLocalOf<ItemGame?> { null }
 
-/**
- * The item data the editor suggests from. Empty until the bundle brings `items.json` (package E1): every name typed
- * is then a custom item, with the user's own price, level and rarity.
- */
+/** The items the editor suggests from (`ItemDataProvider`). Without any, every name typed is a custom item. */
 val LocalItemPrices = compositionLocalOf { ItemPriceList(emptyList()) }
 
 /**

@@ -36,6 +36,13 @@ make hooks  # run make limits before each commit that has Kotlin in it
 make app    # build the debug APK
 ```
 
+### Item prices and icons
+
+Item prices, their licenses and the item icons come from Chronicle Keeper's private bundle, since the icons are
+licensed art; none of it is in this repository. Without it a build has the made-up items of `bundle/sample`. With a
+bundle's folder at hand, name it with `-PchronicleKeeper=<path>`. `:bundle:checkBundle` runs in every build and stops
+one whose bundle the app can't read, or a signed one with the sample.
+
 ## Licenses
 
 Chronicle Keeper for Android is under the [MIT License](LICENSE).

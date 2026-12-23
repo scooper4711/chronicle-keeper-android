@@ -9,6 +9,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
 import io.github.scooper4711.chroniclekeeper.ui.ChronicleKeeperScreen
 import io.github.scooper4711.chroniclekeeper.ui.ChronicleKeeperTheme
+import io.github.scooper4711.chroniclekeeper.ui.ItemDataProvider
 
 /** The app's one window (`ChronicleKeeperApp`'s `WindowGroup`), showing the app's screen for the whole run. */
 class MainActivity : ComponentActivity() {
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
             LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) appScreen.resumed() }
         )
         setContent {
-            ChronicleKeeperTheme { ChronicleKeeperScreen(appScreen) }
+            ChronicleKeeperTheme { ItemDataProvider { ChronicleKeeperScreen(appScreen) } }
         }
     }
 

@@ -23,8 +23,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Its secrets: RELEASE_KEYSTORE (the .p12 in base64) and RELEASE_KEYSTORE_PASSWORD. The environment lets only
-    # main use them.
+    # Its secrets: CHRONICLE_KEEPER_BUNDLE_TOKEN (read-only, for the private bundle), RELEASE_KEYSTORE (the .p12 in
+    # base64) and RELEASE_KEYSTORE_PASSWORD. The environment lets only main use them.
     environment: release
     permissions:
       contents: write
@@ -61,6 +61,19 @@ jobs:
       - name: Check the Gradle wrapper
         run: scripts/check-gradle-wrapper.sh
 
+      # The item prices, their licenses and the item icons, which are in no public repository. The folder is this
+      # job's own: the script replaces what it takes for an earlier bundle. Never upload it as an artifact or list it.
+      - name: Fetch the pinned bundle
+        env:
+          GH_TOKEN: ${{ secrets.CHRONICLE_KEEPER_BUNDLE_TOKEN }}
+        run: >-
+          kit/scripts/release/fetch-bundle.sh scooper4711/chronicle-keeper-bundle chronicle-keeper-bundle.tar.gz
+          bundle.pin "$RUNNER_TEMP/bundle"
+          Sources/ChronicleKeeperKit/Resources/Items/items.json
+          Sources/ChronicleKeeperKit/Resources/Items/Licenses
+          Sources/ChronicleKeeperLedgerUI/Resources/ItemIcons/item-icons.tsv
+          Sources/ChronicleKeeperUI/Resources/SkinArt/skins.json
+
       - name: Unpack the release key
         env:
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
@@ -73,7 +86,9 @@ jobs:
         env:
           CHRONICLE_KEEPER_KEYSTORE: ${{ runner.temp }}/release.p12
           CHRONICLE_KEEPER_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --console=plain --no-configuration-cache
+        run: >-
+          ./gradlew :app:assembleRelease -PchronicleKeeper="$RUNNER_TEMP/bundle"
+          --console=plain --no-configuration-cache
 
       - name: Remove the release key
         if: always()
