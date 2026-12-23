@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 
 private const val VALERIA = "123456-2001"
 private const val PIP = "123456-2002"
+private const val MORROW = "123456-2003"
 private const val ZIX = "123456-701"
 
 class DemoDataTest {
@@ -27,13 +28,14 @@ class DemoDataTest {
     @Test
     fun demoLedgersHaveTheirPurchasesAndGold() {
         val settings = DemoWealth.settings
-        assertEquals(setOf(VALERIA, PIP, ZIX), settings.keys)
+        assertEquals(setOf(VALERIA, PIP, MORROW, ZIX), settings.keys)
         val valeria = settings.getValue(VALERIA).wealth
         assertEquals(5, valeria.purchases.size)
         assertEquals(5, valeria.earned.size)
         assertNotNull(valeria.sheetReadings[DemoChronicles.SESSION_KEY])
         assertEquals(1, settings.getValue(PIP).wealth.earned.size)
         assertEquals(3, settings.getValue(ZIX).wealth.purchases.size)
+        assertEquals(mapOf("90013#13" to "atOnce"), settings.getValue(MORROW).wealth.creditTimings)
     }
 
     @Test

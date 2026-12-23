@@ -36,7 +36,7 @@ class DemoAccountTest {
     @Test
     fun theSnapshotHasTheDemosCharactersSessionsAndBoons() {
         assertEquals(8, snapshot.characters.size)
-        assertEquals(13, snapshot.sessions.size)
+        assertEquals(17, snapshot.sessions.size)
         assertEquals(4, snapshot.boons.size)
     }
 
