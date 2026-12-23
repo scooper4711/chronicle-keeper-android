@@ -5,17 +5,22 @@ export ANDROID_HOME ?= /opt/homebrew/share/android-commandlinetools
 ADB := $(ANDROID_HOME)/platform-tools/adb
 PACKAGE := io.github.scooper4711.chroniclekeeper
 
-.PHONY: test check limits hooks census app install run clean
+.PHONY: test check code-lines limits hooks census app install run clean
 
 test: ## The unit tests of the record, the screens, the kit's skins, the device and the app, on this Mac (no emulator)
 	./gradlew :record:test :screens:test :kit-skins:test :device:testDebugUnitTest :app:testDebugUnitTest
 
-check: ## What CI runs: tests, coverage, code limits, Lint and a debug and a release build
+check: code-lines ## What CI runs: tests, coverage, code limits, Lint and a debug and a release build
 	@# The v1 compose test rules recompose on a worker thread (#64); only the v2 ones may be used.
 	@! grep -rn 'androidx.compose.ui.test.junit4.create' --include='*.kt' */src/androidTest \
 		|| (echo 'Use androidx.compose.ui.test.junit4.v2 rules (#64)'; exit 1)
 	./gradlew :record:check :screens:check :kit-skins:test :device:testDebugUnitTest :app:testDebugUnitTest \
 		:device:codeLimits :app:codeLimits :device:lintDebug :app:lintDebug :app:assembleDebug :app:assembleRelease
+
+# A new Gradle module goes into this list too, or nothing measures it.
+code-lines: ## Each module's lines of code; fails when one is over 5,000 or its ceiling in code-lines.tsv
+	ruby kit/scripts/code-lines.rb --ext kt --module record=record/src/main --module screens=screens/src/main \
+		--module device=device/src/main --module app=app/src/main
 
 limits: ## The code limits (the Swift repos' SwiftLint limits) of every module, as the pre-commit hook runs them
 	./gradlew --quiet codeLimits
