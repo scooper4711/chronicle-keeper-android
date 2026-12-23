@@ -37,6 +37,20 @@
     <string name="show_organized_play_id">Show Your Organized Play ID</string>
     <string name="leave_the_demo">Leave the Demo</string>
 
+    <!-- About (AboutInfo.chronicleKeeper); Paizo's notices are the kit's. -->
+    <string name="about">About Chronicle Keeper</string>
+    <string name="about_tagline">Keeps track of your Pathfinder Society and Starfinder Society characters: adventures,
+        reputation, XP and level, read from your My Organized Play page on paizo.com.</string>
+    <string-array name="about_credits">
+        <item>Item names and prices come from the pf2e system for Foundry VTT and are used under the ORC License and the
+            Open Game License 1.0a, whose notices ship with the app.</item>
+        <!-- Not in the Swift's: Field Guide's words for the icons, and Android's own symbols. -->
+        <item>Item icons are Rexard game dev assets, used under license.</item>
+        <item>The app\'s symbols are Material Icons by Google, used under the Apache License 2.0.</item>
+    </string-array>
+    <string name="url_contact" translatable="false">https://github.com/scooper4711/chronicle-keeper-android/issues</string>
+    <string name="url_privacy" translatable="false">https://github.com/scooper4711/chronicle-keeper-android/blob/main/PRIVACY.md</string>
+
     <!-- The status bar (StatusBar, StatusText, DemoControls). -->
     <string name="reading_paizo">Reading paizo.com&#8230;</string>
     <string name="reading_paizo_progress">Reading paizo.com</string>
