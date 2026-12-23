@@ -15,7 +15,8 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * Whether the app can read the bundle in [folder]: what Chronicle Keeper's `scripts/make-android-bundle.py` packs, laid
  * out like its checkout. The app itself falls back without a word (no suggestions, a plain icon), so a build checks
- * first. It never names what is in the bundle beyond a count or a file's place, since a release's log is public.
+ * first. A release's log is public, so it says no more of the bundle than counts, files' places, format numbers and
+ * the key in `skins.json` that the skins' reader stopped at.
  */
 class BundleCheck(private val folder: File) {
     /**
