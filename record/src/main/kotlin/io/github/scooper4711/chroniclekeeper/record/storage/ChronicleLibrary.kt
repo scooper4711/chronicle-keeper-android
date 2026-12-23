@@ -119,9 +119,11 @@ class ChronicleLibrary(val folder: File, internal val clock: Clock = Clock.syste
         return to
     }
 
-    /** Removes a folder a sheet was moved out of once nothing is left in it; one that can't be is left. */
-    @Suppress("kotlin:S899") // The sheet has moved already, and an empty folder that stays harms nothing.
-    private fun removeIfEmpty(oldFolder: File) {
+    /**
+     * Removes a folder a sheet was moved out of once nothing is left in it. One that can't be removed is left: the
+     * sheet has moved already, and an empty folder harms nothing.
+     */
+    @Suppress("kotlin:S899") private fun removeIfEmpty(oldFolder: File) {
         if (contents(oldFolder).isEmpty()) oldFolder.delete()
     }
 
