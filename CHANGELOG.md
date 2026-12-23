@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GM credit or a pregen's Chronicle given to a 1st-level character below the adventure's levels has "Applies" on its
   session's page: now, with gold as if at 1st level, or held until the character reaches the adventure, as the
   Guide to Organized Play allows. As in Chronicle Keeper on the Mac, iPad and iPhone
+- Typing a purchase's name suggests Pathfinder and Starfinder items; picking one fills in its price, level and rarity,
+  and items have their own icons. As in Chronicle Keeper on the Mac, iPad and iPhone
 
 ### Changed
 - Starfinder Society's first season is shown from its code like every other adventure ("#1-10: …"), not as

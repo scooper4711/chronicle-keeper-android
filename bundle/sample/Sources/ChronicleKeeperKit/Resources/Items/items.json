@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sample/rope",
+    "game": "pf2e",
+    "name": "Practice Rope",
+    "level": 0,
+    "price": 5,
+    "batchSize": 1,
+    "rarity": "common",
+    "source": "Made Up for Practice"
+  },
+  {
+    "id": "sample/tapers",
+    "game": "pf2e",
+    "name": "Practice Tapers",
+    "level": 0,
+    "price": 1,
+    "batchSize": 10,
+    "rarity": "common",
+    "source": "Made Up for Practice"
+  },
+  {
+    "id": "sample/charm",
+    "game": "pf2e",
+    "name": "Practice Charm of the Long Afternoon",
+    "level": 5,
+    "price": 12500,
+    "batchSize": 1,
+    "rarity": "rare",
+    "source": "Made Up for Practice"
+  },
+  {
+    "id": "sample/lamp",
+    "game": "sf2e",
+    "name": "Practice Lamp",
+    "level": 1,
+    "price": 300,
+    "batchSize": 1,
+    "rarity": "uncommon",
+    "source": "Made Up for Practice"
+  }
+]

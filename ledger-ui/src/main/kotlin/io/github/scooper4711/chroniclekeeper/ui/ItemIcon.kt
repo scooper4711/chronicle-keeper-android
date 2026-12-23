@@ -1,24 +1,31 @@
 package io.github.scooper4711.chroniclekeeper.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
 /**
- * An item's icon (`ItemIcon`). The icon pictures come with the bundle (package E1), and the Swift's first choice is
- * the picture the item table names for `itemId`; until E1 there is none to read, so every item has what the Swift
- * shows for an item without one: the equipment symbol. E1 reads the picture here.
+ * An item's icon (`ItemIcon`): the picture the item table names for `itemId`. An item without one and a custom item
+ * have the equipment symbol. Only decoration: the item's name is beside it.
  */
 @Composable
-fun ItemIcon(@Suppress("UNUSED_PARAMETER") itemId: String, modifier: Modifier = Modifier) {
-    // E1: look the picture up in `ItemIconTable(itemId)` and draw it here when the bundle has it.
-    Icon(shield, contentDescription = null, modifier.size(ICON_SIDE.dp), tint = quiet())
+fun ItemIcon(itemId: String, modifier: Modifier = Modifier) {
+    val icons = LocalItemIcons.current
+    val picture = remember(icons, itemId) { icons.picture(itemId) }
+    if (picture != null) {
+        Image(picture, contentDescription = null, modifier.size(ICON_SIDE.dp), filterQuality = FilterQuality.High)
+    } else {
+        Icon(shield, contentDescription = null, modifier.size(ICON_SIDE.dp), tint = quiet())
+    }
 }
 
 /** Material's "shield" symbol, which the core icons leave out. */
