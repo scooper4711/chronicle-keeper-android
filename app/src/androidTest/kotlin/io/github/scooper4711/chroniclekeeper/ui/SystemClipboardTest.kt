@@ -20,7 +20,7 @@ class SystemClipboardTest {
     @Test
     fun copyReplacesWhatAClipboardHeld() {
         // From Android 10 only the app in the foreground reads the clipboard: the rule's activity is it.
-        // A system dialog left over from a slow start keeps the focus, and then the clipboard reads as empty.
+        // A system dialog left over from a slow start can keep the focus, and then the clipboard reads as empty.
         var isFocused = false
         compose.setContent {
             isFocused = LocalWindowInfo.current.isWindowFocused

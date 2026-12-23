@@ -48,12 +48,18 @@ class ItemData(val prices: ItemPriceList, val icons: ItemIcons) {
 
         /** Reads the item data once per process: thousands of items, so never on the main thread. */
         suspend fun read(assets: AssetManager): ItemData = kept ?: withContext(Dispatchers.IO) {
-            val prices = ItemPriceList.fromJson(text(assets, "items/items.json"))
-            val icons = ItemIcons(ItemIconTable(text(assets, "$ICONS/item-icons.tsv")), assets)
-            ItemData(prices, icons).also { kept = it }
+            load(assets).also { kept = it }
         }
 
-        /** The build puts both files in the app and checks them (`checkBundle`): a missing one is its fault. */
+        /** The build checks both files (`checkBundle`). Should one be missing all the same, the ledger still opens. */
+        private fun load(assets: AssetManager): ItemData = try {
+            val prices = ItemPriceList.fromJson(text(assets, "items/items.json"))
+            val icons = ItemIcons(ItemIconTable(text(assets, "$ICONS/item-icons.tsv")), assets)
+            ItemData(prices, icons)
+        } catch (missing: IOException) {
+            None
+        }
+
         private fun text(assets: AssetManager, path: String): String =
             assets.open(path).bufferedReader().use { it.readText() }
     }
