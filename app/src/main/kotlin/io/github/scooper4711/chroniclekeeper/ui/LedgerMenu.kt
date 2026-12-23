@@ -43,7 +43,8 @@ fun LedgerMenu(purchaseId: String, label: String, items: List<MenuItem>, actions
                 MenuChoice(purchaseId, item) { choose(item, actions, { places = it }) { isOpen = false } }
             }
         } else {
-            PlaceChoices(purchaseId, shown, actions, back = { places = null }) { isOpen = false; places = null }
+            val exits = PlaceExits(back = { places = null }) { isOpen = false; places = null }
+            PlaceChoices(purchaseId, shown, actions, exits)
         }
     }
 }
@@ -68,11 +69,14 @@ private fun MenuChoice(purchaseId: String, item: MenuItem, onClick: () -> Unit) 
     )
 }
 
+/** The two ways out of a menu of places: `back` to the row's items, and `done` once a place is chosen. */
+private class PlaceExits(val back: () -> Unit, val done: () -> Unit)
+
 @Composable
-private fun PlaceChoices(purchaseId: String, item: MenuItem, actions: MenuActions, back: () -> Unit, done: () -> Unit) {
+private fun PlaceChoices(purchaseId: String, item: MenuItem, actions: MenuActions, exits: PlaceExits) {
     val title = LedgerText.title(item)
     DropdownMenuItem(
-        text = { Text("\u2039 ${LedgerText.BACK}: $title") }, onClick = back,
+        text = { Text("\u2039 ${LedgerText.BACK}: $title") }, onClick = exits.back,
         modifier = Modifier.testTag(ledgerChoiceTag(purchaseId, LedgerText.BACK))
     )
     val places = when (item) {
@@ -87,7 +91,7 @@ private fun PlaceChoices(purchaseId: String, item: MenuItem, actions: MenuAction
         DropdownMenuItem(
             text = { Text(place.title) },
             onClick = {
-                done()
+                exits.done()
                 actions.onPlace(item, place)
             },
             modifier = Modifier.testTag(ledgerChoiceTag(purchaseId, place.id.ifEmpty { "start" }))

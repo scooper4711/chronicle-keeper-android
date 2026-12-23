@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.record.CardGameRows
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
@@ -29,6 +30,32 @@ class SessionsPageParserTest {
         assertEquals(27, page.sessions.size)
         assertEquals(true, page.range?.isLastPage)
         assertNull(page.nextPage)
+    }
+
+    @Test
+    fun countsACardGameSessionWithoutReadingIt() {
+        val rows = CardGameRows.SESSION + CardGameRows.GUILD_SESSION
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
+        val page = SessionsPageParser.page(html)
+        assertEquals(27, page.sessions.size)
+        assertEquals(2, page.cardGameRows)
+        assertTrue(page.sessions.none { "Invented Deck" in it.adventure.title })
+    }
+
+    @Test
+    fun countsCardGameSessionsByEveryNameTheReporterLists() {
+        val names = listOf("9-9X: The Made-Up Cellar", "9-9: The Made-Up Tower", "Curse of the Crimson Throne 9Z: Up")
+        val rows = names.joinToString("") { CardGameRows.named(it) }
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
+        assertEquals(3, SessionsPageParser.page(html).cardGameRows)
+    }
+
+    @Test
+    fun aRowOfTwelveCellsThatIsNoCardGameIsNotCounted() {
+        val html = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.NOT_A_CARD_GAME)
+        val page = SessionsPageParser.page(html)
+        assertEquals(0, page.cardGameRows)
+        assertEquals(0, Fixture.sessionsPage1().cardGameRows)
     }
 
     @Test
@@ -74,7 +101,7 @@ class SessionsPageParserTest {
     @Test
     fun readsARowWhosePointsTheAppDoesNotKnow() {
         for (points in listOf("", "\u2014", "2 Fame", "0.00 Adventure Card Guild Points")) {
-            val page = SessionsPageParser.page(firstPage(withPointsOfFirstRow = points))
+            val page = SessionsPageParser.page(firstPage(replacingCell = 3, with = points))
             assertEquals(50, page.sessions.size, "\"$points\"")
             val session = page.sessions.first()
             assertEquals(0.0, session.points.achievementPoints, "\"$points\"")
@@ -89,11 +116,23 @@ class SessionsPageParserTest {
         assertFailsWith<ParsingError> { SessionsPageParser.page(html) }
     }
 
-    /** The first page, with the Points cell of its first session row replaced. */
-    private fun firstPage(withPointsOfFirstRow: String): String {
+    /**
+     * paizo.com writes a long session number with commas (Apple #116), and "1,234" reads as 1234. Anything else
+     * that isn't a number reads as 0.
+     */
+    @Test
+    fun readsASessionNumber() {
+        for ((text, number) in listOf("1,234,567" to 1_234_567, "1,234" to 1_234, "12" to 12, "1.234" to 0, "" to 0)) {
+            val page = SessionsPageParser.page(firstPage(replacingCell = 6, with = text))
+            assertEquals(number, page.sessions.first().sessionNumber, "\"$text\"")
+        }
+    }
+
+    /** The first page, with one cell of its first session row replaced. */
+    private fun firstPage(replacingCell: Int, with: String): String {
         val document = Jsoup.parse(Fixture.text("sessions-page1"))
         val row = document.select("tr").first { row -> row.children().count { it.tagName() == "td" } == 13 }
-        row.children().filter { it.tagName() == "td" }[3].html(withPointsOfFirstRow)
+        row.children().filter { it.tagName() == "td" }[replacingCell].html(with)
         return document.html()
     }
 }

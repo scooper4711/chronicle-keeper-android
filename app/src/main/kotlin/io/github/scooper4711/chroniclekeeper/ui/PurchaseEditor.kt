@@ -118,7 +118,11 @@ private fun PriceField(text: String, onChange: (String) -> Unit) {
 
 @Composable
 private fun EditorButtons(draft: PurchaseDraft, onCancel: () -> Unit, onFinish: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         TextButton(onCancel, Modifier.testTag(PURCHASE_CANCEL)) { Text(PurchaseText.CANCEL) }
         Button(onFinish, Modifier.testTag(PURCHASE_FINISH), enabled = draft.canFinish) { Text(draft.finishLabel) }
     }

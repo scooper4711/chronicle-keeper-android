@@ -28,7 +28,14 @@ object LedgerText {
     const val BALANCE = "Balance"
     const val STARTING_FUNDS_LABEL = "Starting funds"
     const val FROM_THE_CHRONICLE = "From the chronicle"
+    const val INCOME_EARNED = "Income earned"
+    const val OFF_SHEET = "Off sheet"
     const val BACK = "Back"
+    const val SELL_INVENTORY = "Sell Inventory"
+    const val SELL = "Sell"
+    const val CANCEL = "Cancel"
+    const val SELL_FOOTER = "Bought before this adventure and not sold yet. Selling gives back half the price."
+    const val EARLIER_ADVENTURE = "an earlier adventure"
     const val FOLDED = "Collapsed"
     const val UNFOLDED = "Expanded"
 
@@ -69,6 +76,10 @@ object LedgerText {
 
     fun addHint(groupTitle: String): String = "Adds a purchase made after $groupTitle"
 
+    fun sellHint(groupTitle: String): String = "Sells things bought before $groupTitle"
+
+    fun boughtAfter(groupTitle: String): String = "Bought after $groupTitle"
+
     fun foldedHelp(isFolded: Boolean): String =
         if (isFolded) "Show this adventure's gold and purchases" else "Hide this adventure's gold and purchases"
 
@@ -98,6 +109,9 @@ object LedgerText {
     }
 
     fun earnedLabel(groupTitle: String): String = "Earned on $groupTitle"
+
+    /** The income field's label, which names the adventure it followed (R5.14). */
+    fun incomeLabel(groupTitle: String): String = "Income earned after $groupTitle"
 
     fun upTo(amount: String): String = "up to $amount"
 

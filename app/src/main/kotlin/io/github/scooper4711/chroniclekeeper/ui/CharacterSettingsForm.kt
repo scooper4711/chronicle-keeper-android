@@ -51,28 +51,37 @@ fun CharacterSettingsForm(page: CharacterPageState, context: PageContext, modifi
 @Composable
 private fun StartingLevelField(page: CharacterPageState, context: PageContext) {
     val settings = page.settings
-    ChoiceField(
+    val field = ChoiceFieldContent(
         label = stringResource(R.string.starting_level),
         help = stringResource(R.string.starting_level_help),
         choices = settings.startingLevels.map { stringResource(R.string.level_choice, it) },
         selected = settings.startingLevels.indexOf(settings.startingLevel),
-        tag = STARTING_LEVEL,
-        onChoose = { context.screen.setStartingLevel(page.id, settings.startingLevels[it]) }
+        tag = STARTING_LEVEL
     )
+    ChoiceField(field) { context.screen.setStartingLevel(page.id, settings.startingLevels[it]) }
 }
 
 @Composable
 private fun DefaultTrackField(page: CharacterPageState, context: PageContext) {
     val tracks = SettingsFormState.tracks
-    ChoiceField(
+    val field = ChoiceFieldContent(
         label = stringResource(R.string.default_track),
         help = stringResource(R.string.default_track_help),
         choices = tracks.map { it.displayName },
         selected = tracks.indexOf(page.settings.defaultTrack),
-        tag = DEFAULT_TRACK,
-        onChoose = { context.screen.setDefaultTrack(page.id, tracks[it]) }
+        tag = DEFAULT_TRACK
     )
+    ChoiceField(field) { context.screen.setDefaultTrack(page.id, tracks[it]) }
 }
+
+/** What a `ChoiceField` shows: its label and help, the `choices` by name, the `selected` one and the field's tag. */
+private data class ChoiceFieldContent(
+    val label: String,
+    val help: String,
+    val choices: List<String>,
+    val selected: Int,
+    val tag: String
+)
 
 /**
  * A menu of choices under its label, with the help the Swift shows on hover below it. `selected` is the choice's
@@ -80,14 +89,8 @@ private fun DefaultTrackField(page: CharacterPageState, context: PageContext) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChoiceField(
-    label: String,
-    help: String,
-    choices: List<String>,
-    selected: Int,
-    tag: String,
-    onChoose: (Int) -> Unit
-) {
+private fun ChoiceField(content: ChoiceFieldContent, onChoose: (Int) -> Unit) {
+    val (label, help, choices, selected, tag) = content
     var isOpen by rememberSaveable(tag) { mutableStateOf(false) }
     ExposedDropdownMenuBox(isOpen, { isOpen = it }, Modifier.widthIn(max = 280.dp)) {
         OutlinedTextField(

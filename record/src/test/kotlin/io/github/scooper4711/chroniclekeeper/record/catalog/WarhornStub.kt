@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
+import io.github.scooper4711.chroniclekeeper.record.networking.CookielessHttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
 import kotlinx.serialization.json.Json
@@ -56,7 +56,7 @@ data class Listed(
 }
 
 /** Stands in for warhorn.net: answers each search text with its pages, and records what was asked. */
-class WarhornStub : HttpClient {
+class WarhornStub : CookielessHttpClient {
     data class Asked(val text: String, val after: String?)
 
     private val lock = Any()

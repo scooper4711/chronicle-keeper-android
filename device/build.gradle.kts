@@ -1,6 +1,7 @@
 // The Android side of the seams the Apple app has as protocols: credentials, files, PDFs and the clipboard.
 plugins {
     alias(libs.plugins.android.library)
+    id("tabletopkit.code-limits")
 }
 
 android {

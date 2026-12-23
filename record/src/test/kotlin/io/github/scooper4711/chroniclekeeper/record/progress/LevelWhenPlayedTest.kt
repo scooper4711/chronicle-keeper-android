@@ -156,6 +156,7 @@ class LevelWhenPlayedTest {
         val progress = assertNotNull(pathfinder.history(listOf(held), settings).firstOrNull())
         assertTrue(progress.isOutOfLevelRange)
         assertEquals(3, progress.creditLevel)
+        assertEquals(3, progress.waitsForLevel)
         assertEquals(50.0, progress.xp)
         assertEquals(50.0, progress.xpLost)
         assertEquals(0.0, progress.totalXP)

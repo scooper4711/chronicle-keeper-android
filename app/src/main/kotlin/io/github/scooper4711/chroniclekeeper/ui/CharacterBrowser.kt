@@ -53,7 +53,6 @@ import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
 import io.github.scooper4711.chroniclekeeper.screens.CardState
 import io.github.scooper4711.chroniclekeeper.screens.DetailState
-import io.github.scooper4711.chroniclekeeper.screens.MemoryLedgerFolds
 import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
 
 /**
@@ -63,10 +62,9 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
  */
 @Composable
 fun CharacterBrowser(appScreen: AppScreen) {
-    val isDemo by appScreen.browser.isDemo.collectAsStateWithLifecycle()
-    // The demo's ledger folds are kept in memory, a fresh set for each demo; the user's own in their preferences.
-    val demoFolds = remember(isDemo) { if (isDemo) MemoryLedgerFolds() else null }
-    CompositionLocalProvider(LocalLedgerFolds provides demoFolds) { BrowserBody(appScreen) }
+    // The demo's folds are kept in memory, a fresh set for each demo; the user's own in their preferences.
+    val demoFolds by appScreen.browser.demoFolds.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalFolds provides demoFolds) { BrowserBody(appScreen) }
 }
 
 @Composable
@@ -94,18 +92,24 @@ private fun BrowserBody(appScreen: AppScreen) {
             },
             bottomBar = { StatusBar(browser, onLeaveDemo = appScreen::leaveDemo) },
         ) { padding ->
-            // The keyboard's room too: edge to edge, the window doesn't shrink for it, and the ledger's editor sits low.
+            // The keyboard's room too: edge to edge, the window doesn't shrink for it, and the ledger's editor
+            // sits low.
             val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
-            when (layout) {
-                BrowserLayout.SideBySide -> Row(content) {
-                    CharacterSidebar(browser, portraits, Modifier.width(SIDEBAR_WIDTH).fillMaxHeight())
-                    VerticalDivider()
-                    CharacterDetail(browser, portraits, Modifier.weight(1f).fillMaxHeight())
-                }
-                BrowserLayout.List -> CharacterSidebar(browser, portraits, content)
-                BrowserLayout.Detail -> CharacterDetail(browser, portraits, content)
-            }
+            BrowserPanes(layout, browser, portraits, content)
         }
+    }
+}
+
+@Composable
+private fun BrowserPanes(layout: BrowserLayout, browser: BrowserScreen, portraits: PortraitStore, modifier: Modifier) {
+    when (layout) {
+        BrowserLayout.SideBySide -> Row(modifier) {
+            CharacterSidebar(browser, portraits, Modifier.width(SIDEBAR_WIDTH).fillMaxHeight())
+            VerticalDivider()
+            CharacterDetail(browser, portraits, Modifier.weight(1f).fillMaxHeight())
+        }
+        BrowserLayout.List -> CharacterSidebar(browser, portraits, modifier)
+        BrowserLayout.Detail -> CharacterDetail(browser, portraits, modifier)
     }
 }
 

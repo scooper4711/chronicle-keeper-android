@@ -32,12 +32,14 @@ data class CharacterSheetFile(
 
             /**
              * Foundation's `pathExtension`: what follows the last dot of the name's last part, without the dot;
-             * empty for ".name", "name." and a name without a dot.
+             * empty for ".name", "name.", a name without a dot, and a name of dots before its last one ("..pdf",
+             * which the Apple app refuses as a sheet: chronicle-keeper 793015e).
              */
             internal fun extensionOf(fileName: String): String {
                 val component = fileName.trimEnd('/').substringAfterLast('/')
                 val dot = component.lastIndexOf('.')
-                return if (dot <= 0) "" else component.substring(dot + 1)
+                val hasStem = dot > 0 && component.substring(0, dot).any { it != '.' }
+                return if (hasStem) component.substring(dot + 1) else ""
             }
         }
     }

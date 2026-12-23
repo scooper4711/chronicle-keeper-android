@@ -28,7 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +42,8 @@ import io.github.scooper4711.chroniclekeeper.screens.ReputationTileState
 /**
  * Paizo's own reputation and Fame totals, as the Summary tab shows them (`ReputationGrid`): tiles in a grid that
  * wraps, three across a phone. `sparkle` is drawn in a tile's corner for the free rewards its faction earned.
+ * Folded, one line in the factions' codes ("EA 12 · GA 4 · Fame 56"), which the screen reader reads with the full
+ * names; it wraps rather than hide the last standing on a narrow phone.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -50,11 +52,10 @@ fun ReputationGrid(
     modifier: Modifier = Modifier,
     sparkle: @Composable BoxScope.(faction: String) -> Unit = {}
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.reputation), style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() }
-        )
+    CollapsibleSection(
+        stringResource(R.string.reputation), REPUTATION_SECTION, modifier,
+        folded = { FoldedReputation(reputation) }
+    ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = ReputationState.GAP
             val columns = ReputationState.columns(maxWidth.value.toInt())
@@ -73,6 +74,19 @@ fun ReputationGrid(
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** The folded section's line, or the empty note; the screen reader hears the full names. */
+@Composable
+private fun FoldedReputation(reputation: ReputationState) {
+    val isNote = reputation.emptyNote != null
+    Text(
+        reputation.folded,
+        style = tabular(),
+        color = if (isNote) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+        modifier = Modifier.testTag(REPUTATION_FOLDED_TAG)
+            .semantics { contentDescription = reputation.foldedDescription }
+    )
 }
 
 /**
@@ -149,6 +163,12 @@ private fun FactionWatermark(mark: FactionMark, modifier: Modifier) {
             Box(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer))
     }
 }
+
+/** The id of the Reputation section, whose title tag is `section.reputation.toggle`. */
+const val REPUTATION_SECTION = "reputation"
+
+/** The tag of the folded section's line. */
+const val REPUTATION_FOLDED_TAG = "section.reputation.folded"
 
 /** The tag of the tile of the faction or total called `name`, which the tests find. */
 fun reputationTileTag(name: String): String = "reputation.$name"

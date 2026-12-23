@@ -51,6 +51,24 @@ class SignInScreenTest {
         assertEquals(AccountState.SignedIn("player@example.com"), screens.app.account.value)
     }
 
+    /** The demo waits for the sign-in, whose answer would otherwise keep the password and leave the demo. */
+    @Test
+    fun theDemoCannotStartWhileSigningIn() = storeTest { lane ->
+        val held = HeldHttpClient(accountStub(), "DirectAction/signIn")
+        val screens = ScreenFixture(lane, base, ScreenFixture.Setup(http = held))
+        type(screens)
+        screens.signIn.submit()
+        testScheduler.advanceUntilIdle()
+        assertFalse(screens.signIn.state.value.canTryTheDemo)
+        screens.app.startDemo()
+        testScheduler.advanceUntilIdle()
+        assertEquals(AccountState.SignedOut, screens.app.account.value)
+        held.gate.open()
+        testScheduler.advanceUntilIdle()
+        assertEquals(AccountState.SignedIn("player@example.com"), screens.app.account.value)
+        assertTrue(screens.signIn.state.value.canTryTheDemo)
+    }
+
     @Test
     fun aRejectedSignInShowsItsMessageAndKeepsThePassword() = storeTest { lane ->
         val screens = ScreenFixture(lane, base, ScreenFixture.Setup(http = accountStub(acceptsSignIn = false)))

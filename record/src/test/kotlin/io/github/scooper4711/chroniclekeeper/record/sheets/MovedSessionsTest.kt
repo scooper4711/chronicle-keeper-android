@@ -62,6 +62,18 @@ class MovedSessionsTest {
         assertTrue(MovedSessions.find(characters(CharacterSettings(wealth = ahead))).isEmpty())
     }
 
+    /**
+     * The friend lists a session in the same event with no number, at "777#0", which the hero's data for a long
+     * number was filed under in 0.1.2 and earlier: that key names no one session (Apple #116).
+     */
+    @Test
+    fun noMovedSessionGoesByAKeyAtZero() {
+        val friendsAtZero =
+            UnreportedFactory.friendsSession("#6-07: Sample Friend's", eventCode = "777", sessionNumber = 0)
+        val wealth = CharacterWealth(earned = mapOf("777#0" to 900L))
+        assertTrue(MovedSessions.find(characters(CharacterSettings(wealth = wealth), listOf(friendsAtZero))).isEmpty())
+    }
+
     @Test
     fun keysAreFoundInOrder() {
         val earlier = UnreportedFactory.friendsSession("#6-06: Sample Quest", eventCode = "666")

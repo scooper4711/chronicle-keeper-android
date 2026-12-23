@@ -16,8 +16,9 @@ import kotlinx.coroutines.flow.map
  * main thread. The session is made there with `makeSession`, and every action runs there on it. The flows here and
  * in the screens may be read from any thread; the actions may be called from any thread.
  *
- * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the browser shows first, such
- * as the one shown before Android ended the process.
+ * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the
+ * browser shows first, such as the one shown before Android ended the process. `listChoices` keeps the character
+ * list's sort and filters: the device's preferences in the app.
  *
  * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
  */
@@ -25,7 +26,8 @@ class AppScreen(
     lane: CoroutineScope,
     makeSession: () -> AccountSession,
     private val portraits: PortraitPlaces,
-    selected: String? = null
+    selected: String? = null,
+    listChoices: ChoiceStore = MemoryChoiceStore()
 ) {
     private val mutableAccount = MutableStateFlow<AccountState>(AccountState.Loading)
 
@@ -36,7 +38,7 @@ class AppScreen(
 
     val signIn: SignInScreen = SignInScreen(session)
 
-    val browser: BrowserScreen = BrowserScreen(session, selected, portraits)
+    val browser: BrowserScreen = BrowserScreen(session, selected, portraits, listChoices)
 
     private val hasAppeared = AtomicBoolean(false)
 
@@ -46,6 +48,8 @@ class AppScreen(
 
     /** Shows the fictional demo account (the sign-in screen's "Try the Demo Account"). */
     fun startDemo() = session.act { made ->
+        // Not while a sign-in is under way (`SignInState.canTryTheDemo`): its answer would leave the demo.
+        if (made.isSigningIn.value) return@act
         portraits.clearDemo()
         made.startDemo()
     }

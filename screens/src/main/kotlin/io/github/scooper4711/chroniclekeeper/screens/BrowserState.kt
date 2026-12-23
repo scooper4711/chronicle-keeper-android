@@ -9,30 +9,28 @@ import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import java.time.Instant
 
-/** The sidebar (`CharacterSidebar`): every character, grouped by campaign, and what matched no character. */
+/**
+ * The sidebar (`CharacterSidebar`): the characters the list's choices and search show, grouped by campaign, and what
+ * matched no character. `ListView.sidebar` makes it.
+ */
 data class SidebarState(
-    /** In the roster's campaign order, each with its characters in the roster's order. */
+    /** In the roster's campaign order, each with its characters in the order chosen; a game left empty has none. */
     val sections: List<CampaignSection> = emptyList(),
     /** The lines of the "Not Matched" section, which shows only when there are some. */
     val unmatched: List<String> = emptyList(),
-    val selected: String? = null
+    val selected: String? = null,
+    val menu: ListMenuState = ListMenuState(),
+    val note: ListNote = ListNote.None
 ) {
     /** The row of the character with this number, whichever section it is in; null when no section has one. */
     fun row(id: String): CharacterRowState? = sections.asSequence().flatMap { it.rows }.firstOrNull { it.id == id }
 
     companion object {
-        /** What the sidebar shows of `roster`; `claimable` is the free rewards each character may claim, by number. */
+        /** What the sidebar shows of `roster` with nothing searched and the choices' defaults. */
         fun of(roster: CharacterRoster, claimable: Map<String, List<ClaimableReward>>, selected: String?) =
-            SidebarState(
-                sections = roster.campaigns.map { campaign ->
-                    val rows = roster.characters(campaign).map { CharacterRowState.of(it, claimable[it.id].orEmpty()) }
-                    CampaignSection(campaign, campaign.displayName, rows)
-                },
-                unmatched = unmatchedLines(roster),
-                selected = selected
-            )
+            ListView().sidebar(roster, claimable, selected)
 
-        private fun unmatchedLines(roster: CharacterRoster): List<String> {
+        internal fun unmatchedLines(roster: CharacterRoster): List<String> {
             val sessions = roster.unmatchedSessions
             val boonLines = roster.unmatchedBoons.map(BrowserText::unmatchedBoon)
             if (sessions.isEmpty()) return boonLines

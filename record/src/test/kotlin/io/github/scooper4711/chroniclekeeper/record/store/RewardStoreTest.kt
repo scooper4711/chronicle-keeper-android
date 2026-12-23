@@ -222,7 +222,9 @@ class RewardStoreTest {
         )
         val pip = store.claimableRewards("${DemoAccount.PLAYER_NUMBER}-2002")
         assertEquals(listOf("Wayfinder"), pip.map { it.title })
-        assertEquals(4, store.claimableRewards.value.size)
+        val morrow = store.claimableRewards("${DemoAccount.PLAYER_NUMBER}-2003")
+        assertEquals(listOf("Wayfinder"), morrow.map { it.title })
+        assertEquals(5, store.claimableRewards.value.size)
     }
 
     /** A canceled reading keeps nothing and says nothing, and the next refresh reads again. */

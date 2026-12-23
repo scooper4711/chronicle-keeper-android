@@ -61,20 +61,25 @@ object Money {
      * Reads what the user typed: "11.2" (gold pieces) or "11 gp 2 sp" in gold, a number of credits otherwise.
      * Numbers follow the locale: its decimal mark ("11,5" in Norwegian is 11.5) and its thousands separator,
      * which counts only before exactly three digits. A comma between digits that is neither is refused rather
-     * than guessed at. Null for anything else, including a negative amount and one too large for a `Long`.
+     * than guessed at. Null for anything else, including a negative amount, credits in gold and one too large for a
+     * `Long`.
      */
     fun parse(text: String, currency: Currency, locale: Locale = deviceLocale()): Long? {
         val numbers = plainNumbers(text.lowercase(Locale.ROOT), locale)
         if (digitCommaDigit.containsMatchIn(numbers)) return null
-        val cleaned = trimSpaces(
-            numbers.replace(",", "").replace("credits", "").replace("credit", "").replace("cr", ""),
-        )
+        val cleaned = trimSpaces(numbers.replace(",", ""))
         if (cleaned.isEmpty()) return null
         return when (currency) {
             Currency.Gold -> parseGold(cleaned)
-            Currency.Credits -> copper(cleaned, COPPER_PER_CREDIT)
+            Currency.Credits -> withoutCreditWords(cleaned).takeIf { it.isNotEmpty() }?.let {
+                copper(it, COPPER_PER_CREDIT)
+            }
         }
     }
+
+    /** Credits may be typed with their name ("150 cr"); in gold that name makes the text no amount at all. */
+    private fun withoutCreditWords(text: String): String =
+        trimSpaces(text.replace("credits", "").replace("credit", "").replace("cr", ""))
 
     /** Like Apple's `Locale.autoupdatingCurrent`: the locale numbers are shown in, as it is now. */
     private fun deviceLocale(): Locale = Locale.getDefault(Locale.Category.FORMAT)

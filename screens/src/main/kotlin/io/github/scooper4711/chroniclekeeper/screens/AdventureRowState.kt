@@ -125,15 +125,19 @@ data class LevelCellState(
 ) {
     companion object {
         fun of(progress: SessionProgress): LevelCellState {
-            if (!progress.isOutOfLevelRange) {
-                return LevelCellState("${progress.creditLevel}", "", "Level ${progress.creditLevel} when played")
+            val isMarked = progress.isOutOfLevelRange || progress.wasHeld
+            val help = SessionExplanation.heldChronicle(progress)
+            // A Chronicle that waits is always held (`wasHeld`), so an unmarked one has applied.
+            if (!isMarked) {
+                return LevelCellState("${progress.creditLevel}", help, "Level ${progress.creditLevel} when played")
             }
-            return LevelCellState(
-                text = "${progress.creditLevel}*",
-                help = SessionExplanation.heldChronicle(progress),
-                label = "Credited at level ${progress.creditLevel}: played at level ${progress.levelWhenPlayed}, " +
-                    "outside the adventure's level range"
-            )
+            return LevelCellState("${progress.creditLevel}*", help, markedLabel(progress))
+        }
+
+        private fun markedLabel(progress: SessionProgress): String {
+            if (progress.waitsForLevel != null) return SessionFactText.level(progress)
+            val why = progress.pregenLevel?.let { "as a level $it pregen" } ?: "outside the adventure's level range"
+            return "Credited at level ${progress.creditLevel}: played at level ${progress.levelWhenPlayed}, $why"
         }
     }
 }
@@ -149,10 +153,16 @@ data class XpCellState(val text: String, val lostNote: String?, val help: String
     }
 }
 
-/** "10/12" with a short bar: what actually counted, which is less than the XP awarded for a held Chronicle (R2.7). */
-data class ProgressCellState(val text: String, val label: String, val fraction: Double) {
+/**
+ * "10/12" with a short bar: what actually counted, which is less than the XP awarded for a held Chronicle (R2.7); a
+ * dash and no bar for a held Chronicle that hasn't applied yet, which moved the character nowhere (R2.13).
+ */
+data class ProgressCellState(val text: String, val label: String, val fraction: Double, val isApplied: Boolean = true) {
     companion object {
+        const val NOT_APPLIED = "Not applied yet"
+
         fun of(progress: SessionProgress, perLevel: Double): ProgressCellState {
+            if (progress.waitsForLevel != null) return ProgressCellState("\u2013", NOT_APPLIED, 0.0, isApplied = false)
             val into = XPText.of(progress.creditProgress)
             val whole = XPText.of(perLevel)
             return ProgressCellState("$into/$whole", "$into of $whole XP into the level", fraction(progress, perLevel))

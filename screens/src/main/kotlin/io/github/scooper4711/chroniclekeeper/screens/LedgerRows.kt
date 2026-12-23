@@ -13,12 +13,13 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.PurchaseLegality
 import io.github.scooper4711.chroniclekeeper.record.wealth.fundsHint
 import io.github.scooper4711.chroniclekeeper.record.wealth.startingFunds
 
-/** Builds a ledger line's state (`OpeningLine`, `PurchaseLine`, `SaleLine`). */
+/** Builds a ledger line's state (`OpeningLine`, `EarnedIncomeLine`, `PurchaseLine`, `SaleLine`). */
 internal object LedgerRows {
     fun of(line: LedgerLine, group: LedgerGroup, context: LedgerContext): LedgerRowState =
         when (val entry = line.entry) {
             is LedgerLine.Entry.StartingFunds, is LedgerLine.Entry.Earned, is LedgerLine.Entry.NotCounted ->
                 opening(line, group, context)
+            is LedgerLine.Entry.EarnedIncome -> income(line, group, context)
             is LedgerLine.Entry.PurchaseMade -> purchase(line, entry, group, context)
             is LedgerLine.Entry.Sale -> sale(line, entry.purchase, context)
         }
@@ -34,6 +35,18 @@ internal object LedgerRows {
             sessionKey = progress?.session?.keyWithinCharacter.orEmpty(),
             fundsNote = if (progress == null) FundsNote.None else fundsNote(group.id, context),
             duplicateNote = if (progress != null && !progress.counts) DuplicateText.GOLD_NOTE else null
+        )
+    }
+
+    /** The line under an adventure's gold for income earned after it and not on its sheet (R5.14). */
+    private fun income(line: LedgerLine, group: LedgerGroup, context: LedgerContext): OpeningRow {
+        val field = MoneyFieldState(
+            LedgerText.incomeLabel(LedgerText.title(group)), context.record.settings.wealth.earnedIncome[group.id],
+            LedgerText.OFF_SHEET, MoneyTarget.EarnedIncome(group.id), isEnabled = true
+        )
+        return OpeningRow(
+            id = line.id, balance = context.figure(line.balance), label = LedgerText.INCOME_EARNED, field = field,
+            sessionKey = group.id, fundsNote = FundsNote.None, duplicateNote = null
         )
     }
 
@@ -57,7 +70,7 @@ internal object LedgerRows {
 
     /** The most the adventure could have given at the level it was played, only as a hint (R5.2). */
     private fun hint(place: LedgerGroup.Place.Session, context: LedgerContext): String =
-        context.rules.fundsHint(place.progress.levelWhenPlayed)?.let { LedgerText.upTo(context.format(it)) }
+        context.rules.fundsHint(place.progress.goldLevel)?.let { LedgerText.upTo(context.format(it)) }
             ?: LedgerText.FROM_THE_CHRONICLE
 
     /** A mark when the amount is the chronicle sheet's, or the warning when the sheet gives another. */
@@ -98,7 +111,7 @@ internal object LedgerRows {
             change = context.changeFigure(line.amount),
             actionsLabel = LedgerText.actionsFor(purchase.name),
             isLocked = group.isLocked,
-            menu = purchaseMenu(purchase, marks, link, group.isLocked, context)
+            menu = purchaseMenu(entry, link, group, context)
         )
     }
 
@@ -119,16 +132,16 @@ internal object LedgerRows {
 
     /** In a locked group (a repeat no Replay covers, R5.12) a purchase can only be moved out or removed. */
     private fun purchaseMenu(
-        purchase: Purchase,
-        marks: List<LegalityMark>,
+        entry: LedgerLine.Entry.PurchaseMade,
         coveringLink: AccessLink?,
-        isLocked: Boolean,
+        group: LedgerGroup,
         context: LedgerContext
     ): List<MenuItem> = buildList {
-        if (!isLocked) {
+        val purchase = entry.purchase
+        if (!group.isLocked) {
             add(MenuItem.Edit)
             purchase.accessLink?.let { add(MenuItem.Unlink(it.unlinkTitle)) }
-            if (coveringLink == null && marks.isNotEmpty()) add(MenuItem.Link)
+            if (coveringLink == null && entry.marks.isNotEmpty()) add(MenuItem.Link)
             if (!purchase.isSold) add(MenuItem.SellAfter(context.destinations(purchase.boughtAfter)))
         }
         add(MenuItem.MoveTo(context.destinations()))

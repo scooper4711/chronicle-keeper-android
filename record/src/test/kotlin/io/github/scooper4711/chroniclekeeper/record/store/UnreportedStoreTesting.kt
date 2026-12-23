@@ -5,7 +5,9 @@ import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
+import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
+import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import java.io.File
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.CoroutineScope
@@ -37,8 +39,12 @@ abstract class UnreportedStoreTesting {
         return ChronicleLibrary(File(base, "chronicles-$libraries"))
     }
 
-    suspend fun CoroutineScope.store(account: AccountBox, library: ChronicleLibrary = library()): CharacterStore {
-        val store = store { account.value }
+    suspend fun CoroutineScope.store(
+        account: AccountBox,
+        library: ChronicleLibrary = library(),
+        repository: CharacterRepository = InMemoryCharacterRepository()
+    ): CharacterStore {
+        val store = store(repository) { account.value }
         store.refresh()
         store.useChronicleLibrary(library)
         return store

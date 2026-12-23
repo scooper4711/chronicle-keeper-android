@@ -13,8 +13,10 @@ sessions behind "Show Sessions" links, and doesn't help with slow track.
 [Chronicle Keeper](https://github.com/scooper4711/chronicle-keeper) keeps that record on the Mac, the iPad and the
 iPhone. This repository is the same app for Android phones and tablets.
 
-**It is being written, and there is nothing to install yet.** Releases will appear on the
-[releases page](https://github.com/scooper4711/chronicle-keeper-android/releases).
+**Install it** from the [releases page](https://github.com/scooper4711/chronicle-keeper-android/releases): download the
+`.apk` on your phone or tablet and open it (Android asks you to allow installs from your browser once). It is a first
+version: it reads your record and keeps your gold, notes and chronicle sheets, without the painted look of the Apple
+apps yet. Updates come the same way, signed with the same key.
 
 The app is unofficial, free and open source, and reads only your own account.
 
@@ -27,7 +29,9 @@ brew install --cask android-commandlinetools
 sdkmanager "platform-tools" "platforms;android-37.2"
 
 make test   # the record's and the screens' unit tests, on this Mac
-make check  # what CI runs: tests, coverage, Lint and a debug and a release build
+make check  # what CI runs: tests, coverage, code limits, Lint and a debug and a release build
+make limits # the code limits alone: the Swift apps' SwiftLint limits, through detekt
+make hooks  # run make limits before each commit that has Kotlin in it
 make app    # build the debug APK
 ```
 

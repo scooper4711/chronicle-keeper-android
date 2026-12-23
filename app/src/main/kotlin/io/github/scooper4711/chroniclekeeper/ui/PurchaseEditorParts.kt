@@ -64,7 +64,8 @@ fun ItemSuggestions(rows: List<PurchaseDraft.SuggestionRow>, pick: (PricedItem) 
 @Composable
 private fun SuggestionLine(row: PurchaseDraft.SuggestionRow, onPick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClickLabel = PurchaseText.SUGGESTION_HINT, role = Role.Button, onClick = onPick)
+        Modifier.fillMaxWidth()
+            .clickable(onClickLabel = PurchaseText.SUGGESTION_HINT, role = Role.Button, onClick = onPick)
             .padding(horizontal = 8.dp, vertical = 5.dp).testTag(suggestionTag(row.item.id)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -86,7 +87,12 @@ fun PriceNoteView(note: PriceNote?, useCatalogPrice: (String) -> Unit) {
     when (note) {
         null -> Unit
         is PriceNote.Overridden -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(note.text, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelMedium, color = quiet())
+            Text(
+                note.text,
+                Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.labelMedium,
+                color = quiet()
+            )
             TextButton({ useCatalogPrice(note.catalogText) }, Modifier.testTag(USE_CATALOG_PRICE)) {
                 Text(note.buttonLabel)
             }
@@ -119,7 +125,10 @@ fun CustomItemFields(level: Int, rarity: Rarity, onLevel: (Int) -> Unit, onRarit
 
 @Composable
 private fun StepButton(symbol: String, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TextButton(onClick, modifier.semantics { contentDescription = description; onClick(description) { onClick(); true } }) {
+    TextButton(
+        onClick,
+        modifier.semantics { contentDescription = description; onClick(description) { onClick(); true } }
+    ) {
         Text(symbol, style = MaterialTheme.typography.titleMedium)
     }
 }

@@ -59,15 +59,9 @@ fun PdfViewer(
     onBack: () -> Unit,
     descriptions: PdfActionDescriptions = defaultPdfDescriptions()
 ) {
-    val context = LocalContext.current
-    val actions = remember(context) { FileActions(context) }
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val handOff = rememberHandOff(file, title, snackbar)
     var state by remember { mutableStateOf<PdfViewState>(PdfViewState.Loading) }
-    val report = { result: FileActionResult ->
-        val message = PdfText.message(result)
-        if (message.isNotEmpty()) scope.launch { snackbar.showSnackbar(message) }
-    }
     // Only a file shown as pages is handed on: another app or the printer would get nothing it can read.
     val ready = state.canHandOn
     BackHandler(onBack = onBack)
@@ -75,20 +69,12 @@ fun PdfViewer(
         topBar = {
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
                 actions = {
-                    ActionButton(stringResource(R.string.open), descriptions.open, ready) {
-                        report(actions.open(file))
-                    }
-                    ActionButton(stringResource(R.string.share), descriptions.share, ready) {
-                        report(actions.share(file))
-                    }
+                    ActionButton(stringResource(R.string.open), descriptions.open, ready, handOff::open)
+                    ActionButton(stringResource(R.string.share), descriptions.share, ready, handOff::share)
                     ActionButton(stringResource(R.string.print), descriptions.print, ready) {
-                        report(actions.print(file, title, state.pageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)))
+                        handOff.print(state.pageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN))
                     }
                 }
             )
@@ -97,6 +83,39 @@ fun PdfViewer(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             PdfPages(file, Modifier.fillMaxSize(), onState = { state = it })
+        }
+    }
+}
+
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+    }
+}
+
+/** Hands the file on to another app or the printer, and says in the snackbar what couldn't be done. */
+private class HandOff(
+    private val file: File,
+    private val title: String,
+    private val actions: FileActions,
+    private val report: (FileActionResult) -> Unit
+) {
+    fun open() = report(actions.open(file))
+
+    fun share() = report(actions.share(file))
+
+    fun print(pageCount: Int) = report(actions.print(file, title, pageCount))
+}
+
+@Composable
+private fun rememberHandOff(file: File, title: String, snackbar: SnackbarHostState): HandOff {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    return remember(context, file, title) {
+        HandOff(file, title, FileActions(context)) { result ->
+            val message = PdfText.message(result)
+            if (message.isNotEmpty()) scope.launch { snackbar.showSnackbar(message) }
         }
     }
 }

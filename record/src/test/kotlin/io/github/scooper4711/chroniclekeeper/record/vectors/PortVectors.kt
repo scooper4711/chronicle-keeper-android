@@ -223,6 +223,7 @@ data class LedgerVector(
                 is LedgerLine.Entry.StartingFunds -> made("startingFunds", entered = entry.amount)
                 is LedgerLine.Entry.Earned -> made("earned", entered = entry.amount)
                 is LedgerLine.Entry.NotCounted -> made("notCounted", entered = entry.amount)
+                is LedgerLine.Entry.EarnedIncome -> made("earnedIncome", entered = entry.amount)
                 is LedgerLine.Entry.PurchaseMade ->
                     made("purchase", item = entry.purchase.name, marks = entry.marks.map(::mark))
                 is LedgerLine.Entry.Sale -> made("sale", item = entry.purchase.name)

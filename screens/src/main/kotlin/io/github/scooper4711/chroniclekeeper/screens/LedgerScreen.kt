@@ -10,6 +10,7 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import io.github.scooper4711.chroniclekeeper.record.wealth.LedgerOrder
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import io.github.scooper4711.chroniclekeeper.record.wealth.WealthLedger
+import io.github.scooper4711.chroniclekeeper.record.wealth.sell
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,6 +72,13 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
     fun sell(characterId: String, purchaseId: String, after: String) =
         change(characterId) { wealth, order -> wealth.sell(purchaseId, after, order) }
 
+    /**
+     * Sell Inventory (R5.15): sells what was ticked after the adventure with this key, in one change. One sold by now
+     * stays where it was sold.
+     */
+    fun sell(characterId: String, purchaseIds: List<String>, after: String) =
+        change(characterId) { wealth, order -> wealth.sell(purchaseIds, after, order) }
+
     fun undoSale(characterId: String, purchaseId: String) =
         change(characterId) { wealth, _ -> wealth.undoSale(purchaseId) }
 
@@ -87,7 +95,8 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
     fun commit(characterId: String, target: MoneyTarget, amount: Long?) = change(characterId) { wealth, _ ->
         when (target) {
             MoneyTarget.StartingFunds -> wealth.copy(startingFunds = amount)
-            is MoneyTarget.Earned -> wealth.copy(earned = earned(wealth.earned, target.key, amount))
+            is MoneyTarget.Earned -> wealth.copy(earned = keyed(wealth.earned, target.key, amount))
+            is MoneyTarget.EarnedIncome -> wealth.copy(earnedIncome = keyed(wealth.earnedIncome, target.key, amount))
         }
     }
 
@@ -118,8 +127,8 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
         actOn(characterId) { store -> store.link(purchaseId, characterId, to) }
 
     /** Swift's `wealth.earned[key] = amount`: nil removes the key. */
-    private fun earned(earned: Map<String, Long>, key: String, amount: Long?): Map<String, Long> =
-        if (amount == null) earned - key else earned + (key to amount)
+    private fun keyed(amounts: Map<String, Long>, key: String, amount: Long?): Map<String, Long> =
+        if (amount == null) amounts - key else amounts + (key to amount)
 
     private fun actOn(characterId: String, work: (CharacterStore) -> Unit) = session.act { made ->
         val store = made.store.value

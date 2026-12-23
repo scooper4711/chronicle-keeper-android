@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
 import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import kotlinx.serialization.Serializable
 
 /**
@@ -86,8 +87,38 @@ data class SessionProgress(
      */
     val duplicate: DuplicateCredit? = null,
     /** Whether the user covered this repeat with a Replay, which lets the character earn its rewards normally. */
-    val isReplayed: Boolean = false
+    val isReplayed: Boolean = false,
+    /** The level of the pregen the session was played as (R2.13), or null when the character played it. */
+    val pregenLevel: Int? = null,
+    /**
+     * When a credit given to a 1st-level character below the adventure's range applies (R2.13); null where the
+     * session can't have the choice. A pregen's applies at once unless the player chose otherwise, GM credit waits.
+     */
+    val creditTiming: CreditTiming? = null,
+    /**
+     * Whether the credit waited for the character to reach a level: below the adventure's range, or below the
+     * pregen's level (R2.6, R2.13).
+     */
+    val wasHeld: Boolean = false,
+    /**
+     * The level a held Chronicle still waits for, when the character hasn't reached it yet: nothing of it is credited
+     * so far, though `xpLost` holds its XP out of the totals until then. Null once it applied.
+     */
+    val waitsForLevel: Int? = null
 ) {
+    /**
+     * The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's Chronicle
+     * given at once to a 1st-level character awards gold as if at 1st level (R2.13). Held GM credit is for the level
+     * it applies at: "A GM's character receives credit for the level range they are in when the Chronicle is
+     * applied".
+     */
+    val goldLevel: Int
+        get() {
+            if (session.isGameMaster && wasHeld) return creditLevel
+            val pregen = pregenLevel ?: return levelWhenPlayed
+            return if (wasHeld || levelWhenPlayed > 1) pregen else levelWhenPlayed
+        }
+
     val id: String
         get() = session.id
 

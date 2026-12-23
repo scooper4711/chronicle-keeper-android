@@ -108,7 +108,7 @@ class RewardListParserTest {
     @Test
     fun aLinksTextLeavesOutItsSessionBoundPath() {
         val links = RewardListParser.links(Fixture.text("boons"))
-        val page = SessionsPage(sessions = emptyList(), range = null, nextPage = links.first().link)
+        val page = SessionsPage(sessions = emptyList(), range = null, nextPage = links.first().link, cardGameRows = 0)
         for (text in listOf(links.first().link.toString(), links.first().toString(), page.toString())) {
             assertTrue("/" !in text && links.first().link.containerID in text, text)
         }

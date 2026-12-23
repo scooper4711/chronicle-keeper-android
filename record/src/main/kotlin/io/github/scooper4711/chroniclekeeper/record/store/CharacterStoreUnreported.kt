@@ -3,12 +3,13 @@ package io.github.scooper4711.chroniclekeeper.record.store
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureEntry
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.sheets.PendingSheetMatcher
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
-import io.github.scooper4711.chroniclekeeper.record.wealth.SheetTransfer
+import io.github.scooper4711.chroniclekeeper.record.wealth.SheetTaken
 import io.github.scooper4711.chroniclekeeper.record.wealth.adopt
 import io.github.scooper4711.chroniclekeeper.record.wealth.file
 import io.github.scooper4711.chroniclekeeper.record.wealth.hasLink
@@ -95,31 +96,62 @@ private fun CharacterStore.file(match: PendingSheetMatcher.Match) {
     val key = match.sheet.keyWithinCharacter
     val pendingFile = ChronicleLibrary.pendingFile(match.from, id)
     if (match.from == match.to) {
-        update(match.from) { it.adopt(key, match.session, pendingFile) }
-    } else {
-        // The purchases made after it are the first character's own, and stay in that ledger.
-        var taken: SheetTransfer? = null
-        update(match.from) { settings ->
-            val result = settings.takeSheet(key)
-            taken = result.transfer
-            result.settings
+        // One save, as in `moveSheet`: a stop between the two would leave the purchases linked to the sheet's old
+        // ID, and nothing comes back to it, since the sheet is no longer pending.
+        val relinking = relinkingFor(match)
+        updateAll { all ->
+            val own = all[match.from] ?: CharacterSettings()
+            val adopted = all + (match.from to own.adopt(key, match.session, pendingFile))
+            relinking?.let { adopted.relinked(it) } ?: adopted
         }
-        val found = taken ?: return
-        val transfer = found.copy(reading = found.reading?.copy(pendingFile = pendingFile))
-        update(match.to) { it.file(transfer, match.session) }
+        return
     }
-    relink(match)
+    // The purchases made after it are the first character's own, and stay in that ledger.
+    moveSheet(match) { settings ->
+        val taken = settings.takeSheet(key)
+        taken.copy(transfer = taken.transfer?.let { it.copy(reading = it.reading?.copy(pendingFile = pendingFile)) })
+    }
 }
 
-/** Points every purchase linked to the sheet, on any character, at the session it now belongs to (R5.10). */
-internal fun CharacterStore.relink(match: PendingSheetMatcher.Match) {
-    val owner = roster.value.characters.firstOrNull { it.id == match.to } ?: return
-    val old = AccessLink.chronicleID(match.from, match.sheet.keyWithinCharacter)
-    val link = AccessLink(match.session, owner)
-    for (record in roster.value.characters.filter { it.settings.wealth.hasLink(old) }) {
-        update(record.id) { it.copy(wealth = it.wealth.relink(old, link)) }
+/**
+ * Takes what was kept for a sheet out of `match.from` (`take` gives the settings without it, and what it took),
+ * files it under `match.to` and points the purchases linked to the sheet there (R5.10), in one `updateAll`, so one
+ * save, as the Swift's since chronicle-keeper#216: a save after each step could lose what was taken, gone from the
+ * old character and not yet filed under the new one, with nothing to retry it (#100). Nothing is filed when `take`
+ * took nothing. The two characters must differ: what is filed is made from `match.to`'s settings before the take.
+ */
+internal fun CharacterStore.moveSheet(match: PendingSheetMatcher.Match, take: (CharacterSettings) -> SheetTaken) {
+    val relinking = relinkingFor(match)
+    updateAll { all ->
+        val taken = take(all[match.from] ?: CharacterSettings())
+        val transfer = taken.transfer ?: return@updateAll all
+        val filed = (all[match.to] ?: CharacterSettings()).file(transfer, match.session)
+        val moved = all + (match.from to taken.settings) + (match.to to filed)
+        relinking?.let { moved.relinked(it) } ?: moved
     }
 }
+
+/** The sheet's old link and the link its purchases get. */
+private class Relinking(val old: String, val link: AccessLink)
+
+/** Null when the character the sheet goes to isn't in the roster, as nothing can link to it then. */
+private fun CharacterStore.relinkingFor(match: PendingSheetMatcher.Match): Relinking? {
+    val characters = roster.value.characters
+    val owner = characters.firstOrNull { it.id == match.to } ?: return null
+    val old = AccessLink.chronicleID(match.from, match.sheet.keyWithinCharacter)
+    return Relinking(old, AccessLink(match.session, owner))
+}
+
+/** Every character with settings, listed or not, as the Swift's `relink` since chronicle-keeper#216. */
+private fun Map<String, CharacterSettings>.relinked(relinking: Relinking): Map<String, CharacterSettings> =
+    mapValues { (_, settings) ->
+        val wealth = settings.wealth
+        if (wealth.hasLink(relinking.old)) {
+            settings.copy(wealth = wealth.relink(relinking.old, relinking.link))
+        } else {
+            settings
+        }
+    }
 
 // The adventure's name
 

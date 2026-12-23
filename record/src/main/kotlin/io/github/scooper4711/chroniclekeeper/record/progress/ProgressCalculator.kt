@@ -9,6 +9,8 @@ import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.EventDates
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
+import io.github.scooper4711.chroniclekeeper.record.wealth.creditTiming
 import java.time.Instant
 import kotlin.math.floor
 
@@ -42,10 +44,51 @@ class ProgressCalculator(
             xp = entered
             xpSource = XPSource.Override
         }
-        return SessionProgress(
+        val progress = SessionProgress(
             session = session, date = eventDates.date(session), kind = kind, track = track,
-            trackSource = trackSource, xp = xp, xpSource = xpSource
+            trackSource = trackSource, xp = xp, xpSource = xpSource, pregenLevel = pregenLevel(session, settings)
         )
+        return progress.copy(creditTiming = creditTiming(progress, settings))
+    }
+
+    /**
+     * Whether a session can be marked as played with a pregen (R2.13): a played session, not GM credit, which nobody
+     * earned by playing; second edition only, whose guides are the ones read; and only for an adventure whose level
+     * range is known.
+     */
+    fun offersPregen(session: PlayedSession): Boolean =
+        !session.isGameMaster && rules.campaign in SECOND_EDITION &&
+            AdventureClassifier.levelRange(session.adventure) != null
+
+    /**
+     * The stored pregen level, where the session can have one and the level is one of the adventure's. Another
+     * device or a file can hold anything, and a level past the range would hold the credit only to lose it.
+     */
+    private fun pregenLevel(session: PlayedSession, settings: CharacterSettings): Int? {
+        if (!offersPregen(session)) return null
+        val range = AdventureClassifier.levelRange(session.adventure) ?: return null
+        val level = settings.wealth.pregenLevels[session.keyWithinCharacter] ?: return null
+        return level.takeIf { it in range.lowest..range.highest }
+    }
+
+    /**
+     * Whether a session's credit can be applied at once or held, should it reach a 1st-level character below its
+     * adventure's range (R2.13): a pregen's Chronicle, or GM credit, which the Guide treats as a pregen at the
+     * adventure's lowest level. Second edition only, and only for a known range.
+     */
+    fun offersCreditTiming(session: PlayedSession, pregenLevel: Int?): Boolean =
+        rules.campaign in SECOND_EDITION &&
+            AdventureClassifier.levelRange(session.adventure) != null &&
+            (session.isGameMaster || pregenLevel != null)
+
+    /**
+     * The player's choice where the session can have one, else the default: a pregen's applies at once (Stephen,
+     * 2026-12-21), GM credit waits, as it always did. A stored choice that doesn't qualify counts as none.
+     */
+    private fun creditTiming(progress: SessionProgress, settings: CharacterSettings): CreditTiming? {
+        if (!offersCreditTiming(progress.session, progress.pregenLevel)) return null
+        val chosen = settings.wealth.creditTiming(progress.session.keyWithinCharacter)
+        return chosen ?: if (progress.pregenLevel != null) CreditTiming.AtOnce else CreditTiming.Held
     }
 
     /**
@@ -168,6 +211,8 @@ class ProgressCalculator(
     }
 
     private companion object {
+        val SECOND_EDITION = setOf(Campaign.Pathfinder2, Campaign.Starfinder2)
+
         /** The XP an adventure can give on normal track: a scenario's, a long adventure's, a quest's and a bounty's. */
         val XP_AWARDS: List<Double> = listOf(4.0, 12.0, 2.0, 1.0)
 

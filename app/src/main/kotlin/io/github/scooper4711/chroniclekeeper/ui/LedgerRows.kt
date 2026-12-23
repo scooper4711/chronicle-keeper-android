@@ -26,6 +26,9 @@ import io.github.scooper4711.chroniclekeeper.screens.LedgerText
 /** Which column a line's amount goes in: money coming in, or bought and sold. */
 enum class AmountColumn { Income, BoughtAndSold }
 
+/** How a ledger line is laid out: in columns or not (`isColumns`), the `balance` after it, and its amount's column. */
+data class LedgerLineFrame(val isColumns: Boolean, val balance: Figure, val column: AmountColumn)
+
 /**
  * A ledger line's columns (`LedgerLineLayout`): what it is, money coming in, money spent or got back from a sale, the
  * balance after it, and its menu. Where the ledger has no room for the columns (`isColumns` false, as
@@ -33,13 +36,12 @@ enum class AmountColumn { Income, BoughtAndSold }
  */
 @Composable
 fun LedgerLineLayout(
-    isColumns: Boolean,
-    balance: Figure,
-    column: AmountColumn,
+    frame: LedgerLineFrame,
     label: @Composable () -> Unit,
     amount: @Composable () -> Unit,
     actions: @Composable () -> Unit
 ) {
+    val (isColumns, balance, column) = frame
     if (isColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(LedgerColumns.SPACING.dp), verticalAlignment = Alignment.Top) {
             Box(Modifier.weight(1f).widthIn(min = LedgerColumns.MINIMUM_LABEL.dp)) { label() }

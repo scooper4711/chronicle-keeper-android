@@ -38,7 +38,8 @@ class ScreenFixture(
         val credentials: InMemoryCredentialStore = InMemoryCredentialStore(),
         val repository: CharacterRepository = InMemoryCharacterRepository(),
         val progress: RefreshProgress? = null,
-        val selected: String? = null
+        val selected: String? = null,
+        val listChoices: ChoiceStore = MemoryChoiceStore()
     )
 
     /** The session, once the lane has made it. */
@@ -53,7 +54,8 @@ class ScreenFixture(
             session
         },
         PortraitPlaces(PortraitStore.under(folder), PortraitStore(File(folder, DEMO_PORTRAITS))),
-        setup.selected
+        setup.selected,
+        setup.listChoices
     )
 
     val signIn: SignInScreen
@@ -80,6 +82,15 @@ fun signedInSetup(http: HttpClient = accountStub()) =
  */
 class HoldingHttpClient(private val inner: HttpClient, private val fragment: String) : HttpClient {
     private var gate: Gate? = null
+
+    /**
+     * The same holding, also for a sign-in's own session: the clients these tests wrap keep no cookies, so their fresh
+     * session is themselves. The forgetting is passed on.
+     */
+    override fun freshSession(): HttpClient =
+        if (inner.freshSession() === inner) this else error("these tests wrap a cookieless client")
+
+    override fun forgetSession() = inner.forgetSession()
 
     fun hold() {
         gate = Gate()

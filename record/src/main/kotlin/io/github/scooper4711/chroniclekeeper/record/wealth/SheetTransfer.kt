@@ -8,14 +8,18 @@ import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 
 /**
  * What the user keeps for a chronicle sheet's session, lifted out of a character's settings to be filed under
- * another session (R1.15): what was read, the gold it gave, the correction to its track or XP, and whether a Replay
- * covers it (R2.12). A session paizo.com moved to another character (#55) may have gold and no sheet.
+ * another session (R1.15): what was read, the gold it gave, the income earned after it (R5.14), the correction to
+ * its track or XP, whether a Replay covers it (R2.12), the pregen it was played as and when its credit applies
+ * (R2.13). A session paizo.com moved to another character (#55) may have gold and no sheet.
  */
 data class SheetTransfer(
     val reading: SheetReading? = null,
     val earned: Long? = null,
     val correction: SessionOverride? = null,
-    val replay: Boolean? = null
+    val replay: Boolean? = null,
+    val earnedIncome: Long? = null,
+    val pregenLevel: Int? = null,
+    val creditTiming: String? = null
 )
 
 /**
@@ -31,11 +35,11 @@ data class SheetTaken(val settings: CharacterSettings, val transfer: SheetTransf
  */
 fun CharacterSettings.takeSheet(key: String): SheetTaken {
     val reading = wealth.sheetReadings[key] ?: return SheetTaken(this, null)
-    val transfer = SheetTransfer(reading, wealth.earned[key], overrides[key], wealth.replays[key])
-    val without = wealth.copy(
-        sheetReadings = wealth.sheetReadings - key, earned = wealth.earned - key, replays = wealth.replays - key
+    val transfer = SheetTransfer(
+        reading, wealth.earned[key], overrides[key], wealth.replays[key], wealth.earnedIncome[key],
+        wealth.pregenLevels[key], wealth.creditTimings[key]
     )
-    return SheetTaken(copy(overrides = overrides - key, wealth = without), transfer)
+    return SheetTaken(copy(overrides = overrides - key, wealth = wealth.without(key)), transfer)
 }
 
 /**
@@ -45,24 +49,38 @@ fun CharacterSettings.takeSheet(key: String): SheetTaken {
  */
 fun CharacterSettings.takeSession(key: String): SheetTaken {
     val correction = overrides[key]
-    val transfer = SheetTransfer(wealth.sheetReadings[key], wealth.earned[key], correction, wealth.replays[key])
-    val kept = overrides.filterKeys { it != key && !it.startsWith("$key#") }
-    val without = wealth.copy(
-        sheetReadings = wealth.sheetReadings - key, earned = wealth.earned - key, replays = wealth.replays - key
+    val transfer = SheetTransfer(
+        wealth.sheetReadings[key], wealth.earned[key], correction, wealth.replays[key], wealth.earnedIncome[key],
+        wealth.pregenLevels[key], wealth.creditTimings[key]
     )
-    return SheetTaken(copy(overrides = kept, wealth = without), transfer.takeUnless { it == SheetTransfer() })
+    val kept = overrides.filterKeys { it != key && !it.startsWith("$key#") }
+    val found = transfer.takeUnless { it == SheetTransfer() }
+    return SheetTaken(copy(overrides = kept, wealth = wealth.without(key)), found)
 }
 
-/** The reported sessions' keys the user kept something for: a sheet, gold, a correction or a Replay. */
+/**
+ * The ledger without what a transfer takes out for a key: its sheet, gold, income, Replay, pregen and credit
+ * timing.
+ */
+private fun CharacterWealth.without(key: String): CharacterWealth = copy(
+    sheetReadings = sheetReadings - key, earned = earned - key, replays = replays - key,
+    earnedIncome = earnedIncome - key, pregenLevels = pregenLevels - key, creditTimings = creditTimings - key
+)
+
+/**
+ * The reported sessions' keys the user kept something for: a sheet, gold, income, a correction, a Replay, a
+ * pregen or a credit timing.
+ */
 val CharacterSettings.reportedSessionKeys: Set<String>
     get() {
-        val keys = wealth.sheetReadings.keys + wealth.earned.keys + overrides.keys + wealth.replays.keys
+        val keys = wealth.sheetReadings.keys + wealth.earned.keys + overrides.keys + wealth.replays.keys +
+            wealth.earnedIncome.keys + wealth.pregenLevels.keys + wealth.creditTimings.keys
         return keys.filter { UnreportedSheet.idOfKey(it) == null }.toSet()
     }
 
 /**
- * Files a sheet under a reported session. What the session has of its own stays: gold the user typed for it and a
- * correction they made to it, which the sheet's warnings then compare with (R1.12).
+ * Files a sheet under a reported session. What the session has of its own stays: gold and income the user typed for
+ * it and a correction they made to it, which the sheet's warnings then compare with (R1.12).
  */
 fun CharacterSettings.file(transfer: SheetTransfer, session: PlayedSession): CharacterSettings {
     val key = session.keyWithinCharacter
@@ -72,17 +90,25 @@ fun CharacterSettings.file(transfer: SheetTransfer, session: PlayedSession): Cha
         val own = reading.copy(title = null, levels = null, playedOn = null, addedAt = null)
         filed = filed.copy(sheetReadings = filed.sheetReadings + (key to own))
     }
-    if (filed.earned[key] == null && transfer.earned != null) {
-        filed = filed.copy(earned = filed.earned + (key to transfer.earned))
-    }
-    if (filed.replays[key] == null && transfer.replay != null) {
-        filed = filed.copy(replays = filed.replays + (key to transfer.replay))
-    }
+    filed = filed.copy(
+        earned = filed.earned.keepingOwn(key, transfer.earned),
+        earnedIncome = filed.earnedIncome.keepingOwn(key, transfer.earnedIncome),
+        replays = filed.replays.keepingOwn(key, transfer.replay),
+        pregenLevels = filed.pregenLevels.keepingOwn(key, transfer.pregenLevel),
+        creditTimings = filed.creditTimings.keepingOwn(key, transfer.creditTiming),
+    )
     val result = copy(wealth = filed)
     val correction = transfer.correction
     if (result.overrideFor(session) == null && correction != null) return result.withOverride(correction, session)
     return result
 }
+
+/**
+ * The map with `value` under `key`, unless the key has a value of its own or `value` is null: the Swift's
+ * `if map[key] == nil { map[key] = value }`.
+ */
+private fun <V : Any> Map<String, V>.keepingOwn(key: String, value: V?): Map<String, V> =
+    if (this[key] != null || value == null) this else this + (key to value)
 
 /**
  * Gives an unreported sheet of this character to one of its reported sessions, with the purchases bought and sold

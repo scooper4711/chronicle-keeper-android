@@ -11,6 +11,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
 import io.github.scooper4711.chroniclekeeper.record.networking.BoonSource
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
@@ -95,3 +96,33 @@ class AccountBox(sessions: List<PlayedSession>) {
 /** The character with this number in the store's roster. */
 fun record(number: String, store: CharacterStore): CharacterRecord =
     assertNotNull(store.roster.value.characters.firstOrNull { it.id == number })
+
+/** Keeps a copy of every settings save, for tests that look at each saved state in turn. */
+class SaveRecordingRepository(
+    private val inner: CharacterRepository = InMemoryCharacterRepository()
+) : CharacterRepository by inner {
+    val savedSettings = mutableListOf<Map<String, CharacterSettings>>()
+
+    /** Forgets the saves so far, such as those that set a test up. */
+    fun forget() = savedSettings.clear()
+
+    override fun saveSettings(settings: Map<String, CharacterSettings>) {
+        savedSettings += settings
+        inner.saveSettings(settings)
+    }
+}
+
+/** Writes the given number of settings saves and then no more, as an app that stops writes nothing after it. */
+class StoppingRepository(private val inner: CharacterRepository) : CharacterRepository by inner {
+    private var savesLeft = Int.MAX_VALUE
+
+    fun stopAfter(saves: Int) {
+        savesLeft = saves
+    }
+
+    override fun saveSettings(settings: Map<String, CharacterSettings>) {
+        check(savesLeft > 0) { "Saving settings: the app stopped" }
+        savesLeft -= 1
+        inner.saveSettings(settings)
+    }
+}

@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import io.github.scooper4711.chroniclekeeper.record.store.accountStub
+import io.github.scooper4711.chroniclekeeper.record.store.refresh
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import java.io.File
 import kotlin.test.Test
@@ -52,7 +53,7 @@ class BrowserScreenTest {
         val second = assertNotNull(rows["123456-2002"])
         assertEquals("Includes 1 session paizo.com doesn't have yet", second.unreported)
         assertTrue(assertNotNull(second.claimable).startsWith("There's a "))
-        assertNull(assertNotNull(rows["123456-2003"]).claimable)
+        assertNull(assertNotNull(rows["123456-702"]).claimable)
         // Three words and one: the first two words' letters, and the one word's.
         assertEquals(2, assertNotNull(rows["123456-702"]).initials.length)
         assertEquals("Z", assertNotNull(rows["123456-701"]).initials)

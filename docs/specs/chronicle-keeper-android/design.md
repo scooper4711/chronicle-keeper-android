@@ -28,6 +28,14 @@ written through one `Json`, `SavedFormat` in `record/`: pretty-printed, nulls le
 unknown keys, because a file this build can't fully read must fail loudly: read leniently, it would be saved again
 without what it didn't understand, and that data would be lost.
 
+One property is left out while empty, against "defaults written": `CharacterWealth.earnedIncome`
+(`@EncodeDefault(NEVER)`). Written always, every `wealth.json` would gain the key at its next save; left out, only a
+ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should
+do the same, and `pregenLevels` and `creditTimings` (R2.13) do. `creditTimings` keeps each choice as its raw text, so
+a value this version doesn't know reads as no choice and is written back as it was. A 0.3 ledger read by 0.2.0 is
+called "can't be read", not "saved by a newer version", because the format number stays 1 and the unknown key is
+found later, when the content is read (`SavedFileFormat.decode`); `earnedIncome` and `pregenLevels` did the same.
+
 An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
 text to the second in UTC, and a sheet's day stays the text it is.
 
@@ -60,11 +68,17 @@ is `../chronicle-keeper`, beside this one.
 - A test counts when it is written, so a green row says the tests are there. CI says they run.
 - `scripts/upstream-changes.sh` fetches the Apple app and lists the commits since the pin that touch its model,
   views, tests or specs. Run it before moving the pin; moving it is a change of its own.
+- Moving the pin ports nothing. It accounts for every change in between, so that the census has nothing missing at
+  the new pin: a test the port already has under a name of its own gets a `left-out` row that names it; what the
+  port doesn't do yet gets a `later` row with its ticket, also where the port does it and only the test is owed. A
+  source's row can't say `later`, so a source that isn't ported yet is `left-out` with a reason that starts "Not
+  ported yet" and names the ticket.
 - `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `record/src/test/resources` and notes
   the pin beside each copy: `fixtures` (the pages and tables its tests read) and `port-vectors` (what it computes
   for its demo account: each character's progress, wealth and rewards, and who can play what). The port's tests
   read the same fixtures, and must arrive at the same vectors. Neither is ever edited by hand: change them
-  upstream, move the pin, copy again.
+  upstream, move the pin, copy again. A change ported ahead of the pin may take the vectors its upstream commit
+  changed, as they are there; `port-notes.tsv` then says which, and that the copy waits for the pin.
 
 ## The store's lane
 
@@ -85,6 +99,31 @@ gives up "the main thread":
   frees its place; only a job the store itself canceled ends without a word.
 - Signing out ends a refresh for the screens at once. What a refresh still waiting for paizo.com reads afterward is
   dropped, and it doesn't keep the next sign-in's refresh from starting. The Apple app waits for it instead.
+
+## Session numbers with commas
+
+0.1.2 and earlier read a session number paizo.com writes with commas as 0, and filed what the user kept for it
+under "event#0". The Apple app's fix (chronicle-keeper#195) is ported with two differences, both on purpose:
+
+- **One save for the move.** `fileUnderFullNumbers` makes every character's change, the own move and the relinking
+  of purchases on other characters, in one `updateAll`, so one `saveSettings` call. The Swift saves after each, and
+  a stop between its own move and the relinks leaves purchases linked to the old sheet, which nothing retries,
+  since the full key then holds data. Keep it one call when porting a later change of the Apple app's. That call is
+  still two files, `wealth.json` then `settings.json`: a stop between the two leaves the correction under its old
+  names. The window is two renames, and the order strands the smaller half.
+- **The PDF also follows the roster** (requirement A2.4). Keep saves the PDF before the reading, so settings that
+  can't be saved leave a PDF with no reading for the Swift's rule to follow.
+
+The move runs only after a fresh read of paizo.com (`readAndSave`), never at start-up: the saved account still lists
+the session at "event#0" until then.
+
+## Income earned
+
+The Apple app's income earned after an adventure (R5.14, chronicle-keeper 59a7ee4) is ported. Copper is a `Long`,
+as for `earned`. It moves with a session's gold (`SheetTransfer`), so the move of long session numbers takes a
+session whose only kept value is income. The Swift merges it per key between devices (`WealthMerge`); Android has
+no sync, so that test is `later` in `port-notes.tsv`. The ledger's line is the opening line's shape (`OpeningRow`),
+so the composables draw it with nothing of their own.
 
 ## The paizo.com account
 

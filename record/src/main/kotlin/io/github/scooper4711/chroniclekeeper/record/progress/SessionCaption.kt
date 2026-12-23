@@ -26,9 +26,15 @@ object SessionCaption {
         return parts.joinToString(" \u00B7 ")
     }
 
-    /** "(4 lost)" to the level cap, or "(not counted)" for a duplicate credit (R2.12). */
-    fun lostText(progress: SessionProgress): String =
-        if (progress.counts) "(${XPText.of(progress.xpLost)} lost)" else "(not counted)"
+    /**
+     * "(4 lost)" to the level cap, "(not counted yet)" for a Chronicle still held (R2.6, R2.13), or "(not counted)"
+     * for a duplicate credit (R2.12).
+     */
+    fun lostText(progress: SessionProgress): String = when {
+        !progress.counts -> "(not counted)"
+        progress.waitsForLevel == null -> "(${XPText.of(progress.xpLost)} lost)"
+        else -> "(not counted yet)"
+    }
 
     private fun xp(progress: SessionProgress): String {
         val lost = if (progress.xpLost > 0 || !progress.counts) " " + lostText(progress) else ""

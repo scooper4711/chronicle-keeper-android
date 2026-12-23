@@ -160,6 +160,10 @@ class CallNoteTest {
 
     /** Answers only once the slow note is up, as a paizo.com that takes its time would. */
     private class SlowHttpClient(private val notes: Notes, private val base: HttpClient) : HttpClient {
+        override fun freshSession(): HttpClient = SlowHttpClient(notes, base.freshSession())
+
+        override fun forgetSession() = base.forgetSession()
+
         override suspend fun send(request: HttpRequest): HttpResponse {
             notes.until(CallNote.SLOW)
             return base.send(request)
@@ -168,6 +172,10 @@ class CallNoteTest {
 
     /** Answers after `wait` on the coroutine's clock. */
     private class DelayedHttpClient(private val base: HttpClient, private val wait: Duration) : HttpClient {
+        override fun freshSession(): HttpClient = DelayedHttpClient(base.freshSession(), wait)
+
+        override fun forgetSession() = base.forgetSession()
+
         override suspend fun send(request: HttpRequest): HttpResponse {
             delay(wait)
             return base.send(request)

@@ -73,16 +73,21 @@ class AdventuresStateTest {
         assertEquals(1.0, rowOf(valeria, over).progress.fraction)
     }
 
+    /** The demo's held Chronicle waits for level 7: not lost, not counted yet, and it moved the character nowhere. */
     @Test
     fun aHeldChronicleShowsAnAsteriskAndWhy() {
         val row = rows(valeria).first()
         assertEquals("7*", row.level.text)
-        assertTrue(row.level.help.startsWith("The character was level 1 when this was played, outside the"))
-        assertTrue(row.level.help.endsWith("credited at 7, the nearest level in range."))
-        assertEquals("Credited at level 7: played at level 1, outside the adventure's level range", row.level.label)
-        assertEquals("(4 lost)", row.xp.lostNote)
-        assertEquals("Scenario \u00B7 4 XP (4 lost) \u00B7 4 Rep", row.caption)
-        assertTrue(row.xp.help.startsWith("4 XP didn't count: the character's level can't pass"))
+        assertEquals(
+            "The character was level 1 when this was played, below the adventure's level range. The Guide to " +
+                "Organized Play holds a Chronicle like this until the character reaches level 7. It applies then.",
+            row.level.help
+        )
+        assertEquals("Waits for level 7, played at level 1", row.level.label)
+        assertEquals("(not counted yet)", row.xp.lostNote)
+        assertEquals("Scenario \u00B7 4 XP (not counted yet) \u00B7 4 Rep", row.caption)
+        assertEquals("", row.xp.help)
+        assertEquals(ProgressCellState("\u2013", "Not applied yet", 0.0, isApplied = false), row.progress)
     }
 
     @Test

@@ -129,6 +129,31 @@ class LedgerScreenTest {
         assertNull(earnedField(ledger, "9005#5").amount)
     }
 
+    /** The Swift's `testIncomeEarnedAfterAnAdventureCountsInTheBalance`, below the composables (R5.14). */
+    @Test
+    fun incomeTypedAfterAnAdventureMovesTheBalance() = storeTest { lane ->
+        val screens = ledgerDemo(lane, base, valeria)
+        val before = screens.ledger()
+        val row = incomeRow(before, "9001#1")
+        assertEquals(LedgerText.INCOME_EARNED, row.label)
+        assertEquals(
+            MoneyFieldState(
+                "Income earned after #6-02: The Lantern Fair (1\u20134)", null, "Off sheet",
+                MoneyTarget.EarnedIncome("9001#1"), isEnabled = true
+            ),
+            row.field
+        )
+        assertEquals("96 gp", before.balance.text)
+        screens.ledgerScreen.commit(valeria, MoneyTarget.EarnedIncome("9001#1"), 1_000L)
+        testScheduler.advanceUntilIdle()
+        assertEquals(1_000L, incomeRow(screens.ledger(), "9001#1").field?.amount)
+        assertEquals("106 gp", screens.ledger().balance.text)
+        screens.ledgerScreen.commit(valeria, MoneyTarget.EarnedIncome("9001#1"), null)
+        testScheduler.advanceUntilIdle()
+        assertNull(incomeRow(screens.ledger(), "9001#1").field?.amount)
+        assertEquals("96 gp", screens.ledger().balance.text)
+    }
+
     @Test
     fun aChangeForACharacterTheStoreDoesNotHaveChangesNothing() = storeTest { lane ->
         val screens = ledgerDemo(lane, base, valeria)
@@ -173,6 +198,9 @@ class LedgerScreenTest {
     }
 
     private fun startingField(ledger: LedgerState) = (ledger.group("").rows.first() as OpeningRow).field!!
+
+    private fun incomeRow(ledger: LedgerState, key: String) =
+        ledger.group(key).rows.single { it.id == "earnedIncome" } as OpeningRow
 
     private fun earnedField(ledger: LedgerState, key: String) = (ledger.group(key).rows.first() as OpeningRow).field!!
 }

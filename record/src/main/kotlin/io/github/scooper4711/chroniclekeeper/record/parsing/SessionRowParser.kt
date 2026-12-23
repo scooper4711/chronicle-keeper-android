@@ -33,7 +33,7 @@ internal object SessionRowParser {
                 points = points,
                 eventCode = cells[4].text(),
                 eventName = cells[5].text(),
-                sessionNumber = PageText.integer(cells[6].text()) ?: 0,
+                sessionNumber = PageText.pageNumber(cells[6].text()) ?: 0,
                 playerNumber = cells[7].text(),
                 characterName = cells[8].text(),
                 faction = dashMeansEmpty(cells[9].text()),

@@ -31,10 +31,26 @@ class AdventureFinderStateTest {
     fun withNoTextEveryAdventureOfTheSessionsIsListedInTheCatalogsOrder() {
         val state = stateOf()
         assertTrue(state.isOpen)
-        assertEquals("#6-02: The Lantern Fair", state.titles().first())
+        assertEquals("#6-01: Lanterns in the Fog", state.titles().first())
         assertEquals(1, state.titles().count { it == "#6-02: The Lantern Fair" })
         assertEquals(AdventureFinderState.NOTE_FOR_NO_TEXT, state.note)
         assertEquals(AdventureFinderState.TITLE, state.title)
+    }
+
+    @Test
+    fun withNothingTypedAndNoSessionsTheFinderSaysThereAreNoAdventuresYet() {
+        val noSessions = CharacterRoster(emptyList(), emptyList())
+        val empty = AdventureFinderState.of(noSessions, emptyMap(), FinderQuestion("  "), null)
+        assertEquals(EmptyFinder.NOTHING_YET, empty.nothingYet)
+        assertEquals("No Adventures Yet", empty.nothingYet?.title)
+        assertEquals("", empty.note, "no note about a list that isn't there")
+    }
+
+    @Test
+    fun aSearchThatMatchesNothingOrAListWithAdventuresIsNotNothingYet() {
+        assertNull(stateOf("no such adventure").nothingYet)
+        assertTrue(stateOf("no such adventure").matches.isEmpty())
+        assertNull(stateOf().nothingYet)
     }
 
     @Test
@@ -58,7 +74,10 @@ class AdventureFinderStateTest {
         assertEquals(CampaignChoice(null, "All"), choices.first())
         assertEquals(roster.campaigns.map { it.shortName }, choices.drop(1).map { it.label })
         val snapshot = DemoAccount.snapshot()
-        val single = CharacterRoster(snapshot.characters.filter { it.campaign == Campaign.Pathfinder2 }, snapshot.sessions)
+        val single = CharacterRoster(
+            snapshot.characters.filter { it.campaign == Campaign.Pathfinder2 },
+            snapshot.sessions
+        )
         assertEquals(emptyList(), AdventureFinderState.of(single, emptyMap(), FinderQuestion(), null).campaigns)
     }
 
@@ -80,7 +99,7 @@ class AdventureFinderStateTest {
         assertEquals("#6-05: Ashes Over Highhelm", state.title)
         assertTrue(chosen.canPlay.all { it.canPlay } && chosen.cannotPlay.none { it.canPlay })
         assertEquals(
-            listOf("Morrow Ashgrove", "Zenobia Everbright"), chosen.canPlay.map { it.character.name }
+            listOf("Zenobia Everbright", "Morrow Ashgrove"), chosen.canPlay.map { it.character.name }
         )
         assertEquals(listOf("Pip Underbough", "Valeria Stonebrook"), chosen.cannotPlay.map { it.character.name })
         assertTrue(chosen.canPlay.all { it.character.campaign == Campaign.Pathfinder2 })
@@ -93,7 +112,7 @@ class AdventureFinderStateTest {
         assertEquals("", played.canPlay.first().reason(formats))
         val levels = assertNotNull(stateOf(chosenId = stateOf("6-09").matches.single().id).chosen)
         assertEquals(4, levels.cannotPlay.size)
-        assertEquals("level 1, range Levels 3\u20136", levels.cannotPlay.last().reason(formats))
+        assertEquals("level 2, range Levels 3\u20136", levels.cannotPlay.last().reason(formats))
     }
 
     @Test

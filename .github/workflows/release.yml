@@ -1,0 +1,90 @@
+name: Release
+
+# Builds the signed APK of a release's own tag and puts it on the draft release that ~/bin/release.sh made with that
+# signed tag. Run it from main with the tag (for example v0.1.0); publishing the draft is a person's step. This
+# workflow's token makes no tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag, such as v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and attach the release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Its secrets: RELEASE_KEYSTORE (the .p12 in base64) and RELEASE_KEYSTORE_PASSWORD. The environment lets only
+    # main use them.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Check the tag's form
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release tag: $TAG" >&2; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release's own commit; the checkout fails when the tag doesn't exist.
+          ref: refs/tags/${{ inputs.tag }}
+          # The build's number is the number of commits.
+          fetch-depth: 0
+          # tabletop-kit-android, at the commit this repository pins: its code is in the signed app.
+          submodules: true
+          persist-credentials: false
+
+      - name: Check that the tag is on main
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "refs/tags/$TAG" origin/main || { echo "$TAG isn't on main" >&2; exit 1; }
+          [[ "v$(tr -d '[:space:]' < VERSION)" == "$TAG" ]] || { echo "VERSION doesn't say $TAG" >&2; exit 1; }
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Check the Gradle wrapper
+        run: scripts/check-gradle-wrapper.sh
+
+      - name: Unpack the release key
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+        run: |
+          umask 077
+          printf '%s' "$RELEASE_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.p12"
+
+      # Tests, coverage and Lint ran on the commit's own CI.
+      - name: Build the signed release
+        env:
+          CHRONICLE_KEEPER_KEYSTORE: ${{ runner.temp }}/release.p12
+          CHRONICLE_KEEPER_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --console=plain --no-configuration-cache
+
+      - name: Remove the release key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Check the APK's signer against the pinned key
+        run: kit/scripts/release/check-release-signer.sh app/build/outputs/apk/release/app-release.apk release-key.sha256
+
+      - name: Attach the APK to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          kit/scripts/release/attach-release-apk.sh app/build/outputs/apk/release/app-release.apk
+          chronicle-keeper "Chronicle Keeper for Android"

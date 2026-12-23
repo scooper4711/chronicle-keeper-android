@@ -18,6 +18,9 @@ sealed interface MoneyTarget {
 
     /** What the adventure with this key gave; none typed counts as nothing. */
     data class Earned(val key: String) : MoneyTarget
+
+    /** Income earned after the adventure with this key and not on its sheet (R5.14); none typed counts as nothing. */
+    data class EarnedIncome(val key: String) : MoneyTarget
 }
 
 /**
@@ -43,11 +46,15 @@ sealed interface FundsNote {
     data class Warning(val id: String, val message: String) : FundsNote
 }
 
-/** The line a group opens with: the starting funds, or the field for what an adventure gave (R5.1, R5.2). */
+/**
+ * The line a group opens with: the starting funds, or the field for what an adventure gave (R5.1, R5.2). The line
+ * under an adventure's gold for income earned after it (R5.14, the Swift's `EarnedIncomeLine`) has the same shape,
+ * with no sheet's note.
+ */
 data class OpeningRow(
     override val id: String,
     override val balance: Figure,
-    /** "Starting gold" or "Gold earned". */
+    /** "Starting gold", "Gold earned" or "Income earned". */
     val label: String,
     /** The field's state; null for a group that has none. */
     val field: MoneyFieldState?,

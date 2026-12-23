@@ -6,3 +6,92 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+- The character list can be searched by name or number, sorted by number, name, level or last played, and narrowed
+  to some games or levels; the sort and filters are kept on the device, and "Show All Characters" brings everyone
+  back. As in Chronicle Keeper on the Mac, iPad and iPhone
+- A session's page has "Played As": the character, or a pregen of one of the adventure's levels. A pregen's
+  Chronicle waits until the character reaches the pregen's level, as the Guide to Organized Play says, and applies at
+  once to a 1st-level character, with gold as if at 1st level. As in Chronicle Keeper on the Mac, iPad and iPhone
+- GM credit or a pregen's Chronicle given to a 1st-level character below the adventure's levels has "Applies" on its
+  session's page: now, with gold as if at 1st level, or held until the character reaches the adventure, as the
+  Guide to Organized Play allows. As in Chronicle Keeper on the Mac, iPad and iPhone
+
+### Changed
+- Starfinder Society's first season is shown from its code like every other adventure ("#1-10: …"), not as
+  paizo.com writes it out ("Starfinder Society Scenario #1-10: …")
+
+### Fixed
+- A Chronicle the Guide to Organized Play holds until the character reaches the adventure's levels no longer says
+  "4 lost" and "0/12" while it waits: it says "not counted yet", its progress is a dash, and its page says which
+  level it waits for. As in Chronicle Keeper on the Mac, iPad and iPhone
+- A folded section of a character's page stays folded when the page changes between its narrow and wide layout, for
+  every character and after the app is started again, as in Chronicle Keeper on the Mac, iPad and iPhone; its title
+  is a heading for TalkBack
+- "Try the Demo Account" waits while a sign-in is under way: tapped then, the demo opened and the sign-in, when
+  paizo.com answered, kept the password and left the demo
+- A purchase linked to a sheet that isn't reported yet now follows it to its session in the same save, so the app
+  stopping at that moment can no longer leave the purchase linked to nothing
+- When paizo.com moves a session to another character, the reading, gold, correction and Replay kept for it are
+  saved in one step, so the app stopping during the move can no longer lose them
+
+## [0.2.0] - 2026-12-21
+
+### Added
+- Gold & Purchases has an "Income earned" line under each adventure's gold, for income earned after the session
+  that isn't on the chronicle sheet, such as Earn Income in downtime, as in Chronicle Keeper on the Mac, iPad and
+  iPhone
+- The Reputation section folds away to one line of faction codes, such as "EA 12 · GA 4 · Fame 56", as paizo.com's
+  session reporting form writes them; a screen reader says the factions' full names. As in Chronicle Keeper on the
+  Mac, iPad and iPhone
+
+### Fixed
+- A boon no longer shows "×4" when it was bought for four characters: paizo.com counts the whole account there,
+  not the character
+- Who Can Play…? says "No Adventures Yet" when nothing was searched and there are no sessions, instead of "No
+  Results"
+- An amount typed in credits, such as "5 cr", is no longer taken as gold pieces in a Pathfinder ledger
+- Signing out when the password can't be removed from the device keeps you signed in and says why, instead of
+  saying you're signed out while the password stays
+
+[0.2.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.2.0
+
+## [0.1.3] - 2026-12-21
+
+### Fixed
+- A file named "..pdf" is no longer taken for a character sheet, as in Chronicle Keeper on the Mac, iPad and iPhone
+- A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of being read
+  as session 0, and what you kept for it, its chronicle sheet included, moves along with it. If two of a
+  character's sessions in the same event both have such numbers, what you kept for them was shared between the two
+  and can't be told apart: nothing of it is deleted, but it isn't shown any more, so add the sheet and its values
+  again to the right session
+
+[0.1.3]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.1.3
+
+## [0.1.2] - 2026-12-19
+
+### Fixed
+- A refresh no longer stops on Adventure Card Guild sessions or card game scenarios listed by their code alone
+
+[0.1.2]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.1.2
+
+## [0.1.1] - 2026-12-19
+
+### Fixed
+- A refresh no longer stops when an account also has Adventure Card Society sessions, which the app doesn't show
+
+[0.1.1]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.1.1
+
+## [0.1.0] - 2026-12-19
+
+### Added
+- Sign in with your paizo.com account and see each character's level, XP, reputation and sessions, with slow track and
+  starting levels, as Chronicle Keeper shows them on the Mac, iPad and iPhone
+- Your boons and Organized Play ID card, "Who Can Play...?", notes and portraits
+- A gold ledger for each character, and the free rewards that are ready to claim
+- Attach a chronicle sheet's PDF and type in its values
+- A demo account to look around without signing in
+
+[0.1.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.1.0
+

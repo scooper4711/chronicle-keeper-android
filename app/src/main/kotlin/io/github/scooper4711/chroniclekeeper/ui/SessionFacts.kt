@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import io.github.scooper4711.chroniclekeeper.screens.FactValue
 import io.github.scooper4711.chroniclekeeper.screens.SessionDetailState
 import io.github.scooper4711.chroniclekeeper.screens.SessionFactKind
@@ -22,16 +23,26 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionFactState
  * The last fact, "Ready to Claim", lists the free rewards this session earned.
  */
 @Composable
-fun SessionFacts(detail: SessionDetailState, actions: RowActions) {
+fun SessionFacts(detail: SessionDetailState, actions: FactActions) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (detail.summary.isNotEmpty()) Text(detail.summary)
         for (fact in detail.facts) SessionFact(fact, detail, actions)
     }
 }
 
+/**
+ * What the page's menus change: the track, as a row's menu does, who played the session, and when a credit given at
+ * 1st level applies.
+ */
+class FactActions(
+    val row: RowActions,
+    val choosePregen: (level: Int?) -> Unit,
+    val chooseTiming: (timing: CreditTiming) -> Unit
+)
+
 /** One fact: what it is, its value, and a sentence of explanation where the value needs one (`SessionFact`). */
 @Composable
-private fun SessionFact(fact: SessionFactState, detail: SessionDetailState, actions: RowActions) {
+private fun SessionFact(fact: SessionFactState, detail: SessionDetailState, actions: FactActions) {
     Column(Modifier.testTag(sessionFactTag(fact.kind)), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         // The Swift's `.textCase(.uppercase)`.
         Text(
@@ -40,7 +51,9 @@ private fun SessionFact(fact: SessionFactState, detail: SessionDetailState, acti
         )
         when (val value = fact.value) {
             is FactValue.Line -> Text(value.text)
-            is FactValue.TrackChoice -> TrackMenu(SESSION_POSITION, detail.row, actions, Modifier)
+            is FactValue.TrackChoice -> TrackMenu(SESSION_POSITION, detail.row, actions.row, Modifier)
+            is FactValue.PlayedAsChoice -> PlayedAsMenu(detail.sessionId, value.playedAs, actions.choosePregen)
+            is FactValue.CreditTimingChoice -> CreditTimingMenu(detail.sessionId, value.timing, actions.chooseTiming)
             is FactValue.Gauge -> Gauge(value)
             is FactValue.Rewards -> ClaimableRewardsList(value.rewards, SESSION_CLAIM)
         }

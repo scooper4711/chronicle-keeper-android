@@ -27,6 +27,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Whether the portrait's menu is `isOpen`, and whether the clipboard held a picture when it was opened. */
+data class PortraitMenuOpening(val isOpen: Boolean, val hasClipboardImage: Boolean)
+
 /**
  * The portrait's menu (`CharacterHeader.portraitMenu`): Paste Image when the clipboard holds a picture, Choose from
  * Photos and Choose from Files, and Remove Portrait when the character has one. `hasClipboardImage` is read when the
@@ -37,12 +40,12 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun PortraitMenu(
-    isOpen: Boolean,
-    hasClipboardImage: Boolean,
+    opening: PortraitMenuOpening,
     page: CharacterPageState,
     onDismiss: () -> Unit,
     screen: CharacterPageScreen
 ) {
+    val (isOpen, hasClipboardImage) = opening
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val import = remember(screen) { PortraitImport(screen) }

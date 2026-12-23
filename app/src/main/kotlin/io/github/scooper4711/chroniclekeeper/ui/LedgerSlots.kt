@@ -1,7 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.ui
 
-import android.content.Context
-import androidx.core.content.edit
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -17,7 +15,6 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import io.github.scooper4711.chroniclekeeper.screens.Figure
-import io.github.scooper4711.chroniclekeeper.screens.LedgerFolds
 
 /** The purchase editor (`PurchaseEditor`): the purchase to start from, what to do with the one it makes, and Cancel. */
 typealias PurchaseEditorSlot = @Composable (initial: Purchase, onSave: (Purchase) -> Unit, onCancel: () -> Unit) -> Unit
@@ -70,24 +67,5 @@ private fun ReadOnlyMoney(label: String, amount: Long?, placeholder: String) {
     } else {
         val figure = Figure(Money.format(amount, currency), isNegative = false)
         LedgerFigure(figure, Modifier.semantics { contentDescription = label })
-    }
-}
-
-/** Keeps the folded groups in the app's own preferences, under the Swift's keys (R5.13). */
-/** Where the ledger keeps its folds; null draws on the user's preferences. The browser gives the demo its own. */
-val LocalLedgerFolds = compositionLocalOf<LedgerFolds?> { null }
-
-class PreferenceLedgerFolds(context: Context) : LedgerFolds {
-    private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-
-    override fun isFolded(characterId: String, foldingKey: String): Boolean =
-        preferences.getBoolean(LedgerFolds.key(characterId, foldingKey), false)
-
-    override fun setFolded(characterId: String, foldingKey: String, isFolded: Boolean) {
-        preferences.edit { putBoolean(LedgerFolds.key(characterId, foldingKey), isFolded) }
-    }
-
-    private companion object {
-        const val FILE = "ledger-folds"
     }
 }

@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
+import io.github.scooper4711.chroniclekeeper.record.roster.CharacterSort
 
 /** What the app's instrumented tests share: launching the app, its one model, and waiting for the lane's work. */
 object AppLaunch {
@@ -30,10 +31,13 @@ object AppLaunch {
 
     /**
      * Puts the app's one model back as a test found it: the model lives as long as the process, which all the
-     * tests share.
+     * tests share. The list's search, sort and filters go back too, so one test's choices can't hide another's
+     * characters (the Swift's `-resetCharacterList`).
      */
     fun reset() {
         app.appScreen.browser.select(null)
+        app.appScreen.browser.showAllCharacters()
+        app.appScreen.browser.sortBy(CharacterSort.Number)
         app.appScreen.leaveDemo()
     }
 

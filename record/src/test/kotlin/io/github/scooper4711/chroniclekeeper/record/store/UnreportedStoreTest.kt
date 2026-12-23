@@ -9,6 +9,7 @@ import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.sheets.PendingSheetMatcher
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetMismatch
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
+import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.wealth.AccessLink
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import java.io.File
@@ -66,9 +67,13 @@ class UnreportedStoreTest : UnreportedStoreTesting() {
      * A sheet with a correction, a purchase bought and sold after it and another character's purchase linked to it,
      * whose session the GM then reports.
      */
-    private suspend fun CoroutineScope.storeAfterTheReport(library: ChronicleLibrary): CharacterStore {
+    private suspend fun CoroutineScope.storeAfterTheReport(
+        library: ChronicleLibrary,
+        repository: StoppingRepository = StoppingRepository(InMemoryCharacterRepository()),
+        savesAfterTheReport: Int = Int.MAX_VALUE
+    ): CharacterStore {
         val account = AccountBox(listOf(SessionFactory.session()))
-        val store = store(account, library)
+        val store = store(account, library, repository)
         add(UnreportedFactory.reading(), store)
         val unreported = sheet(store)
         store.update(hero) { settings ->
@@ -81,6 +86,7 @@ class UnreportedStoreTest : UnreportedStoreTesting() {
                 .linked(AccessLink(unreported, store.roster.value.characters[0]))
             settings.copy(wealth = settings.wealth.add(wand))
         }
+        repository.stopAfter(savesAfterTheReport)
         account.report(listOf(reported))
         store.refresh()
         return store
@@ -117,6 +123,17 @@ class UnreportedStoreTest : UnreportedStoreTesting() {
         assertEquals(mapOf(reported.id to place), store.chronicleFiles.value)
         assertContentEquals(pdf, place.readBytes())
         assertFalse(library.hasFile(assertNotNull(library.pendingSheet("123456-2001/a"))))
+    }
+
+    /** What a stopped app leaves on disk: the sheet and the links to it go to the session in one save. */
+    @Test
+    fun aStopWhileTheSheetGoesToItsSessionLosesNoLink() = storeTest { scope ->
+        val disk = InMemoryCharacterRepository()
+        val store = scope.storeAfterTheReport(library(), StoppingRepository(disk), savesAfterTheReport = 1)
+        val saved = disk.loadSettings()
+        assertEquals(4.0, saved[hero]?.wealth?.sheetReadings?.get("777#2")?.xp)
+        assertEquals("123456-2001/777#2", saved[friend]?.wealth?.purchases?.get("wand")?.accessLink?.sourceID)
+        assertEquals(store.settings(friend), saved[friend])
     }
 
     /** Gold the user typed for the reported session, and a correction made to it, are the session's own. */

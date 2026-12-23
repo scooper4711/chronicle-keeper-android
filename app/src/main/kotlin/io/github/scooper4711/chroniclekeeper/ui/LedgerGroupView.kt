@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,7 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
 import io.github.scooper4711.chroniclekeeper.screens.LedgerEditing
-import io.github.scooper4711.chroniclekeeper.screens.LedgerFolds
+import io.github.scooper4711.chroniclekeeper.screens.Folds
 import io.github.scooper4711.chroniclekeeper.screens.LedgerGroupState
 import io.github.scooper4711.chroniclekeeper.screens.LedgerText
 import io.github.scooper4711.chroniclekeeper.screens.PurchaseRow
@@ -49,14 +50,14 @@ import io.github.scooper4711.chroniclekeeper.screens.PurchaseRow
  * is half opaque. The Swift's drops onto a group are the rows' menus here.
  */
 @Composable
-fun LedgerGroupView(group: LedgerGroupState, context: LedgerLineContext, folds: LedgerFolds, editing: LedgerEditing) {
+fun LedgerGroupView(group: LedgerGroupState, context: LedgerLineContext, folds: Folds, editing: LedgerEditing) {
     var isFolded by remember(context.characterId, group.foldingKey) {
-        mutableStateOf(folds.isFolded(context.characterId, group.foldingKey))
+        mutableStateOf(folds.isFolded(Folds.ledgerKey(context.characterId, group.foldingKey)))
     }
     Column(Modifier.fillMaxWidth()) {
         GroupTitle(group, isFolded) {
             isFolded = !isFolded
-            folds.setFolded(context.characterId, group.foldingKey, isFolded)
+            folds.setFolded(Folds.ledgerKey(context.characterId, group.foldingKey), isFolded)
         }
         if (!isFolded) {
             Column(Modifier.alpha(if (group.isLocked) LOCKED_ALPHA else 1f)) {
@@ -96,12 +97,16 @@ private fun AddOrEdit(group: LedgerGroupState, context: LedgerLineContext, editi
             Editor(fresh, context)
         } else if (group.canAdd) {
             val description = "${LedgerText.ADD_PURCHASE}. ${group.addHint}"
-            TextButton(
-                { context.screen.add(context.characterId, group.id) },
-                Modifier.testTag(ledgerAddTag(group.foldingKey)).semantics { contentDescription = description }
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, Modifier.size(18.dp))
-                Text(LedgerText.ADD_PURCHASE, Modifier.padding(start = 6.dp))
+            // Wraps where the two don't fit on one line: a phone with a large font.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(
+                    { context.screen.add(context.characterId, group.id) },
+                    Modifier.testTag(ledgerAddTag(group.foldingKey)).semantics { contentDescription = description }
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, Modifier.size(18.dp))
+                    Text(LedgerText.ADD_PURCHASE, Modifier.padding(start = 6.dp))
+                }
+                SellInventoryButton(group, context)
             }
         }
     }

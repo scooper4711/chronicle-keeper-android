@@ -1,7 +1,9 @@
 package io.github.scooper4711.chroniclekeeper
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +21,8 @@ import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_SHEET_LINK
 import io.github.scooper4711.chroniclekeeper.ui.NOTES
 import io.github.scooper4711.chroniclekeeper.ui.PORTRAIT_BUTTON
+import io.github.scooper4711.chroniclekeeper.ui.REPUTATION_FOLDED_TAG
+import io.github.scooper4711.chroniclekeeper.ui.REPUTATION_SECTION
 import io.github.scooper4711.chroniclekeeper.ui.SETTINGS_SECTION
 import io.github.scooper4711.chroniclekeeper.ui.STARTING_LEVEL
 import io.github.scooper4711.chroniclekeeper.ui.choiceTag
@@ -75,6 +79,20 @@ class CharacterPageTest {
     }
 
     @Test
+    fun theReputationSectionFoldsToOneLineOfFactionCodes() {
+        open(valeria.name)
+        val toggle = compose.onNodeWithTag(sectionToggleTag(REPUTATION_SECTION)).performScrollTo()
+        toggle.performClick()
+        compose.onNodeWithTag(reputationTileTag("Envoy's Alliance")).assertDoesNotExist()
+        compose.onNodeWithTag(REPUTATION_FOLDED_TAG).performScrollTo()
+            .assertTextContains("EA 14 \u00B7 HH 22 \u00B7 Fame 41")
+            .assert(hasContentDescription("Envoy's Alliance 14, Horizon Hunters 22, Fame 41"))
+        toggle.performClick()
+        compose.onNodeWithTag(REPUTATION_FOLDED_TAG).assertDoesNotExist()
+        compose.onNodeWithTag(reputationTileTag("Envoy's Alliance")).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun theSettingsSectionOpensAndCloses() {
         open(valeria.name)
         compose.onNodeWithTag(NOTES).performScrollTo().assertIsDisplayed()
@@ -118,10 +136,15 @@ class CharacterPageTest {
     @Test
     fun theMenuOfAPortraitWithoutAPictureOffersPhotosAndFiles() {
         open(valeria.name)
-        compose.onNodeWithTag(PORTRAIT_BUTTON).performClick()
-        compose.onNodeWithText("Choose from Photos\u2026").assertIsDisplayed()
+        compose.onNodeWithTag(PORTRAIT_BUTTON).performScrollTo().performClick()
+        // The menu is a popup that comes in with an animation: after other tests it wasn't always shown yet (#109).
+        waitUntilDisplayed("Choose from Photos\u2026")
         compose.onNodeWithText("Choose from Files\u2026").assertIsDisplayed()
         compose.onNode(hasText("Remove Portrait")).assertDoesNotExist()
+    }
+
+    private fun waitUntilDisplayed(text: String) = compose.waitUntil(TIMEOUT_MILLIS) {
+        runCatching { compose.onNodeWithText(text).assertIsDisplayed() }.isSuccess
     }
 
     private companion object {

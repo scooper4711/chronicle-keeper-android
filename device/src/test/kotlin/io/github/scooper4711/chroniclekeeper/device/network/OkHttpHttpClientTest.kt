@@ -146,10 +146,6 @@ class OkHttpHttpClientTest {
     private fun cacheable(body: String) =
         MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body(body).build()
 
-    /** A cookie the way a server sends it. */
-    private fun cookieAnswer(cookie: String) =
-        MockResponse.Builder().addHeader("Set-Cookie", cookie).body("ok").build()
-
     /** Remembers when a call was canceled. */
     private class CanceledCalls : EventListener() {
         private val canceled = CountDownLatch(1)
