@@ -46,7 +46,7 @@ fun WealthSection(
     CollapsibleSection(ledger.title, LEDGER_SECTION, modifier, trailing = { Balance(ledger) }) {
         LedgerNotesView(ledger.notes)
         BoxWithConstraints {
-            val isColumns = LedgerColumns.fit(maxWidth.value.toInt())
+            val isColumns = LedgerColumns.fit(roomForText(maxWidth))
             val line = LedgerLineContext(page.id, context.screen.ledger, slots, isColumns)
             CompositionLocalProvider(
                 LocalLedgerCurrency provides ledger.currency, LocalItemGame provides ledger.game,

@@ -71,7 +71,8 @@ private fun BalanceAndActions(balance: Figure, actions: @Composable () -> Unit) 
     Row(horizontalArrangement = Arrangement.spacedBy(LedgerColumns.SPACING.dp), verticalAlignment = Alignment.Top) {
         val description = LedgerText.rowBalanceDescription(balance.text)
         LedgerFigure(
-            balance, Modifier.width(LedgerColumns.BALANCE.dp).semantics { contentDescription = description }
+            // Wider than its column where a large font needs it: a balance cut short reads as another amount.
+            balance, Modifier.widthIn(min = LedgerColumns.BALANCE.dp).semantics { contentDescription = description }
         )
         Box(Modifier.size(LedgerColumns.ACTIONS.dp), contentAlignment = Alignment.Center) { actions() }
     }

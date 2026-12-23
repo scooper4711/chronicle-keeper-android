@@ -83,7 +83,7 @@ class RowActions(
 @Composable
 private fun Rows(rows: List<AdventureRowState>, formats: DayFormats, actions: RowActions) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val isWide = AdventuresState.isWide(maxWidth.value.toInt())
+        val isWide = AdventuresState.isWide(roomForText(maxWidth))
         // Not lazy: a character has tens of sessions, and the page around it scrolls.
         Column(verticalArrangement = Arrangement.spacedBy(ROW_SPACING)) {
             if (isWide) ColumnHeader()

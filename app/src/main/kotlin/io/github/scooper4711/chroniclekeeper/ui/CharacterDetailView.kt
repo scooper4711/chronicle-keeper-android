@@ -62,6 +62,8 @@ fun CharacterDetailView(
             saved.SaveableStateProvider(shown.id) { CharacterPage(shown, screen, portraits, modifier) }
         }
         ChronicleConfirmationHost(screen.chronicle, confirmation)
+        // Here, not in the ledger: it stays open when a rotation changes the panes (#118).
+        SellInventoryHost(shown.id, shown.ledger, screen.ledger)
     }
 }
 
@@ -77,7 +79,7 @@ private fun CharacterPage(
     val opener = remember(android, screen) { SheetOpener(android, screen) { pdfPath = it.path } }
     val context = remember(screen, portraits, opener) { PageContext(screen, portraits, opener) }
     BoxWithConstraints(modifier) {
-        val isWide = PageColumns.isWide(maxWidth.value.toInt())
+        val isWide = PageColumns.isWide(roomForText(maxWidth))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(SPACING)

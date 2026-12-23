@@ -1,0 +1,71 @@
+package io.github.scooper4711.chroniclekeeper.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.scooper4711.chroniclekeeper.record.wealth.Purchase
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Parts of a character's page at the largest font size, as wide as a phone of 360 dp gives them (#120). */
+@RunWith(AndroidJUnit4::class)
+class LargeTextTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun show(content: @Composable () -> Unit) = compose.setContent {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, LARGEST)) {
+            Column(Modifier.width(PAGE)) { content() }
+        }
+    }
+
+    private fun bounds(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
+
+    /** Proves the title keeps its line: beside the button it broke up over five. */
+    @Test
+    fun whatASectionHasBesideItsTitleGoesUnderIt() {
+        show {
+            val button = @Composable { Text("Add Chronicle...", Modifier.testTag(BUTTON)) }
+            CollapsibleSection("Adventures (7)", "large-text", trailing = button) {}
+        }
+        val title = bounds(sectionToggleTag("large-text"))
+        assertTrue("the button is beside the title", bounds(BUTTON).top >= title.bottom)
+        assertTrue("the title takes several lines: ${title.height}", title.height <= 60.dp)
+    }
+
+    /** Proves the form's last choice and both buttons end inside the form, and "Uncommon" stays on one line. */
+    @Test
+    fun thePurchaseFormStaysOnTheScreen() {
+        show { PurchaseEditor(Purchase(name = "", unitPrice = 0, boughtAfter = ""), onSave = {}, onCancel = {}) }
+        compose.onNodeWithTag(PURCHASE_NAME).performTextInput("A made-up trinket")
+        for (tag in listOf(PURCHASE_PRICE, PURCHASE_CANCEL, PURCHASE_FINISH)) {
+            assertTrue("$tag runs off the form", bounds(tag).right <= PAGE)
+        }
+        val rarity = compose.onNodeWithText("Uncommon", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("Uncommon takes several lines: ${rarity.height}", rarity.height <= 50.dp)
+        assertTrue("Uncommon runs off the form", rarity.right <= PAGE)
+    }
+
+    private companion object {
+        const val LARGEST = 2f
+        const val BUTTON = "large-text-button"
+        val PAGE = 312.dp
+    }
+}

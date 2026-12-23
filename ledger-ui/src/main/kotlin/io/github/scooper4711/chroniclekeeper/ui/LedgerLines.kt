@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.screens.FundsNote
 import io.github.scooper4711.chroniclekeeper.screens.LedgerRowState
@@ -118,11 +120,19 @@ private fun PurchaseLabel(row: PurchaseRow, link: (() -> Unit)?, context: Ledger
             LegalitySignView(row.sign, ledgerSignTag(row.purchaseId), link) {
                 context.screen.unlink(context.characterId, row.purchaseId)
             }
-            Text(row.name, color = if (row.isWarned) warningInk() else androidx.compose.ui.graphics.Color.Unspecified)
-            Text(row.levelText, style = MaterialTheme.typography.bodySmall, color = quiet())
+            NameAndLevel(row)
         }
         row.conflictNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = warningInk()) }
         row.uncountedNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = warningInk()) }
+    }
+}
+
+/** The name with the level beside it, or under it where a long name or a large font leaves no room (R5.3). */
+@Composable
+private fun NameAndLevel(row: PurchaseRow) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(row.name, color = if (row.isWarned) warningInk() else Color.Unspecified)
+        Text(row.levelText, style = MaterialTheme.typography.bodySmall, color = quiet())
     }
 }
 

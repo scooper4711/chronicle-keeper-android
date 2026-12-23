@@ -105,12 +105,16 @@ fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actio
     val opens = stringResource(R.string.shows_session_details)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
         Column(
-            Modifier.clickable(onClickLabel = opens, role = Role.Button) { actions.openSession(row.sessionId) }
+            // What is left beside the badges and the sheet's button: a long title pushed them off the row.
+            Modifier.weight(1f, fill = false)
+                .clickable(onClickLabel = opens, role = Role.Button) { actions.openSession(row.sessionId) }
                 .testTag(adventureTitleTag(position)),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             val ink = if (row.isReported) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
-            Text(row.title, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Two lines, but the whole title at the largest text, where two lines hold little of it.
+            val lines = if (isLargeText()) Int.MAX_VALUE else 2
+            Text(row.title, color = ink, maxLines = lines, overflow = TextOverflow.Ellipsis)
             row.status(formats)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
         }
         for (badge in row.badges) SessionBadge(badge)

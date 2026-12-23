@@ -58,7 +58,7 @@ fun ReputationGrid(
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = ReputationState.GAP
-            val columns = ReputationState.columns(maxWidth.value.toInt())
+            val columns = ReputationState.columns(roomForText(maxWidth))
             val tileWidth = (maxWidth - gap.dp * (columns - 1)) / columns
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(gap.dp),

@@ -14,6 +14,7 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.sell
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** Which purchase of a character's ledger the user is editing in place, or to which group they are adding one. */
 sealed interface LedgerEditing {
@@ -25,6 +26,9 @@ sealed interface LedgerEditing {
     /** A new purchase, made after the group `groupId` of the character `characterId`, is open in the editor. */
     data class Adding(val characterId: String, val groupId: String) : LedgerEditing
 }
+
+/** The open Sell Inventory list: whose it is, the group it sells after, and the purchases ticked, in that order. */
+data class LedgerSelling(val characterId: String, val groupId: String, val chosen: List<String> = emptyList())
 
 /**
  * What the user does on a character's ledger (`LedgerGroupView`, `WealthRows`, `PurchaseLine`): editing a row in
@@ -38,6 +42,11 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
 
     /** What is open in the purchase editor; it is the screen's, so it outlives a rotation. */
     val editing: StateFlow<LedgerEditing> = mutableEditing.asStateFlow()
+
+    private val mutableSelling = MutableStateFlow<LedgerSelling?>(null)
+
+    /** The open Sell Inventory list, if any; the screen's too, so a rotation that changes the panes keeps it (#118). */
+    val selling: StateFlow<LedgerSelling?> = mutableSelling.asStateFlow()
 
     /** The picker that links a purchase to a boon or Chronicle Sheet. */
     val linkPicker = LinkPickerScreen(session, ::link)
@@ -78,6 +87,20 @@ class LedgerScreen internal constructor(private val session: SessionLane) {
      */
     fun sell(characterId: String, purchaseIds: List<String>, after: String) =
         change(characterId) { wealth, order -> wealth.sell(purchaseIds, after, order) }
+
+    /** Opens the Sell Inventory list of the group with this key, with nothing ticked. */
+    fun openSale(characterId: String, groupId: String) {
+        mutableSelling.value = LedgerSelling(characterId, groupId)
+    }
+
+    /** Ticks a purchase of the open list, or takes its tick away. */
+    fun choose(purchaseId: String, isChosen: Boolean) = mutableSelling.update { open ->
+        open?.copy(chosen = if (isChosen) open.chosen + purchaseId else open.chosen - purchaseId)
+    }
+
+    fun closeSale() {
+        mutableSelling.value = null
+    }
 
     fun undoSale(characterId: String, purchaseId: String) =
         change(characterId) { wealth, _ -> wealth.undoSale(purchaseId) }

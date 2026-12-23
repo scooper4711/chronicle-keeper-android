@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paizo.com writes it out ("Starfinder Society Scenario #1-10: …")
 
 ### Fixed
+- At the largest font sizes on a phone, nothing breaks up letter by letter anymore: a section's button or balance goes
+  under its title, a purchase's level under its name, each faction gets a line of its own, and an item's price in
+  Sell Inventory goes under its name. As in Chronicle Keeper on the Mac, iPad and iPhone
+- A long adventure title no longer pushes the button for its Chronicle Sheet off the screen
+- The rarity of a purchase you type yourself is chosen from chips that wrap, instead of a row of buttons that broke up
+  "Uncommon" on a phone
+- "Read 3 minutes ago" is shown whole in the demo on a narrow phone, and so is "Leave the Demo" with a large font
+- An open Sell Inventory list stays open, with what you ticked, when turning the device changes the page's layout
 - A Chronicle the Guide to Organized Play holds until the character reaches the adventure's levels no longer says
   "4 lost" and "0/12" while it waits: it says "not counted yet", its progress is a dash, and its page says which
   level it waits for. As in Chronicle Keeper on the Mac, iPad and iPhone

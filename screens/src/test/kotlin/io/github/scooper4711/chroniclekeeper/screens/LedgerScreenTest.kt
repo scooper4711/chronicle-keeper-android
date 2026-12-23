@@ -28,6 +28,24 @@ class LedgerScreenTest {
         assertEquals(LedgerEditing.None, screen.editing.value)
     }
 
+    /** The list and its ticks are the screen's, so they outlive the page that drew them (#118). */
+    @Test
+    fun theSellInventoryListKeepsItsTicksUntilItCloses() = storeTest { lane ->
+        val screen = ledgerDemo(lane, base, valeria).ledgerScreen
+        assertNull(screen.selling.value)
+        screen.choose("demo-longsword", isChosen = true)
+        assertNull(screen.selling.value)
+        screen.openSale(valeria, "9002#2")
+        screen.choose("demo-longsword", isChosen = true)
+        screen.choose("demo-potion", isChosen = true)
+        screen.choose("demo-potion", isChosen = false)
+        assertEquals(LedgerSelling(valeria, "9002#2", listOf("demo-longsword")), screen.selling.value)
+        screen.closeSale()
+        assertNull(screen.selling.value)
+        screen.openSale(valeria, "9002#2")
+        assertEquals(emptyList(), screen.selling.value?.chosen)
+    }
+
     @Test
     fun savingAddsThePurchaseToTheLedgerAndClosesTheEditor() = storeTest { lane ->
         val screens = ledgerDemo(lane, base, valeria)

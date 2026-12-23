@@ -16,10 +16,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -28,7 +24,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.screens.LedgerGroupState
+import io.github.scooper4711.chroniclekeeper.screens.LedgerScreen
+import io.github.scooper4711.chroniclekeeper.screens.LedgerState
 import io.github.scooper4711.chroniclekeeper.screens.LedgerText
 import io.github.scooper4711.chroniclekeeper.screens.SellInventoryState
 import io.github.scooper4711.chroniclekeeper.screens.SellableItem
@@ -50,19 +49,27 @@ fun sellItemTag(purchaseId: String): String = "ledger.sell.item.$purchaseId"
 fun SellInventoryButton(group: LedgerGroupState, context: LedgerLineContext) {
     val sale = group.sellInventory
     if (!sale.isShown) return
-    var isChoosing by rememberSaveable(group.id) { mutableStateOf(false) }
     val description = "${LedgerText.SELL_INVENTORY}. ${sale.hint}"
     TextButton(
-        { isChoosing = true },
+        { context.screen.openSale(context.characterId, group.id) },
         Modifier.testTag(ledgerSellTag(group.foldingKey)).semantics { contentDescription = description }
     ) {
         // No icon: Material's core set has none for a sale, and its door-and-arrow reads as "go in".
         Text(LedgerText.SELL_INVENTORY)
     }
-    if (isChoosing) {
-        SellInventoryDialog(sale, onClose = { isChoosing = false }) { ids ->
-            context.screen.sell(context.characterId, ids, after = group.id)
-        }
+}
+
+/**
+ * The open list of this character, over the page. The page draws it, not the group whose button opened it: the group
+ * is drawn afresh when a rotation changes the panes, and the list would close with it (#118).
+ */
+@Composable
+fun SellInventoryHost(characterId: String, ledger: LedgerState, screen: LedgerScreen) {
+    val open = screen.selling.collectAsStateWithLifecycle().value ?: return
+    if (open.characterId != characterId) return
+    val group = ledger.groups.firstOrNull { it.id == open.groupId } ?: return
+    SellInventoryDialog(group.sellInventory, open.chosen, screen) { ids ->
+        screen.sell(characterId, ids, after = group.id)
     }
 }
 
@@ -71,11 +78,14 @@ fun SellInventoryButton(group: LedgerGroupState, context: LedgerLineContext) {
  * button that sells what's ticked, with the total.
  */
 @Composable
-private fun SellInventoryDialog(sale: SellInventoryState, onClose: () -> Unit, onSell: (List<String>) -> Unit) {
-    // A list, which the saved state can hold; the ticks outlive a rotation.
-    var chosen by rememberSaveable { mutableStateOf(listOf<String>()) }
+private fun SellInventoryDialog(
+    sale: SellInventoryState,
+    chosen: List<String>,
+    screen: LedgerScreen,
+    onSell: (List<String>) -> Unit
+) {
     val ticked = sale.ticked(chosen.toSet())
-    Dialog(onDismissRequest = onClose) {
+    Dialog(onDismissRequest = screen::closeSale) {
         Surface(
             Modifier.widthIn(max = DIALOG_MAX_WIDTH.dp).heightIn(max = DIALOG_MAX_HEIGHT.dp),
             shape = MaterialTheme.shapes.large
@@ -84,16 +94,14 @@ private fun SellInventoryDialog(sale: SellInventoryState, onClose: () -> Unit, o
                 Text(LedgerText.SELL_INVENTORY, style = MaterialTheme.typography.titleMedium)
                 LazyColumn(Modifier.weight(1f, fill = false)) {
                     items(sale.items, key = { it.id }) { item ->
-                        SellableRow(item, isTicked = item.id in chosen) { isOn ->
-                            chosen = if (isOn) chosen + item.id else chosen - item.id
-                        }
+                        SellableRow(item, isTicked = item.id in chosen) { screen.choose(item.id, it) }
                     }
                 }
                 Text(LedgerText.SELL_FOOTER, style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClose) { Text(LedgerText.CANCEL) }
+                    TextButton(screen::closeSale) { Text(LedgerText.CANCEL) }
                     TextButton(
-                        { onSell(ticked.map { it.id }); onClose() },
+                        { onSell(ticked.map { it.id }); screen.closeSale() },
                         Modifier.testTag(SELL_CHOSEN),
                         enabled = ticked.isNotEmpty()
                     ) { Text(sale.sellTitle(chosen.toSet())) }
@@ -113,11 +121,14 @@ private fun SellableRow(item: SellableItem, isTicked: Boolean, onToggle: (Boolea
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked = isTicked, onCheckedChange = null)
+        // The price goes under the name at the largest text, where beside it a name broke inside a word.
+        val isLarge = isLargeText()
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(item.title)
             Text(item.boughtWhere, style = MaterialTheme.typography.bodySmall)
+            if (isLarge) Text(item.saleText)
         }
-        Text(item.saleText, Modifier.padding(start = 8.dp))
+        if (!isLarge) Text(item.saleText, Modifier.padding(start = 8.dp))
     }
 }
 
