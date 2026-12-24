@@ -201,15 +201,16 @@ class PregenCreditTest {
     }
 
     @Test
-    fun onlyOddLevelsAreOffered() {
+    fun onlyThePregensThereAreAreOffered() {
         assertEquals(listOf(1, 3), offered(scenario(1, LEVELS_1_4)))
         assertEquals(listOf(3, 5), offered(scenario(1, "3rd- through 6th-level")))
-        assertEquals(listOf(1, 3, 5, 7, 9, 11, 13, 15, 17, 19), offered(withoutLevels))
+        assertEquals(listOf(1, 3, 5), offered(withoutLevels))
     }
 
     @Test
     fun nothingIsOfferedWhereNoPregenFits() {
         assertEquals(emptyList(), offered(scenario(1, "2nd-level")))
+        assertEquals(emptyList(), offered(scenario(1, "7th- through 10th-level")))
         assertEquals(emptyList(), offered(scenario(1, LEVELS_1_4), campaign = Campaign.Pathfinder1))
     }
 
@@ -218,10 +219,11 @@ class PregenCreditTest {
      * offer, so that the menu shows it.
      */
     @Test
-    fun anEvenLevelMarkedBeforeStillCountsAndShows() {
+    fun anotherLevelMarkedBeforeStillCountsAndShows() {
         val pregen = scenario(1, LEVELS_1_4)
         assertEquals(listOf(1, 3, 4), offered(pregen, marked = 4))
         assertEquals(listOf(1, 3), offered(pregen, marked = 3))
+        assertEquals(listOf(9), offered(scenario(1, "7th- through 10th-level"), marked = 9))
         val history = pathfinder.history(listOf(pregen), settings(startingLevel = 3, pregens = mapOf(pregen to 4)))
         val held = progress(pregen, history)
         assertTrue(held.pregenLevel == 4 && held.waitsForLevel == 4)

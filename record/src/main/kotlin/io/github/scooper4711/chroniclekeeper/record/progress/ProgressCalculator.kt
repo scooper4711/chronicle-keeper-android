@@ -46,7 +46,7 @@ class ProgressCalculator(
             xpSource = XPSource.Override
         }
         // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
-        // hold the credit only to lose it. An even one was offered once, and still counts.
+        // hold the credit only to lose it. Any the adventure has was offered once, and still counts.
         val pregen = settings.wealth.pregenLevels[session.keyWithinCharacter]
             ?.takeIf { pregenLevels(session)?.contains(it) == true }
         return SessionProgress(
@@ -60,13 +60,13 @@ class ProgressCalculator(
     }
 
     /**
-     * The pregens' levels to offer for a session (R2.13): the odd ones, as there are no even-level pregens (Stephen,
-     * 2026-12-24). An even one marked before that was known still counts, so it stays on offer until the player picks
-     * another. Empty where there is nothing to choose.
+     * The pregens' levels to offer for a session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24), and of
+     * those the adventure's. Another one marked before that was known still counts, so it stays on offer until the
+     * player picks another. Empty where there is nothing to choose.
      */
     fun offeredPregenLevels(progress: SessionProgress): List<Int> {
         val levels = pregenLevels(progress.session) ?: return emptyList()
-        return (levels.lowest..levels.highest).filter { it % 2 != 0 || it == progress.pregenLevel }
+        return (levels.lowest..levels.highest).filter { it in PREGEN_LEVELS || it == progress.pregenLevel }
     }
 
     /**
@@ -208,6 +208,7 @@ class ProgressCalculator(
 
     private companion object {
         val SECOND_EDITION = setOf(Campaign.Pathfinder2, Campaign.Starfinder2)
+        val PREGEN_LEVELS = setOf(1, 3, 5)
 
         /** The XP an adventure can give on normal track: a scenario's, a long adventure's, a quest's and a bounty's. */
         val XP_AWARDS: List<Double> = listOf(4.0, 12.0, 2.0, 1.0)

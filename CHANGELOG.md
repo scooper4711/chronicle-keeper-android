@@ -12,12 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   When Played under Applies on its page. The page and the character's list then say that it counts below its levels
 
 ### Changed
-- Played As offers only odd levels, as there are no pregens of an even level. One you chose before still counts until
-  you pick another
+- Played As offers only levels 1, 3 and 5, as there are no other pregens, and an adventure above those levels doesn't
+  have it. Another level you chose before still counts until you pick a new one
 
 ### Fixed
-- Played As is offered also when paizo.com doesn't say which levels an adventure is for, with the odd levels from 1
-  to 19
+- Played As is offered also when paizo.com doesn't say which levels an adventure is for
 
 ## [0.4.0] - 2026-12-24
 

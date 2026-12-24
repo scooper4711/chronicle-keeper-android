@@ -26,8 +26,8 @@ class PlayedAsTest {
     private val roster = DemoAccount.snapshot().let { CharacterRoster(it.characters, it.sessions, DemoWealth.settings) }
     private val valeria: CharacterRecord = roster.characters.first { it.id == VALERIA }
 
-    /** Valeria's first session: played at level 1, an adventure for levels 7 to 10. */
-    private val held = valeria.sessions.first()
+    /** Valeria's newest session but one: played at level 1, an adventure for levels 3 to 6. */
+    private val held = valeria.sessions[1]
 
     private fun SessionDetailState.playedAs(): PlayedAsState? =
         facts.firstOrNull { it.kind == SessionFactKind.PlayedAs }?.let { assertIs<FactValue.PlayedAsChoice>(it.value) }
@@ -35,39 +35,39 @@ class PlayedAsTest {
 
     @Test
     fun theMenuOffersTheCharacterAndAPregenOfEachLevelGiven() {
-        val menu = PlayedAsState.of(held, listOf(7, 9))
+        val menu = PlayedAsState.of(held, listOf(3, 5))
         assertEquals("This character", menu.label)
         assertEquals(
-            listOf("This Character", "A Level 7 Pregen", "A Level 9 Pregen"), menu.choices.map { it.text }
+            listOf("This Character", "A Level 3 Pregen", "A Level 5 Pregen"), menu.choices.map { it.text }
         )
-        assertEquals(listOf(null, 7, 9), menu.choices.map { it.level })
+        assertEquals(listOf(null, 3, 5), menu.choices.map { it.level })
         assertEquals(listOf(true, false, false), menu.choices.map { it.isChecked })
     }
 
-    /** An even level, offered up to 0.4.0, stays in the menu while it is the chosen one (Stephen, 2026-12-24). */
+    /** A level without a pregen, offered up to 0.4.0, stays in the menu while it is the chosen one. */
     @Test
-    fun anEvenLevelChosenBeforeIsTheLabelAndTheCheckedChoice() {
-        val menu = assertNotNull(SessionDetails.of(held.copy(pregenLevel = 8), valeria).playedAs())
-        assertEquals(listOf(null, 7, 8, 9), menu.choices.map { it.level })
-        assertEquals("A level 8 pregen", menu.label)
-        assertEquals(listOf(8), menu.choices.filter { it.isChecked }.map { it.level })
+    fun aLevelWithoutAPregenChosenBeforeIsTheLabelAndTheCheckedChoice() {
+        val menu = assertNotNull(SessionDetails.of(held.copy(pregenLevel = 4), valeria).playedAs())
+        assertEquals(listOf(null, 3, 4, 5), menu.choices.map { it.level })
+        assertEquals("A level 4 pregen", menu.label)
+        assertEquals(listOf(4), menu.choices.filter { it.isChecked }.map { it.level })
     }
 
+    /** Valeria's newest session is an adventure for levels 7 to 10, and there are no pregens above level 5. */
     @Test
-    fun anAdventureForAnEvenLevelAloneHasNoPlayedAs() {
-        val summary = "Designed for 2nd-level characters"
-        val second = held.copy(session = held.session.copy(adventure = AdventureReference("", "A Title", summary)))
-        assertNull(SessionDetails.of(second, valeria).playedAs())
-        assertEquals(listOf(null, 2), SessionDetails.of(second.copy(pregenLevel = 2), valeria).playedAs()?.levels())
+    fun anAdventureAboveThePregensHasNoPlayedAs() {
+        val high = valeria.sessions.first()
+        assertNull(SessionDetails.of(high, valeria).playedAs())
+        assertEquals(listOf(null, 8), SessionDetails.of(high.copy(pregenLevel = 8), valeria).playedAs()?.levels())
     }
 
     private fun PlayedAsState.levels(): List<Int?> = choices.map { it.level }
 
     @Test
-    fun anAdventureWithoutKnownLevelsOffersEveryOddLevel() {
+    fun anAdventureWithoutKnownLevelsOffersEveryPregen() {
         val unknown = held.copy(session = held.session.copy(adventure = AdventureReference("", "A Title", "")))
         val menu = assertNotNull(SessionDetails.of(unknown, valeria).playedAs())
-        assertEquals(listOf(null) + (1..19 step 2), menu.choices.map { it.level })
+        assertEquals(listOf(null, 1, 3, 5), menu.choices.map { it.level })
     }
 
     @Test
@@ -85,25 +85,25 @@ class PlayedAsTest {
         val page = screens.browser.characterPage
         page.openSession(held.id)
         testScheduler.advanceUntilIdle()
-        page.setPregenLevel(VALERIA, held.id, 9)
+        page.setPregenLevel(VALERIA, held.id, 5)
         testScheduler.advanceUntilIdle()
         val chosen = screens.details()
-        assertEquals("A level 9 pregen", chosen.playedAs()?.label)
+        assertEquals("A level 5 pregen", chosen.playedAs()?.label)
         // Valeria was 1st level then, so a pregen's Chronicle applies at once (R2.13).
         assertEquals(FactValue.Line("Credited at level 1, played at level 1"), chosen.fact(SessionFactKind.Level))
-        assertTrue(chosen.row.level.help.startsWith("Played as a level 9 pregen and given to a 1st-level character"))
+        assertTrue(chosen.row.level.help.startsWith("Played as a level 5 pregen and given to a 1st-level character"))
         page.setPregenLevel(VALERIA, held.id, null)
         testScheduler.advanceUntilIdle()
         val cleared = screens.details()
         assertEquals("This character", cleared.playedAs()?.label)
-        assertEquals(FactValue.Line("Waits for level 7, played at level 1"), cleared.fact(SessionFactKind.Level))
+        assertEquals(FactValue.Line("Waits for level 3, played at level 1"), cleared.fact(SessionFactKind.Level))
     }
 
     @Test
     fun aSessionTheStoreDoesntHaveChangesNothing() = storeTest { lane ->
         val screens = demo(lane)
         val page = screens.browser.characterPage
-        page.setPregenLevel(VALERIA, "gone", 9)
+        page.setPregenLevel(VALERIA, "gone", 5)
         page.openSession(held.id)
         testScheduler.advanceUntilIdle()
         assertEquals("This character", screens.details().playedAs()?.label)
