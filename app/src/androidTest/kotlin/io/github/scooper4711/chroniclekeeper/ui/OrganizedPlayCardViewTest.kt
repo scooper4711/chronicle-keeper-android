@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -22,6 +24,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -63,7 +67,7 @@ class OrganizedPlayCardViewTest {
 
     /** The line is for the eye: the card itself tells a screen reader, so the line has no semantics to find. */
     @Test
-    fun aCardWithANumberIsTallerByTheLineThatSaysItCanBeTapped() {
+    fun aCardWithANumberHasALineUnderItThatCopiesTheNumberToo() {
         var number by mutableStateOf<String?>(null)
         compose.setContent {
             CompositionLocalProvider(LocalTextClipboard provides clipboard) {
@@ -74,6 +78,8 @@ class OrganizedPlayCardViewTest {
         number = "123456"
         compose.waitForIdle()
         assertTrue(compose.onNodeWithTag("whole").getUnclippedBoundsInRoot().height > without)
+        compose.onNodeWithTag("whole").performTouchInput { click(bottomCenter - Offset(0f, 12.dp.toPx())) }
+        assertEquals(listOf("123456"), clipboard.copied)
     }
 
     @Test

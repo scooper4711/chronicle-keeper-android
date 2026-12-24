@@ -79,15 +79,19 @@ fun OrganizedPlayCardView(pdf: ByteArray, playerNumber: String?, modifier: Modif
             CardFace(picture, describedBy(playerNumber), copy)
             copied?.let { CopiedNote(it) }
         }
-        if (copy != null) CopyHint()
+        copy?.let { CopyHint(it) }
     }
 }
 
-/** Says that the card can be tapped. A screen reader hears that from the card itself, so not again here. */
+/**
+ * Says that the card can be tapped, and copies too when it is tapped itself. A screen reader hears that from the card,
+ * so not again here: what clears the semantics stands before the click, or the click's would stay.
+ */
 @Composable
-private fun CopyHint() {
+private fun CopyHint(onCopy: () -> Unit) {
     Text(
-        stringResource(R.string.card_copy_hint), Modifier.padding(top = 8.dp).clearAndSetSemantics { },
+        stringResource(R.string.card_copy_hint),
+        Modifier.clearAndSetSemantics { }.clickable(onClick = onCopy).padding(8.dp),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
