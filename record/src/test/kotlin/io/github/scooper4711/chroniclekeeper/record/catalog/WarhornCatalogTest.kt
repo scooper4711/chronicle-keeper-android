@@ -1,9 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.networking.ConnectionError
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpMethod
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpMethod
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertContains

@@ -145,7 +145,8 @@ the three may change, or everyone who updates is signed out.
 - **A key that no longer works.** A Keystore can keep a key it refuses to use. A save that the key refuses forgets
   it and seals with a new one, once; the file the old key sealed is the one that save replaces. Without this
   nobody could sign in again, since only signing out removes the key.
-- **It leaves once for each time the app sends it,** as every request does. OkHttp sends one again by itself when a kept
+- **It leaves once for each time the app sends it,** as every request does. The client is the kit's (`:kit-http`), given
+  this app's user agent by `PaizoClient` in `device`. OkHttp sends one again by itself when a kept
   connection closes without an answer, after a 408 and after a 503 that says to retry at once. The client turns that
   off (`retryOnConnectionFailure(false)`, `NoRetryAfter`), so `RetryPolicy`'s count and waits are what paizo.com sees.
   Only a redirect within the same site sends it on, at most 20 times (`RedirectPolicy`). A site may close a kept

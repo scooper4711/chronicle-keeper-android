@@ -1,6 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -17,8 +19,8 @@ class FailureMessageTest {
             OrganizedPlayError.SignInChanged("a new flow"),
             OrganizedPlayError.UnexpectedPage("Reading the Sessions tab"),
             OrganizedPlayError.IncompletePaging(read = 50, total = 77),
-            OrganizedPlayError.Http("Reading the Summary tab", 404),
-            OrganizedPlayError.Http("Reading the Summary tab", 410)
+            HttpStatusError("Reading the Summary tab", 404),
+            HttpStatusError("Reading the Summary tab", 410)
         )
         for (error in errors) {
             assertTrue(FailureMessage.isSiteChange(error), "$error")
@@ -52,6 +54,15 @@ class FailureMessageTest {
         assertEquals("paizo.com didn't accept the sign-in: \u201CIncorrect password.\u201D", text)
     }
 
+    /** The Swift's words for a status, which the kit's error doesn't know the site for. */
+    @Test
+    fun aStatusNamesPaizo() {
+        val text = FailureMessage.text(HttpStatusError("Reading the Summary tab", 403))
+        assertEquals("Reading the Summary tab failed: paizo.com answered with HTTP 403.", text)
+        val gone = FailureMessage.text(HttpStatusError("Reading the Summary tab", 404))
+        assertTrue("(Reading the Summary tab failed: paizo.com answered with HTTP 404)" in gone, gone)
+    }
+
     @Test
     fun connectionProblemsAreNotSiteChanges() {
         val offline = ConnectionError(ConnectionError.Code.NotConnectedToInternet)
@@ -74,7 +85,7 @@ class FailureMessageTest {
 
     @Test
     fun serverErrorsSayToTryLater() {
-        val text = FailureMessage.text(OrganizedPlayError.Http("Reading the Summary tab", 503))
+        val text = FailureMessage.text(HttpStatusError("Reading the Summary tab", 503))
         assertTrue(text.contains("Try again later"))
         assertEquals("Sign in to paizo.com first.", FailureMessage.text(OrganizedPlayError.NoCredentials()))
     }

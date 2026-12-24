@@ -5,6 +5,10 @@ import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.parsing.BoonsPageParser
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpMethod
+import io.github.scooper4711.tabletopkit.http.HttpResponse
+import io.github.scooper4711.tabletopkit.http.StubHttpClient
+import io.github.scooper4711.tabletopkit.http.html
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFailsWith

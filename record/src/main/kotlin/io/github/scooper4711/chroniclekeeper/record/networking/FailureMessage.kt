@@ -2,6 +2,8 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import io.github.scooper4711.tabletopkit.files.StorageError
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -28,7 +30,7 @@ object FailureMessage {
         // waiting for an answer.
         if (error is CancellationException) return text(ConnectionError(ConnectionError.Code.TimedOut))
         return when {
-            error is OrganizedPlayError.Http && error.status >= 500 ->
+            error is HttpStatusError && error.status >= 500 ->
                 "${error.operation} failed: paizo.com isn't working right now (HTTP ${error.status}). Try again later."
             error is OrganizedPlayError.SignInPageMissing ->
                 "paizo.com sent a page without its sign-in form, so it may be down. Try again later. If this " +
@@ -47,7 +49,7 @@ object FailureMessage {
     fun isSiteChange(error: Throwable): Boolean = when (error) {
         is ParsingError, is OrganizedPlayError.SignInChanged, is OrganizedPlayError.UnexpectedPage,
         is OrganizedPlayError.IncompletePaging -> true
-        is OrganizedPlayError.Http -> error.status == 404 || error.status == 410
+        is HttpStatusError -> error.status == 404 || error.status == 410
         else -> false
     }
 
@@ -78,5 +80,10 @@ object FailureMessage {
     }
 
     /** Swift's `localizedDescription`: the error's own message, or its type's name when it has none. */
-    private fun descriptionOf(error: Throwable): String = error.message ?: error.javaClass.simpleName
+    private fun descriptionOf(error: Throwable): String =
+        if (error is HttpStatusError) {
+            "${error.operation} failed: paizo.com answered with HTTP ${error.status}."
+        } else {
+            error.message ?: error.javaClass.simpleName
+        }
 }

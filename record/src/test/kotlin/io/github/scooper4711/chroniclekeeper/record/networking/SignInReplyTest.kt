@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
+import io.github.scooper4711.tabletopkit.http.html
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

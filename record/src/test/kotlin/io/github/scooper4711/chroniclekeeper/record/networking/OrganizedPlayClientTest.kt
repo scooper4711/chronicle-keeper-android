@@ -4,6 +4,11 @@ import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpMethod
+import io.github.scooper4711.tabletopkit.http.HttpResponse
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
+import io.github.scooper4711.tabletopkit.http.StubHttpClient
+import io.github.scooper4711.tabletopkit.http.html
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -155,8 +160,8 @@ class OrganizedPlayClientTest {
         val stub = signedInStub()
         stub.on("myAccount/player") { HttpResponse(ByteArray(0), statusCode = 503) }
         val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
-        val error = assertFailsWith<OrganizedPlayError.Http> { client.fetchAccount() }
-        assertEquals(OrganizedPlayError.Http("Reading the Summary tab", 503), error)
+        val error = assertFailsWith<HttpStatusError> { client.fetchAccount() }
+        assertEquals(HttpStatusError("Reading the Summary tab", 503), error)
     }
 
     @Test

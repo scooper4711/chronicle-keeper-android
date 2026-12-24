@@ -1,12 +1,12 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.networking.ConnectionError
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpMethod
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpClient
+import io.github.scooper4711.tabletopkit.http.HttpMethod
+import io.github.scooper4711.tabletopkit.http.HttpRequest
 import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

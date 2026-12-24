@@ -2,12 +2,10 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 /**
  * What went wrong talking to paizo.com, with the operation it happened in. The message is the Swift's
- * `errorDescription`, word for word. No message holds an address, a form field's value or a cookie.
+ * `errorDescription`, word for word. No message holds an address, a form field's value or a cookie. The Swift's `http`,
+ * an answer with a status that is no success, is the kit's `HttpStatusError`; `FailureMessage` gives it its words.
  */
 sealed class OrganizedPlayError(message: String) : Exception(message) {
-    data class Http(val operation: String, val status: Int) :
-        OrganizedPlayError("$operation failed: paizo.com answered with HTTP $status.")
-
     /** paizo.com showed the sign-in form again. `paizoSays` is its own error text, or empty when it gave none. */
     data class SignInRejected(val paizoSays: String) : OrganizedPlayError(
         if (paizoSays.isEmpty()) {

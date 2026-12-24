@@ -1,10 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.store.accountStub
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpResponse
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

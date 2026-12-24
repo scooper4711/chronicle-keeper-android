@@ -1,5 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
@@ -88,7 +90,7 @@ class RetryPolicy(
             if (FailureMessage.isSiteChange(error)) return true
             return when (error) {
                 is CancellationException -> false
-                is OrganizedPlayError.Http -> error.status >= 500
+                is HttpStatusError -> error.status >= 500
                 is OrganizedPlayError.SignInPageMissing -> true
                 is IOException -> ConnectionError.from(error).code in passingCodes
                 else -> false

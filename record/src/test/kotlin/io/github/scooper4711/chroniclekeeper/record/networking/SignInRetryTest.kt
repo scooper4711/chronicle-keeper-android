@@ -3,6 +3,11 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpMethod
+import io.github.scooper4711.tabletopkit.http.HttpResponse
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
+import io.github.scooper4711.tabletopkit.http.StubHttpClient
+import io.github.scooper4711.tabletopkit.http.html
 import java.net.SocketTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +30,7 @@ class SignInRetryTest {
         stub.on("myAccount/player") { unavailable() }
         val store = InMemoryCredentialStore()
         val client = OrganizedPlayClient(stub, store, retry = policy)
-        val error = assertFailsWith<OrganizedPlayError.Http> { client.signIn(sampleAccount) }
+        val error = assertFailsWith<HttpStatusError> { client.signIn(sampleAccount) }
         assertEquals(503, error.status)
         assertEquals(1, posts(stub))
         assertNull(store.load())
@@ -81,7 +86,7 @@ class SignInRetryTest {
     fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePageAfterFails() = runTest {
         val stub = signInThenUnavailable("myAccount/player")
         val client = OrganizedPlayClient(stub, InMemoryCredentialStore(sampleAccount), retry = policy)
-        val error = assertFailsWith<OrganizedPlayError.Http> { client.fetchAccount() }
+        val error = assertFailsWith<HttpStatusError> { client.fetchAccount() }
         assertEquals(503, error.status)
         assertEquals(1, posts(stub))
     }
@@ -91,7 +96,7 @@ class SignInRetryTest {
         val stub = signInThenUnavailable("downloadOrgPlayCard")
         val client = OrganizedPlayClient(stub, InMemoryCredentialStore(sampleAccount), retry = policy)
         val link = OrganizedPlayCardLink(title = "Venture-Captain", downloadURL = CARD)
-        val error = assertFailsWith<OrganizedPlayError.Http> { client.cardPDF(link) }
+        val error = assertFailsWith<HttpStatusError> { client.cardPDF(link) }
         assertEquals(503, error.status)
         assertEquals(1, posts(stub))
     }

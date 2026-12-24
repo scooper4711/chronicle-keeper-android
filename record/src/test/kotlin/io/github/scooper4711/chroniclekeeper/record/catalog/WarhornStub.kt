@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
-import io.github.scooper4711.chroniclekeeper.record.networking.CookielessHttpClient
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
+import io.github.scooper4711.tabletopkit.http.CookielessHttpClient
+import io.github.scooper4711.tabletopkit.http.HttpRequest
+import io.github.scooper4711.tabletopkit.http.HttpResponse
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull

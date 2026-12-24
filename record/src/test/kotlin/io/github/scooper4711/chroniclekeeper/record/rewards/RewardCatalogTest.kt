@@ -4,12 +4,12 @@ import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
 import io.github.scooper4711.chroniclekeeper.record.models.RewardPointType
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpMethod
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
-import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
-import io.github.scooper4711.chroniclekeeper.record.networking.html
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpMethod
+import io.github.scooper4711.tabletopkit.http.StubHttpClient
+import io.github.scooper4711.tabletopkit.http.html
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test

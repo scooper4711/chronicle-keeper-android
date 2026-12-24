@@ -14,10 +14,14 @@ dependencies {
     api(libs.coroutines.core)
     // api: the account and its store are in what this module shows, and its errors about files are the kit's.
     api(project(":kit-accounts"))
+    // api: a client is what this module's own are made with.
+    api(project(":kit-http"))
     implementation(libs.jsoup)
     testImplementation(libs.coroutines.test)
     // api: `storeTest` runs in a `TestScope`.
     testFixturesApi(libs.coroutines.test)
+    // The stub client that the stubs of paizo.com are made of.
+    testFixturesApi(testFixtures(project(":kit-http")))
 }
 
 // The Apple app's pages, which the stubs answer with, stay where `scripts/update-fixtures.sh` copies them, and are

@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
-import io.github.scooper4711.chroniclekeeper.record.networking.FormField
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
 import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.http.FormField
 
 /**
  * The sign-in form: where it posts, its hidden fields, and the Ajax button that submits it. `toString` names the
