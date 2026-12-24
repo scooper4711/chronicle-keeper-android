@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-24
+
 ### Fixed
 - When paizo.com refuses the kept password, a refresh sends it once instead of twice; when paizo.com's answer to a
   sign-in is lost, the app tries once more instead of five times. A row of refused sign-ins could lock the account
+
+[0.3.1]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.3.1
 
 ## [0.3.0] - 2026-12-23
 
