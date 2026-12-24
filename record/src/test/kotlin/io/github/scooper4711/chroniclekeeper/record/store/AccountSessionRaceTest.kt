@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.store
 
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.storage.RepositoryError
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.CredentialStore
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
@@ -70,7 +71,7 @@ class AccountSessionRaceTest {
     fun leavingTheDemoReturnsToTheSignedInAccountWithoutARefresh() = storeTest { scope ->
         val stub = accountStub()
         val credentials = InMemoryCredentialStore(first)
-        val session = AccountSession(liveAccount(stub, base, credentials), scope)
+        val session = AccountSession(liveAccount(stub, base, keptPassword(credentials)), scope)
         session.startDemo()
         testScheduler.advanceUntilIdle()
         val asked = stub.sentRequests.size
@@ -122,7 +123,7 @@ class AccountSessionRaceTest {
 
             override fun delete() = throw RepositoryError("Forgetting the password", "the store is locked")
         }
-        val session = AccountSession(liveAccount(accountStub(), base, credentials), scope)
+        val session = AccountSession(liveAccount(accountStub(), base, keptPassword(credentials)), scope)
         session.signOut()
         assertEquals(
             "Forgetting the password failed: the store is locked", session.store.value.errorMessage.value

@@ -16,8 +16,8 @@ import io.github.scooper4711.chroniclekeeper.record.storage.BoonLibrary
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
-import io.github.scooper4711.tabletopkit.accounts.CredentialStore
 import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.KeptPassword
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -43,8 +43,8 @@ import kotlinx.coroutines.launch
  * Left out (requirements A1.1 and A1.6): `sync` and `startSync`, which sync the user's data through iCloud, and the
  * documents watcher that looks for sheets and boons again when iCloud Drive brings a change.
  *
- * **The password** of `signIn` goes only to the client's `signIn`, which saves it in the credential store once
- * paizo.com accepts it. Nothing here keeps it.
+ * **The password** of `signIn` goes only to the client's `signIn`, which has it kept once paizo.com accepts it. This
+ * class never holds it.
  */
 class AccountSession(
     private val live: LiveAccount,
@@ -67,7 +67,8 @@ class AccountSession(
     // Eight fields: the Swift's four, the folder its `FileManager` gives, and the three drawings the app module makes.
     class LiveAccount(
         val client: OrganizedPlayClient,
-        val credentials: CredentialStore,
+        /** The kept account, the same one the client signs in with. */
+        val password: KeptPassword,
         val repository: CharacterRepository,
         /** What the client tells of each refresh's requests, for the progress bar; null where nobody shows one. */
         val progress: RefreshProgress? = null,
@@ -85,7 +86,7 @@ class AccountSession(
     )
 
     private val mutableMode = MutableStateFlow<Mode>(
-        live.credentials.load()?.let { Mode.SignedIn(it.email) } ?: Mode.SignedOut
+        live.password.email?.let { Mode.SignedIn(it) } ?: Mode.SignedOut
     )
     val mode: StateFlow<Mode> = mutableMode.asStateFlow()
 
@@ -157,6 +158,12 @@ class AccountSession(
     val canRefresh: Boolean
         get() = mode.value != Mode.SignedOut && !store.value.isRefreshing.value
 
+    /** Reads the account because the user asked: after answers that got lost, the password may be sent once more. */
+    suspend fun refreshAsAsked() {
+        live.password.userAsked()
+        store.value.refresh()
+    }
+
     /** Signs in with new credentials, then reads the account. */
     suspend fun signIn(account: Credentials) {
         val attempt = ++signIns
@@ -197,7 +204,7 @@ class AccountSession(
      */
     fun signOut() {
         try {
-            live.credentials.delete()
+            live.password.forget()
         } catch (error: Exception) {
             liveStore.mutableErrorMessage.value = FailureMessage.text(error)
             return
@@ -235,8 +242,7 @@ class AccountSession(
 
     fun leaveDemo() {
         if (!isDemo) return
-        val email = live.credentials.load()?.email
-        show(email?.let { Mode.SignedIn(it) } ?: Mode.SignedOut, liveStore)
+        show(live.password.email?.let { Mode.SignedIn(it) } ?: Mode.SignedOut, liveStore)
     }
 
     private fun show(newMode: Mode, newStore: CharacterStore) {

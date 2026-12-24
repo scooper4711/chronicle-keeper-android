@@ -2,7 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
-import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.http.ConnectionError
 import io.github.scooper4711.tabletopkit.http.HttpResponse
 import io.github.scooper4711.tabletopkit.http.HttpStatusError
@@ -106,7 +106,7 @@ class RetryPolicyTest {
             HttpResponse(summary.toByteArray(Charsets.UTF_8), statusCode = if (made == 1) 503 else 200)
         }
         val waits = Waits()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), retry = policy(waits))
+        val client = OrganizedPlayClient(stub, keptPassword(), retry = policy(waits))
         val snapshot = client.fetchAccount()
         assertEquals(9, snapshot.characters.size)
         assertEquals(2, tries.made)

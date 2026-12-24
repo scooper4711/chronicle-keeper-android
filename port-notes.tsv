@@ -153,3 +153,4 @@ SavedFormatTests/SavedFormatTests/todaysCodeReadsTheSyncStateAVersionWrote	left-
 # the port's narrow row wraps between its facts (CompactRow); #230's and #237's other changes for the largest text are
 # in LargeText and its users; #235 and #238 change no Swift the port follows.
 SyncLedgerFileTests	left-out	Tests the iCloud glue (requirement A1.6)
+SignInRetryTests/SignInRetryTests/aTypedPasswordWhosePostTimesOutIsSentTwice	left-out	Chronicle Keeper sends a typed password once since its PR #262, later than the pin: SignInRetryTest.aTypedPasswordWhosePostTimesOutIsSentOnce

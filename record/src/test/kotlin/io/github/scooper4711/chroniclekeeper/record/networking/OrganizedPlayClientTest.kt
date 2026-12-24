@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.HttpMethod
 import io.github.scooper4711.tabletopkit.http.HttpResponse
@@ -24,7 +25,7 @@ class OrganizedPlayClientTest {
     @Test
     fun readsTheWholeAccount() = runTest {
         val stub = signedInStub()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val snapshot = client.fetchAccount()
         assertEquals(9, snapshot.characters.size)
         assertEquals(77, snapshot.sessions.size)
@@ -41,7 +42,7 @@ class OrganizedPlayClientTest {
         val stub = signedInStub()
         val card = "%PDF-1.4 a card".toByteArray()
         stub.on("downloadOrgPlayCard") { HttpResponse(card) }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account))
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)))
         val link = assertNotNull(client.fetchAccount().card)
         assertContentEquals(card, client.cardPDF(link))
     }
@@ -53,7 +54,7 @@ class OrganizedPlayClientTest {
         val summary = Fixture.text("summary")
         var asked = false
         stub.on("myAccount/player") { html(if (asked) summary else signIn).also { asked = true } }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account))
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)))
         assertEquals(9, client.fetchAccount().characters.size)
         val post = assertNotNull(stub.sentRequests.firstOrNull { it.method == HttpMethod.Post })
         assertTrue(pathOf(post.url).contains("/Store.woa/1/ajax/SESSIONID"))
@@ -70,7 +71,7 @@ class OrganizedPlayClientTest {
         val stub = signedInStub()
         val signIn = Fixture.text("sign-in")
         stub.on("myAccount/player") { html(signIn) }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<OrganizedPlayError.NoCredentials> { client.fetchAccount() }
         assertEquals(OrganizedPlayError.NoCredentials(), error)
     }
@@ -84,7 +85,7 @@ class OrganizedPlayClientTest {
         val rejected = Fixture.text("sign-in-rejected-ajax")
         stub.on("/ajax/", HttpMethod.Post) { html(rejected) }
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(stub, store)
+        val client = OrganizedPlayClient(stub, keptPassword(store))
         val paizoSays = "That email address and password combination is not valid."
         val error = assertFailsWith<OrganizedPlayError.SignInRejected> { client.signIn(account) }
         assertEquals(OrganizedPlayError.SignInRejected(paizoSays), error)
@@ -97,7 +98,7 @@ class OrganizedPlayClientTest {
         val signIn = Fixture.text("sign-in")
         stub.on("myAccount/player") { html(signIn) }
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(stub, store)
+        val client = OrganizedPlayClient(stub, keptPassword(store))
         val error = assertFailsWith<OrganizedPlayError> { client.signIn(account) }
         assertTrue(FailureMessage.isSiteChange(error))
         assertNull(store.load())
@@ -108,7 +109,7 @@ class OrganizedPlayClientTest {
         val stub = signedInStub()
         val signIn = Fixture.text("sign-in")
         stub.on("DirectAction/signIn") { html(signIn + "<div class=\"g-recaptcha\" data-sitekey=\"x\"></div>") }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<OrganizedPlayError.SignInChanged> { client.signIn(account) }
         assertEquals(
             OrganizedPlayError.SignInChanged("paizo.com now asks for a captcha, which the app can't answer"),
@@ -122,7 +123,7 @@ class OrganizedPlayClientTest {
     fun aPageWithoutAPasswordFieldIsAnOutage() = runTest {
         val stub = signedInStub()
         stub.on("DirectAction/signIn") { html("<html><body><h1>Service Unavailable</h1></body></html>") }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<OrganizedPlayError.SignInPageMissing> { client.signIn(account) }
         assertEquals(OrganizedPlayError.SignInPageMissing(), error)
         assertTrue(stub.sentRequests.none { it.method == HttpMethod.Post })
@@ -133,7 +134,7 @@ class OrganizedPlayClientTest {
     fun aSignInPageMissingItsButtonIsAChange() = runTest {
         val stub = signedInStub()
         stub.on("DirectAction/signIn") { html("<form><input type=\"password\" name=\"p\"></form>") }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<ParsingError> { client.signIn(account) }
         assertTrue(FailureMessage.isSiteChange(error))
     }
@@ -141,7 +142,7 @@ class OrganizedPlayClientTest {
     @Test
     fun keepsCredentialsThatWork() = runTest {
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(signedInStub(), store)
+        val client = OrganizedPlayClient(signedInStub(), keptPassword(store))
         client.signIn(account)
         assertEquals(account, store.load())
     }
@@ -150,7 +151,7 @@ class OrganizedPlayClientTest {
     fun reportsPagingThatStopsEarly() = runTest {
         val stub = signedInStub()
         stub.on("/ajax/") { html("<html><body><p>Session expired</p></body></html>") }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<OrganizedPlayError.IncompletePaging> { client.fetchAccount() }
         assertEquals(OrganizedPlayError.IncompletePaging(read = 50, total = 77), error)
     }
@@ -159,7 +160,7 @@ class OrganizedPlayClientTest {
     fun reportsHTTPErrors() = runTest {
         val stub = signedInStub()
         stub.on("myAccount/player") { HttpResponse(ByteArray(0), statusCode = 503) }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<HttpStatusError> { client.fetchAccount() }
         assertEquals(HttpStatusError("Reading the Summary tab", 503), error)
     }
@@ -193,7 +194,7 @@ class OrganizedPlayClientTest {
 
     private fun assertSignInStopsBeforeSending(action: String) = runTest {
         val stub = stubWithSignInAction(action)
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<OrganizedPlayError.SignInChanged>("action $action") { client.signIn(account) }
         assertEquals(OrganizedPlayError.SignInChanged("paizo.com now signs in on another site"), error)
         assertTrue(stub.sentRequests.none { it.body != null || it.method == HttpMethod.Post }, "action $action")
@@ -224,7 +225,7 @@ class OrganizedPlayClientTest {
     @Test
     fun aSignInFormPathThatLooksLikeAnotherHostStaysOnPaizo() = runTest {
         val stub = stubWithSignInAction("@other.example/x/wo/y")
-        OrganizedPlayClient(stub, InMemoryCredentialStore()).signIn(account)
+        OrganizedPlayClient(stub, keptPassword()).signIn(account)
         val post = assertNotNull(stub.sentRequests.firstOrNull { it.body != null })
         assertTrue(post.url.startsWith("https://paizo.com/"), "the password went to a host other than paizo.com")
     }
@@ -233,7 +234,7 @@ class OrganizedPlayClientTest {
     fun theOrdinarySignInFormStillSignsIn() = runTest {
         val stub = signedInStub()
         val store = InMemoryCredentialStore()
-        OrganizedPlayClient(stub, store).signIn(account)
+        OrganizedPlayClient(stub, keptPassword(store)).signIn(account)
         val post = assertNotNull(stub.sentRequests.firstOrNull { it.body != null })
         assertTrue(post.url.startsWith("https://paizo.com/cgi-bin/WebObjects/Store.woa/1/ajax/SESSIONID"))
         assertEquals(account, store.load())

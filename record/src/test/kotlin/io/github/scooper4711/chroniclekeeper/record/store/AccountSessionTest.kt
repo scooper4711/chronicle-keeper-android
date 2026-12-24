@@ -9,6 +9,7 @@ import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayErro
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.RepositoryError
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.StubHttpClient
@@ -32,7 +33,7 @@ class AccountSessionTest {
     private fun CoroutineScope.session(
         acceptsSignIn: Boolean = true,
         credentials: InMemoryCredentialStore = InMemoryCredentialStore()
-    ): AccountSession = AccountSession(liveAccount(accountStub(acceptsSignIn), base, credentials), this)
+    ): AccountSession = AccountSession(liveAccount(accountStub(acceptsSignIn), base, keptPassword(credentials)), this)
 
     @Test
     fun startsSignedOutWithoutSavedCredentials() = storeTest { scope ->
@@ -97,7 +98,7 @@ class AccountSessionTest {
     @Test
     fun signingOutForgetsPaizosSession() = storeTest { scope ->
         val stub = accountStub()
-        val session = AccountSession(liveAccount(stub, base, InMemoryCredentialStore()), scope)
+        val session = AccountSession(liveAccount(stub, base, keptPassword(InMemoryCredentialStore())), scope)
         session.signIn(account)
         val before = stub.forgotten
         session.signOut()
@@ -129,7 +130,7 @@ class AccountSessionTest {
     fun aRefreshStartsTheBarOver() = storeTest { scope ->
         val credentials = InMemoryCredentialStore(account)
         val progress = RefreshProgress()
-        val live = liveAccount(accountStub(), base, credentials, progress = progress)
+        val live = liveAccount(accountStub(), base, keptPassword(credentials), progress = progress)
         val session = AccountSession(live, scope)
         assertSame(progress, session.store.value.refreshProgress.value)
         session.store.value.refresh()

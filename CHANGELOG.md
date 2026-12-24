@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - When paizo.com closes the connection, the app no longer says that you are not connected to the internet, but that
   paizo.com didn't answer
+### Changed
+- After paizo.com has refused the kept password, the app doesn't send it again until you sign in anew, also not after a
+  restart, and says so. A row of refused sign-ins could lock the account
+- When paizo.com doesn't answer the sign-in, the app sends the kept password at most twice by itself, and then once for
+  each Refresh
+- A password you type is sent once for each press of Sign In, also when the answer gets lost
 
 ## [0.3.2] - 2026-12-24
 

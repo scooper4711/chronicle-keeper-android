@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.parsing.BoonsPageParser
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.HttpMethod
@@ -36,14 +37,14 @@ class BoonDownloadTest {
     @Test
     fun aPDFComesBack() = runTest {
         val http = stub { HttpResponse(pdfBytes) }
-        val client = OrganizedPlayClient(http, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(http, keptPassword())
         assertContentEquals(pdfBytes, client.pdf(fixtureBoons()[1]))
     }
 
     @Test
     fun aPageInsteadOfAPDFMeansNotAvailable() = runTest {
         val page = html("<html>Must have played it first</html>")
-        val client = OrganizedPlayClient(stub { page }, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub { page }, keptPassword())
         assertNull(client.pdf(fixtureBoons()[0]))
     }
 
@@ -53,7 +54,7 @@ class BoonDownloadTest {
         var asked = false
         val stub = stub { (if (asked) HttpResponse(pdfBytes) else html(signIn)).also { asked = true } }
         val account = Credentials(email = "player@example.com", password = "secret")
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account))
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)))
         assertContentEquals(pdfBytes, client.pdf(fixtureBoons()[1]))
         assertTrue(stub.sentRequests.any { it.method == HttpMethod.Post })
     }
@@ -64,7 +65,7 @@ class BoonDownloadTest {
         val stub = stub { html(signIn) }
         stub.on("/ajax/", HttpMethod.Post) { html(signIn) }
         val account = Credentials(email = "player@example.com", password = "secret")
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account))
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)))
         assertFailsWith<OrganizedPlayError.SignInRejected> { client.pdf(fixtureBoons()[1]) }
     }
 
@@ -74,7 +75,7 @@ class BoonDownloadTest {
         var asked = false
         val stub = stub { html(if (asked) "<html>Must have played it first</html>" else signIn).also { asked = true } }
         val account = Credentials(email = "player@example.com", password = "secret")
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account))
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)))
         assertNull(client.pdf(fixtureBoons()[1]))
     }
 }

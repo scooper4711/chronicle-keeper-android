@@ -2,6 +2,9 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.KeptPassword
+import io.github.scooper4711.tabletopkit.accounts.KeptPasswordError
+import io.github.scooper4711.tabletopkit.accounts.SignInAnswer
 import io.github.scooper4711.tabletopkit.http.HttpClient
 import io.github.scooper4711.tabletopkit.http.HttpRequest
 import io.github.scooper4711.tabletopkit.http.HttpResponse
@@ -24,13 +27,15 @@ internal class SignedInReader(
     private val client: HttpClient,
     private val settings: Settings
 ) {
-    /** What every reader of one client shares: where paizo.com is, the stored account, and the slow-answer watch. */
+    /** What every reader of one client shares: where paizo.com is, the kept password, and how it tries again. */
     class Settings(
         val endpoints: OrganizedPlayEndpoints,
-        val storedAccount: () -> Credentials,
+        val password: KeptPassword,
         val watch: SlowAnswerWatch,
-        /** Runs the kept password's POST, and once more when its answer is lost. */
-        val onceMore: suspend (suspend () -> String) -> String
+        /** Runs a read again as often as the client's policy says. */
+        val reading: suspend (suspend () -> HttpResponse) -> HttpResponse,
+        /** Runs the kept password's sign-in, and once more when its answer is lost. */
+        val onceMore: suspend (suspend () -> Unit) -> Unit
     )
 
     private val endpoints get() = settings.endpoints
@@ -39,37 +44,63 @@ internal class SignedInReader(
         tally?.expect(count)
     }
 
-    /** A page's HTML, signing in with the stored credentials first when paizo.com asks for them. */
+    /** A page's HTML, signing in with the kept password first when paizo.com asks for it. */
     suspend fun signedInPage(url: String, operation: String): String {
         val response = get(url, operation)
-        if (!SignInFormParser.isSignInPage(response.text)) return response.text
-        expect(3)
-        val reply = signIn()
-        val retry = afterSignIn(reply) { get(url, operation) }
-        SignInReply.check(reply = reply, accountPage = retry.text)
-        return retry.text
+        return if (SignInFormParser.isSignInPage(response.text)) signIn(url, operation).text else response.text
     }
 
     /** A PDF, signing in first when paizo.com asks for it; null when the site answers with a page instead. */
     suspend fun signedInPDF(url: String, operation: String): ByteArray? {
         val response = get(url, operation)
-        if (OrganizedPlayClient.isPDF(response.data)) return response.data
-        if (!SignInFormParser.isSignInPage(response.text)) return null
-        expect(3)
-        val reply = signIn()
-        val retry = afterSignIn(reply) { get(url, operation) }
-        if (OrganizedPlayClient.isPDF(retry.data)) return retry.data
-        SignInReply.check(reply = reply, accountPage = retry.text)
-        return null
+        val asksForPassword = !isPDF(response) && SignInFormParser.isSignInPage(response.text)
+        return (if (asksForPassword) signIn(url, operation) else response).takeIf(::isPDF)?.data
     }
 
     /**
-     * The read after a sign-in. When paizo.com answered the sign-in with its form again, the password may have
-     * been refused, and only this read can tell: if it fails, the step ends here, since trying it again would send
-     * the password again (Maud's finding on #74).
+     * Signs in with the kept password and returns the page that asked for it. `KeptPassword` decides whether the
+     * password may be sent, and is told what became of it. When the answer is lost it is sent at most once more, as
+     * paizo.com may have refused it already; then the step ends, whatever retries it.
      */
-    private suspend fun <T> afterSignIn(reply: String, read: suspend () -> T): T =
-        if (SignInFormParser.isSignInPage(reply)) endingTheStep(read) else read()
+    private suspend fun signIn(url: String, operation: String): HttpResponse {
+        val password = settings.password
+        if (password.email == null) throw OrganizedPlayError.NoCredentials()
+        // Refused earlier: paizo.com isn't even asked for its sign-in page.
+        if (password.isRefused) throw KeptPasswordError.Refused()
+        expect(3)
+        val form = signInForm()
+        var page: HttpResponse? = null
+        try {
+            endingTheStep {
+                settings.onceMore {
+                    password.signIn { account ->
+                        val (reply, read) = submit(form(account)) { get(url, operation) }
+                        page = read
+                        if (isPDF(read)) SignInAnswer.Accepted else SignInReply.answer(reply, read.text)
+                    }
+                }
+            }
+        } catch (ended: NotRetried) {
+            // The user signed in anew meanwhile: the old account's session goes, and the step goes on as the new one.
+            if (ended.failure !is KeptPasswordError.AccountChanged) throw OrganizedPlayError.ofKeptPassword(ended)
+            client.forgetSession()
+            return signIn(url, operation)
+        }
+        // Without a page, another request signed in while this one waited for it.
+        return page ?: get(url, operation)
+    }
+
+    /**
+     * Submits the filled-in form once, then reads a page that shows whether paizo.com took it. Only the reading is
+     * tried again, and its failure ends the sign-in: trying that again would send the password again (Maud's finding
+     * on #74).
+     */
+    suspend fun submit(request: HttpRequest, read: suspend () -> HttpResponse): Pair<String, HttpResponse> {
+        val reply = answer(request).validated("Signing in").text
+        return Pair(reply, endingTheStep { settings.reading(read) })
+    }
+
+    private fun isPDF(response: HttpResponse) = OrganizedPlayClient.isPDF(response.data)
 
     private suspend fun <T> endingTheStep(body: suspend () -> T): T {
         try {
@@ -81,17 +112,8 @@ internal class SignedInReader(
         }
     }
 
-    /**
-     * Signs in with the kept password and returns paizo.com's answer. When the answer is lost twice the step ends:
-     * paizo.com may have refused the password, and trying the step again would send it again.
-     */
-    private suspend fun signIn(): String {
-        val request = signInRequest(settings.storedAccount())
-        return endingTheStep { settings.onceMore { post(request) } }
-    }
-
-    /** Opens the sign-in page and fills in its form. */
-    suspend fun signInRequest(account: Credentials): HttpRequest {
+    /** Opens the sign-in page, and returns what fills in its form. */
+    suspend fun signInForm(): (Credentials) -> HttpRequest {
         val page = get(endpoints.signInPage, "Opening the sign-in page")
         SignInReply.checkSupported(page.text)
         // No password field at all is an error or maintenance page, sent with an OK status during an outage.
@@ -102,11 +124,8 @@ internal class SignedInReader(
         if (!PasswordDestination.isOnTheSiteOf(endpoints.base, url)) {
             throw OrganizedPlayError.SignInChanged("paizo.com now signs in on another site")
         }
-        return HttpRequest.postAjaxForm(url, form.fields(account))
+        return { account -> HttpRequest.postAjaxForm(url, form.fields(account)) }
     }
-
-    /** Sends the filled-in sign-in form and returns paizo.com's answer. */
-    suspend fun post(request: HttpRequest): String = answer(request).validated("Signing in").text
 
     suspend fun get(url: String, operation: String): HttpResponse =
         answer(HttpRequest(url)).validated(operation)

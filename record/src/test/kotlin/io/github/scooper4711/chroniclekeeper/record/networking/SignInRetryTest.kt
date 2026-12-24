@@ -2,7 +2,9 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.accounts.KeptPasswordError
 import io.github.scooper4711.tabletopkit.http.HttpMethod
 import io.github.scooper4711.tabletopkit.http.HttpResponse
 import io.github.scooper4711.tabletopkit.http.HttpStatusError
@@ -12,6 +14,7 @@ import java.net.SocketTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
@@ -29,7 +32,7 @@ class SignInRetryTest {
         stub.on("/ajax/", HttpMethod.Post) { html(Fixture.text("sign-in-rejected-ajax")) }
         stub.on("myAccount/player") { unavailable() }
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(stub, store, retry = policy)
+        val client = OrganizedPlayClient(stub, keptPassword(store), retry = policy)
         val error = assertFailsWith<HttpStatusError> { client.signIn(sampleAccount) }
         assertEquals(503, error.status)
         assertEquals(1, posts(stub))
@@ -43,74 +46,82 @@ class SignInRetryTest {
         var answered = 0
         stub.on("myAccount/player") { answered += 1; if (answered == 1) unavailable() else html(summary) }
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(stub, store, retry = policy)
+        val client = OrganizedPlayClient(stub, keptPassword(store), retry = policy)
         client.signIn(sampleAccount)
         assertEquals(1, posts(stub))
         assertEquals(sampleAccount, store.load())
     }
 
-    /**
-     * A typed password's POST that times out is tried once more, not five times: paizo.com may have refused it before
-     * its answer was lost (Maud and Alex, chronicle-keeper#196).
-     */
+    /** paizo.com may have refused it before its answer was lost, so only the user sends it again (#134). */
     @Test
-    fun aTypedPasswordWhosePostTimesOutIsSentTwice() = runTest {
+    fun aTypedPasswordWhosePostTimesOutIsSentOnce() = runTest {
         val stub = signedInStub()
         stub.on("/ajax/", HttpMethod.Post) { throw SocketTimeoutException("timeout") }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), retry = policy)
+        val store = InMemoryCredentialStore()
+        val client = OrganizedPlayClient(stub, keptPassword(store), retry = policy)
         assertFailsWith<SocketTimeoutException> { client.signIn(sampleAccount) }
-        assertEquals(2, posts(stub))
+        assertEquals(1, posts(stub))
+        assertNull(store.load())
     }
 
     /**
-     * The POST's retry sends the form of the first try and doesn't open the sign-in page again: if paizo.com took the
-     * first POST and only its answer was lost, a new sign-in page in that signed-in session may have no password field.
+     * The stored password's second try sends the form of the first and doesn't open the sign-in page again: if
+     * paizo.com took the first one and only its answer was lost, a new page may have no password field.
      */
     @Test
-    fun aRetriedPostReusesTheFormItWasGiven() = runTest {
+    fun aStoredPasswordWhoseAnswerIsLostIsSentOnceMoreWithTheSameForm() = runTest {
         val stub = signedInStub()
+        val pages = mutableListOf("sign-in", "summary")
+        stub.on("myAccount/player") { html(Fixture.text(if (pages.size > 1) pages.removeAt(0) else pages[0])) }
         var answered = 0
         stub.on("/ajax/", HttpMethod.Post) {
             answered += 1
             if (answered == 1) throw SocketTimeoutException("timeout") else html("<html></html>")
         }
-        val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(stub, store, retry = policy)
-        client.signIn(sampleAccount)
+        val password = keptPassword(InMemoryCredentialStore(sampleAccount))
+        OrganizedPlayClient(stub, password, retry = policy).fetchAccount()
         assertEquals(1, stub.sentRequests.count { "DirectAction/signIn" in it.url })
         assertEquals(2, posts(stub))
-        assertEquals(sampleAccount, store.load())
     }
 
     @Test
-    fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePageAfterFails() = runTest {
-        val stub = signInThenUnavailable("myAccount/player")
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(sampleAccount), retry = policy)
+    fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePageAfterFailsOnce() = runTest {
+        val stub = signInThenUnavailable("myAccount/player", failures = 1)
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(sampleAccount)), retry = policy)
+        assertFailsWith<KeptPasswordError.Refused> { client.fetchAccount() }
+        assertEquals(1, posts(stub))
+    }
+
+    @Test
+    fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePDFAfterFailsOnce() = runTest {
+        val stub = signInThenUnavailable("downloadOrgPlayCard", failures = 1)
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(sampleAccount)), retry = policy)
+        val link = OrganizedPlayCardLink(title = "Venture-Captain", downloadURL = CARD)
+        assertFailsWith<KeptPasswordError.Refused> { client.cardPDF(link) }
+        assertEquals(1, posts(stub))
+    }
+
+    /** Then nobody knows whether paizo.com took it, and the step ends without sending it again. */
+    @Test
+    fun aStoredPasswordIsSentOnceWhenThePageAfterKeepsFailing() = runTest {
+        val stub = signInThenUnavailable("myAccount/player", failures = 6)
+        val password = keptPassword(InMemoryCredentialStore(sampleAccount))
+        val client = OrganizedPlayClient(stub, password, retry = policy)
         val error = assertFailsWith<HttpStatusError> { client.fetchAccount() }
         assertEquals(503, error.status)
         assertEquals(1, posts(stub))
-    }
-
-    @Test
-    fun aStoredPasswordThatIsRefusedIsSentOnceWhenThePDFAfterFails() = runTest {
-        val stub = signInThenUnavailable("downloadOrgPlayCard")
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(sampleAccount), retry = policy)
-        val link = OrganizedPlayCardLink(title = "Venture-Captain", downloadURL = CARD)
-        val error = assertFailsWith<HttpStatusError> { client.cardPDF(link) }
-        assertEquals(503, error.status)
-        assertEquals(1, posts(stub))
+        assertFalse(password.isRefused)
     }
 
     /**
-     * paizo.com when signed out and stumbling: `path` asks for a password and then fails, by turns, and a submitted
-     * password is refused. Each try of a step meets the sign-in page again, so a retry of the whole step would send
-     * the password each time.
+     * paizo.com when signed out and stumbling: `path` asks for a password, fails so many times, and asks again. A
+     * submitted password is refused.
      */
-    private fun signInThenUnavailable(path: String): StubHttpClient {
+    private fun signInThenUnavailable(path: String, failures: Int): StubHttpClient {
         val stub = signedInStub()
         val signIn = Fixture.text("sign-in")
         var answered = 0
-        stub.on(path) { answered += 1; if (answered % 2 == 1) html(signIn) else unavailable() }
+        stub.on(path) { answered += 1; if (answered in 2..failures + 1) unavailable() else html(signIn) }
         stub.on("/ajax/", HttpMethod.Post) { html(Fixture.text("sign-in-rejected-ajax")) }
         return stub
     }

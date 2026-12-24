@@ -212,6 +212,6 @@ class BrowserScreen internal constructor(
     }
 
     private suspend fun refreshIfAllowed(made: AccountSession) {
-        if (made.canRefresh) made.store.value.refresh()
+        if (made.canRefresh) made.refreshAsAsked()
     }
 }

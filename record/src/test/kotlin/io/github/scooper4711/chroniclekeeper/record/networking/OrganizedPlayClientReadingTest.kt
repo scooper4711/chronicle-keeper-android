@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.CardGameRows
 import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.HttpMethod
@@ -30,7 +31,7 @@ class OrganizedPlayClientReadingTest {
             stub.on(fragment) { html(page) }
         }
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(), tally = progress)
         val catalog = client.rewardCatalog()
         assertTrue(catalog.offers.isNotEmpty())
         val ajax = stub.sentRequests.filter { "/ajax/" in it.url }
@@ -48,7 +49,7 @@ class OrganizedPlayClientReadingTest {
         stub.on("myAccount/allsessions") { html(endless) }
         stub.on("/ajax/") { html(endless) }
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(), tally = progress)
         val error = assertFailsWith<OrganizedPlayError.IncompletePaging> { client.fetchAccount() }
         assertEquals(OrganizedPlayError.IncompletePaging(read = 200 * 50, total = 100_000), error)
         assertEquals(199, stub.sentRequests.count { "/ajax/" in it.url })
@@ -65,7 +66,7 @@ class OrganizedPlayClientReadingTest {
         var pages = 0
         stub.on("/ajax/") { html(if (pages++ == 0) longer else last) }
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(), tally = progress)
         val error = assertFailsWith<OrganizedPlayError.IncompletePaging> { client.fetchAccount() }
         assertEquals(OrganizedPlayError.IncompletePaging(read = 50 + 50 + 27, total = 77), error)
         assertEquals(4, progress.answered)
@@ -78,7 +79,7 @@ class OrganizedPlayClientReadingTest {
         stub.on("myAccount/allsessions") { html(withRange(Fixture.text("sessions-page1"), "1 to 50 of 80")) }
         val last = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION.repeat(3))
         stub.on("/ajax/") { html(withRange(last, "51 to 80 of 80")) }
-        val account = OrganizedPlayClient(stub, InMemoryCredentialStore()).fetchAccount()
+        val account = OrganizedPlayClient(stub, keptPassword()).fetchAccount()
         assertEquals(77, account.sessions.size)
     }
 
@@ -89,7 +90,7 @@ class OrganizedPlayClientReadingTest {
         val last = CardGameRows.added(Fixture.text("sessions-page2-ajax"), CardGameRows.SESSION.repeat(3))
         stub.on("/ajax/") { html(withRange(last, "51 to 81 of 81")) }
         val error = assertFailsWith<OrganizedPlayError.IncompletePaging> {
-            OrganizedPlayClient(stub, InMemoryCredentialStore()).fetchAccount()
+            OrganizedPlayClient(stub, keptPassword()).fetchAccount()
         }
         assertEquals(OrganizedPlayError.IncompletePaging(read = 80, total = 81), error)
     }
@@ -102,7 +103,7 @@ class OrganizedPlayClientReadingTest {
         val last = CardGameRows.added(Fixture.text("sessions-page2-ajax"), rows)
         stub.on("/ajax/") { html(withRange(last, "51 to 81 of 81")) }
         val error = assertFailsWith<OrganizedPlayError.IncompletePaging> {
-            OrganizedPlayClient(stub, InMemoryCredentialStore()).fetchAccount()
+            OrganizedPlayClient(stub, keptPassword()).fetchAccount()
         }
         assertEquals(OrganizedPlayError.IncompletePaging(read = 80, total = 81), error)
     }
@@ -115,7 +116,7 @@ class OrganizedPlayClientReadingTest {
     fun aRefusedPostIsAnHttpFailureOfTheSignIn() = runTest {
         val stub = signedInStub()
         stub.on("/ajax/", HttpMethod.Post) { HttpResponse(ByteArray(0), statusCode = 500) }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
+        val client = OrganizedPlayClient(stub, keptPassword())
         val error = assertFailsWith<HttpStatusError> { client.signIn(sampleAccount) }
         assertEquals(HttpStatusError("Signing in", 500), error)
         assertTrue(FailureMessage.text(error).contains("Try again later"))
@@ -127,7 +128,7 @@ class OrganizedPlayClientReadingTest {
         stub.on("myAccount/player") { html(Fixture.text("sign-in")) }
         stub.on("/ajax/", HttpMethod.Post) { html(Fixture.text("sign-in-rejected-ajax")) }
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(stub, store)
+        val client = OrganizedPlayClient(stub, keptPassword(store))
         val error = assertFailsWith<OrganizedPlayError> { client.signIn(sampleAccount) }
         val said = listOf(error.message.orEmpty(), error.toString(), FailureMessage.text(error))
         for (text in said) {
@@ -140,7 +141,8 @@ class OrganizedPlayClientReadingTest {
     fun anIncompleteStoredAccountIsNoAccount() = runTest {
         val stub = signedInStub()
         stub.on("myAccount/player") { html(Fixture.text("sign-in")) }
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(Credentials("player@example.com", "")))
+        val incomplete = InMemoryCredentialStore(Credentials("player@example.com", ""))
+        val client = OrganizedPlayClient(stub, keptPassword(incomplete))
         assertFailsWith<OrganizedPlayError.NoCredentials> { client.fetchAccount() }
     }
 

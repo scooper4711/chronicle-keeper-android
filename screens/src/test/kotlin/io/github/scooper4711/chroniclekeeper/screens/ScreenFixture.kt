@@ -8,6 +8,7 @@ import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.Gate
 import io.github.scooper4711.chroniclekeeper.record.store.SAMPLE_PASSWORD
 import io.github.scooper4711.chroniclekeeper.record.store.accountStub
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.chroniclekeeper.record.store.liveAccount
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
@@ -49,7 +50,8 @@ class ScreenFixture(
     val app = AppScreen(
         lane,
         {
-            val live = liveAccount(setup.http, folder, setup.credentials, setup.repository, setup.progress)
+            val password = keptPassword(setup.credentials)
+            val live = liveAccount(setup.http, folder, password, setup.repository, setup.progress)
             session = AccountSession(live, lane)
             session
         },

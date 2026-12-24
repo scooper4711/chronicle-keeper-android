@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.accounts.KeptPasswordError
 import io.github.scooper4711.tabletopkit.http.ConnectionError
 import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import java.io.IOException
@@ -61,6 +62,18 @@ class FailureMessageTest {
         assertEquals("Reading the Summary tab failed: paizo.com answered with HTTP 403.", text)
         val gone = FailureMessage.text(HttpStatusError("Reading the Summary tab", 404))
         assertTrue("(Reading the Summary tab failed: paizo.com answered with HTTP 404)" in gone, gone)
+    }
+
+    /** What to do is said with it: this app has no way to change the kept password but signing in anew. */
+    @Test
+    fun aRefusalOfTheKeptPasswordSaysWhatToDo() {
+        val advice = "Sign out, then sign in again with the right password."
+        assertEquals(
+            "paizo.com didn't accept the sign-in: \u201CIncorrect password.\u201D $advice",
+            FailureMessage.text(KeptPasswordError.Refused("Incorrect password."))
+        )
+        assertEquals("paizo.com didn't accept your password. $advice", FailureMessage.text(KeptPasswordError.Refused()))
+        assertTrue(FailureMessage.text(KeptPasswordError.Unanswered()).startsWith("paizo.com didn't answer."))
     }
 
     @Test
