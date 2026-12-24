@@ -140,6 +140,16 @@ class WarhornCatalogTest {
 
     // The tests below are this port's own.
 
+    /** The site can close a connection while the device is online (#133). */
+    @Test
+    fun aLostConnectionIsNotBeingOffline() {
+        assertEquals(
+            "The published adventures couldn't be searched (The network connection was lost.), " +
+                "so only your own are listed.",
+            AdventureSearchFailure.text(ConnectionError(ConnectionError.Code.NetworkConnectionLost))
+        )
+    }
+
     @Test
     fun theRequestIsTheOneTheSwiftSends() = runTest {
         val stub = WarhornStub()
