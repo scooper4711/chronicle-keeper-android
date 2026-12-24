@@ -1,7 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
-import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
 import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
@@ -24,7 +23,7 @@ class CoverFinder(
      * adventure is asked for, by its number.
      */
     suspend fun cover(adventure: AdventureEntry): String? {
-        val number = searchText(adventure)
+        val number = AdventureCode.forSearch(adventure.title)
         if (number.isEmpty()) return table.cover(adventure.title, adventure.campaign.shortName)
         val found = search.adventures(matching = number, campaigns = listOf(adventure.campaign))
         return found.adventures.firstOrNull { adventure.isSameAdventure(it) }?.coverArt
@@ -37,7 +36,7 @@ class CoverFinder(
     suspend fun adventure(code: String, campaign: Campaign): AdventureEntry? {
         val title = AdventureCode.title(code)
         val wanted = AdventureEntry(AdventureReference(productID = "", title = title, summary = ""), campaign)
-        val number = searchText(wanted)
+        val number = AdventureCode.forSearch(title)
         if (number.isEmpty()) return null
         return search.adventures(matching = number, campaigns = listOf(campaign)).adventures
             .firstOrNull { wanted.isSameAdventure(it) }
@@ -63,21 +62,5 @@ class CoverFinder(
             }
         }
         return found
-    }
-
-    companion object {
-        private val seasonCodePattern = Regex("\\p{Nd}+-\\p{Nd}+")
-
-        /**
-         * The number that finds the adventure in the catalog ("6-04", "Bounty 14", "Quest (Series 2) #14"), or
-         * nothing for an adventure without one. The event a session was played at is no part of it.
-         */
-        internal fun searchText(adventure: AdventureEntry): String {
-            if (seasonCodePattern.matches(adventure.code) || adventure.code.startsWith("Bounty")) {
-                return adventure.code
-            }
-            val quest = AdventureCode.questPattern.find(AdventureTitle.withoutEvent(adventure.title))
-            return quest?.value.orEmpty()
-        }
     }
 }
