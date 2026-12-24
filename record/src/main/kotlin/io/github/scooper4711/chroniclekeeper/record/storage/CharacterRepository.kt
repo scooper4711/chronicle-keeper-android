@@ -4,6 +4,8 @@ import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
+import io.github.scooper4711.tabletopkit.files.AtomicFile
+import io.github.scooper4711.tabletopkit.files.StorageError
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files

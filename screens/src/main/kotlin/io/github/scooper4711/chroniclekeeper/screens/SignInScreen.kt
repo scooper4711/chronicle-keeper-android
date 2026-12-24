@@ -1,15 +1,15 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
+import io.github.scooper4711.tabletopkit.accounts.Credentials
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf

@@ -2,7 +2,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitError
 import io.github.scooper4711.chroniclekeeper.record.storage.RepositoryError
-import io.github.scooper4711.chroniclekeeper.record.storage.StorageError
+import io.github.scooper4711.tabletopkit.files.StorageError
 
 /**
  * What the user asked to do to a character's sheet file, while they are asked whether it replaces or removes the one

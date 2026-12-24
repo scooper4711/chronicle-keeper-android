@@ -33,6 +33,8 @@ android {
 
 dependencies {
     implementation(project(":record"))
+    // api: the store it makes is the kit's.
+    api(project(":kit-accounts-android"))
     implementation(libs.okhttp)
     // Reads a photo's orientation; the framework's own ExifInterface has known security bugs (lint says so).
     implementation(libs.exifinterface)

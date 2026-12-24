@@ -1,6 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.tabletopkit.files.AtomicFile
+import io.github.scooper4711.tabletopkit.files.StorageError
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files

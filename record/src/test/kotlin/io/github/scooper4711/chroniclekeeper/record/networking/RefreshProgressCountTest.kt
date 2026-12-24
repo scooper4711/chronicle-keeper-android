@@ -5,6 +5,8 @@ import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.BoonFields
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageRange
+import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

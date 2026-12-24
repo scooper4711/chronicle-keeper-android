@@ -1,7 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
-import io.github.scooper4711.chroniclekeeper.record.storage.StorageError
+import io.github.scooper4711.tabletopkit.files.StorageError
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 

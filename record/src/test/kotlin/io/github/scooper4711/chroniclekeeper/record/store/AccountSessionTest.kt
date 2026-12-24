@@ -4,14 +4,14 @@ import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.catalog.Covers
 import io.github.scooper4711.chroniclekeeper.record.catalog.StubSearch
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
-import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
-import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayError
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.RepositoryError
+import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

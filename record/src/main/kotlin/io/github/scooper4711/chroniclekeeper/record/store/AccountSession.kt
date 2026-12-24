@@ -9,8 +9,6 @@ import io.github.scooper4711.chroniclekeeper.record.demo.DemoChronicles
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoRewards
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
-import io.github.scooper4711.chroniclekeeper.record.networking.CredentialStore
-import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
@@ -18,6 +16,8 @@ import io.github.scooper4711.chroniclekeeper.record.storage.BoonLibrary
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.ChronicleLibrary
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import io.github.scooper4711.tabletopkit.accounts.CredentialStore
+import io.github.scooper4711.tabletopkit.accounts.Credentials
 import java.io.File
 import java.time.Clock
 import java.time.Instant

@@ -13,6 +13,8 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.RewardListParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPage
 import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPageParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
+import io.github.scooper4711.tabletopkit.accounts.CredentialStore
+import io.github.scooper4711.tabletopkit.accounts.Credentials
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlin.time.Duration
