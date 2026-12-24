@@ -1,7 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.sheets
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.progress.XPText
 import io.github.scooper4711.chroniclekeeper.record.roster.SheetDay
 import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
@@ -98,7 +98,7 @@ data class SheetDraft(
         get() = SheetNumber.xp(xp)
 
     private val codeValue: String?
-        get() = AdventureClassifier.codeTyped(code)
+        get() = AdventureCode.typed(code)
 
     private fun fundsValue(currency: Currency): Long? = Money.parse(funds, currency)
 

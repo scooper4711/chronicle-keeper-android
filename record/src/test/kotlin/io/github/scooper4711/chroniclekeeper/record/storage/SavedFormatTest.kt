@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import java.time.Instant

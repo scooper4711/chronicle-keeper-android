@@ -1,8 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -133,53 +134,6 @@ class AdventureClassifierTest {
         }
     }
 
-    /** The title lines of chronicle sheets, as the seasons print them and as text recognition may give them. */
-    @Test
-    fun codeFromASheetsTitle() {
-        val cases = listOf(
-            "Pathfinder Society Scenario #1\u201300:" to "1-00",
-            "Scenario #2-13:" to "2-13",
-            "Scenario # 6-04" to "6-04",
-            "Scenario #1\u201404" to "1-04",
-            "Pathfinder Society 8-01: Intro to the Sample Year" to "8-01",
-            "Quest #22" to "Quest 22",
-            "Bounty #19:" to "Bounty 19",
-        )
-        for ((text, code) in cases) {
-            assertEquals(code, AdventureClassifier.codeInText(text), text)
-        }
-    }
-
-    @Test
-    fun textWithoutACode() {
-        val texts = listOf(
-            "Pathfinder Society Intro: Year of Sample Influence", "Intro #1:", "Character Chronicle #", ""
-        )
-        for (text in texts) {
-            assertNull(AdventureClassifier.codeInText(text), "\"$text\"")
-        }
-    }
-
-    /** A scenario number as the user types it for a sheet added ahead of its report (R1.14). */
-    @Test
-    fun codeAsTyped() {
-        val cases = listOf(
-            "6-04" to "6-04", "#6-4" to "6-04", " 6 \u2013 04 " to "6-04", "1-00" to "1-00",
-            "quest 14" to "Quest 14", "Quest #14" to "Quest 14", "BOUNTY19" to "Bounty 19",
-            "Pathfinder Society Scenario #2-13:" to "2-13",
-        )
-        for ((text, code) in cases) {
-            assertEquals(code, AdventureClassifier.codeTyped(text), "\"$text\"")
-        }
-    }
-
-    @Test
-    fun typedTextThatIsNoScenarioNumber() {
-        for (text in listOf("", "six", "6", "6-04b", "Quest", "Module 3")) {
-            assertNull(AdventureClassifier.codeTyped(text), "\"$text\"")
-        }
-    }
-
     /** The title made from a code reads back as that code and as the right kind, like one of paizo.com's own. */
     @Test
     fun aTitleFromACodeReadsBackAsTheCode() {
@@ -190,16 +144,11 @@ class AdventureClassifierTest {
             Triple("Bounty 19", "Bounty #19", AdventureKind.Bounty),
         )
         for ((code, title, kind) in cases) {
-            val adventure = adventure(AdventureClassifier.titleForCode(code))
+            val adventure = adventure(AdventureCode.title(code))
             assertEquals(title, adventure.title)
             assertEquals(code, AdventureClassifier.code(adventure))
-            assertEquals(code, AdventureClassifier.codeTyped(code))
+            assertEquals(code, AdventureCode.typed(code))
             assertEquals(kind, AdventureClassifier.kind(adventure), code)
         }
-    }
-
-    @Test
-    fun aCodeOfNoKnownShapeIsItsOwnTitle() {
-        assertEquals("Special", AdventureClassifier.titleForCode("Special"))
     }
 }

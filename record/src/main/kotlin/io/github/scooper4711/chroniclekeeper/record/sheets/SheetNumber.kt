@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.sheets
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
 import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import java.util.Locale

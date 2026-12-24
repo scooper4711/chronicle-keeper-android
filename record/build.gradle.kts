@@ -8,6 +8,8 @@ plugins {
 }
 
 dependencies {
+    // api: an adventure's levels and the table of covers are in what this module shows.
+    api(project(":adventures"))
     // api: the saved types' serializers and `SavedFormat.json` are part of what this module shows.
     api(libs.serialization.json)
     // api: the client's progress is a `StateFlow`, so a module that shows it needs the library too.

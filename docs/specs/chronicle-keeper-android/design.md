@@ -2,16 +2,19 @@
 
 ## Modules
 
+- `adventures/` is the port of the Apple app's `PublishedAdventures`: how published adventures are named, numbered and
+  leveled, and the covers the app ships for them. It knows nothing of the player's record, so tabletop-kit-android can
+  take it once a second app needs it. That is also why its cover table goes by a campaign's short name ("PFS2").
 - `record/` is the port of the Apple app's `ChronicleKeeperKit`, file for file. It is plain Kotlin with no Android in
-  it, so its tests run on any machine in seconds.
+  it, so its tests run on any machine in seconds. It depends on `adventures/`.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
   waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `record/`.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
   the clipboard and PDF drawing. It depends on `record/`.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 
-**The rule: logic goes in `record/` or `screens/`, never in a composable or a view model.** Shipped code in
-`record/` and `screens/` uses only Java 8's library, and both carry a gate of 80% line and branch coverage.
+**The rule: logic goes in `adventures/`, `record/` or `screens/`, never in a composable or a view model.** Shipped code
+in these three uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
 
 ## The kit
 

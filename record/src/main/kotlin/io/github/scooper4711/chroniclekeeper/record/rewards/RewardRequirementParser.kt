@@ -1,11 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.record.rewards
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText.SPACE
+import io.github.scooper4711.chroniclekeeper.adventures.PageText.WORD
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.WORD
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.rules.reputationLadder
 
@@ -39,7 +39,7 @@ internal object RewardRequirementParser {
      */
     fun code(text: String): String {
         seasonPattern.find(text)?.let { return "${it.groupValues[1]}-${it.groupValues[2]}" }
-        AdventureClassifier.questPattern.find(text)?.let { return "Quest ${it.groupValues[1]}" }
+        AdventureCode.questPattern.find(text)?.let { return "Quest ${it.groupValues[1]}" }
         bountyPattern.find(text)?.let { return "Bounty ${it.groupValues[1]}" }
         return ""
     }

@@ -1,3 +1,3 @@
 # Modules over 5,000 lines of code (kit/scripts/code-lines.rb): module, ceiling and reason, separated by tabs.
 # A module may not grow past its ceiling, and the ceiling follows it down. New code goes in a module with room.
-record	6810	Over the limit when the check arrived; 49 more for never sending a refused password again (#130)
+record	6586	Over the limit when the check arrived; 49 more for never sending a refused password again (#130)

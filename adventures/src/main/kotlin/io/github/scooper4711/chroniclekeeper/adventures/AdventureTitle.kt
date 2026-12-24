@@ -1,21 +1,17 @@
-package io.github.scooper4711.chroniclekeeper.record.catalog
+package io.github.scooper4711.chroniclekeeper.adventures
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
+import io.github.scooper4711.chroniclekeeper.adventures.PageText.SPACE
 import java.text.Normalizer
 import java.util.Locale
 
 /**
  * Compares the names adventures go by, which the Sessions tab and a catalog spell differently.
  *
- * This is the Swift `AdventureTitle` of `Catalog/AdventureCatalog.swift`, ported whole because `DuplicateCredits`
- * compares adventures by it. The rest of that file (`AdventureEntry`, `AdventureCatalog`) comes with the catalog
- * package, which keeps this file.
- *
  * Swift counts and splits characters as people see them. A name key holds only letters and digits once its accents
  * are folded away, so counting code points gives the same numbers.
  */
-internal object AdventureTitle {
-    internal const val SHORTEST_NAME_INSIDE_ANOTHER = 12
+object AdventureTitle {
+    const val SHORTEST_NAME_INSIDE_ANOTHER = 12
 
     /** Words that say what kind of product it is, or that one spelling has and another leaves out. */
     private val fillerWords: Set<String> = setOf(

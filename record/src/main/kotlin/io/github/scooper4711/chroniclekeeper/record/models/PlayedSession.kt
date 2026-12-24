@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
-import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureTitle
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer

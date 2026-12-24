@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterSheetFile
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterSheetSite
 import java.time.ZoneId

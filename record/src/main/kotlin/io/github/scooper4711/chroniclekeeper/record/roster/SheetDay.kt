@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.roster
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate

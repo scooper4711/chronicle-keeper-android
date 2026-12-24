@@ -1,11 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.record.roster
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSessionFields
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 
 /**
@@ -44,7 +44,7 @@ object UnreportedSheet {
 
     /** The adventure as the reading alone gives it: the name and levels a catalog gave, or only the number. */
     private fun ownAdventure(reading: SheetReading): AdventureReference {
-        val title = reading.title ?: reading.code?.let(AdventureClassifier::titleForCode) ?: "Chronicle Sheet"
+        val title = reading.title ?: reading.code?.let(AdventureCode::title) ?: "Chronicle Sheet"
         return AdventureReference(productID = "", title = title, summary = reading.levels?.summaryText ?: "")
     }
 }

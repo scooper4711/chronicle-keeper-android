@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import java.util.concurrent.atomic.AtomicBoolean

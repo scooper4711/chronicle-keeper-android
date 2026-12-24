@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.ModelSamples.moment
 import java.time.Duration
 import kotlin.test.Test

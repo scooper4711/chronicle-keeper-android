@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

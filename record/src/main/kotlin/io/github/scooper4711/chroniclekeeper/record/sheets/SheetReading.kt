@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.sheets
 
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
 import io.github.scooper4711.chroniclekeeper.record.storage.SortedSetSerializer
 import java.time.Instant

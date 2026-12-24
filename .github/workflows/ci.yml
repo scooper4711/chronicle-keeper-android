@@ -45,7 +45,7 @@ jobs:
       # The kit's skins are built with this build's versions of Kotlin and its libraries, so their tests run here
       # too; their coverage gate is the kit's own business.
       - name: Test the record, the screens and the bundle's check, with coverage and code limits, and the kit's skins
-        run: ./gradlew :record:check :screens:check :bundle:check :kit-skins:test :kit-http:test --console=plain
+        run: ./gradlew :adventures:check :record:check :screens:check :bundle:check :kit-skins:test :kit-http:test --console=plain
 
       # Sonar reads the coverage of the modules the build holds to a gate, as JaCoCo's XML; the folders are kept.
       - name: Keep the coverage for SonarCloud
@@ -53,6 +53,7 @@ jobs:
         with:
           name: coverage
           path: |
+            adventures/build/reports/jacoco/test/jacocoTestReport.xml
             record/build/reports/jacoco/test/jacocoTestReport.xml
             screens/build/reports/jacoco/test/jacocoTestReport.xml
             bundle/build/reports/jacoco/test/jacocoTestReport.xml
@@ -77,6 +78,7 @@ jobs:
         with:
           name: reports
           path: |
+            adventures/build/reports
             record/build/reports
             kit/skins/build/reports
             screens/build/reports

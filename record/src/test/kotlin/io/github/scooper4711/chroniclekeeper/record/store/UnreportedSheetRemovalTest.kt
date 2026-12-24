@@ -1,11 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.record.store
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.catalog.CoverFinder
 import io.github.scooper4711.chroniclekeeper.record.catalog.Covers
 import io.github.scooper4711.chroniclekeeper.record.catalog.PublishedAdventure
 import io.github.scooper4711.chroniclekeeper.record.catalog.StubSearch
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory

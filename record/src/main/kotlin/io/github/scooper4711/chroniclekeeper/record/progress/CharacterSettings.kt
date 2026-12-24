@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.storage.SortedMapSerializer
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import java.util.Locale

@@ -1,8 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
+import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
@@ -23,7 +25,7 @@ class CoverFinder(
      */
     suspend fun cover(adventure: AdventureEntry): String? {
         val number = searchText(adventure)
-        if (number.isEmpty()) return table.cover(adventure)
+        if (number.isEmpty()) return table.cover(adventure.title, adventure.campaign.shortName)
         val found = search.adventures(matching = number, campaigns = listOf(adventure.campaign))
         return found.adventures.firstOrNull { adventure.isSameAdventure(it) }?.coverArt
     }
@@ -33,7 +35,7 @@ class CoverFinder(
      * catalog doesn't list it. For a chronicle sheet whose session paizo.com doesn't list yet (R1.14).
      */
     suspend fun adventure(code: String, campaign: Campaign): AdventureEntry? {
-        val title = AdventureClassifier.titleForCode(code)
+        val title = AdventureCode.title(code)
         val wanted = AdventureEntry(AdventureReference(productID = "", title = title, summary = ""), campaign)
         val number = searchText(wanted)
         if (number.isEmpty()) return null
@@ -74,7 +76,7 @@ class CoverFinder(
             if (seasonCodePattern.matches(adventure.code) || adventure.code.startsWith("Bounty")) {
                 return adventure.code
             }
-            val quest = AdventureClassifier.questPattern.find(AdventureTitle.withoutEvent(adventure.title))
+            val quest = AdventureCode.questPattern.find(AdventureTitle.withoutEvent(adventure.title))
             return quest?.value.orEmpty()
         }
     }

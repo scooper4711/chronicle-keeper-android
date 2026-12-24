@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 
 /**
  * A name that is safe as a file or folder name on Android. Shared by `BoonLibrary` and `ChronicleLibrary`, the two

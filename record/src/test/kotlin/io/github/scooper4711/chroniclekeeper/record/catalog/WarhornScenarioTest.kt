@@ -1,9 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
+import io.github.scooper4711.chroniclekeeper.adventures.WarhornName
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import kotlin.test.Test
@@ -54,7 +55,7 @@ class WarhornScenarioTest {
             "Sample Starter Box: Secrets of the Sample Star" to "Sample Starter Box: Secrets of the Sample Star"
         )
         for ((name, title) in cases) {
-            assertEquals(title, WarhornScenario.title(name), name)
+            assertEquals(title, WarhornName.paizoTitle(name), name)
         }
     }
 
