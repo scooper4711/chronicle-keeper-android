@@ -25,7 +25,7 @@ import io.github.scooper4711.chroniclekeeper.screens.PlayedAsChoice
 import io.github.scooper4711.chroniclekeeper.screens.PlayedAsState
 
 /**
- * Who played the session (`PlayedAsMenu`): the character, or a pregen of one of the adventure's levels (R2.13), as
+ * Who played the session (`PlayedAsMenu`): the character, or a pregen of one of the levels offered (R2.13), as
  * the track menu beside it is drawn.
  */
 @Composable

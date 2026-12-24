@@ -125,18 +125,18 @@ class SessionDetailTest {
     }
 
     /**
-     * Valeria's newest session was played, not GM credit, at 1st level: a pregen's Chronicle applies at once, and the
-     * level line says so (R2.13).
+     * Valeria's newest session but one was played, not GM credit, at 1st level: a pregen's Chronicle applies at once,
+     * and the level line says so (R2.13).
      */
     @Test
     fun choosingAPregenFromPlayedAsChangesTheMenuAndTheLevelNote() {
         openCharacter("Valeria Stonebrook")
-        openSession(0)
+        openSession(1)
         compose.onNodeWithTag(PLAYED_AS).performScrollTo().assertTextContains("This character")
         try {
-            choose("A Level 8 Pregen")
-            compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "A level 8 pregen") }
-            assertShows(sessionFactTag(SessionFactKind.Level), "Played as a level 8 pregen")
+            choose("A Level 5 Pregen")
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "A level 5 pregen") }
+            assertShows(sessionFactTag(SessionFactKind.Level), "Played as a level 5 pregen")
         } finally {
             choose(PlayedAsState.THIS_CHARACTER)
             compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "This character") }
@@ -160,6 +160,26 @@ class SessionDetailTest {
         } finally {
             choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.AtOnce))
             compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "Now, at level 1") }
+        }
+    }
+
+    /**
+     * Morrow's own session for a 2nd- to 5th-level adventure was held at 1st level: "When Played" lets it count there,
+     * and the page says so in words (R2.13).
+     */
+    @Test
+    fun lettingAHeldSessionCountWhenPlayedIsSaidInWords() {
+        openCharacter("Morrow Ashgrove")
+        compose.onAllNodesWithText("Salt and Silence", substring = true).onFirst().performScrollTo().performClick()
+        compose.waitForTag(SESSION_DETAIL)
+        compose.onNodeWithTag(CREDIT_TIMING).performScrollTo().assertTextContains("Held until level 2")
+        try {
+            choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.WhenPlayed))
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "When played") }
+            assertShows(sessionFactTag(SessionFactKind.Level), "Counted at level 1, below this adventure's levels")
+        } finally {
+            choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.Held))
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "Held until level 2") }
         }
     }
 

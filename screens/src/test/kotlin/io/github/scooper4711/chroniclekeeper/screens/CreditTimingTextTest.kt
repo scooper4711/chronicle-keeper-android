@@ -75,9 +75,9 @@ class CreditTimingTextTest {
                 "Organized Play holds a Chronicle like this until the character reaches level 3. It applies then.",
             SessionExplanation.heldChronicle(credit)
         )
-        assertEquals("(not counted yet)", SessionCaption.lostText(credit))
+        assertEquals("(not counted yet)", SessionCaption.note(credit))
         assertEquals("Waits for level 3, played at level 1", SessionFactText.level(credit))
-        val texts = listOf(SessionExplanation.heldChronicle(credit), SessionCaption.lostText(credit))
+        val texts = listOf(SessionExplanation.heldChronicle(credit), SessionCaption.note(credit))
         assertFalse(texts.any { it.contains("never", ignoreCase = true) })
     }
 
@@ -113,6 +113,27 @@ class CreditTimingTextTest {
         page.setCreditTiming(MORROW, "gone", CreditTiming.Held)
         testScheduler.advanceUntilIdle()
         assertEquals("Now, at level 1", screens.applies().label)
+    }
+
+    /** Her own session, held at 1st level and applied since: "When Played" lets it count there, and says so. */
+    @Test
+    fun lettingAHeldSessionCountWhenPlayedIsKeptAndSaid() = storeTest { lane ->
+        val screens = demo(lane)
+        val page = screens.browser.characterPage
+        val held = morrow(demoSettings).of(WAITING)
+        page.openSession(held.id)
+        testScheduler.advanceUntilIdle()
+        assertEquals("Held until level 2", screens.applies().label)
+        page.setCreditTiming(MORROW, held.id, CreditTiming.WhenPlayed)
+        testScheduler.advanceUntilIdle()
+        assertEquals("When played", screens.applies().label)
+        assertEquals(FactValue.Line("Level 1 when played"), screens.fact(SessionFactKind.Level))
+        val note = screens.details().facts.first { it.kind == SessionFactKind.Level }.note
+        assertEquals("Counted at level 1, below this adventure's levels (2\u20135).", note)
+        assertTrue(screens.details().row.caption.contains("(counted at level 1)"))
+        page.setCreditTiming(MORROW, held.id, CreditTiming.Held)
+        testScheduler.advanceUntilIdle()
+        assertEquals("Held until level 2", screens.applies().label)
     }
 
     private fun TestScope.demo(lane: CoroutineScope): ScreenFixture {

@@ -27,17 +27,18 @@ object SessionCaption {
     }
 
     /**
-     * "(4 lost)" to the level cap, "(not counted yet)" for a Chronicle still held (R2.6, R2.13), or "(not counted)"
-     * for a duplicate credit (R2.12).
+     * "(4 lost)" to the level cap, "(not counted yet)" for a Chronicle still held (R2.6, R2.13), "(counted at level
+     * 2)" for one the player lets count below its level, or "(not counted)" for a duplicate credit (R2.12); empty for
+     * an ordinary session.
      */
-    fun lostText(progress: SessionProgress): String = when {
+    fun note(progress: SessionProgress): String = when {
         !progress.counts -> "(not counted)"
-        progress.waitsForLevel == null -> "(${XPText.of(progress.xpLost)} lost)"
-        else -> "(not counted yet)"
+        progress.waitsForLevel != null -> "(not counted yet)"
+        progress.countsBelowLevel -> "(counted at level ${progress.levelWhenPlayed})"
+        progress.xpLost > 0 -> "(${XPText.of(progress.xpLost)} lost)"
+        else -> ""
     }
 
-    private fun xp(progress: SessionProgress): String {
-        val lost = if (progress.xpLost > 0 || !progress.counts) " " + lostText(progress) else ""
-        return "${XPText.of(progress.xp)} XP$lost"
-    }
+    private fun xp(progress: SessionProgress): String =
+        listOf("${XPText.of(progress.xp)} XP", note(progress)).filter { it.isNotEmpty() }.joinToString(" ")
 }

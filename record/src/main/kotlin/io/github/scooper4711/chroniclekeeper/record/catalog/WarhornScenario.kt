@@ -49,10 +49,9 @@ internal data class WarhornScenario(
         }
 
     companion object {
-        /** The four Organized Play campaigns, by the codes Warhorn gives them. */
-        val campaigns: Map<String, Campaign> = mapOf(
-            "PFS1" to Campaign.Pathfinder1, "PFS2" to Campaign.Pathfinder2,
-            "SFS1" to Campaign.Starfinder1, "SFS2" to Campaign.Starfinder2
-        )
+        /** The four Organized Play campaigns, by the codes Warhorn gives them, which are their short names. */
+        val campaigns: Map<String, Campaign> =
+            listOf(Campaign.Pathfinder1, Campaign.Pathfinder2, Campaign.Starfinder1, Campaign.Starfinder2)
+                .associateBy { it.shortName }
     }
 }

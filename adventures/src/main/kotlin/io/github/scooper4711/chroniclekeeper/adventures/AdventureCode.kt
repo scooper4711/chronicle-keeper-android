@@ -46,6 +46,18 @@ object AdventureCode {
         return "${capitalized(match.groupValues[1])} #${match.groupValues[2]}"
     }
 
+    /**
+     * The number that finds the adventure in a catalog ("6-04", "Bounty 14", "Quest (Series 2) #14"), or nothing for
+     * an adventure without one. The event a session was played at is no part of it.
+     */
+    fun forSearch(title: String): String {
+        val code = inText(title).orEmpty()
+        if (code.isEmpty() || code.startsWith("Quest")) {
+            return questPattern.find(AdventureTitle.withoutEvent(title))?.value.orEmpty()
+        }
+        return code
+    }
+
     private fun twoDigits(number: Int): String = if (number < 10) "0$number" else "$number"
 
     /** Swift's `capitalized` for one word: the first letter upper case, the rest lower case. */

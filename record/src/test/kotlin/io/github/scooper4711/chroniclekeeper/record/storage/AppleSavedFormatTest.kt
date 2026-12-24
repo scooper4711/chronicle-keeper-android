@@ -1,9 +1,13 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
+import io.github.scooper4711.chroniclekeeper.record.SessionFactory
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSessionFields
+import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
@@ -12,6 +16,7 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.creditTiming
 import java.net.URL
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -82,6 +87,26 @@ class AppleSavedFormatTest {
     @Test
     fun aLedgerFrom150KeepsItsChoice() {
         assertEquals(CreditTiming.AtOnce, wealth("1.5.0").creditTiming("9005#5"))
+    }
+
+    /**
+     * "At once" was only ever offered at 1st level. Should the session now be reckoned above it, the stored choice
+     * doesn't turn into one the player never made (`whenPlayed`): the credit waits, as in the version that wrote it.
+     */
+    @Test
+    fun anAtOnceFrom150IsNoChoiceAboveFirstLevel() {
+        val credit = SessionFactory.session(
+            summary = "A Pathfinder Society Scenario designed for 5th- through 8th-level characters",
+            points = SessionPoints(achievementPoints = 4.0, gmCredits = 1.0, campaign = Campaign.Pathfinder2),
+            sessionNumber = 5, eventCode = "9005"
+        )
+        assertEquals("9005#5", credit.keyWithinCharacter)
+        for ((startingLevel, waitsForLevel) in listOf(1 to null, 3 to 5)) {
+            val settings = CharacterSettings(startingLevel = startingLevel, wealth = wealth("1.5.0"))
+            val progress = ProgressCalculator(Campaign.Pathfinder2).history(listOf(credit), settings).first()
+            assertEquals(waitsForLevel, progress.waitsForLevel)
+            assertFalse(progress.countsBelowLevel)
+        }
     }
 
     /** What 1.5.0 added beside the choice: income and a pregen mark, none of which 1.4.0 has. */

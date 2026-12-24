@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
 import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
@@ -38,7 +39,7 @@ class CoverFinderTest {
             "Pathfinder Society Scenario" to ""
         )
         for ((title, text) in cases) {
-            assertEquals(text, CoverFinder.searchText(entry(title)), title)
+            assertEquals(text, AdventureCode.forSearch(entry(title).title), title)
         }
     }
 

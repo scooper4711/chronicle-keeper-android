@@ -18,19 +18,22 @@ class PregenTextTest {
     private val waiting: SessionProgress = roster.characters.first { it.id == "123456-2001" }.sessions.first()
 
     /** Marked as a level 8 pregen, and still waiting for level 7 (the character's level 1 is below the range). */
-    private val waitingPregen = waiting.copy(pregenLevel = 8, wasHeld = true, waitsForLevel = 8, creditLevel = 8)
+    private val waitingPregen = waiting.copy(
+        pregenLevel = 8, isPregenCredit = true, wasHeld = true, heldLevel = 8, waitsForLevel = 8, creditLevel = 8
+    )
 
     /** Marked as a level 8 pregen and applied once the character reached level 8. */
     private val appliedLater = waitingPregen.copy(
-        levelWhenPlayed = 6,
+        levelWhenPlayed = 7,
         waitsForLevel = null,
-        isOutOfLevelRange = false,
         xpLost = 0.0
     )
 
     /** A level 8 pregen's Chronicle given to a 1st-level character: applied at once. */
     private val firstLevel = waiting.copy(
         pregenLevel = 8,
+        isPregenCredit = true,
+        heldLevel = 8,
         wasHeld = false,
         waitsForLevel = null,
         creditLevel = 1,
@@ -59,7 +62,7 @@ class PregenTextTest {
         val cell = LevelCellState.of(waitingPregen)
         assertEquals("8*", cell.text)
         assertEquals("Waits for level 8, played at level 1", cell.label)
-        assertEquals("(not counted yet)", SessionCaption.lostText(waitingPregen))
+        assertEquals("(not counted yet)", SessionCaption.note(waitingPregen))
         assertEquals(
             ProgressCellState("\u2013", "Not applied yet", 0.0, isApplied = false),
             progressCell(waitingPregen)
@@ -73,10 +76,10 @@ class PregenTextTest {
                 "reached level 8, and it applied then.",
             SessionExplanation.heldChronicle(appliedLater)
         )
-        assertEquals("Credited at level 8, played at level 6", SessionFactText.level(appliedLater))
+        assertEquals("Credited at level 8, played at level 7", SessionFactText.level(appliedLater))
         val cell = LevelCellState.of(appliedLater)
         assertEquals("8*", cell.text)
-        assertEquals("Credited at level 8: played at level 6, as a level 8 pregen", cell.label)
+        assertEquals("Credited at level 8: played at level 7, as a level 8 pregen", cell.label)
         assertEquals("4 XP awarded", SessionFactText.xp(appliedLater))
         assertEquals(true, progressCell(appliedLater).isApplied)
         assertEquals(8, appliedLater.goldLevel)
@@ -97,10 +100,26 @@ class PregenTextTest {
 
     @Test
     fun aPregenChronicleInRangeAndAtOnceHasNothingToExplain() {
-        val atOnce = firstLevel.copy(levelWhenPlayed = 9, creditLevel = 9, isOutOfLevelRange = false)
+        val atOnce = firstLevel.copy(levelWhenPlayed = 9, creditLevel = 9, heldLevel = null)
         assertEquals("", SessionExplanation.heldChronicle(atOnce))
         assertEquals(LevelCellState("9", "", "Level 9 when played"), LevelCellState.of(atOnce))
         assertEquals(8, atOnce.goldLevel)
+    }
+
+    /** Let count when played, by the player's word (Stephen, 2026-12-24): the page, the list and TalkBack say so. */
+    @Test
+    fun aChronicleCountedBelowItsLevelSaysSoInWords() {
+        val own = waiting.copy(wasHeld = false, waitsForLevel = null, creditLevel = 1, xpLost = 0.0)
+        val words = "Counted at level 1, below this adventure's levels (7\u201310)."
+        assertEquals(words, SessionExplanation.heldChronicle(own))
+        assertEquals(LevelCellState("1*", words, words), LevelCellState.of(own))
+        assertEquals("Level 1 when played", SessionFactText.level(own))
+        assertEquals("(counted at level 1)", XpCellState.of(own).lostNote)
+        val pregen = waitingPregen.copy(
+            wasHeld = false, waitsForLevel = null, levelWhenPlayed = 7, creditLevel = 7, xpLost = 0.0
+        )
+        assertEquals("Counted at level 7, below the pregen's level (8).", SessionExplanation.heldChronicle(pregen))
+        assertEquals("7*", LevelCellState.of(pregen).text)
     }
 
     private fun progressCell(progress: SessionProgress) = ProgressCellState.of(progress, perLevel = 12.0)

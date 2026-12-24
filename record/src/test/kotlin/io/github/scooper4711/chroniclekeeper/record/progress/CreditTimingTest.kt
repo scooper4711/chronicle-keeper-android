@@ -106,9 +106,9 @@ class CreditTimingTest {
         val played = adventure(1, LEVELS_3_6)
         val settings = CharacterSettings().choosing(CreditTiming.AtOnce, played)
         val held = progress(played, pathfinder.history(listOf(played), settings))
-        assertTrue(held.creditTiming == null && held.waitsForLevel == 3)
+        assertTrue(held.wasHeld && held.waitsForLevel == 3)
         val firstEdition = ProgressCalculator(Campaign.Pathfinder1)
-        assertFalse(firstEdition.offersCreditTiming(gmCredit(), pregenLevel = null))
+        assertFalse(firstEdition.isPregenCredit(gmCredit()))
         assertEquals("atOnce", settings.wealth.creditTimings[played.keyWithinCharacter])
     }
 
@@ -182,15 +182,16 @@ class CreditTimingTest {
             title = "A Special Event", summary = "",
             points = SessionPoints(achievementPoints = 4.0, gmCredits = 1.0, campaign = Campaign.Pathfinder2)
         )
-        assertFalse(pathfinder.offersCreditTiming(special, pregenLevel = null))
-        assertTrue(pathfinder.offersCreditTiming(adventure(1, LEVELS_3_6), pregenLevel = 4))
-        assertFalse(pathfinder.offersCreditTiming(adventure(1, LEVELS_3_6), pregenLevel = null))
+        assertFalse(pathfinder.isPregenCredit(special))
+        assertTrue(pathfinder.isPregenCredit(gmCredit()))
+        assertFalse(pathfinder.isPregenCredit(adventure(1, LEVELS_3_6)))
     }
 
     @Test
     fun aTimingReadsOnlyTheValuesThisVersionKnows() {
         assertEquals(CreditTiming.AtOnce, CreditTiming.of("atOnce"))
         assertEquals(CreditTiming.Held, CreditTiming.of("held"))
+        assertEquals(CreditTiming.WhenPlayed, CreditTiming.of("whenPlayed"))
         assertNull(CreditTiming.of("later"))
         val changed = CharacterWealth()
             .setCreditTiming(CreditTiming.AtOnce, "a")

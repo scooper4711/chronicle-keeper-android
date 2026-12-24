@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.adventures.WarhornName
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
@@ -161,5 +162,16 @@ class WarhornScenarioTest {
             "other":true}}
         """.trimIndent()
         assertNull(WarhornPage.read(reply.toByteArray()).nextCursor)
+    }
+
+    /** `adventures` knows the campaigns by code alone, for the table of covers: it has to know the same ones. */
+    @Test
+    fun theTableOfCoversKnowsTheSameCampaigns() {
+        for ((code, campaign) in WarhornScenario.campaigns) {
+            assertEquals(code, campaign.shortName)
+            val cover = "https://cdn.paizo.com/$code.jpg"
+            val table = CoverTable(listOf(CoverTable.Row(code, "Adventure: Sample Gathering", cover)))
+            assertEquals(cover, table.cover("Sample Gathering", campaign.shortName))
+        }
     }
 }

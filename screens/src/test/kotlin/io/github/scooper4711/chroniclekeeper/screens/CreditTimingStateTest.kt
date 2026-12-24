@@ -50,12 +50,33 @@ class CreditTimingStateTest {
         assertNotNull(SessionDetails.of(credit, morrow).applies())
     }
 
+    /** Her own session has no choice from the Guide, but the player may say that it counted (Stephen, 2026-12-24). */
     @Test
-    fun aSessionTheCharacterPlayedHidesTheMenuEvenWhenHeld() {
+    fun aHeldSessionTheCharacterPlayedCanCountWhenPlayed() {
         assertTrue(played.wasHeld && played.levelWhenPlayed == 1 && played.isOutOfLevelRange)
-        assertNull(played.creditTiming)
-        assertFalse(CreditTimingState.offers(played))
-        assertNull(SessionDetails.of(played, morrow).applies())
+        val menu = assertNotNull(SessionDetails.of(played, morrow).applies())
+        assertEquals("Held until level 2", menu.label)
+        assertEquals(listOf("When Played", "Hold Until Level 2"), menu.choices.map { it.text })
+        assertEquals(listOf(CreditTiming.WhenPlayed, CreditTiming.Held), menu.choices.map { it.timing })
+        assertEquals(listOf(false, true), menu.choices.map { it.isChecked })
+    }
+
+    /** Where the levels aren't known only the player can tell, so a pregen at 1st level has the choice (Apple #265). */
+    @Test
+    fun aPregenAtFirstLevelWithoutKnownLevelsShowsTheMenu() {
+        val session = played.session.copy(adventure = played.session.adventure.copy(summary = ""))
+        val pregen = progress(session, listOf(session), pregenSettings(session, level = 4))
+        assertFalse(pregen.isOutOfLevelRange)
+        assertEquals("Now, at level 1", assertNotNull(CreditTimingState.of(pregen)).label)
+        assertNull(CreditTimingState.of(progress(session, listOf(session), CharacterSettings())))
+    }
+
+    /** In an adventure that starts at 1st level a pregen's applies at once, with no choice. */
+    @Test
+    fun aPregenInRangeAtFirstLevelHidesTheMenu() {
+        val summary = "A Pathfinder Society Scenario designed for 1st- through 4th-level characters"
+        val session = played.session.copy(adventure = played.session.adventure.copy(summary = summary))
+        assertNull(CreditTimingState.of(progress(session, listOf(session), pregenSettings(session, level = 4))))
     }
 
     @Test
@@ -71,7 +92,7 @@ class CreditTimingStateTest {
         val unreported = credit.session.copy(unreportedID = "a", isGameMaster = false)
         assertFalse(unreported.isReported)
         val plain = progress(unreported, listOf(unreported), CharacterSettings())
-        assertNull(SessionDetails.of(plain, morrow).applies())
+        assertEquals("Held until level 3", assertNotNull(SessionDetails.of(plain, morrow).applies()).label)
         val pregen = progress(unreported, listOf(unreported), pregenSettings(unreported, level = 5))
         assertEquals("Now, at level 1", assertNotNull(SessionDetails.of(pregen, morrow).applies()).label)
     }
@@ -86,20 +107,29 @@ class CreditTimingStateTest {
         assertNull(SessionDetails.of(duplicate, morrow).applies())
     }
 
+    /** A first edition's guides weren't read for the choice at 1st level, but the player's word counts there too. */
     @Test
-    fun firstEditionHidesTheMenu() {
-        val firstEdition = ProgressCalculator(Campaign.Pathfinder1)
+    fun firstEditionOffersOnlyWhenPlayed() {
         val session = credit.session
-        val progress = firstEdition.history(listOf(session), CharacterSettings()).first()
-        assertNull(progress.creditTiming)
-        assertFalse(CreditTimingState.offers(progress))
-        assertNull(CreditTimingState.of(progress))
+        val progress = ProgressCalculator(Campaign.Pathfinder1).history(listOf(session), CharacterSettings()).first()
+        val menu = assertNotNull(CreditTimingState.of(progress))
+        assertEquals(listOf(CreditTiming.WhenPlayed, CreditTiming.Held), menu.choices.map { it.timing })
     }
 
     @Test
-    fun gmCreditWithinTheRangeOrAboveFirstLevelHidesTheMenu() {
-        assertNull(CreditTimingState.of(credit.copy(isOutOfLevelRange = false)))
-        assertNull(CreditTimingState.of(credit.copy(levelWhenPlayed = 2)))
+    fun aCreditInRangeHidesTheMenu() {
+        val settings = CharacterSettings(startingLevel = 3)
+        val inRange = progress(credit.session, listOf(credit.session), settings)
+        assertFalse(CreditTimingState.offers(inRange))
+        assertNull(CreditTimingState.of(inRange))
+    }
+
+    @Test
+    fun countedWhenPlayedTheLabelSaysSo() {
+        val counted = played.copy(wasHeld = false)
+        val menu = assertNotNull(CreditTimingState.of(counted))
+        assertEquals("When played", menu.label)
+        assertEquals(listOf(true, false), menu.choices.map { it.isChecked })
     }
 
     // The label and the choices
@@ -115,14 +145,14 @@ class CreditTimingStateTest {
 
     @Test
     fun heldTheLabelSaysUntilWhichLevel() {
-        val menu = assertNotNull(CreditTimingState.of(credit.copy(creditTiming = CreditTiming.Held)))
+        val menu = assertNotNull(CreditTimingState.of(credit.copy(wasHeld = true)))
         assertEquals("Held until level 3", menu.label)
         assertEquals(listOf(false, true), menu.choices.map { it.isChecked })
     }
 
     @Test
     fun aPregenAboveTheRangesLowestIsHeldUntilThePregensLevel() {
-        val pregen = credit.copy(pregenLevel = 5, creditTiming = CreditTiming.Held)
+        val pregen = credit.copy(pregenLevel = 5, heldLevel = 5, wasHeld = true)
         val menu = assertNotNull(CreditTimingState.of(pregen))
         assertEquals("Held until level 5", menu.label)
         assertEquals("Hold Until Level 5", menu.choices.last().text)

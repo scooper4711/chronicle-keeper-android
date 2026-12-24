@@ -1,8 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SavedFormat
@@ -12,12 +14,11 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.adopt
 import io.github.scooper4711.chroniclekeeper.record.wealth.file
 import io.github.scooper4711.chroniclekeeper.record.wealth.reportedSessionKeys
 import io.github.scooper4711.chroniclekeeper.record.wealth.takeSession
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * A pregen's Chronicle (R2.13): held until the character reaches the pregen's level, unless the character is at
@@ -54,7 +55,7 @@ class PregenCreditTest {
         // Nothing is credited yet: it waits for level 4, and its XP stays out of the totals until then.
         assertTrue(held.waitsForLevel == 4 && held.creditLevel == 4)
         assertEquals(0.0, held.totalXP)
-        assertEquals("(not counted yet)", SessionCaption.lostText(held))
+        assertEquals("(not counted yet)", SessionCaption.note(held))
         assertEquals(4, held.goldLevel)
     }
 
@@ -95,7 +96,7 @@ class PregenCreditTest {
             .withXP(50.0, pregen).withXP(12.0, catchUp)
         val held = progress(pregen, pathfinder.history(listOf(pregen, catchUp), settings))
         assertTrue(held.wasHeld && held.xpLost > 0 && held.waitsForLevel == null)
-        assertTrue(SessionCaption.lostText(held).endsWith("lost)"))
+        assertTrue(SessionCaption.note(held).endsWith("lost)"))
     }
 
     /**
@@ -114,22 +115,125 @@ class PregenCreditTest {
     }
 
     @Test
-    fun firstEditionAndUnknownRangesGetNoMark() {
+    fun firstEditionGetsNoMark() {
         val pregen = scenario(1, LEVELS_1_4)
         val first = ProgressCalculator(Campaign.Pathfinder1)
-        assertFalse(first.offersPregen(pregen))
+        assertNull(first.pregenLevels(pregen))
         val history = first.history(listOf(pregen), settings(pregens = mapOf(pregen to 4)))
         assertNull(progress(pregen, history).pregenLevel)
-        val noRange = SessionFactory.session(title = "A Special Event", summary = "")
-        assertFalse(pathfinder.offersPregen(noRange))
-        assertTrue(pathfinder.offersPregen(pregen))
+        assertEquals(LevelRange(1, 4), pathfinder.pregenLevels(pregen))
+    }
+
+    // An adventure whose levels aren't known (Apple #265)
+
+    /** paizo.com gives some adventures no description, and so no levels, as Starfinder Society's #1-15. */
+    private val withoutLevels = SessionFactory.session(title = "SFS2 #1-15: Ruins of the World Soul", summary = "")
+
+    @Test
+    fun aPregenCanBeMarkedWithoutKnownLevels() {
+        for (campaign in listOf(Campaign.Pathfinder2, Campaign.Starfinder2)) {
+            assertEquals(LevelRange(1, 20), ProgressCalculator(campaign).pregenLevels(withoutLevels))
+        }
+    }
+
+    @Test
+    fun withoutKnownLevelsItWaitsForThePregensLevel() {
+        val settings = settings(startingLevel = 3, pregens = mapOf(withoutLevels to 5))
+        val held = progress(withoutLevels, pathfinder.history(listOf(withoutLevels), settings))
+        assertTrue(held.pregenLevel == 5 && held.wasHeld && held.waitsForLevel == 5)
+        assertTrue(held.goldLevel == 5 && held.totalXP == 0.0)
+    }
+
+    /** The port's own: once the pregen's level is reached all of its XP counts, as there is no level to cap it at. */
+    @Test
+    fun withoutKnownLevelsAHeldOneLosesNothingWhenItApplies() {
+        val catchUp = scenario(9, LEVELS_1_4)
+        val settings = settings(startingLevel = 3, pregens = mapOf(withoutLevels to 5)).withXP(200.0, withoutLevels)
+            .withXP(24.0, catchUp)
+        val applied = progress(withoutLevels, pathfinder.history(listOf(catchUp, withoutLevels), settings))
+        assertTrue(applied.wasHeld && applied.waitsForLevel == null && applied.creditLevel == 5)
+        assertEquals(listOf(0.0, 224.0), listOf(applied.xpLost, applied.totalXP))
+    }
+
+    @Test
+    fun withoutKnownLevelsAFirstLevelCharacterStillAppliesItAtOnce() {
+        val history = pathfinder.history(listOf(withoutLevels), settings(pregens = mapOf(withoutLevels to 5)))
+        val applied = progress(withoutLevels, history)
+        assertTrue(applied.pregenLevel == 5 && !applied.wasHeld)
+        assertTrue(applied.totalXP == 4.0 && applied.goldLevel == 1)
+    }
+
+    /**
+     * GM credit is a pregen of the adventure's lowest level (R2.13), which isn't known here: it applies as it did,
+     * with no mark and nothing to choose.
+     */
+    @Test
+    fun withoutKnownLevelsGMCreditAppliesAtOnceWithoutAChoice() {
+        val credit = SessionFactory.session(
+            title = "SFS2 #1-15: Ruins of the World Soul", summary = "",
+            points = SessionPoints(achievementPoints = 4.0, gmCredits = 1.0, campaign = Campaign.Starfinder2)
+        )
+        val applied = progress(credit, pathfinder.history(listOf(credit), CharacterSettings()))
+        assertTrue(applied.pregenLevel == null && applied.heldLevel == null)
+        assertTrue(!applied.wasHeld && applied.totalXP == 4.0)
+    }
+
+    /** Another device or a file can hold anything: a level no character has is still no mark. */
+    @Test
+    fun withoutKnownLevelsALevelNoCharacterHasIsNoMark() {
+        for (level in listOf(0, 21, 99)) {
+            val settings = settings(startingLevel = 3, pregens = mapOf(withoutLevels to level))
+            val history = pathfinder.history(listOf(withoutLevels), settings)
+            assertNull(progress(withoutLevels, history).pregenLevel, "level $level")
+        }
+    }
+
+    private fun offered(
+        session: PlayedSession,
+        marked: Int? = null,
+        campaign: Campaign = Campaign.Pathfinder2
+    ): List<Int> {
+        val calculator = ProgressCalculator(campaign)
+        val marks = marked?.let { mapOf(session to it) }.orEmpty()
+        return calculator.offeredPregenLevels(
+            progress(session, calculator.history(listOf(session), settings(pregens = marks)))
+        )
+    }
+
+    @Test
+    fun onlyThePregensThereAreAreOffered() {
+        assertEquals(listOf(1, 3), offered(scenario(1, LEVELS_1_4)))
+        assertEquals(listOf(3, 5), offered(scenario(1, "3rd- through 6th-level")))
+        assertEquals(listOf(1, 3, 5), offered(withoutLevels))
+    }
+
+    @Test
+    fun nothingIsOfferedWhereNoPregenFits() {
+        assertEquals(emptyList(), offered(scenario(1, "2nd-level")))
+        assertEquals(emptyList(), offered(scenario(1, "7th- through 10th-level")))
+        assertEquals(emptyList(), offered(scenario(1, LEVELS_1_4), campaign = Campaign.Pathfinder1))
+    }
+
+    /**
+     * 0.3.0 to 0.4.0 offered every level. Such a mark counts as before, so that nobody's XP changes, and stays on
+     * offer, so that the menu shows it.
+     */
+    @Test
+    fun anotherLevelMarkedBeforeStillCountsAndShows() {
+        val pregen = scenario(1, LEVELS_1_4)
+        assertEquals(listOf(1, 3, 4), offered(pregen, marked = 4))
+        assertEquals(listOf(1, 3), offered(pregen, marked = 3))
+        assertEquals(listOf(9), offered(scenario(1, "7th- through 10th-level"), marked = 9))
+        val history = pathfinder.history(listOf(pregen), settings(startingLevel = 3, pregens = mapOf(pregen to 4)))
+        val held = progress(pregen, history)
+        assertTrue(held.pregenLevel == 4 && held.waitsForLevel == 4)
     }
 
     @Test
     fun gmCreditIsOfferedNoMarkAndAStoredOneChangesNothing() {
         val credit = DuplicateFactory.session("#6-04: An Enkindled Carnival", day = 1, isGameMaster = true)
         assertTrue(credit.isGameMaster)
-        assertFalse(pathfinder.offersPregen(credit))
+        assertNull(pathfinder.pregenLevels(credit))
         val history = pathfinder.history(listOf(credit), settings(startingLevel = 3, pregens = mapOf(credit to 4)))
         val applied = progress(credit, history)
         assertTrue(applied.pregenLevel == null && !applied.wasHeld && applied.totalXP == 4.0)

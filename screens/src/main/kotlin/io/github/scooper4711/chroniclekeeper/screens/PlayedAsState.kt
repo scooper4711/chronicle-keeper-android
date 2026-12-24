@@ -1,10 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 
 /**
- * Who played the session (`PlayedAsMenu`): the character, or a pregen of one of the adventure's levels (R2.13). The
+ * Who played the session (`PlayedAsMenu`): the character, or a pregen of one of the levels offered (R2.13). The
  * credit of a pregen's Chronicle waits for the character to reach the pregen's level, unless the character is at
  * 1st level.
  */
@@ -16,12 +15,11 @@ data class PlayedAsState(
     companion object {
         const val THIS_CHARACTER = "This Character"
 
-        /** The menu for a session whose adventure's levels are known; null for any other. */
-        fun of(progress: SessionProgress): PlayedAsState? {
-            val range = AdventureClassifier.levelRange(progress.session.adventure) ?: return null
+        /** The menu with a pregen of each of these levels (`ProgressCalculator.offeredPregenLevels`). */
+        fun of(progress: SessionProgress, levels: List<Int>): PlayedAsState {
             val chosen = progress.pregenLevel
             val choices = listOf(PlayedAsChoice(THIS_CHARACTER, null, chosen == null)) +
-                (range.lowest..range.highest).map { PlayedAsChoice("A Level $it Pregen", it, it == chosen) }
+                levels.map { PlayedAsChoice("A Level $it Pregen", it, it == chosen) }
             return PlayedAsState(chosen?.let { "A level $it pregen" } ?: "This character", choices)
         }
     }

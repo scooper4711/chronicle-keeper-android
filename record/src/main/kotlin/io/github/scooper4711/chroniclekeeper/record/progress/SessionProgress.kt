@@ -4,6 +4,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import kotlinx.serialization.Serializable
@@ -50,12 +51,6 @@ data class SessionProgress(
      */
     val levelWhenPlayed: Int = 1,
     /**
-     * Whether that level was outside the adventure's level range. A Chronicle applied later than it was earned
-     * (a pregen, or a held Chronicle credited once the character catches up) can do this; see "Applying Credit"
-     * in the Guide to Organized Play. The level is still shown, marked, rather than hidden.
-     */
-    val isOutOfLevelRange: Boolean = false,
-    /**
      * The level the credit is treated as applied at: `levelWhenPlayed`, or, when that falls outside the
      * adventure's level range, the nearest level inside it. A held Chronicle isn't applied until the character
      * reaches the pregen's level (Applying Credit), and this is our best stand-in for that level without
@@ -77,7 +72,7 @@ data class SessionProgress(
     val totalXP: Double = 0.0,
     /**
      * Where this session's credit falls in the order it was actually banked: sessions applied immediately keep
-     * their played order, but a held Chronicle (see `isOutOfLevelRange`) moves later, to when it was finally
+     * their played order, but a held Chronicle (see `wasHeld`) moves later, to when it was finally
      * applied as part of a batch once the character caught up to it.
      */
     val applyOrder: Int = 0,
@@ -90,11 +85,18 @@ data class SessionProgress(
     val isReplayed: Boolean = false,
     /** The level of the pregen the session was played as (R2.13), or null when the character played it. */
     val pregenLevel: Int? = null,
+    /** Whether the Guide lets a 1st-level character apply the credit at once below the range (R2.13). */
+    val isPregenCredit: Boolean = false,
     /**
-     * When a credit given to a 1st-level character below the adventure's range applies (R2.13); null where the
-     * session can't have the choice. A pregen's applies at once unless the player chose otherwise, GM credit waits.
+     * When the credit applies, should it reach the character below the level it waits for: the player's choice, or
+     * the default.
      */
-    val creditTiming: CreditTiming? = null,
+    val creditTiming: CreditTiming = CreditTiming.Held,
+    /**
+     * The level the credit waits for, or would have waited for had it not applied early; null when the character had
+     * that level already.
+     */
+    val heldLevel: Int? = null,
     /**
      * Whether the credit waited for the character to reach a level: below the adventure's range, or below the
      * pregen's level (R2.6, R2.13).
@@ -107,16 +109,35 @@ data class SessionProgress(
     val waitsForLevel: Int? = null
 ) {
     /**
+     * Whether the level played at was below the adventure's level range (see "Applying Credit" in the Guide to
+     * Organized Play). The level is still shown, marked, rather than hidden.
+     */
+    val isOutOfLevelRange: Boolean
+        get() = counts && AdventureClassifier.levelRange(session.adventure)?.let { levelWhenPlayed < it.lowest } == true
+
+    /** Whether the Guide's own choice for a 1st-level character is open: now, or held (R2.13). */
+    val hasFirstLevelChoice: Boolean
+        get() = heldLevel != null && isPregenCredit && levelWhenPlayed == 1
+
+    /**
+     * Whether the credit counts below the level the Guide holds it for, because the player says so. The app says it
+     * in words wherever the session shows, for as long as it is so (Stephen, 2026-12-24).
+     */
+    val countsBelowLevel: Boolean
+        get() = heldLevel != null && !wasHeld && !hasFirstLevelChoice
+
+    /**
      * The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's Chronicle
      * given at once to a 1st-level character awards gold as if at 1st level (R2.13). Held GM credit is for the level
      * it applies at: "A GM's character receives credit for the level range they are in when the Chronicle is
-     * applied".
+     * applied". One that counts below its level is for the character's level, as the Guide's own early case is.
      */
     val goldLevel: Int
         get() {
             if (session.isGameMaster && wasHeld) return creditLevel
             val pregen = pregenLevel ?: return levelWhenPlayed
-            return if (wasHeld || levelWhenPlayed > 1) pregen else levelWhenPlayed
+            val isForThePregen = wasHeld || (levelWhenPlayed > 1 && !countsBelowLevel)
+            return if (isForThePregen) pregen else levelWhenPlayed
         }
 
     val id: String

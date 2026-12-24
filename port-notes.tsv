@@ -154,3 +154,4 @@ SavedFormatTests/SavedFormatTests/todaysCodeReadsTheSyncStateAVersionWrote	left-
 # in LargeText and its users; #235 and #238 change no Swift the port follows.
 SyncLedgerFileTests	left-out	Tests the iCloud glue (requirement A1.6)
 SignInRetryTests/SignInRetryTests/aTypedPasswordWhosePostTimesOutIsSentTwice	left-out	Chronicle Keeper sends a typed password once since its PR #262, later than the pin: SignInRetryTest.aTypedPasswordWhosePostTimesOutIsSentOnce
+PregenCreditTests/PregenCreditTests/firstEditionAndUnknownRangesGetNoMark	left-out	Replaced upstream after the pin (25cd775) by firstEditionGetsNoMark and the tests without known levels, which the port has
