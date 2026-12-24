@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,10 +40,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -54,7 +56,8 @@ import io.github.scooper4711.chroniclekeeper.screens.CopyNote
 /**
  * The player's Organized Play ID card, drawn from its trimmed PDF, as a card with rounded corners (the Swift's
  * `OrganizedPlayCardView`). With a number, tapping it copies the number to the clipboard and a note on the card says
- * so for two seconds; without one it is only a picture, not a disabled button, which would draw it pale. The Swift
+ * so for two seconds, and a line under it says that it can be tapped; without one it is only a picture, not a
+ * disabled button, which would draw it pale. The Swift
  * reads the number and the picture's description from the card's own text; Android can't read a PDF's text before
  * Android 15, so the number comes from the account (`PlayerNumber`) and the description names it.
  */
@@ -71,10 +74,26 @@ fun OrganizedPlayCardView(pdf: ByteArray, playerNumber: String?, modifier: Modif
             note.show(number)
         }
     }
-    Box(modifier, contentAlignment = Alignment.BottomCenter) {
-        CardFace(picture, describedBy(playerNumber), copy)
-        copied?.let { CopiedNote(it) }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.BottomCenter) {
+            CardFace(picture, describedBy(playerNumber), copy)
+            copied?.let { CopiedNote(it) }
+        }
+        copy?.let { CopyHint(it) }
     }
+}
+
+/**
+ * Says that the card can be tapped, and copies too when it is tapped itself. A screen reader hears that from the card,
+ * so not again here: what clears the semantics stands before the click, or the click's would stay.
+ */
+@Composable
+private fun CopyHint(onCopy: () -> Unit) {
+    Text(
+        stringResource(R.string.card_copy_hint),
+        Modifier.clearAndSetSemantics { }.clickable(onClick = onCopy).padding(8.dp),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable
