@@ -21,8 +21,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import okhttp3.internal.http2.ConnectionShutdownException
-import okhttp3.internal.http2.StreamResetException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -160,12 +158,17 @@ class OkHttpHttpClient internal constructor(
         // The server closed the connection before the whole answer came. OkHttp's text holds the address.
         failure.message?.startsWith("unexpected end of stream") == true ->
             ConnectionError(ConnectionError.Code.CannotConnectToHost)
-        // HTTP/2's way of saying that the connection, or this request's part of it, is gone.
-        failure is StreamResetException || failure is ConnectionShutdownException ->
-            ConnectionError(ConnectionError.Code.NetworkConnectionLost)
         failure is UnknownHostException && !isOnline() -> ConnectionError(ConnectionError.Code.NotConnectedToInternet)
-        else -> ConnectionError.from(failure)
+        else -> lostUnlessNamed(ConnectionError.from(failure))
     }
+
+    /**
+     * OkHttp says that an HTTP/2 connection is gone in several ways, some of them with a bare `IOException`: a request
+     * it couldn't finish for no reason of its own is a lost connection, which the app may try again.
+     */
+    private fun lostUnlessNamed(error: ConnectionError): ConnectionError =
+        if (error.code == ConnectionError.Code.Other) ConnectionError(ConnectionError.Code.NetworkConnectionLost)
+        else error
 
     private class Answer(val status: Int, val location: String?, val url: HttpUrl, val data: ByteArray)
 
