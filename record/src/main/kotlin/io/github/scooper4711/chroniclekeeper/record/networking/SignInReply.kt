@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
+import io.github.scooper4711.tabletopkit.accounts.SignInAnswer
 import java.text.BreakIterator
 import java.util.Locale
 import org.jsoup.Jsoup
@@ -33,6 +34,14 @@ object SignInReply {
             )
         }
         throw OrganizedPlayError.SignInRejected(errorText(reply))
+    }
+
+    /** Whether paizo.com took the kept password. Throws when its answer can't be told, which isn't a refusal. */
+    internal fun answer(reply: String, accountPage: String): SignInAnswer = try {
+        check(reply, accountPage)
+        SignInAnswer.Accepted
+    } catch (error: OrganizedPlayError.SignInRejected) {
+        SignInAnswer.Refused(error.paizoSays)
     }
 
     /** Throws when the sign-in page asks for something the app can't give, such as a captcha. */

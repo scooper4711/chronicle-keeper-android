@@ -130,8 +130,8 @@ so the composables draw it with nothing of their own.
 The Apple app keeps the email address and password in the Keychain. Android has no such item, so the kit's
 `SealedCredentialFile` (`:kit-accounts`) keeps them in one small file, `paizo-account.sealed`, in the app's no-backup
 folder (`Context.noBackupFilesDir`), sealed with an AES-256 key in the Android Keystore (`:kit-accounts-android`). The
-app's own part is `PaizoAccount` in `device`: the file's name, the key's alias and what the file is sealed for. None of
-the three may change, or everyone who updates is signed out.
+app's own part is `PaizoAccount` in `device`: the files' names, the key's alias and what the file is sealed for. None of
+those may change, or everyone who updates is signed out.
 
 - **Sealing.** AES-256-GCM with a 128-bit tag and a fresh 12-byte IV for each save, made by the cipher. The file is
   a version byte, the IV's length, the IV and the sealed bytes; the associated data names the purpose and the
@@ -145,6 +145,17 @@ the three may change, or everyone who updates is signed out.
 - **A key that no longer works.** A Keystore can keep a key it refuses to use. A save that the key refuses forgets
   it and seals with a new one, once; the file the old key sealed is the one that save replaces. Without this
   nobody could sign in again, since only signing out removes the key.
+- **It is sent only through the kit's `KeptPassword`** (`PaizoAccount.password`, one for the app), which follows R9.9 of
+  the Apple app's requirements. After a refusal nothing sends it until the user signs in anew, also after a restart:
+  an empty file, `paizo-account.refused`, stands beside the sealed one, and paizo.com isn't even asked for its sign-in
+  page. Without an answer it goes out at most twice in one run of the app, and then once more each time the user
+  presses Refresh (`AccountSession.refreshAsAsked`). Only an answer with paizo.com's sign-in form, after which the
+  account page still asks for a password, is a refusal; one the app can't tell counts as lost.
+- **An answer about an account that has changed meanwhile** is dropped, and paizo.com's session with it. The read then
+  goes on with the account kept now.
+- **A typed password** is sent once for each press of Sign In.
+- **The advice after a refusal** differs from the Apple app's ("Update your password under Accounts"): this app has no
+  such page, so it says to sign out and to sign in again.
 - **It leaves once for each time the app sends it,** as every request does. The client is the kit's (`:kit-http`), given
   this app's user agent by `PaizoClient` in `device`. OkHttp sends one again by itself when a kept
   connection closes without an answer, after a 408 and after a 503 that says to retry at once. The client turns that

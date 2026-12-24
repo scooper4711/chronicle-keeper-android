@@ -9,6 +9,8 @@ import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.tabletopkit.accounts.CredentialStore
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.accounts.InMemoryRefusalMark
+import io.github.scooper4711.tabletopkit.accounts.KeptPassword
 import io.github.scooper4711.tabletopkit.http.HttpClient
 import io.github.scooper4711.tabletopkit.http.HttpMethod
 import io.github.scooper4711.tabletopkit.http.HttpRequest
@@ -81,13 +83,13 @@ class CountingRepository(private val inner: CharacterRepository = InMemoryCharac
 fun liveAccount(
     http: HttpClient,
     folder: File,
-    credentials: CredentialStore = InMemoryCredentialStore(),
+    password: KeptPassword = keptPassword(),
     repository: CharacterRepository = InMemoryCharacterRepository(),
     progress: RefreshProgress? = null,
     retry: RetryPolicy = RetryPolicy.NONE
 ): AccountSession.LiveAccount = AccountSession.LiveAccount(
-    client = OrganizedPlayClient(http, credentials, tally = progress, retry = retry),
-    credentials = credentials,
+    client = OrganizedPlayClient(http, password, tally = progress, retry = retry),
+    password = password,
     repository = repository,
     progress = progress,
     temporaryFolder = folder,
@@ -95,3 +97,7 @@ fun liveAccount(
     drawPage = { text -> "%PDF-1.4 $text".toByteArray() },
     trimCard = { it }
 )
+
+/** A kept account over a store in memory, with nothing refused yet. */
+fun keptPassword(credentials: CredentialStore = InMemoryCredentialStore()): KeptPassword =
+    KeptPassword(credentials, InMemoryRefusalMark())

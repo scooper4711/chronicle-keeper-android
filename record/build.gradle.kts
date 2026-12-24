@@ -22,6 +22,8 @@ dependencies {
     testFixturesApi(libs.coroutines.test)
     // The stub client that the stubs of paizo.com are made of.
     testFixturesApi(testFixtures(project(":kit-http")))
+    // The kept account in memory, which the stubs of the store are made with.
+    testFixturesApi(testFixtures(project(":kit-accounts")))
 }
 
 // The Apple app's pages, which the stubs answer with, stay where `scripts/update-fixtures.sh` copies them, and are

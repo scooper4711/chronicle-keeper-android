@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.HttpMethod
 import io.github.scooper4711.tabletopkit.http.html
@@ -25,7 +26,7 @@ class SignInSessionTest {
         fresh.on("/ajax/", HttpMethod.Post) { html(Fixture.text("sign-in-rejected-ajax")) }
         working.fresh = fresh
         val store = InMemoryCredentialStore()
-        val client = OrganizedPlayClient(working, store)
+        val client = OrganizedPlayClient(working, keptPassword(store))
         assertFailsWith<OrganizedPlayError.SignInRejected> { client.signIn(sampleAccount) }
         assertNull(store.load())
         assertTrue(working.sentRequests.isEmpty())
@@ -37,7 +38,7 @@ class SignInSessionTest {
         val fresh = signedInStub()
         working.fresh = fresh
         val store = InMemoryCredentialStore()
-        OrganizedPlayClient(working, store).signIn(sampleAccount)
+        OrganizedPlayClient(working, keptPassword(store)).signIn(sampleAccount)
         assertEquals(sampleAccount, store.load())
         assertTrue(working.sentRequests.isEmpty())
         assertEquals(1, fresh.sentRequests.count { it.method == HttpMethod.Post })
@@ -47,7 +48,7 @@ class SignInSessionTest {
     @Test
     fun signingOutForgetsTheSession() {
         val stub = signedInStub()
-        OrganizedPlayClient(stub, InMemoryCredentialStore()).signOut()
+        OrganizedPlayClient(stub, keptPassword()).signOut()
         assertEquals(1, stub.forgotten)
     }
 }

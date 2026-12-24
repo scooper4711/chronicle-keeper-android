@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.accounts.KeptPasswordError
 import io.github.scooper4711.tabletopkit.files.StorageError
 import io.github.scooper4711.tabletopkit.http.ConnectionError
 import io.github.scooper4711.tabletopkit.http.HttpStatusError
@@ -20,6 +21,8 @@ object FailureMessage {
      */
     val remedy: String = "Look for a newer version at github.com/scooper4711/chronicle-keeper-android/releases."
 
+    private const val NO_ANSWER = "paizo.com didn't answer. Check your connection, or try again later."
+
     /** The message for `error`, as the sign-in screen and the status bar show it. */
     fun text(error: Throwable): String {
         if (isSiteChange(error)) return siteChanged(detail(error))
@@ -30,16 +33,31 @@ object FailureMessage {
         // waiting for an answer.
         if (error is CancellationException) return text(ConnectionError(ConnectionError.Code.TimedOut))
         return when {
-            error is HttpStatusError && error.status >= 500 ->
-                "${error.operation} failed: paizo.com isn't working right now (HTTP ${error.status}). Try again later."
+            error is HttpStatusError -> text(error)
             error is OrganizedPlayError.SignInPageMissing ->
                 "paizo.com sent a page without its sign-in form, so it may be down. Try again later. If this " +
                     "keeps happening, Paizo's website may have changed. " + remedy
             error is OrganizedPlayError.SignInRejected && error.paizoSays.isEmpty() ->
                 "paizo.com didn't accept the email address and password. If they are right, Paizo's sign-in may " +
                     "have changed. " + remedy
+            error is KeptPasswordError -> text(error)
             else -> descriptionOf(error)
         }
+    }
+
+    private fun text(error: HttpStatusError): String =
+        if (error.status < 500) {
+            descriptionOf(error)
+        } else {
+            "${error.operation} failed: paizo.com isn't working right now (HTTP ${error.status}). Try again later."
+        }
+
+    /** Why the kept password didn't help, and what does: this app has no way to change it but signing in anew. */
+    private fun text(error: KeptPasswordError): String {
+        if (error is KeptPasswordError.Unanswered) return NO_ANSWER
+        val refused = error as? KeptPasswordError.Refused ?: return descriptionOf(error)
+        val why = if (refused.words.isEmpty()) "your password." else "the sign-in: \u201C${refused.words}\u201D"
+        return "paizo.com didn't accept $why Sign out, then sign in again with the right password."
     }
 
     /**
@@ -74,8 +92,7 @@ object FailureMessage {
             "You are not connected to the internet. Connect and try again."
         // A lost connection too: the site can close one while the device is online.
         ConnectionError.Code.TimedOut, ConnectionError.Code.CannotFindHost, ConnectionError.Code.CannotConnectToHost,
-        ConnectionError.Code.DnsLookupFailed, ConnectionError.Code.NetworkConnectionLost ->
-            "paizo.com didn't answer. Check your connection, or try again later."
+        ConnectionError.Code.DnsLookupFailed, ConnectionError.Code.NetworkConnectionLost -> NO_ANSWER
         else -> error.code.description
     }
 

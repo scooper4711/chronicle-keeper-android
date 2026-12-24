@@ -13,13 +13,15 @@ import io.github.scooper4711.chroniclekeeper.record.parsing.RewardListParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPage
 import io.github.scooper4711.chroniclekeeper.record.parsing.SessionsPageParser
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
-import io.github.scooper4711.tabletopkit.accounts.CredentialStore
 import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.KeptPassword
 import io.github.scooper4711.tabletopkit.http.HttpClient
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Signs in to paizo.com and reads the player's characters, sessions and boons, and the lists of free rewards. It only
@@ -31,7 +33,8 @@ import kotlin.time.Duration.Companion.seconds
  */
 class OrganizedPlayClient(
     private val http: HttpClient,
-    private val credentials: CredentialStore,
+    /** The kept account: the only way it is sent, and shared with whoever shows it. */
+    private val password: KeptPassword,
     private val endpoints: OrganizedPlayEndpoints = OrganizedPlayEndpoints(),
     /** Told of each request coming and each answer, for a refresh's progress bar (R1.18). */
     tally: RequestTally? = null,
@@ -53,21 +56,23 @@ class OrganizedPlayClient(
     private val uncounted = SignedInReader(null, http, readerSettings())
 
     /**
-     * Signs in with new credentials and keeps them only when paizo.com accepts them. Each request is its own step, so
-     * a password paizo.com answered is never sent again (Maud's finding on #74). The POST is tried again at most once,
-     * with the same form, for an answer lost on the way: paizo.com may have refused it, and a new sign-in page in a
-     * session it accepted may have no password field (chronicle-keeper#196).
+     * Signs in with new credentials and keeps them only when paizo.com accepts them. The password is sent once, also
+     * when the answer gets lost: paizo.com may have refused it, and only the user sends it again (#134). The form is
+     * opened, and the page after it read, as often as the policy says (Maud's finding on #74).
      */
     suspend fun signIn(account: Credentials) {
         // A session of its own (#44): a session already signed in can't make a wrong password look right, and a
         // failed check can't leave the working session on another account. Once kept, the working session is dropped.
         val checking = SignedInReader(notes, http.freshSession(), readerSettings())
         checking.expect(3)
-        val request = retrying { checking.signInRequest(account) }
-        val reply = retrying(retry.limited(to = 1)) { checking.post(request) }
-        val check = retrying { checking.get(endpoints.summaryPage, "Checking the sign-in") }
+        val request = retrying { checking.signInForm() }(account)
+        val (reply, check) = retrying(retry.limited(to = 0)) {
+            checking.submit(request) { checking.get(endpoints.summaryPage, "Checking the sign-in") }
+        }
         SignInReply.check(reply = reply, accountPage = check.text)
-        credentials.save(account)
+        // The user may have left the sign-in while paizo.com answered: then nothing is kept.
+        currentCoroutineContext().ensureActive()
+        password.keep(account)
         http.forgetSession()
     }
 
@@ -169,16 +174,11 @@ class OrganizedPlayClient(
         throw OrganizedPlayError.IncompletePaging(read = rowsRead, total = total)
     }
 
-    private fun readerSettings() =
-        SignedInReader.Settings(endpoints, ::storedAccount, SlowAnswerWatch(notes, slowAnswer)) { post ->
-            retrying(retry.limited(to = 1), post)
-        }
-
-    private fun storedAccount(): Credentials {
-        val account = credentials.load()
-        if (account != null && account.isComplete) return account
-        throw OrganizedPlayError.NoCredentials()
-    }
+    private fun readerSettings() = SignedInReader.Settings(
+        endpoints, password, SlowAnswerWatch(notes, slowAnswer),
+        reading = { read -> retrying { read() } },
+        onceMore = { signIn -> retrying(retry.limited(to = 1), signIn) }
+    )
 
     /**
      * A step run through the retry policy, with the status bar told while it waits to try again, and then that it is

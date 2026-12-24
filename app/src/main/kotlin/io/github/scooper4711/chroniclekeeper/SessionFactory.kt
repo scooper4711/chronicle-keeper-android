@@ -18,22 +18,23 @@ import kotlinx.coroutines.CoroutineScope
 /**
  * Makes the account session on this device: the Swift's `LiveAccount.standard()`, with the real paizo.com, the
  * credential store in the no-backup folder and the app's own files. `make` reads files and the Keystore, so it runs
- * in the store's lane (`AppScreen` calls it there), and only once, so the app has one credential store for its life.
+ * in the store's lane (`AppScreen` calls it there), and only once, so the app has one `KeptPassword`, which counts
+ * what is sent.
  */
 class SessionFactory(private val context: Context, private val lane: CoroutineScope) {
     fun make(): AccountSession {
-        val credentials = PaizoAccount.store(context.noBackupFilesDir)
+        val password = PaizoAccount.password(context.noBackupFilesDir)
         val progress = RefreshProgress()
         val http = PaizoClient.make(BuildConfig.VERSION_NAME, SessionPlaces.bodyHosts, ::isOnline)
         // paizo.com gets a pause between one answer and the next request (R9.7), and a step that stumbles is tried
         // again, at most 5 times, after 1 to 5 seconds (R9.8).
         val client = OrganizedPlayClient(
-            PacedHttpClient(http), credentials, tally = progress, retry = RetryPolicy.PAIZO
+            PacedHttpClient(http), password, tally = progress, retry = RetryPolicy.PAIZO
         )
         val folder = SessionPlaces.accountFolder(context.filesDir).apply { mkdirs() }
         val live = AccountSession.LiveAccount(
             client = client,
-            credentials = credentials,
+            password = password,
             repository = FileCharacterRepository(folder),
             progress = progress,
             temporaryFolder = context.cacheDir,

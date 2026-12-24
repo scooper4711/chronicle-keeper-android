@@ -1,5 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
+import io.github.scooper4711.tabletopkit.accounts.KeptPasswordError
+
 /**
  * What went wrong talking to paizo.com, with the operation it happened in. The message is the Swift's
  * `errorDescription`, word for word. No message holds an address, a form field's value or a cookie. The Swift's `http`,
@@ -22,6 +24,19 @@ sealed class OrganizedPlayError(message: String) : Exception(message) {
         override fun equals(other: Any?): Boolean = other is NoCredentials
 
         override fun hashCode(): Int = javaClass.hashCode()
+    }
+
+    companion object {
+        /** Why the kept password didn't help, in this app's own errors where it has one. */
+        internal fun ofKeptPassword(ended: NotRetried): NotRetried {
+            val failure = ended.failure
+            return when {
+                failure is KeptPasswordError.NoAccount -> NotRetried(NoCredentials())
+                // Its message also says that paizo.com's sign-in may have changed (R1.6).
+                failure is KeptPasswordError.Refused && failure.words.isEmpty() -> NotRetried(SignInRejected(""))
+                else -> ended
+            }
+        }
     }
 
     data class IncompletePaging(val read: Int, val total: Int) :

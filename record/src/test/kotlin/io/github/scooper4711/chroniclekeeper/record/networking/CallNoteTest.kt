@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.HttpClient
 import io.github.scooper4711.tabletopkit.http.HttpRequest
@@ -54,7 +55,7 @@ class CallNoteTest {
         }
         val notes = Notes()
         val client = OrganizedPlayClient(
-            stub, InMemoryCredentialStore(), tally = notes,
+            stub, keptPassword(), tally = notes,
             retry = RetryPolicy(retries = 5, step = 1.seconds) { }, slowAnswer = 3600.seconds
         )
         client.fetchAccount()
@@ -66,7 +67,7 @@ class CallNoteTest {
         val notes = Notes()
         val http = SlowHttpClient(notes, signedInStub())
         val client = OrganizedPlayClient(
-            http, InMemoryCredentialStore(), tally = notes, slowAnswer = Duration.ZERO
+            http, keptPassword(), tally = notes, slowAnswer = Duration.ZERO
         )
         val page = "https://paizo.com/myAccount/player"
         val pdf = client.cardPDF(OrganizedPlayCardLink(title = "Venture-Captain", downloadURL = page))
@@ -93,10 +94,10 @@ class CallNoteTest {
     fun onlyAnAnswerSlowerThanFiveSecondsIsNoted() = runTest {
         val notes = Notes()
         val stub = signedInStub()
-        val client = OrganizedPlayClient(DelayedHttpClient(stub, 4.seconds), InMemoryCredentialStore(), tally = notes)
+        val client = OrganizedPlayClient(DelayedHttpClient(stub, 4.seconds), keptPassword(), tally = notes)
         client.fetchAccount()
         assertTrue(notes.given.isEmpty(), "${notes.given}")
-        val slow = OrganizedPlayClient(DelayedHttpClient(stub, 6.seconds), InMemoryCredentialStore(), tally = notes)
+        val slow = OrganizedPlayClient(DelayedHttpClient(stub, 6.seconds), keptPassword(), tally = notes)
         val page = OrganizedPlayCardLink(title = "Venture-Captain", downloadURL = "https://paizo.com/myAccount/player")
         val reading = async { slow.cardPDF(page) }
         delay(5.seconds + 1.seconds / 2)
@@ -110,7 +111,7 @@ class CallNoteTest {
     fun aCanceledSlowAnswerTakesItsNoteBack() = runTest {
         val notes = Notes()
         val client = OrganizedPlayClient(
-            DelayedHttpClient(signedInStub(), 60.seconds), InMemoryCredentialStore(), tally = notes
+            DelayedHttpClient(signedInStub(), 60.seconds), keptPassword(), tally = notes
         )
         val reading = async { client.fetchAccount() }
         delay(10.seconds)
@@ -130,7 +131,7 @@ class CallNoteTest {
         }
         val notes = Notes()
         val client = OrganizedPlayClient(
-            stub, InMemoryCredentialStore(sampleAccount), tally = notes,
+            stub, keptPassword(InMemoryCredentialStore(sampleAccount)), tally = notes,
             retry = RetryPolicy(retries = 5, step = 2.seconds) { }
         )
         val boon = client.fetchAccount().boons.first()

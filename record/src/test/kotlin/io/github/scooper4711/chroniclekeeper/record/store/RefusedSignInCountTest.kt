@@ -7,6 +7,8 @@ import io.github.scooper4711.chroniclekeeper.record.networking.RetryPolicy
 import io.github.scooper4711.chroniclekeeper.record.networking.sampleAccount
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.accounts.InMemoryRefusalMark
+import io.github.scooper4711.tabletopkit.accounts.KeptPassword
 import io.github.scooper4711.tabletopkit.http.HttpMethod
 import io.github.scooper4711.tabletopkit.http.HttpResponse
 import io.github.scooper4711.tabletopkit.http.StubHttpClient
@@ -15,6 +17,9 @@ import java.io.File
 import java.net.SocketTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.TestScope
@@ -28,6 +33,10 @@ class RefusedSignInCountTest {
     @TempDir
     lateinit var base: File
 
+    /** What the device keeps from one launch to the next. */
+    private val credentials = InMemoryCredentialStore(sampleAccount)
+    private val mark = InMemoryRefusalMark()
+
     @Test
     fun aRefreshSendsARefusedPasswordOnce() = storeTest { scope ->
         val site = site { html(Fixture.text("sign-in-rejected-ajax")) }
@@ -35,6 +44,76 @@ class RefusedSignInCountTest {
         session.liveStore.refresh()
         testScheduler.advanceUntilIdle()
         assertEquals(1, signIns(site))
+    }
+
+    /** Neither a new launch nor Refresh sends it again, and paizo.com isn't even asked for its sign-in page. */
+    @Test
+    fun aRefusedPasswordIsNotSentAgainUntilTheUserSignsInAnew() = storeTest { scope ->
+        val site = site { html(Fixture.text("sign-in-rejected-ajax")) }
+        launch(site, scope, readBefore = true).liveStore.refresh()
+        assertEquals(1, signIns(site))
+        val pagesBefore = signInPages(site)
+
+        val session = launch(site, scope, readBefore = true)
+        session.startBoons()
+        session.refreshAsAsked()
+        testScheduler.advanceUntilIdle()
+        assertEquals(listOf(1, pagesBefore), listOf(signIns(site), signInPages(site)))
+        assertEquals(
+            "paizo.com didn't accept your password. Sign out, then sign in again with the right password.",
+            session.liveStore.errorMessage.value
+        )
+
+        session.signOut()
+        assertFalse(mark.isSet)
+        session.signIn(sampleAccount)
+        assertEquals(2, signIns(site), "the user's own sign-in")
+    }
+
+    @Test
+    fun withoutAnAnswerEachRefreshTheUserAsksForSendsItOnce() = storeTest { scope ->
+        val site = site { throw SocketTimeoutException("timeout") }
+        val session = launch(site, scope, readBefore = true)
+        val sent = mutableListOf<Int>()
+        repeat(2) {
+            session.liveStore.refresh()
+            sent += signIns(site)
+        }
+        repeat(2) {
+            session.refreshAsAsked()
+            sent += signIns(site)
+        }
+        assertEquals(listOf(2, 2, 3, 4), sent)
+        assertFalse(mark.isSet, "a lost answer is no refusal")
+    }
+
+    /** The old password's answer says nothing about the new one, and the refresh goes on with that. */
+    @Test
+    fun anAnswerAboutAPasswordTheUserHasReplacedIsDropped() = storeTest { scope ->
+        val refused = Fixture.text("sign-in-rejected-ajax")
+        val signIn = Fixture.text("sign-in")
+        val site = accountStub()
+        var isSignedIn = false
+        val summary = Fixture.text("summary")
+        site.on("myAccount/player") { html(if (isSignedIn) summary else signIn) }
+        val password = KeptPassword(InMemoryCredentialStore(sampleAccount), mark)
+        var sent = 0
+        site.on("/ajax/", HttpMethod.Post) {
+            sent += 1
+            if (sent == 1) {
+                password.keep(sampleAccount.copy(password = "a new one"))
+                html(refused)
+            } else {
+                isSignedIn = true
+                html("<html></html>")
+            }
+        }
+        val session = AccountSession(liveAccount(site, base, password), scope)
+        session.liveStore.refresh()
+        assertEquals(2, sent)
+        assertFalse(mark.isSet)
+        assertNull(session.liveStore.errorMessage.value)
+        assertNotNull(session.liveStore.lastRefresh.value)
     }
 
     @Test
@@ -87,7 +166,7 @@ class RefusedSignInCountTest {
         val repository = InMemoryCharacterRepository()
         if (readBefore) repository.saveSnapshot(SnapshotFactory.snapshot(listOf(missingBoon)))
         val policy = RetryPolicy(retries = 5, step = 1.seconds) { }
-        val live = liveAccount(site, base, InMemoryCredentialStore(sampleAccount), repository, retry = policy)
+        val live = liveAccount(site, base, KeptPassword(credentials, mark), repository, retry = policy)
         return AccountSession(live, scope).also { testScheduler.advanceUntilIdle() }
     }
 
@@ -101,6 +180,8 @@ class RefusedSignInCountTest {
 
     private val missingBoon =
         Boon(BoonFields("Sample Hero", "Sample Boon", downloadURL = "https://paizo.com/b?character=c1&reward=r1"))
+
+    private fun signInPages(site: StubHttpClient): Int = site.sentRequests.count { "DirectAction/signIn" in it.url }
 
     private fun signIns(site: StubHttpClient): Int = site.sentRequests.count { it.method == HttpMethod.Post }
 }

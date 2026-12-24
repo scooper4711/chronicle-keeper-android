@@ -17,8 +17,9 @@ class PaizoAccountTest {
     lateinit var folder: File
 
     @Test
-    fun theThreeNamesStayAsTheyWereInTheFirstRelease() {
+    fun theNamesStayAsTheyWereWhenFirstReleased() {
         assertEquals("paizo-account.sealed", PaizoAccount.FILE_NAME)
+        assertEquals("paizo-account.refused", PaizoAccount.REFUSAL_NAME)
         assertEquals("chronicle-keeper.paizo-account", PaizoAccount.KEY_ALIAS)
         assertEquals("io.github.scooper4711.chroniclekeeper: paizo.com account", PaizoAccount.PURPOSE)
     }

@@ -59,7 +59,7 @@ internal suspend fun CharacterStore.readAndSave(): Boolean {
     } catch (error: Exception) {
         // Only this refresh's own cancellation goes through: a timeout inside the fetch is a failure like another.
         currentCoroutineContext().ensureActive()
-        mutableErrorMessage.value = FailureMessage.text(error)
+        if (signOuts == signOutsBefore) mutableErrorMessage.value = FailureMessage.text(error)
         return false
     }
     return true

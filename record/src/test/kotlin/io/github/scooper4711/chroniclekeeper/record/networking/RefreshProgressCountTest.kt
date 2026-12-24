@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.BoonFields
 import io.github.scooper4711.chroniclekeeper.record.parsing.PageRange
+import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import io.github.scooper4711.tabletopkit.http.HttpResponse
@@ -35,7 +36,7 @@ class RefreshProgressCountTest {
     fun readingTheAccountExpectsEachPageAndCountsEachAnswer() = runTest {
         val stub = stub()
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(), tally = progress)
         client.fetchAccount()
         assertEquals(stub.sentRequests.size, progress.answered)
         assertEquals(4, progress.expected)
@@ -45,7 +46,7 @@ class RefreshProgressCountTest {
     fun aSignInOnTheWayIsExpectedToo() = runTest {
         val stub = stub(asksForPassword = true)
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)), tally = progress)
         client.fetchAccount()
         assertEquals(stub.sentRequests.size, progress.answered)
         assertEquals(7, progress.expected)
@@ -56,7 +57,7 @@ class RefreshProgressCountTest {
         val stub = stub()
         stub.on("downloadOrgPlayCard") { HttpResponse("%PDF card".toByteArray()) }
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(), tally = progress)
         val link = OrganizedPlayCardLink(
             title = "Organized Play",
             downloadURL = "https://paizo.com/downloadOrgPlayCard"
@@ -70,7 +71,7 @@ class RefreshProgressCountTest {
         val stub = stub()
         stub.on("boonDownload") { HttpResponse("%PDF boon".toByteArray()) }
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(), tally = progress)
         val fields = BoonFields(name = "Wayfinder", downloadURL = "https://paizo.com/boonDownload")
         client.pdf(Boon(fields))
         assertTrue(progress.expected == 0 && progress.answered == 0)
@@ -103,7 +104,7 @@ class RefreshProgressCountTest {
             (if (asked) HttpResponse("%PDF boon".toByteArray()) else html(signIn)).also { asked = true }
         }
         val progress = RefreshProgress()
-        val client = OrganizedPlayClient(stub, InMemoryCredentialStore(account), tally = progress)
+        val client = OrganizedPlayClient(stub, keptPassword(InMemoryCredentialStore(account)), tally = progress)
         client.pdf(Boon(BoonFields(name = "Wayfinder", downloadURL = "https://paizo.com/boonDownload")))
         assertEquals(4, stub.sentRequests.size)
         assertTrue(progress.expected == 0 && progress.answered == 0)
