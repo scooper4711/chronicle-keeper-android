@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import kotlin.test.Test

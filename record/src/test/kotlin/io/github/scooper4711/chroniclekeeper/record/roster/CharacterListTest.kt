@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.roster
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import java.time.Duration
 import java.time.Instant

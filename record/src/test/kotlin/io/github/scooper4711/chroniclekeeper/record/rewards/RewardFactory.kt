@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.rewards
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.BoonFields
@@ -10,7 +11,6 @@ import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
 import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
 import io.github.scooper4711.chroniclekeeper.record.models.RewardPointType
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import java.time.Instant

@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.wealth
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import java.time.Instant

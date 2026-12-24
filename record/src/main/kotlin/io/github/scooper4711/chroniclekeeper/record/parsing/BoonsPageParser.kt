@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.BoonFields
 import org.jsoup.nodes.Element

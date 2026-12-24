@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.models.RewardOffer
 import io.github.scooper4711.chroniclekeeper.record.models.RewardPointType
 import org.jsoup.nodes.Element

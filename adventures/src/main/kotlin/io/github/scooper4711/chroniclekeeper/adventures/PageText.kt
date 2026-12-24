@@ -1,4 +1,4 @@
-package io.github.scooper4711.chroniclekeeper.record.parsing
+package io.github.scooper4711.chroniclekeeper.adventures
 
 /**
  * Reading what a page says as text and numbers, the way the Apple app's Swift does and not the way Kotlin's own

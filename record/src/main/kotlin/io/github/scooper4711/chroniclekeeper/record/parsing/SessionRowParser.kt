@@ -1,11 +1,12 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText.SPACE
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSessionFields
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter

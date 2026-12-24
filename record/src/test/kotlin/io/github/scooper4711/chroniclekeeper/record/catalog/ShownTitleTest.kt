@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import kotlin.test.Test
 import kotlin.test.assertEquals

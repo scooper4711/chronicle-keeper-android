@@ -1,7 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.CoverHost
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
+import io.github.scooper4711.chroniclekeeper.adventures.WarhornName
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
 import java.util.Locale
 
 /**
@@ -29,7 +31,7 @@ internal data class WarhornScenario(
             if (isCustom || isStandIn || campaign == null) return null
             return PublishedAdventure(
                 campaign = campaign,
-                title = title(name),
+                title = WarhornName.paizoTitle(name),
                 levelRange = levelRange,
                 isRepeatable = tags.any { it.lowercase(Locale.ROOT) == "repeatable" },
                 coverArt = coverArtUrl?.takeIf { CoverHost.isAllowed(it) }
@@ -52,19 +54,5 @@ internal data class WarhornScenario(
             "PFS1" to Campaign.Pathfinder1, "PFS2" to Campaign.Pathfinder2,
             "SFS1" to Campaign.Starfinder1, "SFS2" to Campaign.Starfinder2
         )
-
-        /** "PFS2 ", "SFS1: ", "PF2 ", "SF1 " or "PFS " in front of a name. */
-        private val campaignPattern = Regex("^[PS]FS?\\p{Nd}?:? ")
-        private val seasonPattern = Regex("^(\\p{Nd}+-[\\p{L}\\p{M}\\p{Nd}_]+)")
-        private val numberPattern = Regex("^(Bounty|Intro|Quest|One-Shot) (\\p{Nd}+)")
-
-        /**
-         * The title the way the Sessions tab mostly spells it: "PFS2 6-04: Sample Scenario" becomes "#6-04: Sample
-         * Scenario", and "PF2 Bounty 10: Sample Roundup" becomes "Bounty #10: Sample Roundup".
-         */
-        fun title(name: String): String = name
-            .replace(campaignPattern, "")
-            .replace(seasonPattern) { "#${it.groupValues[1]}" }
-            .replace(numberPattern) { "${it.groupValues[1]} #${it.groupValues[2]}" }
     }
 }

@@ -1,4 +1,4 @@
-package io.github.scooper4711.chroniclekeeper.record.catalog
+package io.github.scooper4711.chroniclekeeper.adventures
 
 import kotlin.test.Test
 import kotlin.test.assertFalse

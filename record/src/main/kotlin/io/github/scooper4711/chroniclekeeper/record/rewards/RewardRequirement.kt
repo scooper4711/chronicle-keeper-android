@@ -1,9 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.record.rewards
 
-import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureTitle
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText.SPACE
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import java.util.Locale
 

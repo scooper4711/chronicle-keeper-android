@@ -1,7 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.parsing
 
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
+import io.github.scooper4711.chroniclekeeper.adventures.PageText.SPACE
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText.SPACE
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 

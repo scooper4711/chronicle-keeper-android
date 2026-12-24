@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.store
 
+import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureSearching
 import io.github.scooper4711.chroniclekeeper.record.catalog.CoverFinder
-import io.github.scooper4711.chroniclekeeper.record.catalog.CoverTable
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoBoons
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoChronicles

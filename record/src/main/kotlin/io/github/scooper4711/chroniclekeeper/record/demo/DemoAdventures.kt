@@ -1,12 +1,12 @@
 package io.github.scooper4711.chroniclekeeper.record.demo
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
+import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureEntry
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureSearchResults
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureSearching
 import io.github.scooper4711.chroniclekeeper.record.catalog.PublishedAdventure
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.models.LevelRange
-import io.github.scooper4711.chroniclekeeper.record.parsing.PageText
 
 /** The demo's stand-in for Warhorn's catalog: a few made-up published adventures, searched without the network. */
 class DemoAdventureSearch : AdventureSearching {
