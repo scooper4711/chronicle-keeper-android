@@ -24,7 +24,9 @@ internal class SignedInReader(
     class Settings(
         val endpoints: OrganizedPlayEndpoints,
         val storedAccount: () -> Credentials,
-        val watch: SlowAnswerWatch
+        val watch: SlowAnswerWatch,
+        /** Runs the kept password's POST, and once more when its answer is lost. */
+        val onceMore: suspend (suspend () -> String) -> String
     )
 
     private val endpoints get() = settings.endpoints
@@ -38,7 +40,7 @@ internal class SignedInReader(
         val response = get(url, operation)
         if (!SignInFormParser.isSignInPage(response.text)) return response.text
         expect(3)
-        val reply = submitSignIn(settings.storedAccount())
+        val reply = signIn()
         val retry = afterSignIn(reply) { get(url, operation) }
         SignInReply.check(reply = reply, accountPage = retry.text)
         return retry.text
@@ -50,7 +52,7 @@ internal class SignedInReader(
         if (OrganizedPlayClient.isPDF(response.data)) return response.data
         if (!SignInFormParser.isSignInPage(response.text)) return null
         expect(3)
-        val reply = submitSignIn(settings.storedAccount())
+        val reply = signIn()
         val retry = afterSignIn(reply) { get(url, operation) }
         if (OrganizedPlayClient.isPDF(retry.data)) return retry.data
         SignInReply.check(reply = reply, accountPage = retry.text)
@@ -62,10 +64,12 @@ internal class SignedInReader(
      * been refused, and only this read can tell: if it fails, the step ends here, since trying it again would send
      * the password again (Maud's finding on #74).
      */
-    private suspend fun <T> afterSignIn(reply: String, read: suspend () -> T): T {
-        if (!SignInFormParser.isSignInPage(reply)) return read()
+    private suspend fun <T> afterSignIn(reply: String, read: suspend () -> T): T =
+        if (SignInFormParser.isSignInPage(reply)) endingTheStep(read) else read()
+
+    private suspend fun <T> endingTheStep(body: suspend () -> T): T {
         try {
-            return read()
+            return body()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -73,8 +77,14 @@ internal class SignedInReader(
         }
     }
 
-    /** Submits the sign-in form and returns paizo.com's answer. */
-    suspend fun submitSignIn(account: Credentials): String = post(signInRequest(account))
+    /**
+     * Signs in with the kept password and returns paizo.com's answer. When the answer is lost twice the step ends:
+     * paizo.com may have refused the password, and trying the step again would send it again.
+     */
+    private suspend fun signIn(): String {
+        val request = signInRequest(settings.storedAccount())
+        return endingTheStep { settings.onceMore { post(request) } }
+    }
 
     /** Opens the sign-in page and fills in its form. */
     suspend fun signInRequest(account: Credentials): HttpRequest {
