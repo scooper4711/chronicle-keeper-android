@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import java.io.IOException
 import java.net.ProtocolException
 import java.net.SocketTimeoutException

@@ -2,6 +2,8 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.CardGameRows
 import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

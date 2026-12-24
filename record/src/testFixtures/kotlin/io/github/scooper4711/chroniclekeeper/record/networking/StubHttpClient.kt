@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
+import io.github.scooper4711.tabletopkit.accounts.Credentials
 
 /** Answers requests from a list of rules, in order, and records what was asked. It never reaches a real site. */
 class StubHttpClient : HttpClient {

@@ -12,45 +12,12 @@ import java.net.UnknownHostException
 import javax.net.ssl.SSLHandshakeException
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
-/** The port's own tests of the account, its store and the connection failures the real client will throw. */
-class CredentialsTest {
-    private val account = Credentials(email = "player@example.com", password = "correct horse")
-
-    @Test
-    fun theAccountNeverPrintsItself() {
-        val printed = listOf(account.toString(), "$account", listOf(account).toString(), Pair(account, 1).toString())
-        for (text in printed) {
-            assertFalse("player" in text || "example" in text || "correct" in text || "horse" in text, text)
-        }
-        assertEquals("Credentials(hidden)", account.toString())
-    }
-
-    @Test
-    fun anAccountIsCompleteWithBothParts() {
-        assertTrue(account.isComplete)
-        assertFalse(account.copy(email = "").isComplete)
-        assertFalse(account.copy(password = "").isComplete)
-        assertEquals(Credentials("player@example.com", "correct horse"), account)
-        assertNotEquals(account.copy(password = "other"), account)
-    }
-
-    @Test
-    fun theStoreInMemoryKeepsAndForgets() {
-        val store = InMemoryCredentialStore()
-        assertNull(store.load())
-        store.save(account)
-        assertEquals(account, store.load())
-        store.delete()
-        assertNull(store.load())
-        assertEquals(account, InMemoryCredentialStore(account).load())
-    }
-
+/** The port's own tests of the connection failures the real client will throw, and of what went wrong at the site. */
+class SiteErrorTest {
     @Test
     fun eachJavaFailureHasItsConnectionCode() {
         val cases = listOf<Pair<IOException, ConnectionError.Code>>(

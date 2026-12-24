@@ -12,6 +12,8 @@ dependencies {
     api(libs.serialization.json)
     // api: the client's progress is a `StateFlow`, so a module that shows it needs the library too.
     api(libs.coroutines.core)
+    // api: the account and its store are in what this module shows, and its errors about files are the kit's.
+    api(project(":kit-accounts"))
     implementation(libs.jsoup)
     testImplementation(libs.coroutines.test)
     // api: `storeTest` runs in a `TestScope`.

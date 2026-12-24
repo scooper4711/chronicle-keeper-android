@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import io.github.scooper4711.chroniclekeeper.device.card.CardTrimmer
-import io.github.scooper4711.chroniclekeeper.device.credentials.DeviceCredentials
+import io.github.scooper4711.chroniclekeeper.device.credentials.PaizoAccount
 import io.github.scooper4711.chroniclekeeper.device.network.OkHttpHttpClient
 import io.github.scooper4711.chroniclekeeper.device.pdf.DemoPdf
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
  */
 class SessionFactory(private val context: Context, private val lane: CoroutineScope) {
     fun make(): AccountSession {
-        val credentials = DeviceCredentials.store(context.noBackupFilesDir)
+        val credentials = PaizoAccount.store(context.noBackupFilesDir)
         val progress = RefreshProgress()
         val http = OkHttpHttpClient(BuildConfig.VERSION_NAME, SessionPlaces.bodyHosts, ::isOnline)
         // paizo.com gets a pause between one answer and the next request (R9.7), and a step that stumbles is tried

@@ -127,9 +127,11 @@ so the composables draw it with nothing of their own.
 
 ## The paizo.com account
 
-The Apple app keeps the email address and password in the Keychain. Android has no such item, so the `device`
-module's `SealedCredentialFile` keeps them in one small file, `paizo-account.sealed`, in the app's no-backup folder
-(`Context.noBackupFilesDir`), sealed with an AES-256 key in the Android Keystore (`KeystoreCredentialKey`).
+The Apple app keeps the email address and password in the Keychain. Android has no such item, so the kit's
+`SealedCredentialFile` (`:kit-accounts`) keeps them in one small file, `paizo-account.sealed`, in the app's no-backup
+folder (`Context.noBackupFilesDir`), sealed with an AES-256 key in the Android Keystore (`:kit-accounts-android`). The
+app's own part is `PaizoAccount` in `device`: the file's name, the key's alias and what the file is sealed for. None of
+the three may change, or everyone who updates is signed out.
 
 - **Sealing.** AES-256-GCM with a 128-bit tag and a fresh 12-byte IV for each save, made by the cipher. The file is
   a version byte, the IV's length, the IV and the sealed bytes; the associated data names the purpose and the

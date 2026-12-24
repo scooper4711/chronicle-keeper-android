@@ -1,10 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.store
 
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
-import io.github.scooper4711.chroniclekeeper.record.networking.CredentialStore
-import io.github.scooper4711.chroniclekeeper.record.networking.Credentials
-import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
 import io.github.scooper4711.chroniclekeeper.record.storage.RepositoryError
+import io.github.scooper4711.tabletopkit.accounts.CredentialStore
+import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

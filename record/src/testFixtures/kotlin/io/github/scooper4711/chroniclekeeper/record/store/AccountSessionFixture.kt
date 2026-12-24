@@ -2,12 +2,10 @@ package io.github.scooper4711.chroniclekeeper.record.store
 
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
-import io.github.scooper4711.chroniclekeeper.record.networking.CredentialStore
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpMethod
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
-import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.networking.RetryPolicy
@@ -15,6 +13,8 @@ import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.html
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import io.github.scooper4711.tabletopkit.accounts.CredentialStore
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import java.io.File
 
 /** A made-up password, which no state, message or log of the session may show. */

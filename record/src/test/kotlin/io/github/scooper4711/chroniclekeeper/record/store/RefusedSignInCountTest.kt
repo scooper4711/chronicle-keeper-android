@@ -5,12 +5,12 @@ import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.BoonFields
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpMethod
 import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
-import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
 import io.github.scooper4711.chroniclekeeper.record.networking.RetryPolicy
 import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.html
 import io.github.scooper4711.chroniclekeeper.record.networking.sampleAccount
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
+import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
 import java.io.File
 import java.net.SocketTimeoutException
 import kotlin.test.Test
