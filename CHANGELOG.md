@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- About Chronicle Keeper shows the app's version and build
 - "Tap to copy your ID" stands under the Organized Play card, which copied the number before without saying so
 
 ### Changed
