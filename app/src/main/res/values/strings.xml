@@ -72,6 +72,7 @@
     <!-- The Organized Play ID card (OrganizedPlayCardView, OrganizedPlayCardSheet). The sheet's title is the
          screens module's: BrowserText.cardSheetTitle. -->
     <string name="done">Done</string>
+    <string name="card_copy_hint">Tap to copy your ID</string>
     <string name="card_copied_note">Copied your ID, %1$s</string>
     <string name="card_copied_announcement">Copied your Organized Play ID, %1$s</string>
     <string name="copy_organized_play_id">Copies your Organized Play ID</string>
