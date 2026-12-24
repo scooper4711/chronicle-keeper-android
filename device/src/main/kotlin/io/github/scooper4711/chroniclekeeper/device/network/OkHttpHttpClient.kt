@@ -8,9 +8,11 @@ import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
 import java.io.IOException
 import java.net.UnknownHostException
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -31,6 +33,11 @@ import kotlin.coroutines.resumeWithException
  * following is off: a request with a body follows a redirect only to the same scheme, host and port, and a
  * redirect from `https` to `http` is never followed. Nothing is logged, and no message of the library is passed on,
  * since it can hold the address.
+ *
+ * **A request goes out once for each `send`,** redirects aside. OkHttp would send some again by itself, at once and
+ * without a word, so the app's count of its tries and the waits between them (`RetryPolicy`) would not be what the
+ * site sees. Without that, a kept connection the site has closed meanwhile is a failure, so an idle one is let go
+ * after a few seconds.
  *
  * `isOnline` says whether the system has a network. Android reports "no such host" when it is offline, and only the
  * system can tell the two apart; the class needs no `Context` that way, so its tests run on the JVM.
@@ -152,14 +159,25 @@ class OkHttpHttpClient internal constructor(
         failure.message?.startsWith("unexpected end of stream") == true ->
             ConnectionError(ConnectionError.Code.CannotConnectToHost)
         failure is UnknownHostException && !isOnline() -> ConnectionError(ConnectionError.Code.NotConnectedToInternet)
-        else -> ConnectionError.from(failure)
+        else -> lostUnlessNamed(ConnectionError.from(failure))
     }
+
+    /**
+     * OkHttp says that an HTTP/2 connection is gone in several ways, some of them with a bare `IOException`: a request
+     * it couldn't finish for no reason of its own is a lost connection, which the app may try again.
+     */
+    private fun lostUnlessNamed(error: ConnectionError): ConnectionError =
+        if (error.code == ConnectionError.Code.Other) ConnectionError(ConnectionError.Code.NetworkConnectionLost)
+        else error
 
     private class Answer(val status: Int, val location: String?, val url: HttpUrl, val data: ByteArray)
 
     companion object {
         /** The most redirects one request follows, as OkHttp's own limit. */
         private const val MAXIMUM_REDIRECTS = 20
+
+        /** The most connections kept open for a next request, as OkHttp's own. */
+        private const val IDLE_CONNECTIONS = 5
 
         /** A current Chrome on Android, with the generic device Chrome itself sends. */
         private const val CHROME = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) " +
@@ -182,10 +200,14 @@ class OkHttpHttpClient internal constructor(
             .readTimeout(settings.readTimeout)
             .dns(settings.dns)
             .eventListener(settings.listener)
+            .retryOnConnectionFailure(false)
+            .addNetworkInterceptor(NoRetryAfter)
+            .connectionPool(ConnectionPool(IDLE_CONNECTIONS, settings.idleTime.toMillis(), TimeUnit.MILLISECONDS))
             .connectionSpecs(
                 if (settings.allowsCleartext) listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.CLEARTEXT)
                 else listOf(ConnectionSpec.MODERN_TLS)
             )
+            .apply { settings.protocols?.let(::protocols) }
             .build()
     }
 }
