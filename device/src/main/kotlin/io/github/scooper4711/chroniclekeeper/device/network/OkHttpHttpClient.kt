@@ -8,16 +8,21 @@ import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
 import java.io.IOException
 import java.net.UnknownHostException
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.internal.http2.ConnectionShutdownException
+import okhttp3.internal.http2.StreamResetException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -28,9 +33,13 @@ import kotlin.coroutines.resumeWithException
  * **The password goes only where `bodyHosts` says.** A request with a body (the sign-in form is one) is refused,
  * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`. OkHttp's own redirect
  * following is off: a request with a body follows a redirect only to the same scheme, host and port, and a
- * redirect from `https` to `http` is never followed. A body is sent once for each `send`: OkHttp's own retries are
- * for requests without one (`SentOnceBody`). Nothing is logged, and no message of the library is passed on,
+ * redirect from `https` to `http` is never followed. Nothing is logged, and no message of the library is passed on,
  * since it can hold the address.
+ *
+ * **A request goes out once for each `send`,** redirects aside. OkHttp would send some again by itself, at once and
+ * without a word, so the app's count of its tries and the waits between them (`RetryPolicy`) would not be what the
+ * site sees. Without that, a kept connection the site has closed meanwhile is a failure, so an idle one is let go
+ * after a few seconds.
  *
  * `isOnline` says whether the system has a network. Android reports "no such host" when it is offline, and only the
  * system can tell the two apart; the class needs no `Context` that way, so its tests run on the JVM.
@@ -95,7 +104,7 @@ class OkHttpHttpClient internal constructor(
             }
             HttpMethod.Post -> {
                 val type = request.header("Content-Type")?.toMediaTypeOrNull()
-                builder.post(SentOnceBody(body ?: ByteArray(0), type))
+                builder.post((body ?: ByteArray(0)).toRequestBody(type))
             }
         }
         return builder.build()
@@ -151,6 +160,9 @@ class OkHttpHttpClient internal constructor(
         // The server closed the connection before the whole answer came. OkHttp's text holds the address.
         failure.message?.startsWith("unexpected end of stream") == true ->
             ConnectionError(ConnectionError.Code.CannotConnectToHost)
+        // HTTP/2's way of saying that the connection, or this request's part of it, is gone.
+        failure is StreamResetException || failure is ConnectionShutdownException ->
+            ConnectionError(ConnectionError.Code.NetworkConnectionLost)
         failure is UnknownHostException && !isOnline() -> ConnectionError(ConnectionError.Code.NotConnectedToInternet)
         else -> ConnectionError.from(failure)
     }
@@ -160,6 +172,9 @@ class OkHttpHttpClient internal constructor(
     companion object {
         /** The most redirects one request follows, as OkHttp's own limit. */
         private const val MAXIMUM_REDIRECTS = 20
+
+        /** The most connections kept open for a next request, as OkHttp's own. */
+        private const val IDLE_CONNECTIONS = 5
 
         /** A current Chrome on Android, with the generic device Chrome itself sends. */
         private const val CHROME = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) " +
@@ -182,11 +197,14 @@ class OkHttpHttpClient internal constructor(
             .readTimeout(settings.readTimeout)
             .dns(settings.dns)
             .eventListener(settings.listener)
-            .addNetworkInterceptor(NoRetryAfterABody)
+            .retryOnConnectionFailure(false)
+            .addNetworkInterceptor(NoRetryAfter)
+            .connectionPool(ConnectionPool(IDLE_CONNECTIONS, settings.idleTime.toMillis(), TimeUnit.MILLISECONDS))
             .connectionSpecs(
                 if (settings.allowsCleartext) listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.CLEARTEXT)
                 else listOf(ConnectionSpec.MODERN_TLS)
             )
+            .apply { settings.protocols?.let(::protocols) }
             .build()
     }
 }

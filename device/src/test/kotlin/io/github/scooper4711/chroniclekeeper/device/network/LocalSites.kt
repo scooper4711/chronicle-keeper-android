@@ -6,6 +6,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Dns
 import okhttp3.EventListener
+import okhttp3.Protocol
 
 /**
  * Servers on this machine for the client's tests, and the names they answer to. Every name is looked up as this
@@ -18,7 +19,8 @@ internal class LocalSites : AutoCloseable {
     /** A name that stands for this machine, whatever it is. */
     val dns = Dns { listOf(InetAddress.getByName("localhost")) }
 
-    fun start(): MockWebServer = MockWebServer().also {
+    fun start(prepare: (MockWebServer) -> Unit = {}): MockWebServer = MockWebServer().also {
+        prepare(it)
         it.start()
         servers += it
     }
@@ -37,12 +39,16 @@ internal class LocalSites : AutoCloseable {
     fun settings(
         callTimeoutMillis: Long = 10_000,
         readTimeoutMillis: Long = 10_000,
+        idleTimeMillis: Long = 5_000,
+        protocols: List<Protocol>? = null,
         listener: EventListener = EventListener.NONE
     ) = ClientSettings(
         callTimeout = java.time.Duration.ofMillis(callTimeoutMillis),
         readTimeout = java.time.Duration.ofMillis(readTimeoutMillis),
+        idleTime = java.time.Duration.ofMillis(idleTimeMillis),
         dns = dns,
         allowsCleartext = true,
+        protocols = protocols,
         listener = listener
     )
 

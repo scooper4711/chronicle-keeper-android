@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When paizo.com refuses the kept password, a refresh sends it once instead of twice. When paizo.com doesn't answer a
   sign-in or hangs up, the app tries once more and no more often; before, it could send the password many times over.
   A row of refused sign-ins could lock the account
+- When paizo.com stumbles, a page is asked for at most five more times, each after a longer wait. Before, some of those
+  tries were doubled without a wait
 
 ## [0.3.0] - 2026-12-23
 

@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.device.network
 import java.time.Duration
 import okhttp3.Dns
 import okhttp3.EventListener
+import okhttp3.Protocol
 
 /**
  * What the tests change about the client: short timeouts, a name lookup of their own and plain `http` to a server on
@@ -22,8 +23,15 @@ internal class ClientSettings(
      * ends an answer that trickles without end, and is long enough for a large PDF on a slow network.
      */
     val callTimeout: Duration = Duration.ofMinutes(5),
+    /**
+     * How long a connection is kept open with nothing to do. Short, since a site closes an idle one without telling:
+     * long enough for the pages of one refresh, which follow each other within a second or two.
+     */
+    val idleTime: Duration = Duration.ofSeconds(5),
     val dns: Dns = Dns.SYSTEM,
     val allowsCleartext: Boolean = false,
+    /** What the client may speak; null for OkHttp's own choice, HTTP/2 where the site has it, as paizo.com does. */
+    val protocols: List<Protocol>? = null,
     /** Told of each call's events, so a test can see that a canceled coroutine canceled its call. */
     val listener: EventListener = EventListener.NONE
 )
