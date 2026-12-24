@@ -156,9 +156,9 @@ internal object SessionDetails {
         )
     }
 
-    /** "Played As", for a session that can be a pregen's (`pregenLevels`); none for any other. */
+    /** "Played As", for a session with pregens to choose from (`offeredPregenLevels`); none for any other. */
     private fun playedAs(progress: SessionProgress, record: CharacterRecord): SessionFactState? {
-        val levels = ProgressCalculator(record.campaign).pregenLevels(progress.session) ?: return null
+        val levels = ProgressCalculator(record.campaign).offeredPregenLevels(progress).ifEmpty { return null }
         return SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(PlayedAsState.of(progress, levels)))
     }
 

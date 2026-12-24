@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
@@ -35,29 +34,40 @@ class PlayedAsTest {
             ?.playedAs
 
     @Test
-    fun theMenuOffersTheCharacterAndEachOfTheAdventuresLevels() {
-        val menu = PlayedAsState.of(held, LevelRange(7, 10))
+    fun theMenuOffersTheCharacterAndAPregenOfEachLevelGiven() {
+        val menu = PlayedAsState.of(held, listOf(7, 9))
         assertEquals("This character", menu.label)
         assertEquals(
-            listOf("This Character", "A Level 7 Pregen", "A Level 8 Pregen", "A Level 9 Pregen", "A Level 10 Pregen"),
-            menu.choices.map { it.text }
+            listOf("This Character", "A Level 7 Pregen", "A Level 9 Pregen"), menu.choices.map { it.text }
         )
-        assertEquals(listOf(null, 7, 8, 9, 10), menu.choices.map { it.level })
-        assertEquals(listOf(true, false, false, false, false), menu.choices.map { it.isChecked })
+        assertEquals(listOf(null, 7, 9), menu.choices.map { it.level })
+        assertEquals(listOf(true, false, false), menu.choices.map { it.isChecked })
     }
 
+    /** An even level, offered up to 0.4.0, stays in the menu while it is the chosen one (Stephen, 2026-12-24). */
     @Test
-    fun aChosenPregenIsTheLabelAndTheCheckedChoice() {
-        val menu = PlayedAsState.of(held.copy(pregenLevel = 8), LevelRange(7, 10))
+    fun anEvenLevelChosenBeforeIsTheLabelAndTheCheckedChoice() {
+        val menu = assertNotNull(SessionDetails.of(held.copy(pregenLevel = 8), valeria).playedAs())
+        assertEquals(listOf(null, 7, 8, 9), menu.choices.map { it.level })
         assertEquals("A level 8 pregen", menu.label)
         assertEquals(listOf(8), menu.choices.filter { it.isChecked }.map { it.level })
     }
 
     @Test
-    fun anAdventureWithoutKnownLevelsOffersEveryLevel() {
+    fun anAdventureForAnEvenLevelAloneHasNoPlayedAs() {
+        val summary = "Designed for 2nd-level characters"
+        val second = held.copy(session = held.session.copy(adventure = AdventureReference("", "A Title", summary)))
+        assertNull(SessionDetails.of(second, valeria).playedAs())
+        assertEquals(listOf(null, 2), SessionDetails.of(second.copy(pregenLevel = 2), valeria).playedAs()?.levels())
+    }
+
+    private fun PlayedAsState.levels(): List<Int?> = choices.map { it.level }
+
+    @Test
+    fun anAdventureWithoutKnownLevelsOffersEveryOddLevel() {
         val unknown = held.copy(session = held.session.copy(adventure = AdventureReference("", "A Title", "")))
         val menu = assertNotNull(SessionDetails.of(unknown, valeria).playedAs())
-        assertEquals(listOf(null) + (1..20), menu.choices.map { it.level })
+        assertEquals(listOf(null) + (1..19 step 2), menu.choices.map { it.level })
     }
 
     @Test

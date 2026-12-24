@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 
 /**
@@ -16,11 +15,11 @@ data class PlayedAsState(
     companion object {
         const val THIS_CHARACTER = "This Character"
 
-        /** The menu with a pregen of each of these levels (`ProgressCalculator.pregenLevels`). */
-        fun of(progress: SessionProgress, levels: LevelRange): PlayedAsState {
+        /** The menu with a pregen of each of these levels (`ProgressCalculator.offeredPregenLevels`). */
+        fun of(progress: SessionProgress, levels: List<Int>): PlayedAsState {
             val chosen = progress.pregenLevel
             val choices = listOf(PlayedAsChoice(THIS_CHARACTER, null, chosen == null)) +
-                (levels.lowest..levels.highest).map { PlayedAsChoice("A Level $it Pregen", it, it == chosen) }
+                levels.map { PlayedAsChoice("A Level $it Pregen", it, it == chosen) }
             return PlayedAsState(chosen?.let { "A level $it pregen" } ?: "This character", choices)
         }
     }

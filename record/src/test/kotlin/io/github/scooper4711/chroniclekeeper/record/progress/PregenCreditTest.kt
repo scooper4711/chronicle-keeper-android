@@ -188,6 +188,45 @@ class PregenCreditTest {
         }
     }
 
+    private fun offered(
+        session: PlayedSession,
+        marked: Int? = null,
+        campaign: Campaign = Campaign.Pathfinder2
+    ): List<Int> {
+        val calculator = ProgressCalculator(campaign)
+        val marks = marked?.let { mapOf(session to it) }.orEmpty()
+        return calculator.offeredPregenLevels(
+            progress(session, calculator.history(listOf(session), settings(pregens = marks)))
+        )
+    }
+
+    @Test
+    fun onlyOddLevelsAreOffered() {
+        assertEquals(listOf(1, 3), offered(scenario(1, LEVELS_1_4)))
+        assertEquals(listOf(3, 5), offered(scenario(1, "3rd- through 6th-level")))
+        assertEquals(listOf(1, 3, 5, 7, 9, 11, 13, 15, 17, 19), offered(withoutLevels))
+    }
+
+    @Test
+    fun nothingIsOfferedWhereNoPregenFits() {
+        assertEquals(emptyList(), offered(scenario(1, "2nd-level")))
+        assertEquals(emptyList(), offered(scenario(1, LEVELS_1_4), campaign = Campaign.Pathfinder1))
+    }
+
+    /**
+     * 0.3.0 to 0.4.0 offered every level. Such a mark counts as before, so that nobody's XP changes, and stays on
+     * offer, so that the menu shows it.
+     */
+    @Test
+    fun anEvenLevelMarkedBeforeStillCountsAndShows() {
+        val pregen = scenario(1, LEVELS_1_4)
+        assertEquals(listOf(1, 3, 4), offered(pregen, marked = 4))
+        assertEquals(listOf(1, 3), offered(pregen, marked = 3))
+        val history = pathfinder.history(listOf(pregen), settings(startingLevel = 3, pregens = mapOf(pregen to 4)))
+        val held = progress(pregen, history)
+        assertTrue(held.pregenLevel == 4 && held.waitsForLevel == 4)
+    }
+
     @Test
     fun gmCreditIsOfferedNoMarkAndAStoredOneChangesNothing() {
         val credit = DuplicateFactory.session("#6-04: An Enkindled Carnival", day = 1, isGameMaster = true)

@@ -134,9 +134,9 @@ class SessionDetailTest {
         openSession(0)
         compose.onNodeWithTag(PLAYED_AS).performScrollTo().assertTextContains("This character")
         try {
-            choose("A Level 8 Pregen")
-            compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "A level 8 pregen") }
-            assertShows(sessionFactTag(SessionFactKind.Level), "Played as a level 8 pregen")
+            choose("A Level 9 Pregen")
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "A level 9 pregen") }
+            assertShows(sessionFactTag(SessionFactKind.Level), "Played as a level 9 pregen")
         } finally {
             choose(PlayedAsState.THIS_CHARACTER)
             compose.waitUntil(TIMEOUT_MILLIS) { shows(PLAYED_AS, "This character") }

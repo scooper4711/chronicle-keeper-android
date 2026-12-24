@@ -45,7 +45,10 @@ class ProgressCalculator(
             xp = entered
             xpSource = XPSource.Override
         }
-        val pregen = pregenLevel(session, settings)
+        // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
+        // hold the credit only to lose it. An even one was offered once, and still counts.
+        val pregen = settings.wealth.pregenLevels[session.keyWithinCharacter]
+            ?.takeIf { pregenLevels(session)?.contains(it) == true }
         return SessionProgress(
             session = session, date = eventDates.date(session), kind = kind, track = track,
             trackSource = trackSource, xp = xp, xpSource = xpSource, pregenLevel = pregen,
@@ -57,22 +60,23 @@ class ProgressCalculator(
     }
 
     /**
-     * The levels of the pregens a session can be marked as played with (R2.13): the adventure's, or every character
-     * level where paizo.com's description doesn't give them (Apple #265). Null for GM credit, which nobody earned by
-     * playing, and for a first edition, whose guides weren't read for it.
+     * The pregens' levels to offer for a session (R2.13): the odd ones, as there are no even-level pregens (Stephen,
+     * 2026-12-24). An even one marked before that was known still counts, so it stays on offer until the player picks
+     * another. Empty where there is nothing to choose.
      */
-    fun pregenLevels(session: PlayedSession): LevelRange? {
-        if (session.isGameMaster || rules.campaign !in SECOND_EDITION) return null
-        return AdventureClassifier.levelRange(session.adventure) ?: LevelRange(1, rules.maximumLevel)
+    fun offeredPregenLevels(progress: SessionProgress): List<Int> {
+        val levels = pregenLevels(progress.session) ?: return emptyList()
+        return (levels.lowest..levels.highest).filter { it % 2 != 0 || it == progress.pregenLevel }
     }
 
     /**
-     * The stored pregen level, where the session can have one and the level is one it offers. Another device or a
-     * file can hold anything, and a level past the range would hold the credit only to lose it.
+     * The levels of the pregens a session's mark can name (R2.13): the adventure's, or every character
+     * level where paizo.com's description doesn't give them (Apple #265). Null for GM credit, which nobody earned by
+     * playing, and for a first edition, whose guides weren't read for it.
      */
-    private fun pregenLevel(session: PlayedSession, settings: CharacterSettings): Int? {
-        val level = settings.wealth.pregenLevels[session.keyWithinCharacter] ?: return null
-        return level.takeIf { pregenLevels(session)?.contains(it) == true }
+    internal fun pregenLevels(session: PlayedSession): LevelRange? {
+        if (session.isGameMaster || rules.campaign !in SECOND_EDITION) return null
+        return AdventureClassifier.levelRange(session.adventure) ?: LevelRange(1, rules.maximumLevel)
     }
 
     /**
