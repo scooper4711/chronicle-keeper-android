@@ -5,14 +5,14 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import io.github.scooper4711.chroniclekeeper.device.card.CardTrimmer
 import io.github.scooper4711.chroniclekeeper.device.credentials.PaizoAccount
-import io.github.scooper4711.chroniclekeeper.device.network.OkHttpHttpClient
+import io.github.scooper4711.chroniclekeeper.device.network.PaizoClient
 import io.github.scooper4711.chroniclekeeper.device.pdf.DemoPdf
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
-import io.github.scooper4711.chroniclekeeper.record.networking.PacedHttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.networking.RetryPolicy
 import io.github.scooper4711.chroniclekeeper.record.storage.FileCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
+import io.github.scooper4711.tabletopkit.http.PacedHttpClient
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -24,7 +24,7 @@ class SessionFactory(private val context: Context, private val lane: CoroutineSc
     fun make(): AccountSession {
         val credentials = PaizoAccount.store(context.noBackupFilesDir)
         val progress = RefreshProgress()
-        val http = OkHttpHttpClient(BuildConfig.VERSION_NAME, SessionPlaces.bodyHosts, ::isOnline)
+        val http = PaizoClient.make(BuildConfig.VERSION_NAME, SessionPlaces.bodyHosts, ::isOnline)
         // paizo.com gets a pause between one answer and the next request (R9.7), and a step that stumbles is tried
         // again, at most 5 times, after 1 to 5 seconds (R9.8).
         val client = OrganizedPlayClient(

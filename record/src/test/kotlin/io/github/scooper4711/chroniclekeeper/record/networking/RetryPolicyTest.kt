@@ -3,6 +3,9 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpResponse
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import java.io.IOException
 import java.net.ProtocolException
 import java.net.SocketTimeoutException
@@ -57,7 +60,7 @@ class RetryPolicyTest {
             OrganizedPlayError.SignInChanged("a captcha"),
             OrganizedPlayError.NoCredentials(),
             ConnectionError(ConnectionError.Code.NotConnectedToInternet),
-            OrganizedPlayError.Http("Reading the Summary tab", 403)
+            HttpStatusError("Reading the Summary tab", 403)
         )
         for (error in errors) {
             val waits = Waits()
@@ -75,7 +78,7 @@ class RetryPolicyTest {
     fun passingFailuresAreRetried() {
         val errors = listOf<Exception>(
             pageChanged,
-            OrganizedPlayError.Http("Reading the Summary tab", 503),
+            HttpStatusError("Reading the Summary tab", 503),
             OrganizedPlayError.SignInPageMissing(),
             ConnectionError(ConnectionError.Code.TimedOut),
             ConnectionError(ConnectionError.Code.NetworkConnectionLost)

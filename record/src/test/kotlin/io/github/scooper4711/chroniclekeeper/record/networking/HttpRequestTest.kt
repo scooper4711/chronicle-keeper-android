@@ -3,17 +3,16 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.http.FormField
+import io.github.scooper4711.tabletopkit.http.HttpRequest
 import java.net.URI
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** The port's own tests of the request and response types, the form's encoding and the addresses. */
+/** The port's own tests of the sign-in form's fields and encoding, and of the addresses. */
 class HttpRequestTest {
     /** What the Swift's `formEncode` gives for each text, as printed by the Swift itself at the pin. */
     private val swiftEncoding = listOf(
@@ -31,32 +30,9 @@ class HttpRequestTest {
     @Test
     fun theFormIsEncodedAsTheSwiftEncodesIt() {
         for ((text, encoded) in swiftEncoding) {
-            assertEquals(encoded, HttpRequest.formEncode(text), text)
+            val request = HttpRequest.postAjaxForm("https://paizo.com/x", listOf(FormField("e", text)))
+            assertEquals("e=$encoded", request.body?.decodeToString(), text)
         }
-    }
-
-    @Test
-    fun aFormPostCarriesItsFieldsAndHeaders() {
-        val request = HttpRequest.postAjaxForm(
-            "https://paizo.com/ajax/x?_u=y&1",
-            listOf(FormField("e", "player@example.com"), FormField("zzz", "correct horse &=+% \u00E9"))
-        )
-        assertEquals(HttpMethod.Post, request.method)
-        assertEquals("application/x-www-form-urlencoded; charset=UTF-8", request.header("content-type"))
-        assertEquals("XMLHttpRequest", request.header("X-REQUESTED-WITH"))
-        val body = "e=player%40example.com&zzz=correct+horse+%26%3D%2B%25+%C3%A9"
-        assertContentEquals(body.toByteArray(Charsets.US_ASCII), request.body)
-        assertNull(request.header("Cookie"))
-    }
-
-    @Test
-    fun aRequestsBodyIsItsOwn() {
-        val bytes = "a=1".toByteArray()
-        val request = HttpRequest("https://paizo.com/", HttpMethod.Post, body = bytes)
-        bytes[0] = 'b'.code.toByte()
-        request.body?.set(0, 'c'.code.toByte())
-        assertContentEquals("a=1".toByteArray(), request.body)
-        assertNull(HttpRequest("https://paizo.com/").body)
     }
 
     @Test
@@ -86,18 +62,6 @@ class HttpRequestTest {
         assertEquals("player@example.com", fields[4].value)
         assertEquals("correct horse", fields[5].value)
         assertEquals("0.1.15.11.3.1.3.2.3.3.7.3.2.1.3.1.1.5", fields[6].value)
-    }
-
-    @Test
-    fun aResponseIsCheckedAndReadAsText() {
-        val response = HttpResponse("caf\u00E9".toByteArray(), finalURL = "https://paizo.com/x?session=1")
-        assertSame(response, response.validated("Reading"))
-        assertEquals("caf\u00E9", response.text)
-        assertEquals("HttpResponse(HTTP 200, 5 bytes)", response.toString())
-        assertEquals("\uFFFD", HttpResponse(byteArrayOf(0xC3.toByte())).text)
-        val error = assertFailsWith<OrganizedPlayError.Http> { HttpResponse(ByteArray(0), 302).validated("Reading") }
-        assertEquals("Reading failed: paizo.com answered with HTTP 302.", error.message)
-        assertTrue(HttpResponse(ByteArray(0), 299).validated("Reading").statusCode == 299)
     }
 
     @Test

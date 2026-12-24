@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.storage
 
-import io.github.scooper4711.chroniclekeeper.record.networking.ConnectionError
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import io.github.scooper4711.tabletopkit.files.StorageError
+import io.github.scooper4711.tabletopkit.http.ConnectionError
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals

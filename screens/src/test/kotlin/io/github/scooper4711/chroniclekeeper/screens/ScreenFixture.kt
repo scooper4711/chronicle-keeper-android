@@ -1,8 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpClient
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpRequest
-import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
@@ -14,6 +11,9 @@ import io.github.scooper4711.chroniclekeeper.record.store.accountStub
 import io.github.scooper4711.chroniclekeeper.record.store.liveAccount
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpClient
+import io.github.scooper4711.tabletopkit.http.HttpRequest
+import io.github.scooper4711.tabletopkit.http.HttpResponse
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 

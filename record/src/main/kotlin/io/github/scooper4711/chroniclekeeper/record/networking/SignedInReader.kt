@@ -2,6 +2,9 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 
 import io.github.scooper4711.chroniclekeeper.record.parsing.SignInFormParser
 import io.github.scooper4711.tabletopkit.accounts.Credentials
+import io.github.scooper4711.tabletopkit.http.HttpClient
+import io.github.scooper4711.tabletopkit.http.HttpRequest
+import io.github.scooper4711.tabletopkit.http.HttpResponse
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration

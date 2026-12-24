@@ -3,6 +3,9 @@ package io.github.scooper4711.chroniclekeeper.record.networking
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardLink
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpClient
+import io.github.scooper4711.tabletopkit.http.HttpRequest
+import io.github.scooper4711.tabletopkit.http.HttpResponse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

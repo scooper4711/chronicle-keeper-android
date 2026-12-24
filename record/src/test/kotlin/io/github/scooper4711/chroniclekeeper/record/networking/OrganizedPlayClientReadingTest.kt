@@ -4,6 +4,10 @@ import io.github.scooper4711.chroniclekeeper.record.CardGameRows
 import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.http.HttpMethod
+import io.github.scooper4711.tabletopkit.http.HttpResponse
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
+import io.github.scooper4711.tabletopkit.http.html
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -112,8 +116,8 @@ class OrganizedPlayClientReadingTest {
         val stub = signedInStub()
         stub.on("/ajax/", HttpMethod.Post) { HttpResponse(ByteArray(0), statusCode = 500) }
         val client = OrganizedPlayClient(stub, InMemoryCredentialStore())
-        val error = assertFailsWith<OrganizedPlayError.Http> { client.signIn(sampleAccount) }
-        assertEquals(OrganizedPlayError.Http("Signing in", 500), error)
+        val error = assertFailsWith<HttpStatusError> { client.signIn(sampleAccount) }
+        assertEquals(HttpStatusError("Signing in", 500), error)
         assertTrue(FailureMessage.text(error).contains("Try again later"))
     }
 

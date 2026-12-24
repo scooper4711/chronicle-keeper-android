@@ -2,9 +2,9 @@ package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.networking.ConnectionError
-import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayError
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -125,7 +125,7 @@ class CoverFinderTest {
     fun coversStopWhenTheCatalogCantBeReached() = runTest {
         val failures = listOf(
             ConnectionError(ConnectionError.Code.NotConnectedToInternet), ParsingError("Searching", "a reason"),
-            OrganizedPlayError.Http("Searching", 500)
+            HttpStatusError("Searching", 500)
         )
         val adventures = listOf(SessionFactory.session().adventureEntry, entry("#6-05: Another"))
         for (failure in failures) {

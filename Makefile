@@ -8,13 +8,13 @@ PACKAGE := io.github.scooper4711.chroniclekeeper
 .PHONY: test check code-lines limits hooks census app install run clean
 
 test: ## The unit tests of the record, the screens, the kit's skins, the device and the app, on this Mac (no emulator)
-	./gradlew :record:test :screens:test :bundle:test :kit-skins:test :kit-files:test :kit-accounts:test :device:testDebugUnitTest :app:testDebugUnitTest
+	./gradlew :record:test :screens:test :bundle:test :kit-skins:test :kit-files:test :kit-accounts:test :kit-http:test :device:testDebugUnitTest :app:testDebugUnitTest
 
 check: code-lines ## What CI runs: tests, coverage, code limits, Lint and a debug and a release build
 	@# The v1 compose test rules recompose on a worker thread (#64); only the v2 ones may be used.
 	@! grep -rn 'androidx.compose.ui.test.junit4.create' --include='*.kt' */src/androidTest \
 		|| (echo 'Use androidx.compose.ui.test.junit4.v2 rules (#64)'; exit 1)
-	./gradlew :record:check :screens:check :bundle:check :kit-skins:test :kit-files:test :kit-accounts:test \
+	./gradlew :record:check :screens:check :bundle:check :kit-skins:test :kit-files:test :kit-accounts:test :kit-http:test \
 		:device:testDebugUnitTest :app:testDebugUnitTest :device:codeLimits :ledger-ui:codeLimits :app:codeLimits :device:lintDebug :ledger-ui:lintDebug \
 		:app:lintDebug :app:assembleDebug :app:assembleRelease
 

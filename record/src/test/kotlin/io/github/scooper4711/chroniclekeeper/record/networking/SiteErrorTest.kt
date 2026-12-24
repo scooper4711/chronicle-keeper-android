@@ -1,5 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.networking
 
+import io.github.scooper4711.tabletopkit.http.ConnectionError
+import io.github.scooper4711.tabletopkit.http.HttpStatusError
 import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -65,8 +67,6 @@ class SiteErrorTest {
     @Test
     fun eachErrorSaysWhatTheSwiftSays() {
         val expected = mapOf(
-            OrganizedPlayError.Http("Reading the Summary tab", 503) to
-                "Reading the Summary tab failed: paizo.com answered with HTTP 503.",
             OrganizedPlayError.SignInRejected("No.") to "paizo.com didn't accept the sign-in: \u201CNo.\u201D",
             OrganizedPlayError.SignInRejected("") to "paizo.com didn't accept the email address and password.",
             OrganizedPlayError.SignInChanged("a new flow") to "Signing in to paizo.com failed: a new flow.",

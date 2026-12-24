@@ -1,10 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
 import io.github.scooper4711.chroniclekeeper.record.store.HeldHttpClient
 import io.github.scooper4711.chroniclekeeper.record.store.SAMPLE_PASSWORD
 import io.github.scooper4711.chroniclekeeper.record.store.accountStub
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
+import io.github.scooper4711.tabletopkit.http.StubHttpClient
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

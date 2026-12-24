@@ -35,13 +35,12 @@ dependencies {
     implementation(project(":record"))
     // api: the store it makes is the kit's.
     api(project(":kit-accounts-android"))
-    implementation(libs.okhttp)
+    api(project(":kit-http"))
     // Reads a photo's orientation; the framework's own ExifInterface has known security bugs (lint says so).
     implementation(libs.exifinterface)
 
     testImplementation(kotlin("test-junit5"))
     testImplementation(libs.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver)
 
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
