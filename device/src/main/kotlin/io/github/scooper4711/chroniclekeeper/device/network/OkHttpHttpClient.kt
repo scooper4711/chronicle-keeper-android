@@ -17,7 +17,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -29,7 +28,8 @@ import kotlin.coroutines.resumeWithException
  * **The password goes only where `bodyHosts` says.** A request with a body (the sign-in form is one) is refused,
  * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`. OkHttp's own redirect
  * following is off: a request with a body follows a redirect only to the same scheme, host and port, and a
- * redirect from `https` to `http` is never followed. Nothing is logged, and no message of the library is passed on,
+ * redirect from `https` to `http` is never followed. A body is sent once for each `send`: OkHttp's own retries are
+ * for requests without one (`SentOnceBody`). Nothing is logged, and no message of the library is passed on,
  * since it can hold the address.
  *
  * `isOnline` says whether the system has a network. Android reports "no such host" when it is offline, and only the
@@ -95,7 +95,7 @@ class OkHttpHttpClient internal constructor(
             }
             HttpMethod.Post -> {
                 val type = request.header("Content-Type")?.toMediaTypeOrNull()
-                builder.post((body ?: ByteArray(0)).toRequestBody(type))
+                builder.post(SentOnceBody(body ?: ByteArray(0), type))
             }
         }
         return builder.build()
@@ -182,6 +182,7 @@ class OkHttpHttpClient internal constructor(
             .readTimeout(settings.readTimeout)
             .dns(settings.dns)
             .eventListener(settings.listener)
+            .addNetworkInterceptor(NoRetryAfterABody)
             .connectionSpecs(
                 if (settings.allowsCleartext) listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.CLEARTEXT)
                 else listOf(ConnectionSpec.MODERN_TLS)

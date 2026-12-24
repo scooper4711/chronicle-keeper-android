@@ -143,6 +143,9 @@ module's `SealedCredentialFile` keeps them in one small file, `paizo-account.sea
 - **A key that no longer works.** A Keystore can keep a key it refuses to use. A save that the key refuses forgets
   it and seals with a new one, once; the file the old key sealed is the one that save replaces. Without this
   nobody could sign in again, since only signing out removes the key.
+- **It leaves once for each time the app sends it.** OkHttp sends a request again by itself when a kept connection
+  closes without an answer, after a 408 and after a 503 that says to retry at once. `SentOnceBody` and
+  `NoRetryAfterABody` keep it from doing so with a body, so the app's own count of its tries is the true one.
 - **It stays on the device.** The no-backup folder is never backed up, the app has `allowBackup="false"`, and both
   backup rule files exclude every domain from cloud backup and from transfer to a new device. A copied file
   wouldn't open anyway: the key can't leave the device it was made on.
