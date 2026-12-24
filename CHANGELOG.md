@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- When paizo.com closes the connection, the app no longer says that you are not connected to the internet, but that
+  paizo.com didn't answer
+
 ## [0.3.2] - 2026-12-24
 
 ### Fixed

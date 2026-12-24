@@ -67,11 +67,12 @@ object FailureMessage {
      * own text, which can hold the address, is never shown.
      */
     private fun text(error: ConnectionError): String = when (error.code) {
-        ConnectionError.Code.NotConnectedToInternet, ConnectionError.Code.NetworkConnectionLost,
-        ConnectionError.Code.DataNotAllowed, ConnectionError.Code.InternationalRoamingOff ->
+        ConnectionError.Code.NotConnectedToInternet, ConnectionError.Code.DataNotAllowed,
+        ConnectionError.Code.InternationalRoamingOff ->
             "You are not connected to the internet. Connect and try again."
+        // A lost connection too: the site can close one while the device is online.
         ConnectionError.Code.TimedOut, ConnectionError.Code.CannotFindHost, ConnectionError.Code.CannotConnectToHost,
-        ConnectionError.Code.DnsLookupFailed ->
+        ConnectionError.Code.DnsLookupFailed, ConnectionError.Code.NetworkConnectionLost ->
             "paizo.com didn't answer. Check your connection, or try again later."
         else -> error.code.description
     }

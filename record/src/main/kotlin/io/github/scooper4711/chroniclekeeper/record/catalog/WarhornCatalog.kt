@@ -114,8 +114,8 @@ class WarhornCatalog(private val http: HttpClient) : AdventureSearching {
 /** What to tell the player when the published adventures can't be searched. Their own adventures still are. */
 object AdventureSearchFailure {
     private val offlineCodes = setOf(
-        ConnectionError.Code.NotConnectedToInternet, ConnectionError.Code.NetworkConnectionLost,
-        ConnectionError.Code.DataNotAllowed, ConnectionError.Code.InternationalRoamingOff
+        ConnectionError.Code.NotConnectedToInternet, ConnectionError.Code.DataNotAllowed,
+        ConnectionError.Code.InternationalRoamingOff
     )
 
     fun text(error: Throwable): String {

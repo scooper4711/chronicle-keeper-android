@@ -85,7 +85,7 @@ class FailureMessageTest {
         val noAnswer = "paizo.com didn't answer. Check your connection, or try again later."
         val expected = mapOf(
             ConnectionError.Code.NotConnectedToInternet to offline,
-            ConnectionError.Code.NetworkConnectionLost to offline,
+            ConnectionError.Code.NetworkConnectionLost to noAnswer,
             ConnectionError.Code.DataNotAllowed to offline,
             ConnectionError.Code.InternationalRoamingOff to offline,
             ConnectionError.Code.TimedOut to noAnswer,
