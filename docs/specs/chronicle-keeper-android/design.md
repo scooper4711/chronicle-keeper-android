@@ -145,6 +145,11 @@ the three may change, or everyone who updates is signed out.
 - **A key that no longer works.** A Keystore can keep a key it refuses to use. A save that the key refuses forgets
   it and seals with a new one, once; the file the old key sealed is the one that save replaces. Without this
   nobody could sign in again, since only signing out removes the key.
+- **It leaves once for each time the app sends it,** as every request does. OkHttp sends one again by itself when a kept
+  connection closes without an answer, after a 408 and after a 503 that says to retry at once. The client turns that
+  off (`retryOnConnectionFailure(false)`, `NoRetryAfter`), so `RetryPolicy`'s count and waits are what paizo.com sees.
+  Only a redirect within the same site sends it on, at most 20 times (`RedirectPolicy`). A site may close a kept
+  connection without telling: the client lets an idle one go after 5 seconds, and a form follows its page at once.
 - **It stays on the device.** The no-backup folder is never backed up, the app has `allowBackup="false"`, and both
   backup rule files exclude every domain from cloud backup and from transfer to a new device. A copied file
   wouldn't open anyway: the key can't leave the device it was made on.
