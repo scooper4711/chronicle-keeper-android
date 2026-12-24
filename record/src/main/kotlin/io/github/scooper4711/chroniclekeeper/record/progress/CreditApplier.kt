@@ -10,11 +10,11 @@ import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
  *
  * - A session played within, or above, its adventure's own level range is applied immediately, in full, as
  *   it's played ("Normally, Chronicles are applied as soon as they are issued").
- * - A session played *below* its adventure's range is held (queued, in the order played) until the character's
- *   level reaches that range. Held sessions are then applied as a batch, in the order they were earned, each
- *   capped so it can't carry the character's level past that specific adventure's own highest level: "a
- *   character's level cannot exceed the level of any Chronicle applied to them, [so] any out-of-level
- *   Chronicles applied are lost."
+ * - A session played *below* its adventure's range is held, unless the player lets it count when played (R2.13):
+ *   queued, in the order played, until the character's level reaches that range. Held sessions are then applied as
+ *   a batch, in the order they were earned, each capped so it can't carry the character's level past that specific
+ *   adventure's own highest level: "a character's level cannot exceed the level of any Chronicle applied to them,
+ *   [so] any out-of-level Chronicles applied are lost."
  *
  * Swift passes the banked XP to the applying functions as `inout`; here `Bank` carries it, and the order number is
  * passed in as in the Swift.
@@ -43,11 +43,10 @@ internal class CreditApplier(
 
         for ((index, session) in sessions.withIndex()) {
             val before = levelOf(bank.xp)
-            val holdLevel = holdLevel(session, before)
             if (!session.counts) {
                 order += 1
                 resolved[index] = notCounted(session, before, order, bank.xp)
-            } else if (holdLevel != null && before.level < holdLevel) {
+            } else if (waits(session, before)) {
                 held.addLast(Held(index, holding(session, before)))
             } else {
                 order += 1
@@ -66,27 +65,31 @@ internal class CreditApplier(
         return resolved.filterNotNull()
     }
 
-    private fun isEligible(session: SessionProgress, bankedXP: Double): Boolean {
-        val level = holdLevel(session, before = null) ?: return true
-        return levelOf(bankedXP).level >= level
+    private fun isEligible(session: SessionProgress, bankedXP: Double): Boolean =
+        levelOf(bankedXP).level >= (session.heldLevel ?: 0)
+
+    /**
+     * Whether the credit waits: the character is below its level, and neither the player nor, for a 1st-level
+     * character, the Guide applies it early (R2.13).
+     */
+    private fun waits(session: SessionProgress, before: CharacterLevel): Boolean {
+        val isAppliedByTheGuide =
+            before.level == 1 && session.isPregenCredit && session.creditTiming == CreditTiming.AtOnce
+        return heldLevel(session, before) != null && session.creditTiming != CreditTiming.WhenPlayed &&
+            !isAppliedByTheGuide
     }
 
     /**
-     * The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13). A
-     * credit given to a 1st-level character applies at once when its timing says so; null when nothing is waited
-     * for.
+     * The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13) or
+     * when the adventure's levels aren't known (Apple #265). Null when the character has it already.
      */
-    private fun holdLevel(session: SessionProgress, before: CharacterLevel?): Int? {
-        val range = AdventureClassifier.levelRange(session.session.adventure) ?: return null
-        if (before?.level == 1 && session.creditTiming == CreditTiming.AtOnce) return null
-        return maxOf(session.pregenLevel ?: range.lowest, range.lowest)
+    private fun heldLevel(session: SessionProgress, before: CharacterLevel): Int? {
+        val lowest = AdventureClassifier.levelRange(session.session.adventure)?.lowest
+        return listOfNotNull(lowest, session.pregenLevel).maxOrNull()?.takeIf { it > before.level }
     }
 
     private fun holding(session: SessionProgress, before: CharacterLevel): SessionProgress =
-        session.copy(levelWhenPlayed = before.level, isOutOfLevelRange = isBelowRange(session, before), wasHeld = true)
-
-    private fun isBelowRange(session: SessionProgress, before: CharacterLevel): Boolean =
-        AdventureClassifier.levelRange(session.session.adventure)?.let { before.level < it.lowest } ?: false
+        session.copy(levelWhenPlayed = before.level, heldLevel = heldLevel(session, before), wasHeld = true)
 
     private fun applyImmediately(
         session: SessionProgress,
@@ -94,8 +97,7 @@ internal class CreditApplier(
         order: Int,
         bank: Bank
     ): SessionProgress {
-        // Only a credit given at once to a 1st-level character applies below the range (R2.13).
-        val played = session.copy(levelWhenPlayed = before.level, isOutOfLevelRange = isBelowRange(session, before))
+        val played = session.copy(levelWhenPlayed = before.level, heldLevel = heldLevel(session, before))
         val credited = creditedAt(played, before)
         bank.xp += credited.xp
         return credited.copy(totalXP = bank.xp, applyOrder = order)
@@ -108,13 +110,11 @@ internal class CreditApplier(
      */
     private fun applyHeld(session: SessionProgress, order: Int, bank: Bank): SessionProgress {
         val credited = creditedAt(session, levelOf(bank.xp))
-        val range = AdventureClassifier.levelRange(session.session.adventure)
-        if (range == null) {
-            bank.xp += credited.xp
-            return credited.copy(totalXP = bank.xp, applyOrder = order)
-        }
         val start = rules.startingLevel(startingLevel)
-        val ceiling = (range.highest + 1 - start).toDouble() * rules.xpPerLevel - LEVEL_CAP_EPSILON
+        // Without known levels there is no cap (Apple #265).
+        val ceiling = AdventureClassifier.levelRange(session.session.adventure)
+            ?.let { (it.highest + 1 - start).toDouble() * rules.xpPerLevel - LEVEL_CAP_EPSILON }
+            ?: Double.POSITIVE_INFINITY
         val applied = maxOf(0.0, minOf(credited.xp, ceiling - bank.xp))
         bank.xp += applied
         return credited.copy(xpLost = credited.xp - applied, totalXP = bank.xp, applyOrder = order)
@@ -133,8 +133,8 @@ internal class CreditApplier(
 
     /** A held session the character hasn't caught up to yet: its credit isn't banked, and waits for that level. */
     private fun neverReached(session: SessionProgress, order: Int, bankedXP: Double): SessionProgress {
-        val level = holdLevel(session, before = null)
-        val credited = if (level != null) session.copy(creditLevel = level, waitsForLevel = level) else session
+        val level = session.heldLevel
+        val credited = session.copy(creditLevel = level ?: session.creditLevel, waitsForLevel = level)
         return credited.copy(xpLost = credited.xp, totalXP = bankedXP, applyOrder = order)
     }
 

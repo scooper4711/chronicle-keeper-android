@@ -156,14 +156,13 @@ internal object SessionDetails {
         )
     }
 
-    /** "Played As", for a session that can be a pregen's (`offersPregen`); none for any other. */
+    /** "Played As", for a session that can be a pregen's (`pregenLevels`); none for any other. */
     private fun playedAs(progress: SessionProgress, record: CharacterRecord): SessionFactState? {
-        if (!ProgressCalculator(record.campaign).offersPregen(progress.session)) return null
-        val state = PlayedAsState.of(progress) ?: return null
-        return SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(state))
+        val levels = ProgressCalculator(record.campaign).pregenLevels(progress.session) ?: return null
+        return SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(PlayedAsState.of(progress, levels)))
     }
 
-    /** "Applies", for a credit given at 1st level below the range (`CreditTimingMenu.offers`); none for any other. */
+    /** "Applies", for a credit below the level it waits for (`CreditTimingMenu.offers`); none for any other. */
     private fun applies(progress: SessionProgress): SessionFactState? =
         CreditTimingState.of(progress)?.let {
             SessionFactState(SessionFactKind.Applies, FactValue.CreditTimingChoice(it))

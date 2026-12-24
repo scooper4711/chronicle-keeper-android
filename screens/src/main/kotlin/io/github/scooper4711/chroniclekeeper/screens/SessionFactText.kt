@@ -23,7 +23,7 @@ object SessionFactText {
         val level = progress.waitsForLevel
         return when {
             level != null -> "Waits for level $level, played at level ${progress.levelWhenPlayed}"
-            progress.isOutOfLevelRange || progress.wasHeld ->
+            (progress.isOutOfLevelRange || progress.wasHeld) && !progress.countsBelowLevel ->
                 "Credited at level ${progress.creditLevel}, played at level ${progress.levelWhenPlayed}"
             else -> "Level ${progress.creditLevel} when played"
         }

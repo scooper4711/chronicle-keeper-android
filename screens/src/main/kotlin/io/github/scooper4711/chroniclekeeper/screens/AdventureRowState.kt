@@ -125,13 +125,15 @@ data class LevelCellState(
 ) {
     companion object {
         fun of(progress: SessionProgress): LevelCellState {
-            val isMarked = progress.isOutOfLevelRange || progress.wasHeld
+            val isMarked = progress.isOutOfLevelRange || progress.wasHeld || progress.countsBelowLevel
             val help = SessionExplanation.heldChronicle(progress)
             // A Chronicle that waits is always held (`wasHeld`), so an unmarked one has applied.
             if (!isMarked) {
                 return LevelCellState("${progress.creditLevel}", help, "Level ${progress.creditLevel} when played")
             }
-            return LevelCellState("${progress.creditLevel}*", help, markedLabel(progress))
+            // The flag in words is what TalkBack reads, too.
+            val label = if (progress.countsBelowLevel) help else markedLabel(progress)
+            return LevelCellState("${progress.creditLevel}*", help, label)
         }
 
         private fun markedLabel(progress: SessionProgress): String {
@@ -142,12 +144,15 @@ data class LevelCellState(
     }
 }
 
-/** The XP the Chronicle awards, as the Guide's rules give it, and "(4 lost)" or "(not counted)" beside it. */
+/**
+ * The XP the Chronicle awards, as the Guide's rules give it, and "(4 lost)", "(not counted)" or "(counted at level
+ * 2)" beside it.
+ */
 data class XpCellState(val text: String, val lostNote: String?, val help: String) {
     companion object {
         fun of(progress: SessionProgress) = XpCellState(
             text = XPText.of(progress.xp),
-            lostNote = if (progress.xpLost > 0 || !progress.counts) SessionCaption.lostText(progress) else null,
+            lostNote = SessionCaption.note(progress).ifEmpty { null },
             help = SessionExplanation.xp(progress)
         )
     }

@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.XPSource
@@ -25,6 +26,7 @@ object SessionExplanation {
      * Why a held Chronicle, or a pregen's, shows the level it does (R2.6, R2.13); empty when there's nothing to say.
      */
     fun heldChronicle(progress: SessionProgress): String {
+        if (progress.countsBelowLevel) return belowLevel(progress)
         val pregen = progress.pregenLevel
         if (pregen != null) return pregenNote(progress, pregen)
         val level = progress.waitsForLevel
@@ -42,6 +44,16 @@ object SessionExplanation {
         return "The character was level ${progress.levelWhenPlayed} when this was played, below the adventure's " +
             "level range. The Guide to Organized Play held its Chronicle until the character reached level " +
             "${progress.creditLevel}, and it applied then."
+    }
+
+    /** The flag on a session the player lets count below its level, in words (Stephen, 2026-12-24). */
+    private fun belowLevel(progress: SessionProgress): String {
+        val counted = "Counted at level ${progress.levelWhenPlayed}, below "
+        val range = AdventureClassifier.levelRange(progress.session.adventure)
+        if (progress.isOutOfLevelRange && range != null) {
+            return counted + "this adventure's levels (${range.shortText})."
+        }
+        return counted + "the pregen's level (${progress.heldLevel})."
     }
 
     private fun pregenNote(progress: SessionProgress, pregen: Int): String {

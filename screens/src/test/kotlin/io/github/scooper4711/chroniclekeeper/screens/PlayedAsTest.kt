@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
@@ -7,9 +8,6 @@ import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.test.TestScope
-import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +15,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.test.TestScope
+import org.junit.jupiter.api.io.TempDir
 
 /** The "Played As" menu on a session's page (R2.13, `PlayedAsMenu`): its choices, where it shows, and what it keeps. */
 class PlayedAsTest {
@@ -35,7 +36,7 @@ class PlayedAsTest {
 
     @Test
     fun theMenuOffersTheCharacterAndEachOfTheAdventuresLevels() {
-        val menu = assertNotNull(PlayedAsState.of(held))
+        val menu = PlayedAsState.of(held, LevelRange(7, 10))
         assertEquals("This character", menu.label)
         assertEquals(
             listOf("This Character", "A Level 7 Pregen", "A Level 8 Pregen", "A Level 9 Pregen", "A Level 10 Pregen"),
@@ -47,16 +48,16 @@ class PlayedAsTest {
 
     @Test
     fun aChosenPregenIsTheLabelAndTheCheckedChoice() {
-        val menu = assertNotNull(PlayedAsState.of(held.copy(pregenLevel = 8)))
+        val menu = PlayedAsState.of(held.copy(pregenLevel = 8), LevelRange(7, 10))
         assertEquals("A level 8 pregen", menu.label)
         assertEquals(listOf(8), menu.choices.filter { it.isChecked }.map { it.level })
     }
 
     @Test
-    fun anAdventureWithoutKnownLevelsHasNoMenu() {
+    fun anAdventureWithoutKnownLevelsOffersEveryLevel() {
         val unknown = held.copy(session = held.session.copy(adventure = AdventureReference("", "A Title", "")))
-        assertNull(PlayedAsState.of(unknown))
-        assertNull(SessionDetails.of(unknown, valeria).playedAs())
+        val menu = assertNotNull(SessionDetails.of(unknown, valeria).playedAs())
+        assertEquals(listOf(null) + (1..20), menu.choices.map { it.level })
     }
 
     @Test

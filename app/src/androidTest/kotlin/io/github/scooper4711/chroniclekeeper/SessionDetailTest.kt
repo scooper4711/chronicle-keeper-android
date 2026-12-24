@@ -163,6 +163,26 @@ class SessionDetailTest {
         }
     }
 
+    /**
+     * Morrow's own session for a 2nd- to 5th-level adventure was held at 1st level: "When Played" lets it count there,
+     * and the page says so in words (R2.13).
+     */
+    @Test
+    fun lettingAHeldSessionCountWhenPlayedIsSaidInWords() {
+        openCharacter("Morrow Ashgrove")
+        compose.onAllNodesWithText("Salt and Silence", substring = true).onFirst().performScrollTo().performClick()
+        compose.waitForTag(SESSION_DETAIL)
+        compose.onNodeWithTag(CREDIT_TIMING).performScrollTo().assertTextContains("Held until level 2")
+        try {
+            choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.WhenPlayed))
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "When played") }
+            assertShows(sessionFactTag(SessionFactKind.Level), "Counted at level 1, below this adventure's levels")
+        } finally {
+            choose(CREDIT_TIMING, creditTimingChoiceTag(CreditTiming.Held))
+            compose.waitUntil(TIMEOUT_MILLIS) { shows(CREDIT_TIMING, "Held until level 2") }
+        }
+    }
+
     private fun choose(choice: String) = choose(PLAYED_AS, playedAsChoiceTag(choice))
 
     /** Opens the menu and picks a choice once the popup has come in: tapped while it animates, a tap misses (#109). */

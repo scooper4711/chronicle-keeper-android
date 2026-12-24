@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A session that waits because it was played below its adventure's levels can count from when it was played: choose
+  When Played under Applies on its page. The page and the character's list then say that it counts below its levels
+
+### Fixed
+- Played As is offered also when paizo.com doesn't say which levels an adventure is for, with every level from 1 to 20
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
