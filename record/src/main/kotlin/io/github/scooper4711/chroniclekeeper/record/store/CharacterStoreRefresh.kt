@@ -10,24 +10,26 @@ import kotlinx.coroutines.ensureActive
 /**
  * Reads the account again, then starts looking up the covers of any adventures that are new, without waiting
  * for them: a first pass over a long history takes a while, and signing in shouldn't. The saved data stays as
- * it was when reading fails.
+ * it was when reading fails, and then paizo.com is asked for nothing more: it may have refused the password.
  */
 suspend fun CharacterStore.refresh() {
-    readAccount()
+    val isRead = readAccount()
     startCoverPass()
     nameUnreportedSheets()
-    startRewardFetch()
+    if (isRead) startRewardFetch()
 }
 
-internal suspend fun CharacterStore.readAccount() {
-    if (mutableIsRefreshing.value) return
+/** False when nothing was read: it failed, the user signed out, or another refresh is reading. */
+internal suspend fun CharacterStore.readAccount(): Boolean {
+    if (mutableIsRefreshing.value) return false
     mutableIsRefreshing.value = true
     val signOutsBefore = signOuts
     try {
-        if (!readAndSave()) return
+        if (!readAndSave()) return false
         downloadCard()
         // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
         startBoonDownloads()
+        return true
     } finally {
         // Signing out ended this refresh for everyone else, and another may have begun since: that one's to end.
         if (signOuts == signOutsBefore) mutableIsRefreshing.value = false

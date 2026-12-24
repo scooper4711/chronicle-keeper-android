@@ -10,6 +10,7 @@ import io.github.scooper4711.chroniclekeeper.record.networking.HttpResponse
 import io.github.scooper4711.chroniclekeeper.record.networking.InMemoryCredentialStore
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
+import io.github.scooper4711.chroniclekeeper.record.networking.RetryPolicy
 import io.github.scooper4711.chroniclekeeper.record.networking.StubHttpClient
 import io.github.scooper4711.chroniclekeeper.record.networking.html
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
@@ -76,15 +77,16 @@ class CountingRepository(private val inner: CharacterRepository = InMemoryCharac
 }
 
 /** The parts of a session, for tests; the demo's drawings write a PDF's header and the text. */
-// Five arguments, all but two with defaults: what the tests change of the live account.
+// Six arguments, all but two with defaults: what the tests change of the live account.
 fun liveAccount(
     http: HttpClient,
     folder: File,
     credentials: CredentialStore = InMemoryCredentialStore(),
     repository: CharacterRepository = InMemoryCharacterRepository(),
-    progress: RefreshProgress? = null
+    progress: RefreshProgress? = null,
+    retry: RetryPolicy = RetryPolicy.NONE
 ): AccountSession.LiveAccount = AccountSession.LiveAccount(
-    client = OrganizedPlayClient(http, credentials, tally = progress),
+    client = OrganizedPlayClient(http, credentials, tally = progress, retry = retry),
     credentials = credentials,
     repository = repository,
     progress = progress,

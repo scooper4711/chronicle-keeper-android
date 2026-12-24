@@ -167,7 +167,9 @@ class OrganizedPlayClient(
     }
 
     private fun readerSettings() =
-        SignedInReader.Settings(endpoints, ::storedAccount, SlowAnswerWatch(notes, slowAnswer))
+        SignedInReader.Settings(endpoints, ::storedAccount, SlowAnswerWatch(notes, slowAnswer)) { post ->
+            retrying(retry.limited(to = 1), post)
+        }
 
     private fun storedAccount(): Credentials {
         val account = credentials.load()
