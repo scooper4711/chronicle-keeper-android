@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
 ### Added
 - About Chronicle Keeper shows the app's version and build
 - "Tap to copy your ID" stands under the Organized Play card, which copied the number before without saying so
@@ -22,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - When paizo.com closes the connection, the app no longer says that you are not connected to the internet, but that
   paizo.com didn't answer
+
+[0.4.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.4.0
 
 ## [0.3.2] - 2026-12-24
 
