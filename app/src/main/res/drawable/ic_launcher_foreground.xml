@@ -1,19 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A stand-in: a sheet of paper with a check mark, inside the safe zone. The real icon replaces it when it is
-     ported. -->
+<!-- Chronicle Keeper's icon, from the shapes in the Apple app's scripts/make-icon.swift: a character sheet with a hooded
+     adventurer and a gold level badge. All of it is inside the circle of 66 dp that no launcher cuts. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FAF3E0"
-        android:pathData="M36,30 H72 V78 H36 Z" />
+        android:fillColor="#F6EEDB"
+        android:pathData="M35.87,27.23 L63.48,27.23 A3.54,3.54 0 0 1 67.02,30.78 L67.02,72.41 A3.54,3.54 0 0 1 63.48,75.95 L35.87,75.95 A3.54,3.54 0 0 1 32.33,72.41 L32.33,30.78 A3.54,3.54 0 0 1 35.87,27.23 Z" />
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#2F4A6B"
-        android:strokeWidth="4"
+        android:fillColor="#D9CFF2"
+        android:pathData="M40.89,31.13 L58.47,31.13 A2.66,2.66 0 0 1 61.12,33.79 L61.12,52.83 A2.66,2.66 0 0 1 58.47,55.49 L40.89,55.49 A2.66,2.66 0 0 1 38.23,52.83 L38.23,33.79 A2.66,2.66 0 0 1 40.89,31.13 Z" />
+    <group>
+        <clip-path android:pathData="M40.89,31.13 L58.47,31.13 A2.66,2.66 0 0 1 61.12,33.79 L61.12,52.83 A2.66,2.66 0 0 1 58.47,55.49 L40.89,55.49 A2.66,2.66 0 0 1 38.23,52.83 L38.23,33.79 A2.66,2.66 0 0 1 40.89,31.13 Z" />
+        <path
+            android:fillColor="#2E3283"
+            android:pathData="M43.72,48.18 Q43.27,34.54 51.05,32.11 Q56.55,38.44 55.63,48.18 Z" />
+        <path
+            android:fillColor="#1B1D4F"
+            android:pathData="M46.93,42.09 A2.75,3.65 0 1 1 52.42,42.09 A2.75,3.65 0 1 1 46.93,42.09 Z" />
+        <path
+            android:fillColor="#2E3283"
+            android:pathData="M40.06,56.71 Q40.98,45.26 49.68,45.26 Q58.38,45.26 59.29,56.71 Z" />
+    </group>
+    <path
+        android:fillColor="#B9AE95"
+        android:pathData="M39.26,59.14 L60.09,59.14 A1.03,1.03 0 0 1 61.12,60.18 L61.12,60.79 A1.03,1.03 0 0 1 60.09,61.82 L39.26,61.82 A1.03,1.03 0 0 1 38.23,60.79 L38.23,60.18 A1.03,1.03 0 0 1 39.26,59.14 Z" />
+    <path
+        android:fillColor="#B9AE95"
+        android:pathData="M39.26,64.5 L52.46,64.5 A1.03,1.03 0 0 1 53.49,65.54 L53.49,66.15 A1.03,1.03 0 0 1 52.46,67.18 L39.26,67.18 A1.03,1.03 0 0 1 38.23,66.15 L38.23,65.54 A1.03,1.03 0 0 1 39.26,64.5 Z" />
+    <path
+        android:fillColor="#B8452F"
+        android:pathData="M60.23,68.86 L65.1,68.86 L63.33,80.82 L61.12,78.61 L58.46,79.94 Z" />
+    <path
+        android:fillColor="#B8452F"
+        android:pathData="M67.76,68.86 L72.63,68.86 L74.4,79.94 L71.75,78.61 L69.53,80.82 Z" />
+    <path
+        android:fillColor="#B07A1E"
+        android:pathData="M57.57,64.88 A8.86,8.86 0 1 1 75.29,64.88 A8.86,8.86 0 1 1 57.57,64.88 Z" />
+    <path
+        android:fillColor="#F2C14E"
+        android:pathData="M59.12,64.88 A7.31,7.31 0 1 1 73.74,64.88 A7.31,7.31 0 1 1 59.12,64.88 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.51"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M43,54 L51,62 L66,45" />
+        android:pathData="M62.45,67.09 L66.43,62.66 L70.42,67.09" />
 </vector>

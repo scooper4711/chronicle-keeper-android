@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -41,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.screens.SignInScreen
 import io.github.scooper4711.chroniclekeeper.screens.SignInState
+import io.github.scooper4711.tabletopkit.about.AboutDialog
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -62,13 +66,8 @@ fun SignInView(screen: SignInScreen, onDemo: () -> Unit) {
         Fields(screen, state)
         state.error?.let { SignInError(it) }
         Buttons(state, onSignIn = screen::submit, onDemo = onDemo)
-        Text(
-            stringResource(R.string.password_note),
-            modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        SignInNote(stringResource(R.string.password_note))
+        AboutButton()
     }
 }
 
@@ -151,6 +150,14 @@ private fun SignInNote(note: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
+}
+
+/** About, with the privacy policy in it, for whoever is asked for a password here (#128). */
+@Composable
+private fun AboutButton() {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { isOpen = true }) { Text(stringResource(R.string.about)) }
+    if (isOpen) AboutDialog(aboutInfo(), onDismiss = { isOpen = false })
 }
 
 @Composable

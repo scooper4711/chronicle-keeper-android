@@ -2,7 +2,6 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.XPText
 
@@ -15,7 +14,7 @@ object SessionFactText {
     /** "Scenario · Levels 1–4". */
     fun adventure(progress: SessionProgress): String {
         val kind = progress.kind.displayName
-        val range = AdventureClassifier.levelRange(progress.session.adventure) ?: return kind
+        val range = progress.levels ?: return kind
         return "$kind \u00B7 ${range.displayText}"
     }
 

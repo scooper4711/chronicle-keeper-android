@@ -1,8 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import kotlin.test.Test
 import kotlin.test.assertEquals

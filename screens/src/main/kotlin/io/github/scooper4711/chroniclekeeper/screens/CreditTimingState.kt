@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 
@@ -22,8 +21,7 @@ data class CreditTimingState(
          */
         fun offers(progress: SessionProgress): Boolean {
             if (progress.wasHeld || progress.countsBelowLevel || progress.isOutOfLevelRange) return true
-            val isRangeKnown = AdventureClassifier.levelRange(progress.session.adventure) != null
-            return progress.hasFirstLevelChoice && !isRangeKnown
+            return progress.hasFirstLevelChoice && progress.levels == null
         }
 
         /** The menu for a session that has the choice (`offers`); null for any other. */

@@ -1,4 +1,4 @@
-package io.github.scooper4711.chroniclekeeper.record.models
+package io.github.scooper4711.chroniclekeeper.adventures
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

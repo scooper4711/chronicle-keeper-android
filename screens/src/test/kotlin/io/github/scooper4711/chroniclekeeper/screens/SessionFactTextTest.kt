@@ -1,10 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
@@ -26,14 +25,13 @@ class SessionFactTextTest {
     fun theAdventureLineHasItsKindAndItsLevels() {
         assertEquals("Scenario \u00B7 Levels 1\u20134", SessionFactText.adventure(plain))
         assertEquals("Scenario \u00B7 Levels 7\u201310", SessionFactText.adventure(held))
-        val single = plain.with { it.copy(adventure = it.adventure.copy(summary = LevelRange(5, 5).summaryText)) }
+        val single = plain.copy(levels = LevelRange(5, 5))
         assertEquals("Scenario \u00B7 Level 5", SessionFactText.adventure(single))
     }
 
     @Test
     fun theAdventureLineIsJustTheKindWithoutKnownLevels() {
-        val unknown = plain.with { it.copy(adventure = AdventureReference("", "A Title", "")) }
-        val other = unknown.copy(kind = AdventureKind.Other)
+        val other = plain.copy(kind = AdventureKind.Other, levels = null)
         assertEquals(AdventureKind.Other.displayName, SessionFactText.adventure(other))
     }
 

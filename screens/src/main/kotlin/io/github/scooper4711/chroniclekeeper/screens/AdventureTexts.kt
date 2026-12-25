@@ -1,7 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.XPSource
@@ -49,7 +48,7 @@ object SessionExplanation {
     /** The flag on a session the player lets count below its level, in words (Stephen, 2026-12-24). */
     private fun belowLevel(progress: SessionProgress): String {
         val counted = "Counted at level ${progress.levelWhenPlayed}, below "
-        val range = AdventureClassifier.levelRange(progress.session.adventure)
+        val range = progress.levels
         if (progress.isOutOfLevelRange && range != null) {
             return counted + "this adventure's levels (${range.shortText})."
         }

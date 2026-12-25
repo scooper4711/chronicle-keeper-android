@@ -15,8 +15,9 @@ data class PlayedAsState(
     companion object {
         const val THIS_CHARACTER = "This Character"
 
-        /** The menu with a pregen of each of these levels (`ProgressCalculator.offeredPregenLevels`). */
-        fun of(progress: SessionProgress, levels: List<Int>): PlayedAsState {
+        /** The menu with a pregen of each level on offer; null for a session with none to choose from. */
+        fun of(progress: SessionProgress): PlayedAsState? {
+            val levels = progress.offeredPregenLevels.ifEmpty { return null }
             val chosen = progress.pregenLevel
             val choices = listOf(PlayedAsChoice(THIS_CHARACTER, null, chosen == null)) +
                 levels.map { PlayedAsChoice("A Level $it Pregen", it, it == chosen) }

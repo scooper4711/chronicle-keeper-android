@@ -1,11 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureCatalog
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureEntry
 import io.github.scooper4711.chroniclekeeper.record.catalog.AdventureFinder
 import io.github.scooper4711.chroniclekeeper.record.catalog.Candidate
 import io.github.scooper4711.chroniclekeeper.record.catalog.Eligibility
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 
