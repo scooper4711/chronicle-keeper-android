@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForNoTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
@@ -35,6 +37,7 @@ import io.github.scooper4711.chroniclekeeper.ui.ledgerMenuTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerRowTag
 import io.github.scooper4711.chroniclekeeper.ui.moneyFieldTag
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,11 +62,12 @@ class PurchaseEditorTest {
     @After
     fun leaveTheDemo() = AppLaunch.reset()
 
-    private fun open() {
-        AppLaunch.launch(demo = true)
+    private fun open(): ActivityScenario<MainActivity> {
+        val window = AppLaunch.launch(demo = true)
         compose.waitForText("Valeria Stonebrook")
         AppLaunch.app.appScreen.browser.select(valeria)
         compose.waitForTag(CHARACTER_HEADING)
+        return window
     }
 
     private fun ledger(): LedgerState? = screen.page.value?.ledger
@@ -109,19 +113,81 @@ class PurchaseEditorTest {
     @Test
     fun anAdventuresGoldTypedIsKept() {
         open()
-        val earned = ledgerRowTag("9001#1", "earned")
-        compose.waitForTag(earned)
-        val label = ledger()?.groups?.first { it.id == "9001#1" }?.rows?.filterIsInstance<OpeningRow>()
-            ?.first()?.field?.label.orEmpty()
-        val field = compose.onNodeWithTag(moneyFieldTag(label))
-        field.performScrollTo().performTextClearance()
-        field.performTextInput("12")
-        field.performImeAction()
-        compose.waitUntil(TIMEOUT_MILLIS) {
-            ledger()?.groups?.first { it.id == "9001#1" }?.rows?.filterIsInstance<OpeningRow>()
-                ?.first()?.field?.amount == 1_200L
-        }
+        typeGold("12")
+        compose.onNodeWithTag(goldField()).performImeAction()
+        waitForGold(1_200L)
     }
+
+    /** Proves an amount typed without Done is kept when the page is left at once (#160). */
+    @Test
+    fun goldTypedIsKeptWhenThePageIsLeft() {
+        open()
+        typeGold("13")
+        AppLaunch.app.appScreen.browser.select(zix)
+        compose.waitForNoTag(ledgerRowTag("9001#1", "earned"))
+        AppLaunch.app.appScreen.browser.select(valeria)
+        waitForGold(1_300L)
+    }
+
+    /** Proves an amount typed without Done is kept when the app goes to the background, where it can be swiped away. */
+    @Test
+    fun goldTypedIsKeptWhenTheAppGoesToTheBackground() {
+        val window = open()
+        typeGold("14")
+        window.moveToState(Lifecycle.State.CREATED)
+        waitForGold(1_400L)
+    }
+
+    /** Proves text that isn't money yet is still there after a look at another app. */
+    @Test
+    fun halfTypedGoldIsStillThereAfterTheBackground() {
+        val window = open()
+        typeGold("14 x")
+        window.moveToState(Lifecycle.State.CREATED)
+        window.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithTag(goldField()).assertTextContains("14 x")
+    }
+
+    /** Proves an emptied field doesn't take the stored amount away in the background: a new one may be on its way. */
+    @Test
+    fun goldEmptiedIsStillStoredAfterTheBackground() {
+        val window = open()
+        typeGold("15")
+        compose.onNodeWithTag(goldField()).performImeAction()
+        waitForGold(1_500L)
+        compose.onNodeWithTag(goldField()).performTextClearance()
+        window.moveToState(Lifecycle.State.CREATED)
+        window.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        assertEquals(1_500L, gold()?.amount)
+    }
+
+    /** Proves typing goes on where it was after a look at another app: "1", then "25", is 125. */
+    @Test
+    fun goldTypedInTwoPartsAroundTheBackgroundIsOneAmount() {
+        val window = open()
+        typeGold("1")
+        window.moveToState(Lifecycle.State.CREATED)
+        waitForGold(100L)
+        window.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithTag(goldField()).performTextInput("25")
+        compose.onNodeWithTag(goldField()).performImeAction()
+        waitForGold(12_500L)
+    }
+
+    private fun typeGold(text: String) {
+        compose.waitForTag(ledgerRowTag("9001#1", "earned"))
+        val field = compose.onNodeWithTag(goldField())
+        field.performScrollTo().performTextClearance()
+        field.performTextInput(text)
+    }
+
+    private fun goldField(): String = moneyFieldTag(gold()?.label.orEmpty())
+
+    private fun waitForGold(copper: Long) = compose.waitUntil(TIMEOUT_MILLIS) { gold()?.amount == copper }
+
+    private fun gold() = ledger()?.groups?.first { it.id == "9001#1" }?.rows?.filterIsInstance<OpeningRow>()
+        ?.first()?.field
 
     /** Proves the menu's Link opens the picker, and a boon chosen there covers the purchase. */
     @Test
