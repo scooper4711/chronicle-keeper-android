@@ -49,7 +49,7 @@ class ReckoningOf050Test {
             }
         }
         return of(Campaign.Pathfinder2, listOf(null, "atOnce", "held", "whenPlayed")) +
-            of(Campaign.Pathfinder1, listOf(null))
+            of(Campaign.Pathfinder1, listOf(null)) + of(Campaign.Starfinder2, listOf(null, "held"))
     }
 
     /** The case's session, and after it six in range, so that a held one can apply. */
