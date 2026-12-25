@@ -37,6 +37,7 @@ import io.github.scooper4711.chroniclekeeper.ui.ledgerMenuTag
 import io.github.scooper4711.chroniclekeeper.ui.ledgerRowTag
 import io.github.scooper4711.chroniclekeeper.ui.moneyFieldTag
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -145,6 +146,33 @@ class PurchaseEditorTest {
         window.moveToState(Lifecycle.State.CREATED)
         window.moveToState(Lifecycle.State.RESUMED)
         compose.onNodeWithTag(goldField()).assertTextContains("14 x")
+    }
+
+    /** Proves an emptied field doesn't take the stored amount away in the background: a new one may be on its way. */
+    @Test
+    fun goldEmptiedIsStillStoredAfterTheBackground() {
+        val window = open()
+        typeGold("15")
+        compose.onNodeWithTag(goldField()).performImeAction()
+        waitForGold(1_500L)
+        compose.onNodeWithTag(goldField()).performTextClearance()
+        window.moveToState(Lifecycle.State.CREATED)
+        window.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        assertEquals(1_500L, gold()?.amount)
+    }
+
+    /** Proves typing goes on where it was after a look at another app: "1", then "25", is 125. */
+    @Test
+    fun goldTypedInTwoPartsAroundTheBackgroundIsOneAmount() {
+        val window = open()
+        typeGold("1")
+        window.moveToState(Lifecycle.State.CREATED)
+        waitForGold(100L)
+        window.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithTag(goldField()).performTextInput("25")
+        compose.onNodeWithTag(goldField()).performImeAction()
+        waitForGold(12_500L)
     }
 
     private fun typeGold(text: String) {
