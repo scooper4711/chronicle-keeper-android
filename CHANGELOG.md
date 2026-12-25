@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - An amount or a character sheet's link typed without pressing Done is kept when you leave the app and swipe it away
+- The license notices list each book under its own license, and two remastered books that were missing
 
 ## [0.5.1] - 2026-12-25
 
