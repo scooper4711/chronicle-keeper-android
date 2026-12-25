@@ -11,3 +11,8 @@ dependencies {
     // api: `LevelRange` is serializable, and saved by the record.
     api(libs.serialization.json)
 }
+
+tasks.test {
+    // LevelTableTest compares the shipped file with its pin.
+    inputs.file(rootProject.file("adventures.pin"))
+}

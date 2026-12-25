@@ -1,22 +1,12 @@
 package io.github.scooper4711.chroniclekeeper.adventures
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-
 /**
  * The covers of the adventures a session names without a scenario number: standalone adventures, Adventure Path
  * volumes, modules, one-shots, and the intros that only a catalog numbers. The app ships with them, as paizo.com
  * and a catalog spell these names too differently to search for one by the other, and Paizo sanctions few more.
- *
- * The Swift reads the table from a file in its bundle. This module has no bundle, so this is made from the file's
- * text (`CoverTable.from`), which the app hands over; nothing here looks for the file.
+ * See `AdventureRow` for the file.
  */
-class CoverTable(rows: List<Row>) {
-    /** One adventure as the table's file lists it, under the name and campaign code Warhorn gives it. */
-    class Row(val campaign: String, val name: String, val cover: String)
-
+class CoverTable(rows: List<AdventureRow>) {
     private val entries: List<TableEntry> = rows.mapNotNull(TableEntry::from)
 
     val isEmpty: Boolean
@@ -43,27 +33,8 @@ class CoverTable(rows: List<Row>) {
     companion object {
         val empty = CoverTable(emptyList())
 
-        private val json = Json { ignoreUnknownKeys = true }
-
-        /**
-         * The table the file's text holds, `[{"campaign": "PFS2", "name": "…", "cover": "https://…"}]`. Like the
-         * Swift's `try?`, text that isn't that gives an empty table, since the covers are decoration. The Swift
-         * also refuses a row whose cover isn't an address; here such a row is left out by `CoverHost`.
-         */
-        fun from(text: String): CoverTable = try {
-            CoverTable(json.decodeFromString(ListSerializer(RowWire.serializer()), text).map { it.row })
-        } catch (_: SerializationException) {
-            empty
-        } catch (_: IllegalArgumentException) {
-            empty
-        }
-    }
-
-    /** The table's file as it is read: a wire class of its own, since the file is not a saved type. */
-    @Serializable
-    private class RowWire(val campaign: String, val name: String, val cover: String) {
-        val row: Row
-            get() = Row(campaign, name, cover)
+        /** The table the app ships with. */
+        val bundled: CoverTable by lazy { CoverTable(AdventureRow.bundled) }
     }
 }
 
@@ -93,12 +64,13 @@ private class TableEntry private constructor(
     companion object {
         private val partBreakPattern = Regex("[:\u2014\u2013()\\[\\],#]| - ")
 
-        fun from(row: CoverTable.Row): TableEntry? {
-            if (row.campaign !in WarhornName.campaigns || !CoverHost.isAllowed(row.cover)) return null
+        fun from(row: AdventureRow): TableEntry? {
+            val cover = row.cover?.takeIf(CoverHost::isAllowed) ?: return null
+            if (row.campaign !in WarhornName.campaigns) return null
             val title = WarhornName.paizoTitle(row.name)
             val parts = title.split(partBreakPattern).map { AdventureTitle.nameKey(it) }
                 .filter { it.codePointCount(0, it.length) >= AdventureTitle.SHORTEST_NAME_INSIDE_ANOTHER }
-            return TableEntry(row.campaign, row.cover, AdventureTitle.nameKey(title), parts)
+            return TableEntry(row.campaign, cover, AdventureTitle.nameKey(title), parts)
         }
     }
 }
