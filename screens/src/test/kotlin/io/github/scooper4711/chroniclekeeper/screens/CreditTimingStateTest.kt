@@ -73,12 +73,14 @@ class CreditTimingStateTest {
         assertNull(CreditTimingState.of(progress(session, listOf(session), CharacterSettings())))
     }
 
-    /** In an adventure that starts at 1st level a pregen's applies at once, with no choice. */
+    /** The Guide lets the player hold a higher pregen's Chronicle there too (Stephen, 2026-12-22: "Offer a choice"). */
     @Test
-    fun aPregenInRangeAtFirstLevelHidesTheMenu() {
+    fun aHigherPregenInRangeAtFirstLevelShowsTheMenu() {
         val summary = "A Pathfinder Society Scenario designed for 1st- through 4th-level characters"
         val session = played.session.copy(adventure = played.session.adventure.copy(summary = summary))
-        assertNull(CreditTimingState.of(progress(session, listOf(session), pregenSettings(session, level = 4))))
+        val higher = progress(session, listOf(session), pregenSettings(session, level = 3))
+        assertEquals("Now, at level 1", assertNotNull(CreditTimingState.of(higher)).label)
+        assertNull(CreditTimingState.of(progress(session, listOf(session), pregenSettings(session, level = 1))))
     }
 
     @Test

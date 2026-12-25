@@ -15,11 +15,13 @@ import java.io.File
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * What version 0.5.0 worked out and said for made-up sessions, with known levels and without, with each mark of a
  * pregen and each choice of "Applies". `reckoning-0.5.0.txt` was written by that version's own code; a line that
- * differs is a change a player sees (#152). Two lines a case: the reckoning, and the session's page.
+ * differs is a change a player sees (#152). Two lines a case: the reckoning, and the session's page. One change is
+ * meant: a 1st-level character's player may hold a level 3 pregen's Chronicle from an adventure for levels 1 to 4.
  */
 class ReckoningOf050Test {
     private data class Case(
@@ -37,7 +39,11 @@ class ReckoningOf050Test {
         File("build/reckoning-now.txt").writeText(actual.joinToString("\n", postfix = "\n"))
         val expected = checkNotNull(javaClass.getResource("/reckoning-0.5.0.txt")).readText().trimEnd().lines()
         assertEquals(expected.size, actual.size)
-        for ((line, now) in expected.zip(actual)) assertEquals(line, now)
+        // Pathfinder without a choice made, or with one that means "now", and Starfinder without one.
+        val changed = expected.zip(actual).filter { (line, now) -> line != now }
+        for ((line, now) in changed) assertEquals(line, now.replace(NEW_CHOICE, ""))
+        assertEquals(4, changed.size)
+        assertTrue(changed.all { (_, now) -> "(1\u20134)" in now && "PlayedAs A level 3 pregen" in now })
     }
 
     private fun cases(): List<Case> {
@@ -120,6 +126,8 @@ class ReckoningOf050Test {
     }
 
     private companion object {
+        const val NEW_CHOICE =
+            " | Applies Now, at level 1 [(Now, at Level 1, true), (Hold Until Level 3, false)]"
         const val NUMBER = "123456-2001"
         const val FIRST_DAY = 1_780_000_000L
         const val SECONDS_A_DAY = 86_400L

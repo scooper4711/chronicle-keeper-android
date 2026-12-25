@@ -71,6 +71,20 @@ class CountedBelowLevelTest {
         )
     }
 
+    /**
+     * The Guide lets a 1st-level character's player hold a higher pregen's Chronicle, also from an adventure for
+     * 1st level (Stephen, 2026-12-22: "Offer a choice").
+     */
+    @Test
+    fun aLevel3PregenInAnAdventureForLevels1To4CanBeHeld() {
+        val summary = "A Pathfinder Society Scenario designed for 1st- through 4th-level characters"
+        val played = session(1, summary = summary)
+        val now = progress(played, settings(played, timing = null, pregen = 3))
+        assertTrue(now.hasFirstLevelChoice && now.heldLevel == 3 && !now.isOutOfLevelRange && now.totalXP == 4.0)
+        assertEquals(3, progress(played, settings(played, timing = "held", pregen = 3)).waitsForLevel)
+        assertNull(progress(played, settings(played, timing = null, pregen = 1)).heldLevel)
+    }
+
     /** R2.13's table, cell by cell: a row for each stored value, in the order of `Situation`. */
     @Test
     fun everyStoredValueInEverySituation() {
