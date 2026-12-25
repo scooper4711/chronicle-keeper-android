@@ -135,9 +135,9 @@ private fun SessionRow(session: SessionChange, onOpen: () -> Unit) {
 @Composable
 private fun DoneBar(onDone: () -> Unit) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(EDGE, 12.dp), Alignment.Center) {
-        Button(onClick = onDone, Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth().testTag(LEVEL_NOTICE_DONE)) {
-            Text(LevelNoticeText.DONE)
-        }
+        // As wide as the text above it.
+        val width = Modifier.widthIn(max = PAGE_WIDTH - EDGE * 2).fillMaxWidth()
+        Button(onClick = onDone, width.testTag(LEVEL_NOTICE_DONE)) { Text(LevelNoticeText.DONE) }
     }
 }
 
