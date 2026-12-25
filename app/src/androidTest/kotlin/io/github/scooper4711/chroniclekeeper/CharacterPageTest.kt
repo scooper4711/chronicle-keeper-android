@@ -12,10 +12,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
 import io.github.scooper4711.chroniclekeeper.screens.SheetLinks
+import io.github.scooper4711.chroniclekeeper.screens.SheetState
 import io.github.scooper4711.chroniclekeeper.ui.CANT_OPEN_LINK
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_SHEET_LINK
@@ -54,11 +57,12 @@ class CharacterPageTest {
     @After
     fun leaveTheDemo() = AppLaunch.reset()
 
-    private fun open(name: String) {
-        AppLaunch.launch(demo = true)
+    private fun open(name: String): ActivityScenario<MainActivity> {
+        val window = AppLaunch.launch(demo = true)
         compose.waitForText(name)
         compose.onNodeWithText(name).performClick()
         compose.waitForTag(CHARACTER_HEADING)
+        return window
     }
 
     @Test
@@ -114,6 +118,15 @@ class CharacterPageTest {
         val after = requireNotNull(page).levelText
         assertNotEquals(before, after)
         compose.onNodeWithTag(CHARACTER_HEADING).assertTextContains(after, substring = true)
+    }
+
+    /** Proves a link typed without Done is kept when the app goes to the background, where it can be swiped away. */
+    @Test
+    fun aLinkTypedIsKeptWhenTheAppGoesToTheBackground() {
+        val window = open(valeria.name)
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performScrollTo().performTextInput("https://example.com/hero")
+        window.moveToState(Lifecycle.State.CREATED)
+        compose.waitUntil(TIMEOUT_MILLIS) { (page?.sheet as? SheetState.Link)?.address == "https://example.com/hero" }
     }
 
     @Test

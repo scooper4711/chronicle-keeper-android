@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The app has its real icon, the same as on iPhone and iPad: a character sheet with a hooded adventurer and a gold
   badge. The plain sheet with a check mark was a stand-in
 
+### Fixed
+- An amount or a character sheet's link typed without pressing Done is kept when you leave the app and swipe it away
+
 ## [0.5.1] - 2026-12-25
 
 ### Fixed
