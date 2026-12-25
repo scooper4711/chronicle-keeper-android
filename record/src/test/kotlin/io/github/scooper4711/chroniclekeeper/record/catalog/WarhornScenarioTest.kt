@@ -1,12 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.adventures.WarhornName
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.parsing.ParsingError
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -79,23 +78,6 @@ class WarhornScenarioTest {
         assertTrue(quest.isRepeatable)
         val played = SessionFactory.session(title = "Pathfinder Quest (Series 2) #14: The Sample Challenge")
         assertTrue(quest.matches(played))
-    }
-
-    @Test
-    fun tellsAPublishedAdventuresKindFromItsTitle() {
-        val cases = listOf(
-            "#7-01: Intro: Year of Sample's Spark" to AdventureKind.Scenario,
-            "Intro #1: The Sample Confirmation" to AdventureKind.Scenario,
-            "Quest #9: Sample Origins" to AdventureKind.QuestSeries1,
-            "Bounty #10: Sample Roundup" to AdventureKind.Bounty,
-            "Adventure: The Fall of Sample Stone, Part 2: The Sample Request" to AdventureKind.Adventure,
-            "AP 175: Quest for the Sample Flame, Part 1: Sample Moon" to AdventureKind.Adventure,
-            "Mod: We Be Sample!" to AdventureKind.Adventure,
-            "One-Shot #1: Sample Waves" to AdventureKind.Other
-        )
-        for ((title, kind) in cases) {
-            assertEquals(kind, AdventureClassifier.kindOfPublished(title), title)
-        }
     }
 
     @Test

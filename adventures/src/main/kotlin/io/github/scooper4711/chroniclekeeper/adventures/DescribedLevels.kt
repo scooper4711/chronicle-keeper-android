@@ -3,7 +3,7 @@ package io.github.scooper4711.chroniclekeeper.adventures
 import io.github.scooper4711.chroniclekeeper.adventures.PageText.SPACE
 
 /** Reads the levels an adventure is for from Paizo's description of it. */
-object AdventureLevels {
+object DescribedLevels {
     /**
      * The level range from a description such as "designed for 1st- through 4th-level characters", "designed for
      * levels 1–4 (subtiers 1–2 and 3–4)", "for 5th-6th level characters" or "designed for 5th to 9th level

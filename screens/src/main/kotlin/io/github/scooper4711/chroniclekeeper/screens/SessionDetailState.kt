@@ -1,7 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.progress.DuplicateText
-import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionProgress
 import io.github.scooper4711.chroniclekeeper.record.progress.UnreportedText
 import io.github.scooper4711.chroniclekeeper.record.rewards.ClaimableReward
@@ -145,7 +144,7 @@ internal object SessionDetails {
             SessionFactState(SessionFactKind.Adventure, FactValue.Line(SessionFactText.adventure(progress))),
             SessionFactState(SessionFactKind.Level, FactValue.Line(SessionFactText.level(progress)), row.level.help),
             SessionFactState(SessionFactKind.Track, FactValue.TrackChoice(row.track), row.track.help),
-            playedAs(progress, record),
+            playedAs(progress),
             applies(progress),
             SessionFactState(SessionFactKind.Xp, FactValue.Line(SessionFactText.xp(progress)), row.xp.help),
             SessionFactState(SessionFactKind.Progress, gauge(progress, record, row)),
@@ -156,11 +155,9 @@ internal object SessionDetails {
         )
     }
 
-    /** "Played As", for a session with pregens to choose from (`offeredPregenLevels`); none for any other. */
-    private fun playedAs(progress: SessionProgress, record: CharacterRecord): SessionFactState? {
-        val levels = ProgressCalculator(record.campaign).offeredPregenLevels(progress).ifEmpty { return null }
-        return SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(PlayedAsState.of(progress, levels)))
-    }
+    /** "Played As", for a session with pregens to choose from; none for any other. */
+    private fun playedAs(progress: SessionProgress): SessionFactState? =
+        PlayedAsState.of(progress)?.let { SessionFactState(SessionFactKind.PlayedAs, FactValue.PlayedAsChoice(it)) }
 
     /** "Applies", for a credit below the level it waits for (`CreditTimingMenu.offers`); none for any other. */
     private fun applies(progress: SessionProgress): SessionFactState? =

@@ -4,9 +4,13 @@ import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRecord
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.store.storeTest
+import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,9 +37,21 @@ class PlayedAsTest {
         facts.firstOrNull { it.kind == SessionFactKind.PlayedAs }?.let { assertIs<FactValue.PlayedAsChoice>(it.value) }
             ?.playedAs
 
+    /** The menu of a session as the record works it out, with this level marked. */
+    private fun playedAs(
+        session: PlayedSession,
+        marked: Int? = null,
+        campaign: Campaign = Campaign.Pathfinder2
+    ): PlayedAsState? {
+        val marks = marked?.let { mapOf(session.keyWithinCharacter to it) }.orEmpty()
+        val settings = CharacterSettings(wealth = CharacterWealth(pregenLevels = marks))
+        val progress = ProgressCalculator(campaign).history(listOf(session), settings).single()
+        return SessionDetails.of(progress, valeria).playedAs()
+    }
+
     @Test
     fun theMenuOffersTheCharacterAndAPregenOfEachLevelGiven() {
-        val menu = PlayedAsState.of(held, listOf(3, 5))
+        val menu = assertNotNull(PlayedAsState.of(held))
         assertEquals("This character", menu.label)
         assertEquals(
             listOf("This Character", "A Level 3 Pregen", "A Level 5 Pregen"), menu.choices.map { it.text }
@@ -47,7 +63,7 @@ class PlayedAsTest {
     /** A level without a pregen, offered up to 0.4.0, stays in the menu while it is the chosen one. */
     @Test
     fun aLevelWithoutAPregenChosenBeforeIsTheLabelAndTheCheckedChoice() {
-        val menu = assertNotNull(SessionDetails.of(held.copy(pregenLevel = 4), valeria).playedAs())
+        val menu = assertNotNull(playedAs(held.session, marked = 4))
         assertEquals(listOf(null, 3, 4, 5), menu.choices.map { it.level })
         assertEquals("A level 4 pregen", menu.label)
         assertEquals(listOf(4), menu.choices.filter { it.isChecked }.map { it.level })
@@ -58,25 +74,23 @@ class PlayedAsTest {
     fun anAdventureAboveThePregensHasNoPlayedAs() {
         val high = valeria.sessions.first()
         assertNull(SessionDetails.of(high, valeria).playedAs())
-        assertEquals(listOf(null, 8), SessionDetails.of(high.copy(pregenLevel = 8), valeria).playedAs()?.levels())
+        assertEquals(listOf(null, 8), playedAs(high.session, marked = 8)?.levels())
     }
 
     private fun PlayedAsState.levels(): List<Int?> = choices.map { it.level }
 
     @Test
     fun anAdventureWithoutKnownLevelsOffersEveryPregen() {
-        val unknown = held.copy(session = held.session.copy(adventure = AdventureReference("", "A Title", "")))
-        val menu = assertNotNull(SessionDetails.of(unknown, valeria).playedAs())
+        val unknown = held.session.copy(adventure = AdventureReference("", "A Title", ""))
+        val menu = assertNotNull(playedAs(unknown))
         assertEquals(listOf(null, 1, 3, 5), menu.choices.map { it.level })
     }
 
     @Test
     fun gmCreditAndFirstEditionHaveNoMenu() {
         assertNotNull(SessionDetails.of(held, valeria).playedAs())
-        val credit = held.copy(session = held.session.copy(isGameMaster = true))
-        assertNull(SessionDetails.of(credit, valeria).playedAs())
-        val firstEdition = valeria.copy(summary = valeria.summary.copy(campaign = Campaign.Pathfinder1))
-        assertNull(SessionDetails.of(held, firstEdition).playedAs())
+        assertNull(playedAs(held.session.copy(isGameMaster = true)))
+        assertNull(playedAs(held.session, campaign = Campaign.Pathfinder1))
     }
 
     @Test

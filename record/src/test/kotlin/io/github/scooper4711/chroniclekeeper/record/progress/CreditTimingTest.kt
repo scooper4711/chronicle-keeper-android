@@ -108,7 +108,7 @@ class CreditTimingTest {
         val held = progress(played, pathfinder.history(listOf(played), settings))
         assertTrue(held.wasHeld && held.waitsForLevel == 3)
         val firstEdition = ProgressCalculator(Campaign.Pathfinder1)
-        assertFalse(firstEdition.isPregenCredit(gmCredit()))
+        assertFalse(firstEdition.progress(gmCredit(), CharacterSettings()).isPregenCredit)
         assertEquals("atOnce", settings.wealth.creditTimings[played.keyWithinCharacter])
     }
 
@@ -182,9 +182,9 @@ class CreditTimingTest {
             title = "A Special Event", summary = "",
             points = SessionPoints(achievementPoints = 4.0, gmCredits = 1.0, campaign = Campaign.Pathfinder2)
         )
-        assertFalse(pathfinder.isPregenCredit(special))
-        assertTrue(pathfinder.isPregenCredit(gmCredit()))
-        assertFalse(pathfinder.isPregenCredit(adventure(1, LEVELS_3_6)))
+        assertFalse(pathfinder.progress(special, CharacterSettings()).isPregenCredit)
+        assertTrue(pathfinder.progress(gmCredit(), CharacterSettings()).isPregenCredit)
+        assertFalse(pathfinder.progress(adventure(1, LEVELS_3_6), CharacterSettings()).isPregenCredit)
     }
 
     @Test

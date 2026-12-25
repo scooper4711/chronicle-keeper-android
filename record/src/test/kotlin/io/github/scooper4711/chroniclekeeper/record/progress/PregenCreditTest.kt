@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
-import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
@@ -118,10 +117,10 @@ class PregenCreditTest {
     fun firstEditionGetsNoMark() {
         val pregen = scenario(1, LEVELS_1_4)
         val first = ProgressCalculator(Campaign.Pathfinder1)
-        assertNull(first.pregenLevels(pregen))
+        assertEquals(emptyList(), offered(pregen, campaign = Campaign.Pathfinder1))
         val history = first.history(listOf(pregen), settings(pregens = mapOf(pregen to 4)))
         assertNull(progress(pregen, history).pregenLevel)
-        assertEquals(LevelRange(1, 4), pathfinder.pregenLevels(pregen))
+        assertEquals(listOf(1, 3), offered(pregen))
     }
 
     // An adventure whose levels aren't known (Apple #265)
@@ -132,7 +131,11 @@ class PregenCreditTest {
     @Test
     fun aPregenCanBeMarkedWithoutKnownLevels() {
         for (campaign in listOf(Campaign.Pathfinder2, Campaign.Starfinder2)) {
-            assertEquals(LevelRange(1, 20), ProgressCalculator(campaign).pregenLevels(withoutLevels))
+            for (level in listOf(1, 20)) {
+                val settings = settings(pregens = mapOf(withoutLevels to level))
+                val history = ProgressCalculator(campaign).history(listOf(withoutLevels), settings)
+                assertEquals(level, progress(withoutLevels, history).pregenLevel)
+            }
         }
     }
 
@@ -195,9 +198,8 @@ class PregenCreditTest {
     ): List<Int> {
         val calculator = ProgressCalculator(campaign)
         val marks = marked?.let { mapOf(session to it) }.orEmpty()
-        return calculator.offeredPregenLevels(
-            progress(session, calculator.history(listOf(session), settings(pregens = marks)))
-        )
+        val history = calculator.history(listOf(session), settings(pregens = marks))
+        return progress(session, history).offeredPregenLevels
     }
 
     @Test
@@ -233,7 +235,7 @@ class PregenCreditTest {
     fun gmCreditIsOfferedNoMarkAndAStoredOneChangesNothing() {
         val credit = DuplicateFactory.session("#6-04: An Enkindled Carnival", day = 1, isGameMaster = true)
         assertTrue(credit.isGameMaster)
-        assertNull(pathfinder.pregenLevels(credit))
+        assertEquals(emptyList(), offered(credit))
         val history = pathfinder.history(listOf(credit), settings(startingLevel = 3, pregens = mapOf(credit to 4)))
         val applied = progress(credit, history)
         assertTrue(applied.pregenLevel == null && !applied.wasHeld && applied.totalXP == 4.0)

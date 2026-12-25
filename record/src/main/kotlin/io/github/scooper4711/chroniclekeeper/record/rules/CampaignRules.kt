@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.rules
 
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import java.time.Instant
 import java.time.LocalDate
