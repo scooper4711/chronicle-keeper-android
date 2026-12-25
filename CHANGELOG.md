@@ -21,6 +21,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Chronicle of a level 3 or 5 pregen given to a 1st-level character can be held until that level in every
   adventure, also in one for 1st level: choose it under Applies on the session's page
 
+### Fixed
+- An amount or a character sheet's link typed without pressing Done is kept when you leave the app and swipe it away
+- The license notices list each book under its own license, and two remastered books that were missing
+
+## [0.5.1] - 2026-12-25
+
+### Fixed
+- The license notices show the right credits
+
+[0.5.1]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.5.1
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

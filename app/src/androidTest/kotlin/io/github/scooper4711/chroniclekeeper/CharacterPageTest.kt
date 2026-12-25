@@ -11,11 +11,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
 import io.github.scooper4711.chroniclekeeper.screens.SheetLinks
+import io.github.scooper4711.chroniclekeeper.screens.SheetState
 import io.github.scooper4711.chroniclekeeper.ui.CANT_OPEN_LINK
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_SHEET_LINK
@@ -24,6 +28,7 @@ import io.github.scooper4711.chroniclekeeper.ui.PORTRAIT_BUTTON
 import io.github.scooper4711.chroniclekeeper.ui.REPUTATION_FOLDED_TAG
 import io.github.scooper4711.chroniclekeeper.ui.REPUTATION_SECTION
 import io.github.scooper4711.chroniclekeeper.ui.SETTINGS_SECTION
+import io.github.scooper4711.chroniclekeeper.ui.SHEET_MENU
 import io.github.scooper4711.chroniclekeeper.ui.STARTING_LEVEL
 import io.github.scooper4711.chroniclekeeper.ui.choiceTag
 import io.github.scooper4711.chroniclekeeper.ui.UNREPORTED_TOTALS
@@ -48,17 +53,19 @@ class CharacterPageTest {
     private val roster = AppLaunch.demoRoster
     private val valeria = roster.characters.first { it.id == "123456-2001" }
     private val pip = roster.characters.first { it.id == "123456-2002" }
+    private val heroLink = "https://example.com/hero"
     private val page
         get() = AppLaunch.app.appScreen.browser.characterPage.page.value
 
     @After
     fun leaveTheDemo() = AppLaunch.reset()
 
-    private fun open(name: String) {
-        AppLaunch.launch(demo = true)
+    private fun open(name: String): ActivityScenario<MainActivity> {
+        val window = AppLaunch.launch(demo = true)
         compose.waitForText(name)
         compose.onNodeWithText(name).performClick()
         compose.waitForTag(CHARACTER_HEADING)
+        return window
     }
 
     @Test
@@ -116,6 +123,34 @@ class CharacterPageTest {
         compose.onNodeWithTag(CHARACTER_HEADING).assertTextContains(after, substring = true)
     }
 
+    /** Proves a link typed without Done is kept when the app goes to the background, where it can be swiped away. */
+    @Test
+    fun aLinkTypedIsKeptWhenTheAppGoesToTheBackground() {
+        val window = open(valeria.name)
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performScrollTo().performTextInput(heroLink)
+        window.moveToState(Lifecycle.State.CREATED)
+        compose.waitUntil(TIMEOUT_MILLIS) { storedLink() == heroLink }
+    }
+
+    /** Proves an emptied link field doesn't take the stored link away in the background: a new one may be coming. */
+    @Test
+    fun aLinkEmptiedIsStillStoredAfterTheBackground() {
+        val window = open(valeria.name)
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performScrollTo().performTextInput(heroLink)
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performImeAction()
+        compose.waitUntil(TIMEOUT_MILLIS) { storedLink() == heroLink }
+        compose.waitForTag(SHEET_MENU)
+        compose.onNodeWithTag(SHEET_MENU).performScrollTo().performClick()
+        waitUntilDisplayed(AppLaunch.text(R.string.edit_link))
+        compose.onNodeWithText(AppLaunch.text(R.string.edit_link)).performClick()
+        compose.waitForTag(CHARACTER_SHEET_LINK)
+        compose.onNodeWithTag(CHARACTER_SHEET_LINK).performScrollTo().performTextClearance()
+        window.moveToState(Lifecycle.State.CREATED)
+        window.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        assertEquals(heroLink, storedLink())
+    }
+
     @Test
     fun aFileLinkIsRefusedWithAWordOfExplanation() {
         open(valeria.name)
@@ -142,6 +177,8 @@ class CharacterPageTest {
         compose.onNodeWithText("Choose from Files\u2026").assertIsDisplayed()
         compose.onNode(hasText("Remove Portrait")).assertDoesNotExist()
     }
+
+    private fun storedLink() = (page?.sheet as? SheetState.Link)?.address
 
     private fun waitUntilDisplayed(text: String) = compose.waitUntil(TIMEOUT_MILLIS) {
         runCatching { compose.onNodeWithText(text).assertIsDisplayed() }.isSuccess

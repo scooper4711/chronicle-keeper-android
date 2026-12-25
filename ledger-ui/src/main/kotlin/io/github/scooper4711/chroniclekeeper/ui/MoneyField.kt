@@ -25,13 +25,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.scooper4711.chroniclekeeper.record.wealth.Currency
 import io.github.scooper4711.chroniclekeeper.screens.MoneyEntry
 
 /**
  * A money amount typed by hand (`MoneyField`): right-aligned digits; empty means none; text that doesn't read as
  * money is put back as it was. Kept on Done, when the field loses focus, and when it leaves the screen with a change
- * typed (a page closed or another character chosen), which the Swift's field does by losing focus.
+ * typed (a page closed or another character chosen), which the Swift's field does by losing focus. A new amount is
+ * kept too when the app goes to the background, since an app swiped away there gets no chance to (#160).
  *
  * The keyboard is the text one: "11 gp 2 sp" needs letters, as the Swift's numbers-and-punctuation keyboard has.
  */
@@ -43,6 +46,10 @@ fun MoneyField(label: String, amount: Long?, placeholder: String, onCommit: (Lon
     var hadFocus by remember { mutableStateOf(false) }
     val commit by rememberUpdatedState { save(text, amount, currency, onCommit) }
     DisposableEffect(text) { onDispose { commit() } }
+    // Only a new amount: the player may have emptied the field, or typed half, to look the number up in another app.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (MoneyEntry.commit(text.value, amount, currency) is MoneyEntry.Outcome.Saved) commit()
+    }
     OutlinedTextField(
         value = text.value,
         onValueChange = { text.value = it },

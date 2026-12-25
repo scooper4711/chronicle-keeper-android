@@ -40,6 +40,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.files.PickedBytes
@@ -115,6 +117,11 @@ private fun LinkField(
     DisposableEffect(page.id, typed) {
         val id = page.id
         onDispose { context.screen.useSheetLink(id, typed.value) }
+    }
+    // An app swiped away in the background gets no chance to save (#160). An emptied field may be about to get another
+    // address, so the link stays until the field is left.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (text.isNotBlank()) context.screen.useSheetLink(page.id, text)
     }
     val save = {
         context.screen.useSheetLink(page.id, text)
