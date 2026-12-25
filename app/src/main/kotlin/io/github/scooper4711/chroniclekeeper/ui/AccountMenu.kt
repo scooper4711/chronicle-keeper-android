@@ -60,8 +60,9 @@ fun AccountMenu(appScreen: AppScreen) {
     if (isAboutOpen) AboutDialog(aboutInfo(), onDismiss = { isAboutOpen = false })
 }
 
+/** What About says of this app; the sign-in screen opens it too. */
 @Composable
-private fun aboutInfo() = AboutInfo(
+internal fun aboutInfo() = AboutInfo(
     appName = stringResource(R.string.app_name),
     tagline = stringResource(R.string.about_tagline),
     credits = stringArrayResource(R.array.about_credits).toList(),
