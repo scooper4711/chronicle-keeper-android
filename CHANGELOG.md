@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-25
+
+### Fixed
+- The license notices show the right credits
+
+[0.5.1]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.5.1
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
