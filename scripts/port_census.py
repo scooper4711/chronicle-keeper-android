@@ -28,7 +28,7 @@ ADVENTURES = {
     "Tests/PortVectors/adventure-levels.json": "record/src/test/resources/adventures/adventure-levels.json",
 }
 # The kit's client was this app's port of the Swift's, and its tests kept their names.
-MODULES = ("adventures", "record", "screens", "device", "ledger-ui", "app", "kit/http")
+MODULES = ("adventures", "record", "screens", "level-notice", "device", "ledger-ui", "app", "kit/http")
 ATTRIBUTES = r"(?:@\w+(?:\([^)]*\))?\s+)*"
 # A test's attribute starts its line, after other attributes at most: "@Test" in a comment or a string is none.
 SWIFT_TEST = re.compile(r"^\s*" + ATTRIBUTES + r"@Test(?![A-Za-z0-9_])")

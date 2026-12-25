@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.store
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelTable
 import io.github.scooper4711.chroniclekeeper.record.card.OrganizedPlayCardSource
 import io.github.scooper4711.chroniclekeeper.record.catalog.CoverFinder
 import io.github.scooper4711.chroniclekeeper.record.models.RewardCatalog
@@ -281,11 +282,12 @@ class CharacterStore(
     }
 
     internal fun rebuild() {
-        val built = CharacterRoster(
-            snapshot?.characters.orEmpty(), snapshot?.sessions.orEmpty(), allSettings.value
-        )
-        mutableRoster.value = built.attaching(snapshot?.boons.orEmpty())
+        mutableRoster.value = reckoned(LevelTable.bundled).attaching(snapshot?.boons.orEmpty())
     }
+
+    /** The roster as it comes out with these levels for the adventures paizo.com gives none for, without its boons. */
+    fun reckoned(table: LevelTable): CharacterRoster =
+        CharacterRoster(snapshot?.characters.orEmpty(), snapshot?.sessions.orEmpty(), allSettings.value, table)
 
     companion object {
         /**
