@@ -1,9 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.levelnotice.DemoLevelNotice
+import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNoticeKeeper
 import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNoticeMark
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,12 +42,17 @@ class AppScreen(
 
     private val session = SessionLane(lane, makeSession) { mutableAccount.value = AccountState.Unavailable(it) }
 
+    /** Made before the browser, whose first action can be a refresh: it has to see the account as it was at launch. */
+    private val noticeKeeper = CompletableDeferred<LevelNoticeKeeper>().also { keeper ->
+        session.act { made -> keeper.complete(LevelNoticeKeeper.atLaunch(made.store.value, levelNoticeMark)) }
+    }
+
     val signIn: SignInScreen = SignInScreen(session)
 
     val browser: BrowserScreen = BrowserScreen(session, selected, portraits, listChoices)
 
     /** The one-time notice about new levels, shown over the browser. */
-    val levelNotice: LevelNoticeScreen = LevelNoticeScreen(session, levelNoticeMark, browser)
+    val levelNotice: LevelNoticeScreen = LevelNoticeScreen(session, noticeKeeper, browser)
 
     private val hasAppeared = AtomicBoolean(false)
 

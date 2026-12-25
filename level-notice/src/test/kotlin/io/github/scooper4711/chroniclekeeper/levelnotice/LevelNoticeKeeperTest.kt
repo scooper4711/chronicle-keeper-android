@@ -75,6 +75,32 @@ class LevelNoticeKeeperTest {
         assertFalse(memory.isSet)
     }
 
+    /** The port's own: signed in for the first time, the first reading failed, and the app was started again. */
+    @Test
+    fun aFirstReadingAfterLaunchShowsNothing() = storeTest { scope ->
+        val repository = InMemoryCharacterRepository()
+        val store = scope.store(repository)
+        val keeper = LevelNoticeKeeper.atLaunch(store, memory)
+        repository.saveSnapshot(DemoLevelNotice.snapshot())
+        store.load()
+        assertNotNull(store.lastRefresh.value)
+        assertNull(keeper.notice(store))
+        assertTrue(memory.isSet)
+    }
+
+    /** The port's own: the account's file is there and can't be read, so these numbers were shown before. */
+    @Test
+    fun anUnreadableAccountIsNoNewInstall() = storeTest { scope ->
+        val repository = FileCharacterRepository(folder)
+        repository.saveSnapshot(DemoLevelNotice.snapshot())
+        for (file in repository.directory.listFiles().orEmpty().filter { it.isFile }) file.writeText("not JSON")
+        val store = scope.store(repository)
+        val keeper = LevelNoticeKeeper.atLaunch(store, memory)
+        repository.saveSnapshot(DemoLevelNotice.snapshot())
+        store.load()
+        assertNotNull(keeper.notice(store))
+    }
+
     /** Back in the list after a choice, the session is gone from it, and an empty list says so. */
     @Test
     fun aSessionThePlayerLetsCountLeavesTheList() = storeTest { scope ->

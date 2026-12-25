@@ -46,6 +46,7 @@ differs.
   under 0 keeps its PDF, and nothing moves while the settings can't be read.
 - A2.5 The notice about new levels is a page over the browser, where the Apple app has a sheet. A session in it opens
   its own page in the browser, and closing that page returns to the list, brought up to date with what the user chose.
-  Going to another character instead ends the notice, as Done and Back do. It comes once on each device, to a user who
-  had an account when the app started: the app's preferences keep that it was on the screen, or that there was nothing
-  to list. While the user's own settings can't be read it waits for another start.
+  Going to another character instead ends the notice, as Done and Back do. It comes once on each device, to a user
+  whose account the app had read before it started; a new install, also on a new phone, never shows it. The app's
+  preferences keep that it was on the screen, or that there was nothing to list. While the user's own settings can't
+  be read it waits for another start.

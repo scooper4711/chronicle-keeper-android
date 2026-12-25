@@ -2,10 +2,10 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNotice
 import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNoticeKeeper
-import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNoticeMark
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession.Mode
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.first
  */
 class LevelNoticeScreen internal constructor(
     private val session: SessionLane,
-    private val mark: LevelNoticeMark,
+    private val keeper: Deferred<LevelNoticeKeeper>,
     private val browser: BrowserScreen
 ) {
     private val mutableShown = MutableStateFlow<LevelNotice?>(null)
@@ -42,7 +42,7 @@ class LevelNoticeScreen internal constructor(
     }
 
     /** The notice is on the screen, so this device has shown it. The demo's says nothing of the user's account. */
-    fun appeared() = session.act { made -> if (!made.isDemo) mark.set() }
+    fun appeared() = session.act { made -> if (!made.isDemo) keeper.await().appeared() }
 
     /** Opens a session of the list on its own page. */
     fun open(characterId: String, sessionId: String) = session.act {
@@ -64,7 +64,7 @@ class LevelNoticeScreen internal constructor(
 
     /** Looks whether the notice is due whenever an account is shown or was read, and takes it away with its account. */
     private suspend fun followAccount(made: AccountSession) {
-        val keeper = LevelNoticeKeeper(mark, isNewInstall = made.mode.value == Mode.SignedOut)
+        val keeper = keeper.await()
         var account: Mode? = null
         combine(made.mode, made.store.followLatest(CharacterStore::lastRefresh)) { _, _ -> }.collect {
             if (made.mode.value != account) end()

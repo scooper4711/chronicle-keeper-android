@@ -35,7 +35,8 @@ class LevelNoticeScreenTest {
         selected: String? = null
     ): ScreenFixture {
         val credentials = if (isSignedIn) InMemoryCredentialStore(sampleCredentials) else InMemoryCredentialStore()
-        val repository = InMemoryCharacterRepository().also { it.saveSnapshot(account) }
+        // Signing out removes what was read, so without an account there is nothing.
+        val repository = InMemoryCharacterRepository().also { if (isSignedIn) it.saveSnapshot(account) }
         val setup = ScreenFixture.Setup(
             credentials = credentials, repository = repository, selected = selected, levelNoticeMark = mark
         )

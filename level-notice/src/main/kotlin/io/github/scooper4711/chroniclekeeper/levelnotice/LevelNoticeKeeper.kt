@@ -18,7 +18,7 @@ interface LevelNoticeMark {
  */
 class LevelNoticeKeeper(
     private val mark: LevelNoticeMark,
-    /** Whether this device had no account at launch: then nothing changed for the player. */
+    /** Whether nothing of an account was ever read here at launch: then nothing changed for the player. */
     private val isNewInstall: Boolean
 ) {
     /** Whether this device still has to look: false for good once the mark is set. */
@@ -39,4 +39,15 @@ class LevelNoticeKeeper(
 
     /** The notice is on the screen. Not sooner: what was only asked for may never come. */
     fun appeared() = mark.set()
+
+    companion object {
+        /**
+         * The keeper for this launch, made before anything is refreshed. A player who only just signed in has no
+         * earlier numbers, even when that first reading failed and the app was started again; an account that is
+         * there but can't be read is no new install. Called in the store's lane.
+         */
+        fun atLaunch(store: CharacterStore, mark: LevelNoticeMark) = LevelNoticeKeeper(
+            mark, isNewInstall = store.lastRefresh.value == null && store.errorMessage.value == null
+        )
+    }
 }
