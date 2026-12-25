@@ -9,6 +9,7 @@ import io.github.scooper4711.chroniclekeeper.record.demo.DemoChronicles
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoRewards
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
+import io.github.scooper4711.chroniclekeeper.record.networking.AccountSnapshot
 import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
@@ -218,10 +219,13 @@ class AccountSession(
         mutableMode.value = Mode.SignedOut
     }
 
-    /** Shows the fictional demo account, with its boons and chronicle sheets, in a store of its own. */
-    fun startDemo() {
+    /**
+     * Shows the fictional demo account, with its boons and chronicle sheets, in a store of its own; `change` can add to
+     * what the account holds.
+     */
+    fun startDemo(change: (AccountSnapshot) -> AccountSnapshot = { it }) {
         val demo = CharacterStore(
-            InMemoryCharacterRepository(DemoWealth.settings), scope, { DemoAccount.snapshot(now()) }, clock
+            InMemoryCharacterRepository(DemoWealth.settings), scope, { change(DemoAccount.snapshot(now())) }, clock
         )
         demo.useRewardSource(DemoRewards.Source { now() })
         show(Mode.Demo, demo)

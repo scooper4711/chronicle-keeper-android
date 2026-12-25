@@ -5,6 +5,9 @@ import java.util.Locale
 
 /** The notice's words, which are the Apple app's. */
 object LevelNoticeText {
+    /** The button that closes the notice. */
+    const val DONE = "Done"
+
     fun title(notice: LevelNotice): String = when {
         notice.isEmpty -> "Nothing Left to Check"
         notice.hasWaitingXP -> "Some XP Is Now Waiting"

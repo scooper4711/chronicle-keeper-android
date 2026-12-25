@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     api(project(":record"))
+    api(project(":level-notice"))
     // The stubs of paizo.com (`accountStub`, `liveAccount`) and `storeTest`.
     testImplementation(testFixtures(project(":record")))
     testImplementation(libs.coroutines.test)

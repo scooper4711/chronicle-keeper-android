@@ -24,7 +24,8 @@ class MainActivity : ComponentActivity() {
         // only in a debug build, as the launcher is exported and any app could start it with the extra.
         val asksForDemo = BuildConfig.DEBUG && intent.getBooleanExtra(DEMO, false)
         if (savedInstanceState == null) {
-            if (asksForDemo) appScreen.startDemo()
+            val withNotice = intent.getBooleanExtra(LEVEL_NOTICE, false)
+            if (asksForDemo) { if (withNotice) appScreen.startDemoWithLevelNotice() else appScreen.startDemo() }
         } else {
             restore(appScreen, savedInstanceState)
         }
@@ -63,6 +64,9 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** An intent extra (Boolean) that opens the app on the demo account. */
         const val DEMO = "io.github.scooper4711.chroniclekeeper.DEMO"
+
+        /** With `DEMO`, an intent extra (Boolean) that shows the notice about new levels over it (#152). */
+        const val LEVEL_NOTICE = "io.github.scooper4711.chroniclekeeper.LEVEL_NOTICE"
 
         private const val KEPT_SELECTION = "selected"
         private const val KEPT_DEMO = "demo"

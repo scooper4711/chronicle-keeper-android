@@ -1,5 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.levelnotice.DemoLevelNotice
+import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNoticeMark
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +20,8 @@ import kotlinx.coroutines.flow.map
  *
  * `portraits` is where the characters' pictures are kept, the user's and the demo's. `selected` is the character the
  * browser shows first, such as the one shown before Android ended the process. `listChoices` keeps the character
- * list's sort and filters: the device's preferences in the app.
+ * list's sort and filters: the device's preferences in the app. `levelNoticeMark` remembers that the notice about new
+ * levels was shown; it has no default, as one that forgets would show the notice at every launch.
  *
  * Left out: syncing (`startSync`, requirement A1.6) and the covers (`startCovers`), which a later screen starts.
  */
@@ -26,6 +29,7 @@ class AppScreen(
     lane: CoroutineScope,
     makeSession: () -> AccountSession,
     private val portraits: PortraitPlaces,
+    levelNoticeMark: LevelNoticeMark,
     selected: String? = null,
     listChoices: ChoiceStore = MemoryChoiceStore()
 ) {
@@ -40,6 +44,9 @@ class AppScreen(
 
     val browser: BrowserScreen = BrowserScreen(session, selected, portraits, listChoices)
 
+    /** The one-time notice about new levels, shown over the browser. */
+    val levelNotice: LevelNoticeScreen = LevelNoticeScreen(session, levelNoticeMark, browser)
+
     private val hasAppeared = AtomicBoolean(false)
 
     init {
@@ -52,6 +59,13 @@ class AppScreen(
         if (made.isSigningIn.value) return@act
         portraits.clearDemo()
         made.startDemo()
+    }
+
+    /** The demo account with one more session, and the notice about new levels that lists it: for tests and a look. */
+    fun startDemoWithLevelNotice() = session.act { made ->
+        portraits.clearDemo()
+        levelNotice.askInDemo()
+        made.startDemo(DemoLevelNotice::addedTo)
     }
 
     /**

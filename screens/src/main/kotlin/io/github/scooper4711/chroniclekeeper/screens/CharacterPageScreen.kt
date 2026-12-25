@@ -99,6 +99,11 @@ class CharacterPageScreen internal constructor(
      */
     fun openSession(sessionId: String) {
         val characterId = mutablePage.value?.id ?: return
+        openSession(characterId, sessionId)
+    }
+
+    /** Opens the page of a session of `characterId`, just selected, whose own page may not be made yet. */
+    internal fun openSession(characterId: String, sessionId: String) {
         openSession.value = OpenSession(characterId, sessionId)
     }
 

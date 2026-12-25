@@ -35,6 +35,7 @@ android {
 dependencies {
     api(project(":screens"))
     implementation(platform(libs.compose.bom))
+    implementation(libs.activity.compose)
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)

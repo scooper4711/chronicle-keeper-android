@@ -32,5 +32,8 @@ object DemoLevelNotice {
     )
 
     /** The demo account with that session. */
-    fun snapshot(): AccountSnapshot = DemoAccount.snapshot().let { it.copy(sessions = it.sessions + session) }
+    fun snapshot(): AccountSnapshot = addedTo(DemoAccount.snapshot())
+
+    /** `account`, which is a demo account, with that session. */
+    fun addedTo(account: AccountSnapshot): AccountSnapshot = account.copy(sessions = account.sessions + session)
 }
