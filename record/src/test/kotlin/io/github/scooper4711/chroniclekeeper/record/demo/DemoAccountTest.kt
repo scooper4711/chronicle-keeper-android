@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.demo
 
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import kotlin.test.Test

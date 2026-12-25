@@ -3,7 +3,6 @@ package io.github.scooper4711.chroniclekeeper.record.models
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ModelNamesTest {
@@ -29,16 +28,6 @@ class ModelNamesTest {
         assertEquals(listOf("PFS2", "SFS2", "PFS1", "SFS1", "XYZ"), campaigns.map { it.shortName })
         assertTrue(campaigns.map { it.displayName }.all { it.isNotEmpty() })
         assertEquals("XYZ", Campaign.Other("XYZ").displayName)
-    }
-
-    @Test
-    fun `adventure kinds have names`() {
-        assertEquals(
-            listOf("Scenario", "Quest", "Quest", "Bounty", "Adventure", "Other"),
-            AdventureKind.entries.map { it.displayName }
-        )
-        assertTrue(AdventureKind.Bounty.isRepeatable)
-        assertFalse(AdventureKind.Scenario.isRepeatable)
     }
 
     @Test

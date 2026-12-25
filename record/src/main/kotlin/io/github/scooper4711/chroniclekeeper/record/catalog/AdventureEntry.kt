@@ -1,8 +1,9 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKindReader
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
@@ -73,7 +74,7 @@ data class AdventureEntry internal constructor(
         /** An adventure as a catalog names it. */
         fun published(adventure: PublishedAdventure): AdventureEntry {
             val reference = AdventureReference(productID = "", title = adventure.title, summary = "")
-            val kind = AdventureClassifier.kindOfPublished(adventure.title)
+            val kind = AdventureKindReader.kindOfPublished(adventure.title)
             return AdventureEntry(
                 campaign = adventure.campaign,
                 productID = "",

@@ -1,6 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
-import io.github.scooper4711.chroniclekeeper.record.models.AdventureKind
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
