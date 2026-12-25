@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The app has its real icon, the same as on iPhone and iPad: a character sheet with a hooded adventurer and a gold
   badge. The plain sheet with a check mark was a stand-in
 
+## [0.5.1] - 2026-12-25
+
+### Fixed
+- The license notices show the right credits
+
+[0.5.1]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.5.1
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
