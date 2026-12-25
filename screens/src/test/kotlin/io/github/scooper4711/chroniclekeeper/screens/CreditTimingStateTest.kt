@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
+import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
@@ -64,7 +65,8 @@ class CreditTimingStateTest {
     /** Where the levels aren't known only the player can tell, so a pregen at 1st level has the choice (Apple #265). */
     @Test
     fun aPregenAtFirstLevelWithoutKnownLevelsShowsTheMenu() {
-        val session = played.session.copy(adventure = played.session.adventure.copy(summary = ""))
+        val unknown = AdventureReference(productID = "", title = "#99-15: Not Published Yet", summary = "")
+        val session = played.session.copy(adventure = unknown)
         val pregen = progress(session, listOf(session), pregenSettings(session, level = 4))
         assertFalse(pregen.isOutOfLevelRange)
         assertEquals("Now, at level 1", assertNotNull(CreditTimingState.of(pregen)).label)

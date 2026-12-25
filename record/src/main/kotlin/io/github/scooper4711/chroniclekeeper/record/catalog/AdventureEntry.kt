@@ -65,7 +65,7 @@ data class AdventureEntry internal constructor(
                 code = AdventureClassifier.code(reference).orEmpty(),
                 title = reference.title,
                 kind = kind,
-                levelRange = AdventureLevels.range(reference),
+                levelRange = AdventureLevels.range(reference, campaign),
                 isRepeatable = kind.isRepeatable,
                 coverArt = null,
                 nameKey = AdventureTitle.nameKey(reference.title)

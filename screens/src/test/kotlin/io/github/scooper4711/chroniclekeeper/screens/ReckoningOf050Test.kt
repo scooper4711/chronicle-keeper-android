@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelTable
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
@@ -65,8 +66,9 @@ class ReckoningOf050Test {
             )
         )
         val hero = CharacterSummary(NUMBER, case.campaign, "Sample Hero", emptyList(), emptyList())
-        return CharacterRoster(listOf(hero), (listOf(played) + later).reversed(), mapOf(NUMBER to settings))
-            .characters.single()
+        // 0.5.0 had no table: what a description says is all there is here.
+        val sessions = (listOf(played) + later).reversed()
+        return CharacterRoster(listOf(hero), sessions, mapOf(NUMBER to settings), LevelTable.empty).characters.single()
     }
 
     private fun session(case: Case, day: Int, summary: String, gmCredits: Double): PlayedSession =

@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.roster
 
+import io.github.scooper4711.chroniclekeeper.adventures.LevelTable
 import io.github.scooper4711.chroniclekeeper.record.models.Boon
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.CharacterSummary
@@ -52,8 +53,10 @@ class CharacterRoster private constructor(
     constructor(
         summaries: List<CharacterSummary>,
         sessions: List<PlayedSession>,
-        settings: Map<String, CharacterSettings> = emptyMap()
-    ) : this(RosterBuilder.build(summaries, sessions, settings))
+        settings: Map<String, CharacterSettings> = emptyMap(),
+        /** The levels of the adventures paizo.com gives none for. */
+        table: LevelTable = LevelTable.bundled
+    ) : this(RosterBuilder(table).build(summaries, sessions, settings))
 
     private constructor(built: RosterBuilder.Built) :
         this(built.characters, built.unmatchedSessions, built.eventDates, emptyMap(), emptyList())
@@ -87,7 +90,7 @@ class CharacterRoster private constructor(
 }
 
 /** Works out a roster's characters; the Swift does it in the initializer. */
-private object RosterBuilder {
+private class RosterBuilder(private val table: LevelTable) {
     class Built(
         val characters: List<CharacterRecord>,
         val unmatchedSessions: List<PlayedSession>,
@@ -110,7 +113,7 @@ private object RosterBuilder {
         val eventDates = EventDates(sessions)
         val unreported = UnreportedSessions(sessions)
         val characters = summaries.map { summary ->
-            val calculator = ProgressCalculator(summary.campaign, eventDates)
+            val calculator = ProgressCalculator(summary.campaign, eventDates, table)
             val own = settings[summary.number] ?: CharacterSettings()
             // The sheets added ahead of their report count as sessions (R1.14), newer than the rest of their day.
             val played = unreported.sessions(summary, own) + (byNumber[summary.number] ?: emptyList())

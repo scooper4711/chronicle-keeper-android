@@ -7,6 +7,8 @@ import io.github.scooper4711.chroniclekeeper.record.catalog.Covers
 import io.github.scooper4711.chroniclekeeper.record.catalog.PublishedAdventure
 import io.github.scooper4711.chroniclekeeper.record.catalog.StubSearch
 import io.github.scooper4711.chroniclekeeper.record.models.Track
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedFactory
 import io.github.scooper4711.chroniclekeeper.record.sheets.PendingSheetMatcher
@@ -171,7 +173,8 @@ class UnreportedSheetRemovalTest : UnreportedStoreTesting() {
         store.waitForNames()
         val named = sheet(store)
         assertTrue("6-05" in search.questions)
-        assertEquals("#6-05: Sample Scenario 5 (1\u20134)", named.adventure.titleWithLevels)
+        val progress = ProgressCalculator(named.campaign).progress(named, CharacterSettings())
+        assertEquals("#6-05: Sample Scenario 5 (1\u20134)", progress.titleWithLevels)
         assertEquals(Covers.enough, store.cover(named))
         assertEquals("#6-05: Sample Scenario 5", store.settings(hero).wealth.sheetReadings[key]?.title)
     }

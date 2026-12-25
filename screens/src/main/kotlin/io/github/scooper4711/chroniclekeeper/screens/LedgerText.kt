@@ -69,7 +69,7 @@ object LedgerText {
         LedgerGroup.Place.Start -> "Before the First Adventure"
         is LedgerGroup.Place.Session -> {
             val unreported = if (place.progress.isReported) "" else " \u00B7 not reported"
-            place.progress.session.adventure.titleWithLevels + unreported
+            place.progress.titleWithLevels + unreported
         }
         LedgerGroup.Place.Unlisted -> "Adventures paizo.com no longer lists"
     }
