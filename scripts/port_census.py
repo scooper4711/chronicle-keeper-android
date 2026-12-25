@@ -284,7 +284,8 @@ def adventures_line(apple):
     """Says which commit the table of adventures is from and whether the Apple app has a newer one."""
     try:
         with open(os.path.join(ROOT, "adventures.pin"), encoding="utf-8") as file:
-            commit = dict(line.strip().split("=", 1) for line in file if "=" in line)["commit"]
+            pairs = (line.strip().split("=", 1) for line in file if "=" in line)
+            commit = {key: value for key, value in pairs}["commit"]
     except (OSError, KeyError) as error:
         raise CensusError(f"Reading adventures.pin: {error!r}") from error
     newer = False
