@@ -285,7 +285,7 @@ def adventures_line(apple):
     try:
         with open(os.path.join(ROOT, "adventures.pin"), encoding="utf-8") as file:
             pairs = (line.strip().split("=", 1) for line in file if "=" in line)
-            commit = {key: value for key, value in pairs}["commit"]
+            commit = dict(pairs)["commit"]
     except (OSError, KeyError) as error:
         raise CensusError(f"Reading adventures.pin: {error!r}") from error
     newer = False
