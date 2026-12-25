@@ -8,6 +8,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureLevels
 
 /**
  * An adventure a character might play. Made from a session's adventure (`AdventureEntry(reference, campaign)`) or
@@ -64,7 +65,7 @@ data class AdventureEntry internal constructor(
                 code = AdventureClassifier.code(reference).orEmpty(),
                 title = reference.title,
                 kind = kind,
-                levelRange = AdventureClassifier.levelRange(reference),
+                levelRange = AdventureLevels.range(reference),
                 isRepeatable = kind.isRepeatable,
                 coverArt = null,
                 nameKey = AdventureTitle.nameKey(reference.title)

@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 
@@ -84,7 +83,7 @@ internal class CreditApplier(
      * when the adventure's levels aren't known (Apple #265). Null when the character has it already.
      */
     private fun heldLevel(session: SessionProgress, before: CharacterLevel): Int? {
-        val lowest = AdventureClassifier.levelRange(session.session.adventure)?.lowest
+        val lowest = session.levels?.lowest
         return listOfNotNull(lowest, session.pregenLevel).maxOrNull()?.takeIf { it > before.level }
     }
 
@@ -112,7 +111,7 @@ internal class CreditApplier(
         val credited = creditedAt(session, levelOf(bank.xp))
         val start = rules.startingLevel(startingLevel)
         // Without known levels there is no cap (Apple #265).
-        val ceiling = AdventureClassifier.levelRange(session.session.adventure)
+        val ceiling = session.levels
             ?.let { (it.highest + 1 - start).toDouble() * rules.xpPerLevel - LEVEL_CAP_EPSILON }
             ?: Double.POSITIVE_INFINITY
         val applied = maxOf(0.0, minOf(credited.xp, ceiling - bank.xp))

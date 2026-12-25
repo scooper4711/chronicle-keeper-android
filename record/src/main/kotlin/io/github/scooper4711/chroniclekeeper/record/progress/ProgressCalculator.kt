@@ -8,6 +8,7 @@ import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureLevels
 import io.github.scooper4711.chroniclekeeper.record.roster.EventDates
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
@@ -45,47 +46,48 @@ class ProgressCalculator(
             xp = entered
             xpSource = XPSource.Override
         }
-        // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
-        // hold the credit only to lose it. Any the adventure has was offered once, and still counts.
-        val pregen = settings.wealth.pregenLevels[session.keyWithinCharacter]
-            ?.takeIf { pregenLevels(session)?.contains(it) == true }
+        val levels = AdventureLevels.range(session.adventure)
+        val pregens = pregenLevels(session, levels)
+        val pregen = markedPregen(session, pregens, settings)
         return SessionProgress(
             session = session, date = eventDates.date(session), kind = kind, track = track,
-            trackSource = trackSource, xp = xp, xpSource = xpSource, pregenLevel = pregen,
-            isPregenCredit = pregen != null || isPregenCredit(session),
-            // Without a choice, a pregen's applies at once (Stephen, 2026-12-21); all else waits, as it always did.
-            creditTiming = settings.wealth.creditTiming(session.keyWithinCharacter)
-                ?: if (pregen != null) CreditTiming.AtOnce else CreditTiming.Held
+            trackSource = trackSource, xp = xp, xpSource = xpSource, levels = levels, pregenLevel = pregen,
+            offeredPregenLevels = pregens.filter { it in PREGEN_LEVELS || it == pregen },
+            isPregenCredit = pregen != null || isPregenCredit(session, levels),
+            creditTiming = creditTiming(session, pregen, settings)
         )
     }
 
     /**
-     * The pregens' levels to offer for a session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24), and of
-     * those the adventure's. Another one marked before that was known still counts, so it stays on offer until the
-     * player picks another. Empty where there is nothing to choose.
+     * The level of the pregen the player marked. Only one the adventure has: another device or a file can hold
+     * anything, and a level past the range would hold the credit only to lose it. Any the adventure has was offered
+     * once, and still counts.
      */
-    fun offeredPregenLevels(progress: SessionProgress): List<Int> {
-        val levels = pregenLevels(progress.session) ?: return emptyList()
-        return (levels.lowest..levels.highest).filter { it in PREGEN_LEVELS || it == progress.pregenLevel }
-    }
+    private fun markedPregen(session: PlayedSession, pregens: IntRange, settings: CharacterSettings): Int? =
+        settings.wealth.pregenLevels[session.keyWithinCharacter]?.takeIf { it in pregens }
+
+    /** Without a choice, a pregen's applies at once (Stephen, 2026-12-21); all else waits, as it always did. */
+    private fun creditTiming(session: PlayedSession, pregen: Int?, settings: CharacterSettings): CreditTiming =
+        settings.wealth.creditTiming(session.keyWithinCharacter)
+            ?: if (pregen != null) CreditTiming.AtOnce else CreditTiming.Held
 
     /**
      * The levels of the pregens a session's mark can name (R2.13): the adventure's, or every character
-     * level where paizo.com's description doesn't give them (Apple #265). Null for GM credit, which nobody earned by
-     * playing, and for a first edition, whose guides weren't read for it.
+     * level where they aren't known (Apple #265). None for GM credit, which nobody earned by playing, and for a
+     * first edition, whose guides weren't read for it.
      */
-    internal fun pregenLevels(session: PlayedSession): LevelRange? {
-        if (session.isGameMaster || rules.campaign !in SECOND_EDITION) return null
-        return AdventureClassifier.levelRange(session.adventure) ?: LevelRange(1, rules.maximumLevel)
+    private fun pregenLevels(session: PlayedSession, levels: LevelRange?): IntRange = when {
+        session.isGameMaster || rules.campaign !in SECOND_EDITION -> IntRange.EMPTY
+        levels == null -> 1..rules.maximumLevel
+        else -> levels.lowest..levels.highest
     }
 
     /**
      * Whether the session is GM credit that the Guide treats as a pregen at the adventure's lowest level (R2.13),
      * and so only for a known range. Second edition only.
      */
-    internal fun isPregenCredit(session: PlayedSession): Boolean =
-        session.isGameMaster && rules.campaign in SECOND_EDITION &&
-            AdventureClassifier.levelRange(session.adventure) != null
+    private fun isPregenCredit(session: PlayedSession, levels: LevelRange?): Boolean =
+        session.isGameMaster && rules.campaign in SECOND_EDITION && levels != null
 
     /**
      * Every session, newest first, each with the level it was credited at and where that fell in the order
@@ -132,8 +134,7 @@ class ProgressCalculator(
     }
 
     /** An adventure without a known range sorts as level 1: it is never held. */
-    private fun lowestLevel(progress: SessionProgress): Int =
-        AdventureClassifier.levelRange(progress.session.adventure)?.lowest ?: 1
+    private fun lowestLevel(progress: SessionProgress): Int = progress.levels?.lowest ?: 1
 
     /** The level a character reaches with this much XP, counting up from the level they began play at. */
     fun level(xp: Double, startingLevel: Int = 1): CharacterLevel {

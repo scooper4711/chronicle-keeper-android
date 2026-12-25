@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The wordings Paizo has used are in `AdventureClassifierTest`, as in the Apple app; here is one of each pattern. */
-class AdventureLevelsTest {
+class DescribedLevelsTest {
     @Test
     fun readsEachWayALevelIsWorded() {
         val cases = mapOf(
@@ -16,14 +16,14 @@ class AdventureLevelsTest {
             "for 12th level characters" to LevelRange(12, 12),
             "designed for level 5 pregenerated characters" to LevelRange(5, 5)
         )
-        for ((text, range) in cases) assertEquals(range, AdventureLevels.inText(text), text)
-        assertNull(AdventureLevels.inText("A Starfinder adventure"))
+        for ((text, range) in cases) assertEquals(range, DescribedLevels.inText(text), text)
+        assertNull(DescribedLevels.inText("A Starfinder adventure"))
     }
 
     @Test
     fun aRangeReadsBackFromItsOwnWords() {
         for (range in listOf(LevelRange(3, 7), LevelRange(1, 1))) {
-            assertEquals(range, AdventureLevels.inText(range.summaryText))
+            assertEquals(range, DescribedLevels.inText(range.summaryText))
         }
     }
 

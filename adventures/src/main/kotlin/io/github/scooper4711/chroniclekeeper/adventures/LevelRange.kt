@@ -12,7 +12,7 @@ data class LevelRange private constructor(val lowest: Int, val highest: Int) {
         get() = if (lowest == highest) "Level $lowest" else "Levels $lowest\u2013$highest"
 
     /**
-     * The levels worded as a product description words them, so `AdventureLevels.inText` reads them back:
+     * The levels worded as a product description words them, so `DescribedLevels.inText` reads them back:
      * the description of an adventure the app knows only from a catalog.
      */
     val summaryText: String

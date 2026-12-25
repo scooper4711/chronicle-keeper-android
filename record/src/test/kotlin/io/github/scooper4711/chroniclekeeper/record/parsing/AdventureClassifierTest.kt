@@ -29,7 +29,7 @@ class AdventureClassifierTest {
             Triple("A Pathfinder Society Scenario designed for level 5 pregenerated characters.", 5, 5),
         )
         for ((summary, lowest, highest) in cases) {
-            assertEquals(LevelRange(lowest, highest), AdventureClassifier.levelRange(adventure("", summary)), summary)
+            assertEquals(LevelRange(lowest, highest), AdventureLevels.range(adventure("", summary)), summary)
         }
     }
 
@@ -53,7 +53,7 @@ class AdventureClassifierTest {
 
     @Test
     fun noLevelRangeWithoutADescription() {
-        assertNull(AdventureClassifier.levelRange(adventure("Starfinder Free RPG Day")))
+        assertNull(AdventureLevels.range(adventure("Starfinder Free RPG Day")))
     }
 
     @Test

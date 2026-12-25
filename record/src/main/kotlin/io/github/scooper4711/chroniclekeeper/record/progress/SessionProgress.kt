@@ -1,10 +1,10 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
+import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
 import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import kotlinx.serialization.Serializable
@@ -46,6 +46,11 @@ data class SessionProgress(
     val xp: Double,
     val xpSource: XPSource,
     /**
+     * The levels its adventure is for, as far as the reckoning knew them; null when it didn't. Every rule and every
+     * text reads these, so that they can't disagree.
+     */
+    val levels: LevelRange? = null,
+    /**
      * The character's level at the start of the session: their starting level plus the XP of every earlier session,
      * each on its own track.
      */
@@ -85,6 +90,12 @@ data class SessionProgress(
     val isReplayed: Boolean = false,
     /** The level of the pregen the session was played as (R2.13), or null when the character played it. */
     val pregenLevel: Int? = null,
+    /**
+     * The pregens' levels to offer for the session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24), and of
+     * those the adventure's. Another one marked before that was known still counts, so it stays on offer until the
+     * player picks another. Empty where there is nothing to choose, as for GM credit and first editions.
+     */
+    val offeredPregenLevels: List<Int> = emptyList(),
     /** Whether the Guide lets a 1st-level character apply the credit at once below the range (R2.13). */
     val isPregenCredit: Boolean = false,
     /**
@@ -113,7 +124,7 @@ data class SessionProgress(
      * Organized Play). The level is still shown, marked, rather than hidden.
      */
     val isOutOfLevelRange: Boolean
-        get() = counts && AdventureClassifier.levelRange(session.adventure)?.let { levelWhenPlayed < it.lowest } == true
+        get() = counts && levels != null && levelWhenPlayed < levels.lowest
 
     /** Whether the Guide's own choice for a 1st-level character is open: now, or held (R2.13). */
     val hasFirstLevelChoice: Boolean

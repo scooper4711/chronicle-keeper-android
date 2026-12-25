@@ -1,7 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
+import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureLevels
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
 import java.time.Instant
@@ -22,7 +22,7 @@ data class AdventureReference(
      */
     val titleWithLevels: String
         get() {
-            val range = AdventureClassifier.levelRange(this) ?: return shownTitle
+            val range = AdventureLevels.range(this) ?: return shownTitle
             return "$shownTitle (${range.shortText})"
         }
 
