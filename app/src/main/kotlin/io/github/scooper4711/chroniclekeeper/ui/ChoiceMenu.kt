@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun ChoiceButton(label: String, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick, modifier, contentPadding = PaddingValues(start = 16.dp, end = 8.dp)) {
+    // The room above and below shows only at large font sizes: at the usual ones the button's least height is more.
+    val room = PaddingValues(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)
+    OutlinedButton(onClick, modifier, contentPadding = room) {
         Text(label, Modifier.weight(1f, fill = false))
         Icon(Icons.Default.ArrowDropDown, contentDescription = null)
     }
