@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -98,16 +99,24 @@ private fun SectionHeader(name: String) {
     )
 }
 
-/** A character's portrait, name, number and level, and what waits for them (`CharacterRow`). */
+/**
+ * A character's portrait, name, number and level, and what waits for them (`CharacterRow`). At the largest font sizes
+ * the name goes under the portrait, with the row's whole width: beside it, it was cut to a few letters.
+ */
 @Composable
-private fun CharacterRow(row: CharacterRowState, portraits: PortraitStore, isSelected: Boolean, onClick: () -> Unit) {
+internal fun CharacterRow(row: CharacterRowState, portraits: PortraitStore, isSelected: Boolean, onClick: () -> Unit) {
     val ground = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-    Row(
-        modifier = Modifier.fillMaxWidth().selectable(selected = isSelected, onClick = onClick).background(ground)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val look = Modifier.fillMaxWidth().selectable(selected = isSelected, onClick = onClick).background(ground)
+        .padding(horizontal = 16.dp, vertical = 8.dp)
+    if (isLargeText()) {
+        Column(look, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PortraitView(PortraitLook(row), portraits, side = 36.dp)
+            WholeName(row)
+            LevelSummary(row)
+        }
+        return
+    }
+    Row(look, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         PortraitView(PortraitLook(row), portraits, side = 36.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             NameLine(row)
@@ -116,6 +125,7 @@ private fun CharacterRow(row: CharacterRowState, portraits: PortraitStore, isSel
     }
 }
 
+/** The name on one line, cut where the badges need the room. */
 @Composable
 private fun NameLine(row: CharacterRowState) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -123,12 +133,26 @@ private fun NameLine(row: CharacterRowState) {
             row.name, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        // Still, as a sidebar full of shimmer would be restless.
-        row.claimable?.let { summary ->
-            SparkleSymbol(Modifier.size(16.dp).semantics { contentDescription = summary }, isStill = true)
-        }
-        row.unreported?.let { Badge(Icons.Default.Info, it) }
+        Badges(row)
     }
+}
+
+/** The name on as many lines as it needs. The badges come after it, on a line of their own where it leaves no room. */
+@Composable
+private fun WholeName(row: CharacterRowState) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(row.name, style = MaterialTheme.typography.titleMedium)
+        Badges(row)
+    }
+}
+
+@Composable
+private fun Badges(row: CharacterRowState) {
+    // Still, as a sidebar full of shimmer would be restless.
+    row.claimable?.let { summary ->
+        SparkleSymbol(Modifier.size(16.dp).semantics { contentDescription = summary }, isStill = true)
+    }
+    row.unreported?.let { Badge(Icons.Default.Info, it) }
 }
 
 /** A small icon that says what it stands for to the screen reader. */

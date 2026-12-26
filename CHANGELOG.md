@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- At the largest font sizes, the list of characters shows each name in full, under the portrait, and is wider on a
+  tablet, instead of cutting names to a few letters. On a character's page the name goes under the portrait too
+
 ## [0.6.0] - 2026-12-26
 
 ### Added
