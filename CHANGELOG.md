@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A character with a Demiplane link can take its portrait from there: Use Demiplane Portrait in the portrait's menu, or
+  Use Portrait from Demiplane under the link. The app asks Demiplane only when you choose it
+
 ## [0.6.0] - 2026-12-26
 
 ### Added

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.io.TempDir
 
 /**
  * The store's part of the Swift suite `PortraitEditorTests`. The app module decodes and scales a picture, so the
- * editor is handed a PNG's bytes, which here are made up. Pasting and Demiplane wait (see `port-notes.tsv`).
+ * editor is handed a PNG's bytes, which here are made up. Pasting waits (see `port-notes.tsv`).
  */
 class PortraitEditorTest {
     @TempDir

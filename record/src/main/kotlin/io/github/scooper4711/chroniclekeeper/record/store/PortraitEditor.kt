@@ -7,8 +7,8 @@ import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
  * Called in the store's lane, as the store is.
  *
  * The app module decodes and scales the picture and hands `save` the PNG's bytes, so the Swift's failure to decode
- * one can't happen here. Not ported yet: `paste(from:)`, which waits for the app module's clipboard, and
- * `usePortrait(fromSheet:source:)`, which reads Demiplane (requirement A1.3).
+ * one can't happen here. `paste(from:)` is the app module's, which has the clipboard, and
+ * `usePortrait(fromSheet:source:)` the screens module's (`DemiplanePortrait`).
  */
 class PortraitEditor(
     private val number: String,

@@ -12,8 +12,7 @@ differs.
   Google account and Play services.
 - A1.2 R1.13, dropping a PDF on a session. It is how the Mac, and the iPad with the Files app, work. It may come
   later.
-- A1.3 R3.3's portrait from Demiplane. Only the link to the character sheet is kept, so the app reads no third
-  website. The portrait can come later.
+- A1.3 (Nothing any more: R3.3's portrait from Demiplane is ported, see A2.5.)
 - A1.4 R1.8's document scanner and all of R1.10, the reading of a chronicle sheet: neither a PDF's own text nor
   the text in a picture is read. The user types a sheet's values, as A2.2 says.
 - A1.5 The Mac's menus, windows and sandbox.
@@ -44,3 +43,7 @@ differs.
   session listed at 0 any more, exactly one of 1,000 or more in that event). On Android a PDF can be kept with no
   values, when the settings couldn't be saved at Keep, and such a PDF has no reading to follow. A reading still kept
   under 0 keeps its PDF, and nothing moves while the settings can't be read.
+- A2.5 R3.3's portrait from Demiplane is read only when the user chooses it: the sheet's page, then its picture, each
+  asked for once. The address of each is checked before it is asked and after it answered, and the client is not
+  paizo.com's, so no cookie or account goes along. What goes wrong names Demiplane. The demo account doesn't offer
+  it, since it contacts no one.

@@ -29,9 +29,12 @@ class ChronicleKeeperApplication : Application() {
         // A card copy a killed run left behind goes first: signing out must leave no card on the device.
         val startedAt = System.currentTimeMillis()
         lane.launch { TemporaryCards.sweep(cacheDir, startedAt) }
-        val portraits = PortraitPlaces(SessionPlaces.portraits(filesDir), SessionPlaces.demoPortraits(cacheDir))
+        val sessions = SessionFactory(this, lane)
+        val portraits = PortraitPlaces(
+            SessionPlaces.portraits(filesDir), SessionPlaces.demoPortraits(cacheDir), sessions.demiplanePictures()
+        )
         val listChoices = PreferenceChoiceStore(this)
-        appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits, listChoices = listChoices)
+        appScreen = AppScreen(lane, sessions::make, portraits, listChoices = listChoices)
     }
 
     private companion object {
