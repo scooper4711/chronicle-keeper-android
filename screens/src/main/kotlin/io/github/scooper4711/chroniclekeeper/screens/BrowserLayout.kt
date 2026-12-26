@@ -36,12 +36,25 @@ enum class BrowserLayout {
         /** The narrowest window, in dp, that gets two columns: Material's medium width. */
         const val TWO_COLUMNS_WIDTH = 600
 
+        /** The width of the list beside the detail, in dp. */
+        const val LIST_WIDTH = 300
+
+        /** Its width at the largest font sizes, wide enough for a long word of a name (the Swift's `SidebarWidth`). */
+        const val LARGE_TEXT_LIST_WIDTH = 400
+
         /** The layout of a window `widthDp` wide, showing `detail`. */
         fun of(widthDp: Int, detail: DetailState): BrowserLayout = when {
             widthDp >= TWO_COLUMNS_WIDTH -> SideBySide
             detail is DetailState.Character -> Detail
             else -> List
         }
+
+        /**
+         * How wide the list is beside the detail in a window `widthDp` wide: wider at the largest font sizes, but never
+         * more than half the window there, so that the detail keeps its room.
+         */
+        fun listWidth(widthDp: Int, fontScale: Float): Int =
+            if (LargeText.stacks(fontScale)) (widthDp / 2).coerceIn(LIST_WIDTH, LARGE_TEXT_LIST_WIDTH) else LIST_WIDTH
     }
 }
 
