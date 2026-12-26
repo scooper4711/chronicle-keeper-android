@@ -7,16 +7,19 @@
   take it once a second app needs it. That is also why its cover table goes by a campaign's short name ("PFS2").
 - `record/` is the port of the Apple app's `ChronicleKeeperKit`, file for file. It is plain Kotlin with no Android in
   it, so its tests run on any machine in seconds. It depends on `adventures/`.
+- `level-notice/` is the port of the Apple app's `LevelNotice`: which sessions count differently since the app knows
+  more adventures' levels, the words for it, and when the notice is due. It depends on `record/`.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
-  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `record/`.
+  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `record/` and
+  `level-notice/`.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
   the clipboard and PDF drawing. It depends on `record/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 
-**The rule: logic goes in `adventures/`, `record/` or `screens/`, never in a composable or a view model.** Shipped code
-in these three uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
+**The rule: logic goes in `adventures/`, `record/`, `level-notice/` or `screens/`, never in a composable or a view
+model.** Shipped code in these four uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
 
 ## The kit
 

@@ -1,7 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
+import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -28,6 +32,8 @@ class ShownTitleTest {
             summary = "A Starfinder Society Scenario designed for 1st- through 2nd-level characters",
         )
         assertEquals("Starfinder Society Scenario #1-10: Rites of Rekindling", adventure.title)
-        assertTrue(adventure.titleWithLevels.startsWith("#1-10: Rites of Rekindling"))
+        val session = SessionFactory.session(title = adventure.title, summary = adventure.summary)
+        val progress = ProgressCalculator(Campaign.Starfinder2).progress(session, CharacterSettings())
+        assertTrue(progress.titleWithLevels.startsWith("#1-10: Rites of Rekindling"))
     }
 }

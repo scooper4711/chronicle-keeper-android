@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper
 import android.app.Application
 import android.util.Log
 import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
+import io.github.scooper4711.chroniclekeeper.device.notice.PreferenceLevelNoticeMark
 import io.github.scooper4711.chroniclekeeper.screens.AppScreen
 import io.github.scooper4711.chroniclekeeper.screens.PortraitPlaces
 import io.github.scooper4711.chroniclekeeper.ui.PreferenceChoiceStore
@@ -31,7 +32,8 @@ class ChronicleKeeperApplication : Application() {
         lane.launch { TemporaryCards.sweep(cacheDir, startedAt) }
         val portraits = PortraitPlaces(SessionPlaces.portraits(filesDir), SessionPlaces.demoPortraits(cacheDir))
         val listChoices = PreferenceChoiceStore(this)
-        appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits, listChoices = listChoices)
+        val mark = PreferenceLevelNoticeMark(this)
+        appScreen = AppScreen(lane, SessionFactory(this, lane)::make, portraits, mark, listChoices = listChoices)
     }
 
     private companion object {

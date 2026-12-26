@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.record.progress
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
+import io.github.scooper4711.chroniclekeeper.adventures.LevelTable
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
@@ -20,7 +21,9 @@ import kotlin.math.floor
 class ProgressCalculator(
     campaign: Campaign,
     /** Dates for the sessions paizo.com gave none, worked out from the whole account's sessions. */
-    val eventDates: EventDates = EventDates()
+    val eventDates: EventDates = EventDates(),
+    /** The levels of the adventures paizo.com gives none for. */
+    private val table: LevelTable = LevelTable.bundled
 ) {
     val rules: CampaignRules = CampaignRules(campaign)
 
@@ -46,7 +49,7 @@ class ProgressCalculator(
             xp = entered
             xpSource = XPSource.Override
         }
-        val levels = AdventureLevels.range(session.adventure)
+        val levels = AdventureLevels.range(session.adventure, rules.campaign, table)
         val pregens = pregenLevels(session, levels)
         val pregen = markedPregen(session, pregens, settings)
         return SessionProgress(

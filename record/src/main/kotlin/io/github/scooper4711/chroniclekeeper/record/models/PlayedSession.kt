@@ -1,7 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.models
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitle
-import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureLevels
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.storage.SecondInstantSerializer
 import java.time.Instant
@@ -16,16 +15,6 @@ data class AdventureReference(
     /** The product link's description, which says what kind of adventure it is and its levels. */
     val summary: String
 ) {
-    /**
-     * The title with the levels it is for after it, "#6-04: Sample Scenario (3–7)", or the plain title when its
-     * levels aren't known.
-     */
-    val titleWithLevels: String
-        get() {
-            val range = AdventureLevels.range(this) ?: return shownTitle
-            return "$shownTitle (${range.shortText})"
-        }
-
     /** The title as the app shows it (`AdventureTitle.shown`). */
     val shownTitle: String
         get() = AdventureTitle.shown(title)

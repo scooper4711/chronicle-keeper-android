@@ -1,8 +1,11 @@
 package io.github.scooper4711.chroniclekeeper.adventures
 
+import kotlinx.serialization.SerializationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -14,7 +17,8 @@ class CoverTableTest {
 
     private fun url(name: String): String = "https://cdn.paizo.com/image/$name.jpg"
 
-    private fun row(name: String, campaign: String = "PFS2", cover: String) = CoverTable.Row(campaign, name, cover)
+    private fun row(name: String, campaign: String = "PFS2", cover: String) =
+        AdventureRow(campaign, name, cover = cover)
 
     /** A few of the shipped table's kind of adventures, under the names Warhorn gives them. */
     private val table = CoverTable(
@@ -68,31 +72,23 @@ class CoverTableTest {
         assertTrue(table.isEmpty)
     }
 
-    // The tests below are this port's own: the Swift reads its table from a bundle file, this one from text.
-
-    private val file = """
-        [
-          {"campaign": "PFS2", "name": "PF2 Adventure: Sample Gathering", "cover": "https://example.com/a.jpg"},
-          {"campaign": "PFS2", "name": "PF2 Adventure: Sample Gathering", "cover": "https://cdn.paizo.com/a.jpg",
-           "extra": "a key this version doesn't know"},
-          {"campaign": "NOPE", "name": "PF2 Adventure: Sample Unlisted", "cover": "https://cdn.paizo.com/b.jpg"}
-        ]
-    """.trimIndent()
-
     @Test
-    fun aTableMadeFromItsFilesTextKeepsTheRowsThatHaveAllowedCoversAndKnownCampaigns() {
-        val table = CoverTable.from(file)
-        assertFalse(table.isEmpty)
-        val played = "Adventure: Sample Gathering"
-        assertEquals("https://cdn.paizo.com/a.jpg", table.cover(played, "PFS2"))
-        assertNull(table.cover("Adventure: Sample Unlisted", "PFS2"))
+    fun theShippedTableHasTheCoversOfUnnumberedSessions() {
+        assertFalse(CoverTable.bundled.isEmpty)
+        val lowerDungeon = "Pathfinder Beginner Box (Remastered Edition) - Pathfinder Beginner Box: Menace Under " +
+            "Otari - Lower Dungeon"
+        assertNotNull(CoverTable.bundled.cover(lowerDungeon, "PFS2"))
+        assertNotNull(CoverTable.bundled.cover("Starfinder Free RPG Day: Battle for Nova Rush", "SFS2"))
     }
 
+    /** This port's own: a key a later file brings doesn't stop this version, and a file that isn't one does. */
     @Test
-    fun textThatIsNotTheTablesFileMakesAnEmptyTable() {
-        val texts = listOf("", "<html>", "{}", "[{\"campaign\": \"PFS2\"}]", "[1, 2]")
-        for (text in texts) {
-            assertTrue(CoverTable.from(text).isEmpty, text)
-        }
+    fun theFilesTextIsReadAsRows() {
+        val text = """[{"campaign": "PFS2", "name": "PF2 Adventure: Sample Gathering", "lowest": 1, "highest": 2,
+            "cover": "https://cdn.paizo.com/a.jpg", "extra": "unknown"}, {"campaign": "PFS2", "name": "Bare"}]"""
+        val rows = AdventureRow.read(text)
+        assertEquals(listOf(1, null), rows.map { it.lowest })
+        assertEquals("https://cdn.paizo.com/a.jpg", CoverTable(rows).cover("Adventure: Sample Gathering", "PFS2"))
+        assertFailsWith<SerializationException> { AdventureRow.read("{}") }
     }
 }

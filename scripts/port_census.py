@@ -21,8 +21,14 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = "Sources/ChronicleKeeperKit"
 TESTS = "Tests/ChronicleKeeperKitTests"
+# The table of published adventures and the cases of its rules: {the Apple app's file: this one's}. They follow
+# adventures.pin (scripts/update-adventures.sh), not PORTED_FROM.
+ADVENTURES = {
+    "Sources/PublishedAdventures/Resources/adventures.json": "adventures/src/main/resources/adventures.json",
+    "Tests/PortVectors/adventure-levels.json": "record/src/test/resources/adventures/adventure-levels.json",
+}
 # The kit's client was this app's port of the Swift's, and its tests kept their names.
-MODULES = ("adventures", "record", "screens", "device", "ledger-ui", "app", "kit/http")
+MODULES = ("adventures", "record", "screens", "level-notice", "device", "ledger-ui", "app", "kit/http")
 ATTRIBUTES = r"(?:@\w+(?:\([^)]*\))?\s+)*"
 # A test's attribute starts its line, after other attributes at most: "@Test" in a comment or a string is none.
 SWIFT_TEST = re.compile(r"^\s*" + ATTRIBUTES + r"@Test(?![A-Za-z0-9_])")
@@ -90,8 +96,11 @@ class Apple:
         listed = self._git("ls-tree", "-r", "--name-only", self.pin, "--", folder).stdout.splitlines()
         return sorted(path for path in listed if path.endswith(ending))
 
-    def text(self, path):
-        return self._git("show", f"{self.pin}:{path}").stdout
+    def text(self, path, commit=None):
+        shown = self._git("show", f"{commit or self.pin}:{path}", check=False)
+        if shown.returncode != 0:
+            raise CensusError(f"Reading {path}: {shown.stderr.strip()}")
+        return shown.stdout
 
     def _pin(self):
         try:
@@ -271,8 +280,29 @@ def test_rows(census, wanted):
     return rows
 
 
+def adventures_line(apple):
+    """Says which commit the table of adventures is from and whether the Apple app has a newer one."""
+    try:
+        with open(os.path.join(ROOT, "adventures.pin"), encoding="utf-8") as file:
+            pairs = (line.strip().split("=", 1) for line in file if "=" in line)
+            commit = dict(pairs)["commit"]
+    except (OSError, KeyError) as error:
+        raise CensusError(f"Reading adventures.pin: {error!r}") from error
+    newer = False
+    for theirs, ours in ADVENTURES.items():
+        with open(os.path.join(ROOT, ours), encoding="utf-8") as file:
+            shipped = file.read()
+        if shipped != apple.text(theirs, commit):
+            raise CensusError(f"Comparing the adventures: {ours} is not {theirs} at {commit} "
+                              "(run scripts/update-adventures.sh)")
+        newer = newer or shipped != apple.text(theirs, "origin/main")
+    state = "the Apple app's main has a newer one" if newer else "the same as on the Apple app's main"
+    return f"Adventures: the table of {commit[:8]}, {state}."
+
+
 def run(arguments):
-    census = Census(Apple(), read_notes())
+    apple = Apple()
+    census = Census(apple, read_notes())
     for name in arguments:
         if not census.has(name):
             raise CensusError(f"Reading the arguments: {name} is no Swift source, test file or TestFile/Suite "
@@ -282,6 +312,7 @@ def run(arguments):
     print(f"\nSources: {sources['ported']} ported, {sources['left out']} left out, {sources['MISSING']} MISSING. "
           f"Tests: {tests['ported']} ported, {tests['left-out']} left out, {tests['later']} later, "
           f"{tests['missing']} MISSING.")
+    print(adventures_line(apple))
     return 1 if arguments and (sources["MISSING"] or tests["missing"]) else 0
 
 

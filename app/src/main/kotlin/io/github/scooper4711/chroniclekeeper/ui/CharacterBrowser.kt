@@ -62,7 +62,9 @@ import io.github.scooper4711.chroniclekeeper.screens.SessionPageState
 fun CharacterBrowser(appScreen: AppScreen) {
     // The demo's folds are kept in memory, a fresh set for each demo; the user's own in their preferences.
     val demoFolds by appScreen.browser.demoFolds.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalFolds provides demoFolds) { BrowserBody(appScreen) }
+    CompositionLocalProvider(LocalFolds provides demoFolds) {
+        LevelNoticeHost(appScreen.levelNotice) { BrowserBody(appScreen) }
+    }
 }
 
 @Composable

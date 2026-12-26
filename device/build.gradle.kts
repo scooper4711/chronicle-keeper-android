@@ -33,6 +33,8 @@ android {
 
 dependencies {
     implementation(project(":record"))
+    // api: the notice's mark is one of its own.
+    api(project(":level-notice"))
     // api: the store it makes is the kit's.
     api(project(":kit-accounts-android"))
     api(project(":kit-http"))

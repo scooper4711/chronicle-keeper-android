@@ -49,7 +49,7 @@ data class SessionProgress(
      * The levels its adventure is for, as far as the reckoning knew them; null when it didn't. Every rule and every
      * text reads these, so that they can't disagree.
      */
-    val levels: LevelRange? = null,
+    val levels: LevelRange?,
     /**
      * The character's level at the start of the session: their starting level plus the XP of every earlier session,
      * each on its own track.
@@ -125,6 +125,13 @@ data class SessionProgress(
      */
     val isOutOfLevelRange: Boolean
         get() = counts && levels != null && levelWhenPlayed < levels.lowest
+
+    /**
+     * The title with the levels it is for after it, "#6-04: Sample Scenario (3–7)", or the plain title when its
+     * levels aren't known.
+     */
+    val titleWithLevels: String
+        get() = levels?.let { "${session.adventure.shownTitle} (${it.shortText})" } ?: session.adventure.shownTitle
 
     /** Whether the Guide's own choice for a 1st-level character is open: now, or held (R2.13). */
     val hasFirstLevelChoice: Boolean

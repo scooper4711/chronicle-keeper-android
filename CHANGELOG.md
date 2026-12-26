@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The app has its real icon, the same as on iPhone and iPad: a character sheet with a hooded adventurer and a gold
   badge. The plain sheet with a check mark was a stand-in
+- Adventures that paizo.com gives no description for now have their levels, as they ship with the app. A chronicle
+  played below them is then held until the character reaches them, as the Guide to Organized Play says, so a
+  character's level or XP can change. The app lists those sessions once, and each one opens its page
+- A chronicle sheet you added before paizo.com lists its session is held the same way: the app now knows the levels of
+  its adventure from the number alone
+- The Chronicle of a level 3 or 5 pregen given to a 1st-level character can be held until that level in every
+  adventure, also in one for 1st level: choose it under Applies on the session's page
 
 ### Fixed
 - An amount or a character sheet's link typed without pressing Done is kept when you leave the app and swipe it away

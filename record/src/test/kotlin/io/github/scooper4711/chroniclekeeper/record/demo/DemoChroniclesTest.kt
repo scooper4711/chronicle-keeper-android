@@ -57,7 +57,7 @@ class DemoChroniclesTest {
         val pip = character(store, "Pip Underbough")
         val unreported = assertNotNull(pip.sessions.firstOrNull { !it.isReported })
         assertEquals(1, pip.unreportedCount)
-        assertEquals("#6-05: Ashes Over Highhelm (1\u20134)", unreported.session.adventure.titleWithLevels)
+        assertEquals("#6-05: Ashes Over Highhelm (1\u20134)", unreported.titleWithLevels)
         assertEquals(1_400L, pip.settings.wealth.earned[DemoChronicles.unreportedKey])
         assertNotNull(store.chronicleFiles.value[unreported.id])
         assertEquals(2, store.chronicleFiles.value.size)

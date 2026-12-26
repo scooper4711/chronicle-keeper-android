@@ -2,6 +2,7 @@ package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoWealth
+import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
@@ -64,19 +65,22 @@ class CreditTimingStateTest {
     /** Where the levels aren't known only the player can tell, so a pregen at 1st level has the choice (Apple #265). */
     @Test
     fun aPregenAtFirstLevelWithoutKnownLevelsShowsTheMenu() {
-        val session = played.session.copy(adventure = played.session.adventure.copy(summary = ""))
+        val unknown = AdventureReference(productID = "", title = "#99-15: Not Published Yet", summary = "")
+        val session = played.session.copy(adventure = unknown)
         val pregen = progress(session, listOf(session), pregenSettings(session, level = 4))
         assertFalse(pregen.isOutOfLevelRange)
         assertEquals("Now, at level 1", assertNotNull(CreditTimingState.of(pregen)).label)
         assertNull(CreditTimingState.of(progress(session, listOf(session), CharacterSettings())))
     }
 
-    /** In an adventure that starts at 1st level a pregen's applies at once, with no choice. */
+    /** The Guide lets the player hold a higher pregen's Chronicle there too (Stephen, 2026-12-22: "Offer a choice"). */
     @Test
-    fun aPregenInRangeAtFirstLevelHidesTheMenu() {
+    fun aHigherPregenInRangeAtFirstLevelShowsTheMenu() {
         val summary = "A Pathfinder Society Scenario designed for 1st- through 4th-level characters"
         val session = played.session.copy(adventure = played.session.adventure.copy(summary = summary))
-        assertNull(CreditTimingState.of(progress(session, listOf(session), pregenSettings(session, level = 4))))
+        val higher = progress(session, listOf(session), pregenSettings(session, level = 3))
+        assertEquals("Now, at level 1", assertNotNull(CreditTimingState.of(higher)).label)
+        assertNull(CreditTimingState.of(progress(session, listOf(session), pregenSettings(session, level = 1))))
     }
 
     @Test

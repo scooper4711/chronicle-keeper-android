@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
+import io.github.scooper4711.chroniclekeeper.levelnotice.LevelNoticeMark
 import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.storage.CharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.storage.InMemoryCharacterRepository
@@ -43,6 +44,7 @@ class ScreenFixture(
         val progress: RefreshProgress? = null,
         val selected: String? = null,
         val listChoices: ChoiceStore = MemoryChoiceStore(),
+        val levelNoticeMark: LevelNoticeMark = MemoryLevelNoticeMark(),
         val mark: RefusalMark = InMemoryRefusalMark()
     )
 
@@ -59,6 +61,7 @@ class ScreenFixture(
             session
         },
         PortraitPlaces(PortraitStore.under(folder), PortraitStore(File(folder, DEMO_PORTRAITS))),
+        setup.levelNoticeMark,
         setup.selected,
         setup.listChoices
     )
@@ -78,6 +81,16 @@ class ScreenFixture(
             app.account.value, signIn.state.value, signIn.email.value, browser.sidebar.value, browser.detail.value,
             browser.status.value, browser.toolbar.value, browser.isDemo.value, browser.accountMenu.value
         )
+}
+
+/** The notice's mark for one test. */
+class MemoryLevelNoticeMark : LevelNoticeMark {
+    override var isSet = false
+        private set
+
+    override fun set() {
+        isSet = true
+    }
 }
 
 /** An app screen with the made-up account saved, as after an earlier sign-in. */

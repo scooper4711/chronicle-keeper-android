@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureRow
 import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
@@ -39,10 +40,10 @@ object Covers {
 
     fun url(name: String): String = "https://cdn.paizo.com/image/$name.jpg"
 
-    internal fun row(name: String, campaign: String = "PFS2", cover: String): CoverTable.Row =
-        CoverTable.Row(campaign, name, cover)
+    internal fun row(name: String, campaign: String = "PFS2", cover: String): AdventureRow =
+        AdventureRow(campaign, name, cover = cover)
 
-    private fun firstEdition(name: String, cover: String): CoverTable.Row = row(name, campaign = "PFS1", cover = cover)
+    private fun firstEdition(name: String, cover: String): AdventureRow = row(name, campaign = "PFS1", cover = cover)
 
     /** A few of the shipped table's kind of adventures, under the names Warhorn gives them. */
     internal val table: CoverTable

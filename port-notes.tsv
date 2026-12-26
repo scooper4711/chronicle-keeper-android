@@ -32,7 +32,6 @@ CreditApplierTests/DrulGoodboyRegressionTests/drulsHeldSessionsApplyOnceHeCatche
 SheetCreditTests/SheetCreditTests/readingsAreSavedWithTheLedgerAndMergePerSheet	left-out	Merges two devices' ledgers with WealthMerge; Android has no sync (requirement A1.1). That the readings are saved with the ledger is proved by the CharacterWealth and SheetReading golden files
 SheetCreditTests/SheetCreditTests/aLedgerWithoutSheetsIsSavedAsBefore	left-out	Asserts the Apple encoder leaves an empty sheetReadings out; Android's format always writes it (encodeDefaults, requirement A1.1); reading a ledger without it is proved by aLedgerSavedWithoutSheetReadingsReadsAsHavingNone
 BoonTests/BoonLibraryTests/anICloudPlaceholderCountsAsThere	left-out	Tests an iCloud placeholder; the Android folder has none (requirement A1.6)
-CoverFinderTests/CoverTableTests/theShippedTableHasTheCoversOfUnnumberedSessions	later	Reads the table the app ships, which the app module bundles; this port's CoverTable.from takes its text
 PDFTextLines	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 SheetReader	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)
 SheetLabel	left-out	Android reads nothing from a sheet: the user types its values (requirement A2.2)

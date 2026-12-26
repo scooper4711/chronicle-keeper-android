@@ -129,7 +129,7 @@ internal object SessionDetails {
         } else {
             null
         }
-        return SessionHeaderState(session.adventure.titleWithLevels, gameMaster, "To: $characterName")
+        return SessionHeaderState(progress.titleWithLevels, gameMaster, "To: $characterName")
     }
 
     /** The texts the table's row holds are the row's (`row`), so that no text is worked out twice. */

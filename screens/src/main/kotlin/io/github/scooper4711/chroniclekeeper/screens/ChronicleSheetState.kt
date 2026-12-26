@@ -162,7 +162,7 @@ data class ChronicleSheetState(
         private fun removal(session: PlayedSession, record: CharacterRecord, parts: SheetParts): RemovalState {
             val purchases = record.settings.wealth.purchaseCount(session.keyWithinCharacter)
             val choices = parts.withoutSheet.map {
-                AdventureChoice(it.id, it.session.adventure.titleWithLevels, it.date.day)
+                AdventureChoice(it.id, it.titleWithLevels, it.date.day)
             }
             return RemovalState(UnreportedText.removalMessage(purchases, choices.isNotEmpty()), choices)
         }

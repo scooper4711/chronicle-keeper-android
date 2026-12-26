@@ -4,6 +4,7 @@ import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.models.TrackSource
@@ -56,7 +57,7 @@ class UnreportedSessionTest {
 
     @Test
     fun itsXPCountsTowardTheLevelRightAway() {
-        val record = hero(mapOf("a" to reading(), "b" to reading(code = "6-06")))
+        val record = hero(mapOf("a" to reading(), "b" to reading(code = "6-08")))
         assertEquals(12.0, record.level.xp)
         assertEquals(2, record.level.level)
         assertEquals(XPSource.Chronicle, record.sessions[0].xpSource)
@@ -91,7 +92,7 @@ class UnreportedSessionTest {
         val friends = UnreportedFactory.friendsSession(title, eventCode = "9")
         val record = hero(mapOf("a" to reading()), listOf(SessionFactory.session(), friends))
         val unreported = assertNotNull(record.sessions.firstOrNull())
-        assertEquals("$title (1\u20134)", unreported.session.adventure.titleWithLevels)
+        assertEquals("$title (1\u20134)", unreported.titleWithLevels)
         assertEquals(friends.adventure.productID, unreported.session.adventure.productID)
     }
 
@@ -101,7 +102,7 @@ class UnreportedSessionTest {
         val named = reading { it.copy(title = title, levels = LevelRange(5, 8)) }
         val record = hero(mapOf("a" to named))
         val unreported = assertNotNull(record.sessions.firstOrNull())
-        assertEquals("$title (5\u20138)", unreported.session.adventure.titleWithLevels)
+        assertEquals("$title (5\u20138)", unreported.titleWithLevels)
         assertTrue(unreported.isOutOfLevelRange)
         assertEquals(4.0, unreported.xpLost)
         assertEquals(4.0, record.level.xp)
@@ -116,7 +117,7 @@ class UnreportedSessionTest {
 
     @Test
     fun theSheetAddedLastIsListedFirstAmongSheetsOfOneDay() {
-        val earlier = reading(code = "6-06") { it.copy(addedAt = Instant.ofEpochSecond(1_780_300_000)) }
+        val earlier = reading(code = "6-08") { it.copy(addedAt = Instant.ofEpochSecond(1_780_300_000)) }
         val record = hero(mapOf("z" to earlier, "a" to reading()))
         assertEquals(listOf("unreported/a", "unreported/z", "1234#1#Sample Hero"), record.sessions.map { it.id })
     }
@@ -179,7 +180,7 @@ class UnreportedSessionTest {
     fun aRangesSummaryReadsBackAsTheRange() {
         for (range in listOf(LevelRange(1, 4), LevelRange(5, 5))) {
             val adventure = AdventureReference(productID = "", title = "#1-01", summary = range.summaryText)
-            assertEquals(range, AdventureLevels.range(adventure))
+            assertEquals(range, AdventureLevels.range(adventure, Campaign.Pathfinder2))
         }
     }
 

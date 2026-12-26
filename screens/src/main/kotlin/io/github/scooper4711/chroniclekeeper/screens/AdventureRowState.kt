@@ -63,7 +63,7 @@ data class AdventureRowState(
             return AdventureRowState(
                 sessionId = progress.id,
                 characterId = record.id,
-                title = session.adventure.titleWithLevels,
+                title = progress.titleWithLevels,
                 isReported = progress.isReported,
                 date = progress.date,
                 eventName = session.eventName,
