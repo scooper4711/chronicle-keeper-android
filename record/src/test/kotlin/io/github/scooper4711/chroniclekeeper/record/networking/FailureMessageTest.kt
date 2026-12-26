@@ -64,10 +64,10 @@ class FailureMessageTest {
         assertTrue("(Reading the Summary tab failed: paizo.com answered with HTTP 404)" in gone, gone)
     }
 
-    /** What to do is said with it: this app has no way to change the kept password but signing in anew. */
+    /** What to do is said with it, in the words of the button beside it. */
     @Test
     fun aRefusalOfTheKeptPasswordSaysWhatToDo() {
-        val advice = "Sign out, then sign in again with the right password."
+        val advice = "Update your password to go on."
         assertEquals(
             "paizo.com didn't accept the sign-in: \u201CIncorrect password.\u201D $advice",
             FailureMessage.text(KeptPasswordError.Refused("Incorrect password."))

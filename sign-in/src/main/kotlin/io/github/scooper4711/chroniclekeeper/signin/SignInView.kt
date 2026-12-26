@@ -110,22 +110,28 @@ private fun Fields(screen: SignInScreen, state: SignInState) {
             ),
             singleLine = true,
         )
-        OutlinedTextField(
-            value = password,
-            onValueChange = screen::typePassword,
-            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
-            enabled = state.areFieldsEnabled,
-            label = { Text(stringResource(R.string.password)) },
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { screen.submit() }),
-            singleLine = true,
-        )
+        PasswordField(password, screen::typePassword, onDone = screen::submit, isEnabled = state.areFieldsEnabled)
     }
 }
 
+/** A field for a password, hidden as it is typed; Done on the keyboard is the button's press. */
 @Composable
-private fun SignInError(message: String) {
+internal fun PasswordField(password: String, onType: (String) -> Unit, onDone: () -> Unit, isEnabled: Boolean) {
+    OutlinedTextField(
+        value = password,
+        onValueChange = onType,
+        modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
+        enabled = isEnabled,
+        label = { Text(stringResource(R.string.password)) },
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        singleLine = true,
+    )
+}
+
+@Composable
+internal fun SignInError(message: String) {
     Row(
         modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -137,7 +143,7 @@ private fun SignInError(message: String) {
 }
 
 @Composable
-private fun SignInNote(note: String) {
+internal fun SignInNote(note: String) {
     Text(
         note,
         modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),

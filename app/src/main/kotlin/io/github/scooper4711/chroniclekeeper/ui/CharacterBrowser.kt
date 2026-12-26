@@ -88,7 +88,7 @@ private fun BrowserBody(appScreen: AppScreen) {
                     title = topBarTitle(layout, browser)
                 )
             },
-            bottomBar = { StatusBar(browser, onLeaveDemo = appScreen::leaveDemo) },
+            bottomBar = { StatusBar(browser, appScreen.password, onLeaveDemo = appScreen::leaveDemo) },
         ) { padding ->
             // The keyboard's room too: edge to edge, the window doesn't shrink for it, and the ledger's editor
             // sits low.

@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +30,11 @@ internal class SessionLane(
 
     /** Runs `work` in the lane on the session once it is made. */
     fun act(work: suspend (AccountSession) -> Unit) {
-        lane.launch { made.await()?.let { work(it) } }
+        start(work)
     }
+
+    /** The same, for work that its screen may cancel. */
+    fun start(work: suspend (AccountSession) -> Unit): Job = lane.launch { made.await()?.let { work(it) } }
 
     /** Keeps `into` at what `flow` makes of the session, from the moment the session is made. */
     fun <T> show(into: MutableStateFlow<T>, flow: (AccountSession) -> Flow<T>) = act { flow(it).collect(into) }

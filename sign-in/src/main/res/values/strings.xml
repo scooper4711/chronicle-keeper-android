@@ -8,4 +8,10 @@
     <string name="sign_in">Sign In</string>
     <string name="try_the_demo">Try the Demo Account</string>
     <string name="password_note">Your password stays on this device and is only ever sent to paizo.com.</string>
+
+    <!-- Update Password (UpdatePassword), from the status bar after a refusal. -->
+    <string name="update_password_item">Update Password&#8230;</string>
+    <string name="update_password">Update Password</string>
+    <string name="checking_password">Checking the password with paizo.com&#8230;</string>
+    <string name="cancel">Cancel</string>
 </resources>

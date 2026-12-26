@@ -60,7 +60,7 @@ class RefusedSignInCountTest {
         testScheduler.advanceUntilIdle()
         assertEquals(listOf(1, pagesBefore), listOf(signIns(site), signInPages(site)))
         assertEquals(
-            "paizo.com didn't accept your password. Sign out, then sign in again with the right password.",
+            "paizo.com didn't accept your password. Update your password to go on.",
             session.liveStore.errorMessage.value
         )
 

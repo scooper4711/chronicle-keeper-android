@@ -39,7 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.screens.BrowserScreen
+import io.github.scooper4711.chroniclekeeper.screens.PasswordScreen
 import io.github.scooper4711.chroniclekeeper.screens.StatusLine
+import io.github.scooper4711.chroniclekeeper.signin.RefusedPasswordLine
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -49,7 +51,7 @@ import kotlinx.coroutines.isActive
  * It sits above the gesture bar, clear of the system's bars.
  */
 @Composable
-fun StatusBar(browser: BrowserScreen, onLeaveDemo: () -> Unit) {
+fun StatusBar(browser: BrowserScreen, password: PasswordScreen, onLeaveDemo: () -> Unit) {
     val status by browser.status.collectAsStateWithLifecycle()
     val isDemo by browser.isDemo.collectAsStateWithLifecycle()
     Surface(tonalElevation = 3.dp) {
@@ -61,7 +63,7 @@ fun StatusBar(browser: BrowserScreen, onLeaveDemo: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                StatusText(status)
+                StatusText(status, password)
                 if (isDemo) DemoControls(onLeaveDemo)
             }
         }
@@ -73,7 +75,7 @@ private val BAR_SIDES = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
 
 /** The bar's account of reading paizo.com (`StatusText`). */
 @Composable
-private fun StatusText(status: StatusLine) {
+private fun StatusText(status: StatusLine, password: PasswordScreen) {
     Row(
         // Room before the demo's controls.
         modifier = Modifier.padding(end = 8.dp),
@@ -83,6 +85,7 @@ private fun StatusText(status: StatusLine) {
         when (status) {
             is StatusLine.Reading -> Reading(status.fraction, status.note)
             is StatusLine.Failed -> Failed(status.message)
+            is StatusLine.PasswordRefused -> RefusedPasswordLine(status.message, password)
             is StatusLine.DownloadingBoons -> DownloadingBoons(status)
             is StatusLine.Read -> Read(status.at)
             StatusLine.Quiet -> Unit

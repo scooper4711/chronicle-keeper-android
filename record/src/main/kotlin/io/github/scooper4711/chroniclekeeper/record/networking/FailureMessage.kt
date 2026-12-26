@@ -52,12 +52,12 @@ object FailureMessage {
             "${error.operation} failed: paizo.com isn't working right now (HTTP ${error.status}). Try again later."
         }
 
-    /** Why the kept password didn't help, and what does: this app has no way to change it but signing in anew. */
+    /** Why the kept password didn't help, and what does: the status bar has the button for it beside this text. */
     private fun text(error: KeptPasswordError): String {
         if (error is KeptPasswordError.Unanswered) return NO_ANSWER
         val refused = error as? KeptPasswordError.Refused ?: return descriptionOf(error)
         val why = if (refused.words.isEmpty()) "your password." else "the sign-in: \u201C${refused.words}\u201D"
-        return "paizo.com didn't accept $why Sign out, then sign in again with the right password."
+        return "paizo.com didn't accept $why Update your password to go on."
     }
 
     /**

@@ -185,6 +185,24 @@ class AccountSession(
         }
     }
 
+    /** Whether the account shown is the user's own and paizo.com refused its kept password, also before this launch. */
+    val isPasswordRefused: Boolean
+        get() = mode.value is Mode.SignedIn && live.password.isRefused
+
+    /**
+     * Signs in to the kept account with a new password, then reads it. The email is the kept one, never the caller's,
+     * so one account's record can't come under another. What was read stays, whatever paizo.com answers.
+     */
+    suspend fun updatePassword(password: String) {
+        val email = live.password.email ?: return
+        signIn(Credentials(email, password))
+    }
+
+    /** Drops why the last sign-in failed, when the screen that showed it closes. */
+    fun forgetSignInError() {
+        mutableSignInError.value = null
+    }
+
     /**
      * Reads the account just signed in to. A refresh an earlier sign-in started is over first: signing out canceled
      * it, and it may still be ending.
