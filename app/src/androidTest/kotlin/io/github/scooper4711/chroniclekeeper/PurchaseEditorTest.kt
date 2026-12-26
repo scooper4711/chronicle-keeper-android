@@ -186,7 +186,7 @@ class PurchaseEditorTest {
 
     private fun waitForGold(copper: Long) = compose.waitUntil(TIMEOUT_MILLIS) { gold()?.amount == copper }
 
-    private fun gold() = ledger()?.groups?.first { it.id == "9001#1" }?.rows?.filterIsInstance<OpeningRow>()
+    private fun gold() = ledger()?.groups?.firstOrNull { it.id == "9001#1" }?.rows?.filterIsInstance<OpeningRow>()
         ?.first()?.field
 
     /** Proves the menu's Link opens the picker, and a boon chosen there covers the purchase. */
