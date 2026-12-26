@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Added
 - The sign-in screen opens About, so the privacy policy can be read before a password is typed
 - After paizo.com has refused your password, the bar at the bottom says so until you have given a new one, and Update
@@ -19,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - An amount or a character sheet's link typed without pressing Done is kept when you leave the app and swipe it away
 - The license notices list each book under its own license, and two remastered books that were missing
+
+[0.6.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.6.0
 
 ## [0.5.1] - 2026-12-25
 
