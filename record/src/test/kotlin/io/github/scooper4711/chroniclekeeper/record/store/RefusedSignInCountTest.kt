@@ -15,11 +15,13 @@ import io.github.scooper4711.tabletopkit.http.StubHttpClient
 import io.github.scooper4711.tabletopkit.http.html
 import java.io.File
 import java.net.SocketTimeoutException
+import java.net.URLEncoder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.TestScope
@@ -68,6 +70,38 @@ class RefusedSignInCountTest {
         assertFalse(mark.isSet)
         session.signIn(sampleAccount)
         assertEquals(2, signIns(site), "the user's own sign-in")
+    }
+
+    /** The new password goes out once, with the kept account's email; a refused one changes nothing that is kept. */
+    @Test
+    fun aNewPasswordIsSentOnceForTheKeptAccount() = storeTest { scope ->
+        val site = site { html(Fixture.text("sign-in-rejected-ajax")) }
+        val session = launch(site, scope, readBefore = true)
+        assertFalse(session.isPasswordRefused)
+        session.liveStore.refresh()
+        assertTrue(session.isPasswordRefused)
+
+        session.updatePassword("a new one")
+        assertEquals(2, signIns(site), "the refresh and the new password")
+        val sent = String(assertNotNull(site.sentRequests.last { it.method == HttpMethod.Post }.body), Charsets.UTF_8)
+        assertTrue(URLEncoder.encode(sampleAccount.email, "UTF-8") in sent)
+        assertEquals(sampleAccount, credentials.load())
+        assertTrue(session.isPasswordRefused)
+
+        assertNotNull(session.signInError.value)
+        session.forgetSignInError()
+        assertNull(session.signInError.value)
+    }
+
+    @Test
+    fun withoutAnAccountThereIsNoPasswordToUpdate() = storeTest { scope ->
+        val site = site { html(Fixture.text("sign-in-rejected-ajax")) }
+        val session = launch(site, scope, readBefore = true)
+        session.liveStore.refresh()
+        session.signOut()
+        assertFalse(session.isPasswordRefused)
+        session.updatePassword("a new one")
+        assertEquals(1, signIns(site), "the refresh alone")
     }
 
     @Test
