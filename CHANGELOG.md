@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
+
 ### Fixed
 - At the largest font sizes, the list of characters shows each name in full, under the portrait, and is wider on a
   tablet, instead of cutting names to a few letters. On a character's page the name goes under the portrait too
