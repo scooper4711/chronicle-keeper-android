@@ -15,13 +15,13 @@ check: code-lines ## What CI runs: tests, coverage, code limits, Lint and a debu
 	@! grep -rn 'androidx.compose.ui.test.junit4.create' --include='*.kt' */src/androidTest \
 		|| (echo 'Use androidx.compose.ui.test.junit4.v2 rules (#64)'; exit 1)
 	./gradlew :adventures:check :record:check :screens:check :bundle:check :kit-skins:test :kit-files:test :kit-accounts:test :kit-http:test \
-		:device:testDebugUnitTest :app:testDebugUnitTest :device:codeLimits :ledger-ui:codeLimits :app:codeLimits :device:lintDebug :ledger-ui:lintDebug \
+		:device:testDebugUnitTest :app:testDebugUnitTest :device:codeLimits :ledger-ui:codeLimits :sign-in:codeLimits :app:codeLimits :device:lintDebug :ledger-ui:lintDebug :sign-in:lintDebug \
 		:app:lintDebug :app:assembleDebug :app:assembleRelease
 
 # A new Gradle module goes into this list too, or nothing measures it.
 code-lines: ## Each module's lines of code; fails when one is over 5,000 or its ceiling in code-lines.tsv
 	ruby kit/scripts/code-lines.rb --ext kt --module adventures=adventures/src/main --module record=record/src/main --module screens=screens/src/main \
-		--module device=device/src/main --module bundle=bundle/src/main --module ledger-ui=ledger-ui/src/main --module app=app/src/main
+		--module device=device/src/main --module bundle=bundle/src/main --module ledger-ui=ledger-ui/src/main --module sign-in=sign-in/src/main --module app=app/src/main
 
 limits: ## The code limits (the Swift repos' SwiftLint limits) of every module, as the pre-commit hook runs them
 	./gradlew --quiet codeLimits

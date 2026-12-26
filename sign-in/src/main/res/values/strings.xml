@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The sign-in screen (SignInView). -->
+    <string name="sign_in_explanation">Sign in with your paizo.com account to read your characters from
+        My Organized Play.</string>
+    <string name="email_address">Email Address</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="try_the_demo">Try the Demo Account</string>
+    <string name="password_note">Your password stays on this device and is only ever sent to paizo.com.</string>
+
+    <!-- Update Password (UpdatePassword), from the status bar after a refusal. -->
+    <string name="update_password_item">Update Password&#8230;</string>
+    <string name="update_password">Update Password</string>
+    <string name="checking_password">Checking the password with paizo.com&#8230;</string>
+    <string name="cancel">Cancel</string>
+</resources>

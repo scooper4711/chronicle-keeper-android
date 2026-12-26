@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.text
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
+import io.github.scooper4711.chroniclekeeper.signin.R as SignInR
 import io.github.scooper4711.chroniclekeeper.ui.ACCOUNT_MENU_ITEM
 import io.github.scooper4711.chroniclekeeper.ui.SIDEBAR
 import org.junit.After
@@ -34,9 +35,9 @@ class SignInTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private val email get() = compose.onNodeWithText(text(R.string.email_address))
-    private val password get() = compose.onNodeWithText(text(R.string.password))
-    private val signIn get() = compose.onNodeWithText(text(R.string.sign_in))
+    private val email get() = compose.onNodeWithText(text(SignInR.string.email_address))
+    private val password get() = compose.onNodeWithText(text(SignInR.string.password))
+    private val signIn get() = compose.onNodeWithText(text(SignInR.string.sign_in))
 
     @Before
     fun startSignedOut() = AppLaunch.reset()
@@ -47,7 +48,7 @@ class SignInTest {
     @Test
     fun signInWaitsForBothFields() {
         AppLaunch.launch(demo = false).use {
-            compose.waitForText(text(R.string.sign_in))
+            compose.waitForText(text(SignInR.string.sign_in))
             signIn.assertIsNotEnabled()
             email.performTextInput("player@example.com")
             signIn.assertIsNotEnabled()
@@ -59,14 +60,14 @@ class SignInTest {
     @Test
     fun leavingTheDemoComesBackToEmptyFields() {
         AppLaunch.launch(demo = false).use {
-            compose.waitForText(text(R.string.sign_in))
+            compose.waitForText(text(SignInR.string.sign_in))
             email.performTextInput("player@example.com")
             password.performTextInput("sample-password")
-            compose.onNodeWithText(text(R.string.try_the_demo)).performScrollTo().performClick()
+            compose.onNodeWithText(text(SignInR.string.try_the_demo)).performScrollTo().performClick()
             compose.waitForTag(SIDEBAR)
             compose.onNodeWithContentDescription(text(R.string.account)).performClick()
             compose.onNodeWithTag(ACCOUNT_MENU_ITEM).performClick()
-            compose.waitForText(text(R.string.sign_in))
+            compose.waitForText(text(SignInR.string.sign_in))
             email.assert(isEmpty)
             password.assert(isEmpty)
         }

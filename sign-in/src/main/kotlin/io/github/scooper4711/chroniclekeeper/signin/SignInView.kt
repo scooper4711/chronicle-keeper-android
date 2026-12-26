@@ -1,4 +1,4 @@
-package io.github.scooper4711.chroniclekeeper.ui
+package io.github.scooper4711.chroniclekeeper.signin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,9 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -41,10 +38,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.screens.SignInScreen
 import io.github.scooper4711.chroniclekeeper.screens.SignInState
-import io.github.scooper4711.tabletopkit.about.AboutDialog
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -55,26 +50,26 @@ import kotlinx.coroutines.Dispatchers
  * the same frame it was typed in, as a text field needs.
  */
 @Composable
-fun SignInView(screen: SignInScreen, onDemo: () -> Unit) {
+fun SignInView(screen: SignInScreen, appName: String, onDemo: () -> Unit, about: @Composable () -> Unit) {
     val state by screen.state.collectAsStateWithLifecycle()
     Column(
         modifier = Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Header()
+        Header(appName)
         Fields(screen, state)
         state.error?.let { SignInError(it) }
         Buttons(state, onSignIn = screen::submit, onDemo = onDemo)
         SignInNote(stringResource(R.string.password_note))
-        AboutButton()
+        about()
     }
 }
 
 private val MAXIMUM_WIDTH = 380.dp
 
 @Composable
-private fun Header() {
+private fun Header(appName: String) {
     Column(
         modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -85,7 +80,7 @@ private fun Header() {
             tint = MaterialTheme.colorScheme.primary,
         )
         Text(
-            stringResource(R.string.app_name),
+            appName,
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
         )
@@ -115,22 +110,28 @@ private fun Fields(screen: SignInScreen, state: SignInState) {
             ),
             singleLine = true,
         )
-        OutlinedTextField(
-            value = password,
-            onValueChange = screen::typePassword,
-            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
-            enabled = state.areFieldsEnabled,
-            label = { Text(stringResource(R.string.password)) },
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { screen.submit() }),
-            singleLine = true,
-        )
+        PasswordField(password, screen::typePassword, onDone = screen::submit, isEnabled = state.areFieldsEnabled)
     }
 }
 
+/** A field for a password, hidden as it is typed; Done on the keyboard is the button's press. */
 @Composable
-private fun SignInError(message: String) {
+internal fun PasswordField(password: String, onType: (String) -> Unit, onDone: () -> Unit, isEnabled: Boolean) {
+    OutlinedTextField(
+        value = password,
+        onValueChange = onType,
+        modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
+        enabled = isEnabled,
+        label = { Text(stringResource(R.string.password)) },
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        singleLine = true,
+    )
+}
+
+@Composable
+internal fun SignInError(message: String) {
     Row(
         modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -142,7 +143,7 @@ private fun SignInError(message: String) {
 }
 
 @Composable
-private fun SignInNote(note: String) {
+internal fun SignInNote(note: String) {
     Text(
         note,
         modifier = Modifier.widthIn(max = MAXIMUM_WIDTH),
@@ -150,14 +151,6 @@ private fun SignInNote(note: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
-}
-
-/** About, with the privacy policy in it, for whoever is asked for a password here (#128). */
-@Composable
-private fun AboutButton() {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { isOpen = true }) { Text(stringResource(R.string.about)) }
-    if (isOpen) AboutDialog(aboutInfo(), onDismiss = { isOpen = false })
 }
 
 @Composable

@@ -97,14 +97,6 @@ class SignInScreen internal constructor(private val session: SessionLane) {
         mutablePassword.value = ""
     }
 
-    /** What the live account's calls wait on, as its refresh progress tells the status bar. */
-    private fun noteOf(made: AccountSession): Flow<String?> =
-        made.liveStore.refreshProgress.followLatest(::countsOf).map(::noteIn).distinctUntilChanged()
-
-    private fun countsOf(progress: RefreshProgress?): Flow<RequestCount?> = progress?.state ?: flowOf(null)
-
-    private fun noteIn(count: RequestCount?): String? = count?.note
-
     private fun account(): Flow<Credentials> = combine(email, password, ::credentials)
 
     private fun stateOf(account: Credentials, isSigningIn: Boolean, error: String?, note: String?) =
@@ -113,3 +105,9 @@ class SignInScreen internal constructor(private val session: SessionLane) {
     private fun credentials(email: String, password: String) =
         Credentials(email = PageText.trimmedOfSpaces(email), password = password)
 }
+
+/** What the live account's calls wait on, as its refresh progress tells the status bar. */
+internal fun noteOf(made: AccountSession): Flow<String?> =
+    made.liveStore.refreshProgress.followLatest(::countsOf).map { it?.note }.distinctUntilChanged()
+
+private fun countsOf(progress: RefreshProgress?): Flow<RequestCount?> = progress?.state ?: flowOf(null)

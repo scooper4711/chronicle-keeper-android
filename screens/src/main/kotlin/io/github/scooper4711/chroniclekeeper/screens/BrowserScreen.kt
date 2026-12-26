@@ -1,12 +1,14 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.networking.FailureMessage
 import io.github.scooper4711.chroniclekeeper.record.networking.RequestCount
 import io.github.scooper4711.chroniclekeeper.record.roster.CharacterSort
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.CharacterStore
 import io.github.scooper4711.chroniclekeeper.record.store.refresh
+import io.github.scooper4711.tabletopkit.accounts.KeptPasswordError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,7 +99,7 @@ class BrowserScreen internal constructor(
     init {
         session.show(mutableSidebar) { made -> made.store.followLatest(::sidebarOf) }
         session.show(mutableDetail) { made -> made.store.followLatest(::detailOf) }
-        session.show(mutableStatus) { made -> made.store.followLatest(::statusOf) }
+        session.show(mutableStatus) { made -> made.store.followLatest { statusOf(made, it) } }
         session.show(mutableToolbar) { made -> made.store.followLatest { toolbarOf(made, it) } }
         session.show(mutableCard) { made -> made.store.followLatest(::cardOf) }
         session.show(mutablePortraits) { made -> made.mode.map(portraits::of) }
@@ -164,13 +166,20 @@ class BrowserScreen internal constructor(
     private fun detailOf(store: CharacterStore): Flow<DetailState> =
         combine(store.roster, selection, DetailState.Companion::of)
 
-    /** The status bar, again whenever one of the store's flows it reads changes. */
-    private fun statusOf(store: CharacterStore): Flow<StatusLine> = store.refreshProgress.followLatest { progress ->
-        val counts: Flow<RequestCount?> = progress?.state ?: flowOf(null)
-        val boons = store.boonDownload
-        combine(store.isRefreshing, store.errorMessage, boons, store.lastRefresh, counts) { _, _, _, _, _ ->
-            StatusLine.of(store)
+    /** The status bar, again whenever one of the store's flows it reads changes, or a sign-in ends. */
+    private fun statusOf(made: AccountSession, store: CharacterStore): Flow<StatusLine> {
+        val lines = store.refreshProgress.followLatest { progress ->
+            val counts: Flow<RequestCount?> = progress?.state ?: flowOf(null)
+            val boons = store.boonDownload
+            combine(store.isRefreshing, store.errorMessage, boons, store.lastRefresh, counts) { _, _, _, _, _ -> }
         }
+        return combine(lines, made.isSigningIn) { _, _ -> refusalOf(made, store) ?: StatusLine.of(store) }
+    }
+
+    /** What the bar says while paizo.com has refused the kept password; null when it hasn't, and during a refresh. */
+    private fun refusalOf(made: AccountSession, store: CharacterStore): StatusLine? {
+        if (store.isRefreshing.value || !made.isPasswordRefused) return null
+        return StatusLine.PasswordRefused(store.errorMessage.value ?: FailureMessage.text(KeptPasswordError.Refused()))
     }
 
     private fun cardOf(store: CharacterStore): Flow<CardState> =
