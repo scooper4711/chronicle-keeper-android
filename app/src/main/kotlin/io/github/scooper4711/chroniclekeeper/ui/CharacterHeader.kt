@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -40,14 +41,36 @@ import io.github.scooper4711.chroniclekeeper.screens.CharacterPageState
  */
 @Composable
 fun CharacterHeader(page: CharacterPageState, context: PageContext, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        PortraitButton(page, context)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Identity(page)
-            page.unreported?.let { UnreportedLine(it) }
-            page.sheet.headerTitle?.let { title ->
-                OutlinedButton(onClick = { context.opener.open(page.sheet) }) { Text(title) }
-            }
+    HeaderArrangement(modifier.fillMaxWidth(), portrait = { PortraitButton(page, context) }) {
+        Identity(page)
+        page.unreported?.let { UnreportedLine(it) }
+        page.sheet.headerTitle?.let { title ->
+            OutlinedButton(onClick = { context.opener.open(page.sheet) }) { Text(title) }
+        }
+    }
+}
+
+/**
+ * The portrait with the facts beside it; at the largest font sizes the facts go under it, where a name has the page's
+ * width and isn't broken inside its words (the Swift's `arrangement`).
+ */
+@Composable
+internal fun HeaderArrangement(
+    modifier: Modifier,
+    portrait: @Composable () -> Unit,
+    facts: @Composable ColumnScope.() -> Unit
+) {
+    val gap = Arrangement.spacedBy(16.dp)
+    val lines = Arrangement.spacedBy(6.dp)
+    if (isLargeText()) {
+        Column(modifier, verticalArrangement = gap) {
+            portrait()
+            Column(verticalArrangement = lines, content = facts)
+        }
+    } else {
+        Row(modifier, horizontalArrangement = gap) {
+            portrait()
+            Column(Modifier.weight(1f), verticalArrangement = lines, content = facts)
         }
     }
 }

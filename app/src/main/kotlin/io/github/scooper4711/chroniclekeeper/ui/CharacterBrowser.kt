@@ -36,11 +36,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
@@ -93,16 +95,20 @@ private fun BrowserBody(appScreen: AppScreen) {
             // The keyboard's room too: edge to edge, the window doesn't shrink for it, and the ledger's editor
             // sits low.
             val content = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
-            BrowserPanes(layout, browser, portraits, content)
+            val listWidth = BrowserLayout.listWidth(maxWidth.value.toInt(), LocalDensity.current.fontScale).dp
+            BrowserPanes(BrowserFrame(layout, listWidth), browser, portraits, content)
         }
     }
 }
 
+/** How the browser is laid out, and how wide its list is beside the detail. */
+private class BrowserFrame(val layout: BrowserLayout, val listWidth: Dp)
+
 @Composable
-private fun BrowserPanes(layout: BrowserLayout, browser: BrowserScreen, portraits: PortraitStore, modifier: Modifier) {
-    when (layout) {
+private fun BrowserPanes(frame: BrowserFrame, browser: BrowserScreen, portraits: PortraitStore, modifier: Modifier) {
+    when (frame.layout) {
         BrowserLayout.SideBySide -> Row(modifier) {
-            CharacterSidebar(browser, portraits, Modifier.width(SIDEBAR_WIDTH).fillMaxHeight())
+            CharacterSidebar(browser, portraits, Modifier.width(frame.listWidth).fillMaxHeight())
             VerticalDivider()
             CharacterDetail(browser, portraits, Modifier.weight(1f).fillMaxHeight())
         }
@@ -110,8 +116,6 @@ private fun BrowserPanes(layout: BrowserLayout, browser: BrowserScreen, portrait
         BrowserLayout.Detail -> CharacterDetail(browser, portraits, modifier)
     }
 }
-
-private val SIDEBAR_WIDTH = 300.dp
 
 /** The ID card on its own, over the browser, while `isShown` and a refresh has read a card (`showsCard`). */
 @Composable
