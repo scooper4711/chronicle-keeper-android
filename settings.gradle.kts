@@ -17,7 +17,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "chronicle-keeper-android"
-include(":adventures", ":record", ":screens", ":level-notice", ":device", ":bundle", ":ledger-ui", ":app")
+include(":adventures", ":record", ":screens", ":level-notice", ":device", ":bundle", ":ledger-ui", ":sign-in", ":app")
 
 // What the Tableside Toolkit's Android apps share, built as part of this build with this build's versions.
 include(":kit-skins", ":kit-skin-compose", ":kit-about-compose")

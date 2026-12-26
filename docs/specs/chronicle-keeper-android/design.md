@@ -14,6 +14,8 @@
   `level-notice/`.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
   the clipboard and PDF drawing. It depends on `record/`.
+- `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
+  app's own, such as the About button.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 
 **The rule: logic goes in `adventures/`, `record/`, `level-notice/` or `screens/`, never in a composable or a view
@@ -161,9 +163,12 @@ those may change, or everyone who updates is signed out.
   account page still asks for a password, is a refusal; one the app can't tell counts as lost.
 - **An answer about an account that has changed meanwhile** is dropped, and paizo.com's session with it. The read then
   goes on with the account kept now.
-- **A typed password** is sent once for each press of Sign In.
-- **The advice after a refusal** differs from the Apple app's ("Update your password under Accounts"): this app has no
-  such page, so it says to sign out and to sign in again.
+- **A typed password** is sent once for each press of Sign In, the same one too.
+- **After a refusal** the status bar says so and offers Update Password, also after a restart, until paizo.com accepts
+  a password (#142). The dialog asks for the password alone: `AccountSession.updatePassword` takes the email from the
+  kept account, so one account's record can't come under another. The Apple app's form lets another account sign in
+  there; here that is signing out first. What was read stays, and once the password is kept the account is read again
+  by itself. Closing the dialog cancels the check and keeps nothing; turning the device doesn't.
 - **It leaves once for each time the app sends it,** as every request does. The client is the kit's (`:kit-http`), given
   this app's user agent by `PaizoClient` in `device`. OkHttp sends one again by itself when a kept
   connection closes without an answer, after a 408 and after a 503 that says to retry at once. The client turns that

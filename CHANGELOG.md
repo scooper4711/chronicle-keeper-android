@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - The sign-in screen opens About, so the privacy policy can be read before a password is typed
+- After paizo.com has refused your password, the bar at the bottom says so until you have given a new one, and Update
+  Password asks for it. You no longer have to sign out, so your characters stay while it is checked
 
 ### Changed
 - The app has its real icon, the same as on iPhone and iPad: a character sheet with a hooded adventurer and a gold

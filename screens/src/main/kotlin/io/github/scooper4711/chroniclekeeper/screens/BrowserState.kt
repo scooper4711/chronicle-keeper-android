@@ -109,6 +109,12 @@ sealed interface StatusLine {
     /** The last refresh or change failed. */
     data class Failed(val message: String) : StatusLine
 
+    /**
+     * paizo.com refused the kept password, and only the user's new one helps: the bar has a button for it, also after
+     * a restart, until paizo.com accepts one. Not in the Swift, whose Settings have an Accounts page.
+     */
+    data class PasswordRefused(val message: String) : StatusLine
+
     /** "Downloading boons: 3 of 12", or instead what the downloads wait on while there is something (#158). */
     data class DownloadingBoons(val done: Int, val total: Int, val note: String? = null) : StatusLine {
         val fraction: Double

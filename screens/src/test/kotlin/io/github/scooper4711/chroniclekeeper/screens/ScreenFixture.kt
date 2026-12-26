@@ -9,10 +9,12 @@ import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
 import io.github.scooper4711.chroniclekeeper.record.store.Gate
 import io.github.scooper4711.chroniclekeeper.record.store.SAMPLE_PASSWORD
 import io.github.scooper4711.chroniclekeeper.record.store.accountStub
-import io.github.scooper4711.chroniclekeeper.record.store.keptPassword
 import io.github.scooper4711.chroniclekeeper.record.store.liveAccount
 import io.github.scooper4711.tabletopkit.accounts.Credentials
 import io.github.scooper4711.tabletopkit.accounts.InMemoryCredentialStore
+import io.github.scooper4711.tabletopkit.accounts.InMemoryRefusalMark
+import io.github.scooper4711.tabletopkit.accounts.KeptPassword
+import io.github.scooper4711.tabletopkit.accounts.RefusalMark
 import io.github.scooper4711.tabletopkit.http.HttpClient
 import io.github.scooper4711.tabletopkit.http.HttpRequest
 import io.github.scooper4711.tabletopkit.http.HttpResponse
@@ -42,7 +44,8 @@ class ScreenFixture(
         val progress: RefreshProgress? = null,
         val selected: String? = null,
         val listChoices: ChoiceStore = MemoryChoiceStore(),
-        val levelNoticeMark: LevelNoticeMark = MemoryLevelNoticeMark()
+        val levelNoticeMark: LevelNoticeMark = MemoryLevelNoticeMark(),
+        val mark: RefusalMark = InMemoryRefusalMark()
     )
 
     /** The session, once the lane has made it. */
@@ -52,7 +55,7 @@ class ScreenFixture(
     val app = AppScreen(
         lane,
         {
-            val password = keptPassword(setup.credentials)
+            val password = KeptPassword(setup.credentials, setup.mark)
             val live = liveAccount(setup.http, folder, password, setup.repository, setup.progress)
             session = AccountSession(live, lane)
             session
@@ -65,6 +68,9 @@ class ScreenFixture(
 
     val signIn: SignInScreen
         get() = app.signIn
+
+    val password: PasswordScreen
+        get() = app.password
 
     val browser: BrowserScreen
         get() = app.browser

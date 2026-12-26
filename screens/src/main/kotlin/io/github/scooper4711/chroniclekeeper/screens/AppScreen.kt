@@ -49,6 +49,9 @@ class AppScreen(
 
     val signIn: SignInScreen = SignInScreen(session)
 
+    /** Update Password, which the status bar offers after a refusal. */
+    val password: PasswordScreen = PasswordScreen(session)
+
     val browser: BrowserScreen = BrowserScreen(session, selected, portraits, listChoices)
 
     /** The one-time notice about new levels, shown over the browser. */
