@@ -44,7 +44,13 @@ fun RefusedPasswordLine(message: String, screen: PasswordScreen) {
             )
             Text(message)
         }
-        TextButton(onClick = { isAsking = true }) { Text(stringResource(R.string.update_password_item)) }
+        TextButton(
+            onClick = {
+                // It opens empty, also when the line went away the last time without the dialog being closed.
+                screen.close()
+                isAsking = true
+            },
+        ) { Text(stringResource(R.string.update_password_item)) }
     }
     if (!isAsking) return
     UpdatePasswordDialog(
