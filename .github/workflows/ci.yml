@@ -64,8 +64,8 @@ jobs:
 
       - name: Code limits, Lint and a build of the app
         run: >-
-          ./gradlew :device:codeLimits :ledger-ui:codeLimits :app:codeLimits
-          :device:lintDebug :ledger-ui:lintDebug :app:lintDebug :app:assembleDebug
+          ./gradlew :device:codeLimits :ledger-ui:codeLimits :sign-in:codeLimits :app:codeLimits
+          :device:lintDebug :ledger-ui:lintDebug :sign-in:lintDebug :app:lintDebug :app:assembleDebug
           --console=plain
 
       # Unsigned: R8 shrinks the app the way a release does, and fails here on what it would break.
@@ -85,6 +85,7 @@ jobs:
             device/build/reports
             bundle/build/reports
             ledger-ui/build/reports
+            sign-in/build/reports
             app/build/reports
           if-no-files-found: ignore
 

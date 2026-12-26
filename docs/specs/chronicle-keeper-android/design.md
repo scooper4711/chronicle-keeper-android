@@ -11,6 +11,8 @@
   waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `record/`.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
   the clipboard and PDF drawing. It depends on `record/`.
+- `sign-in/` is the sign-in screen in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
+  app's own, such as the About button.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 
 **The rule: logic goes in `adventures/`, `record/` or `screens/`, never in a composable or a view model.** Shipped code

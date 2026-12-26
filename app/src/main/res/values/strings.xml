@@ -2,15 +2,6 @@
 <resources>
     <string name="app_name">Chronicle Keeper</string>
 
-    <!-- The sign-in screen (SignInView). -->
-    <string name="sign_in_explanation">Sign in with your paizo.com account to read your characters from
-        My Organized Play.</string>
-    <string name="email_address">Email Address</string>
-    <string name="password">Password</string>
-    <string name="sign_in">Sign In</string>
-    <string name="try_the_demo">Try the Demo Account</string>
-    <string name="password_note">Your password stays on this device and is only ever sent to paizo.com.</string>
-
     <!-- The browser (MainWindow, CharacterSidebar, AccountMenu). -->
     <string name="characters">Characters</string>
     <string name="character_search">Name or number</string>

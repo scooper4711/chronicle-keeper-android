@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.text
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
+import io.github.scooper4711.chroniclekeeper.signin.R as SignInR
 import io.github.scooper4711.chroniclekeeper.ui.SIDEBAR
 import org.junit.After
 import org.junit.Rule
@@ -33,7 +34,7 @@ class AboutTest {
     fun theSignInScreenLeadsToThePrivacyPolicy() {
         AppLaunch.reset()
         AppLaunch.launch(demo = false).use {
-            compose.waitForText(text(R.string.sign_in))
+            compose.waitForText(text(SignInR.string.sign_in))
             compose.onNodeWithText(text(R.string.about)).performScrollTo().performClick()
             compose.onNodeWithText("Privacy Policy").performScrollTo().assertIsDisplayed()
         }

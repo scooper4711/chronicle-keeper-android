@@ -8,6 +8,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,14 @@ fun AccountMenu(appScreen: AppScreen) {
         }
     }
     if (isAboutOpen) AboutDialog(aboutInfo(), onDismiss = { isAboutOpen = false })
+}
+
+/** About, with the privacy policy in it, for whoever is asked for a password here (#128). */
+@Composable
+internal fun AboutButton() {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { isOpen = true }) { Text(stringResource(R.string.about)) }
+    if (isOpen) AboutDialog(aboutInfo(), onDismiss = { isOpen = false })
 }
 
 /** What About says of this app; the sign-in screen opens it too. */
