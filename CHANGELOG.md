@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
 ### Added
 - A character with a Demiplane link can take its portrait from there: Use Demiplane Portrait in the portrait's menu, or
   Use Portrait from Demiplane under the link. The app asks Demiplane only when you choose it
@@ -17,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - At the largest font sizes, the list of characters shows each name in full, under the portrait, and is wider on a
   tablet, instead of cutting names to a few letters. On a character's page the name goes under the portrait too
+
+[0.7.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.7.0
 
 ## [0.6.0] - 2026-12-26
 
