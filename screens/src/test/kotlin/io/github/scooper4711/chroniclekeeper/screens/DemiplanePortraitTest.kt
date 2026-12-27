@@ -156,8 +156,37 @@ class DemiplanePortraitTest {
         assertEquals(emptyList(), File(base, "Portraits").list().orEmpty().toList())
     }
 
+    @Test
+    fun aPictureIsDroppedWhenTheLinkNamesAnotherSheetByThen() = storeTest { lane ->
+        val screens = signedIn(lane)
+        useWhileTheLinkBecomes(OTHER_SHEET, screens)
+        assertEquals(listOf(SHEET), asked)
+        assertEquals("", screens.portrait)
+        assertEquals(DemiplaneOffer(screens.hero, isReading = false), screens.offer)
+    }
+
+    @Test
+    fun aPictureIsKeptWhenTheLinkStillNamesTheSameSheet() = storeTest { lane ->
+        val screens = signedIn(lane)
+        useWhileTheLinkBecomes("$SHEET?tab=feats", screens)
+        assertContentEquals(byteArrayOf(1), File(File(base, "Portraits"), screens.portrait).readBytes())
+    }
+
+    /** Asks for `SHEET`'s portrait, and changes the character's link before Demiplane answers. */
+    private fun TestScope.useWhileTheLinkBecomes(changed: String, screens: ScreenFixture) {
+        val gate = CompletableDeferred<ByteArray?>()
+        answer = { gate.await() }
+        link(screens, SHEET)
+        use(screens)
+        link(screens, changed)
+        gate.complete(byteArrayOf(1))
+        testScheduler.advanceUntilIdle()
+    }
+
     private companion object {
         const val SHEET =
             "https://app.demiplane.com/nexus/pathfinder2e/character-sheet/00000000-1111-4222-8333-444444444444"
+        const val OTHER_SHEET =
+            "https://app.demiplane.com/nexus/pathfinder2e/character-sheet/00000000-1111-4222-8333-555555555555"
     }
 }
