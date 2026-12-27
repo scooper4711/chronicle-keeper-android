@@ -13,13 +13,15 @@ class PortraitPlacesTest {
 
     @Test
     fun theDemoShowsItsOwnPicturesAndEveryOtherModeTheUsers() {
-        val places = PortraitPlaces(own, demo)
+        val places = PortraitPlaces(own, demo) { null }
         assertEquals(demo, places.of(AccountSession.Mode.Demo))
         assertEquals(own, places.of(AccountSession.Mode.SignedOut))
     }
 
     @Test
     fun oneFolderForBothIsRefusedSoClearingTheDemoCantEmptyTheUsers() {
-        assertFailsWith<IllegalArgumentException> { PortraitPlaces(own, PortraitStore(File("Account/Portraits"))) }
+        assertFailsWith<IllegalArgumentException> {
+            PortraitPlaces(own, PortraitStore(File("Account/Portraits"))) { null }
+        }
     }
 }

@@ -3,8 +3,11 @@ package io.github.scooper4711.chroniclekeeper
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import io.github.scooper4711.chroniclekeeper.demiplane.DemiplanePortraitSource
 import io.github.scooper4711.chroniclekeeper.device.card.CardTrimmer
 import io.github.scooper4711.chroniclekeeper.device.credentials.PaizoAccount
+import io.github.scooper4711.chroniclekeeper.device.image.PortraitPng
+import io.github.scooper4711.chroniclekeeper.device.network.DemiplaneClient
 import io.github.scooper4711.chroniclekeeper.device.network.PaizoClient
 import io.github.scooper4711.chroniclekeeper.device.pdf.DemoPdf
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayClient
@@ -12,8 +15,11 @@ import io.github.scooper4711.chroniclekeeper.record.networking.RefreshProgress
 import io.github.scooper4711.chroniclekeeper.record.networking.RetryPolicy
 import io.github.scooper4711.chroniclekeeper.record.storage.FileCharacterRepository
 import io.github.scooper4711.chroniclekeeper.record.store.AccountSession
+import io.github.scooper4711.chroniclekeeper.screens.DemiplanePictures
 import io.github.scooper4711.tabletopkit.http.PacedHttpClient
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Makes the account session on this device: the Swift's `LiveAccount.standard()`, with the real paizo.com, the
@@ -22,6 +28,15 @@ import kotlinx.coroutines.CoroutineScope
  * what is sent.
  */
 class SessionFactory(private val context: Context, private val lane: CoroutineScope) {
+    /** Reads a portrait from Demiplane, with a client apart from paizo.com's, and cuts it as a picked one is cut. */
+    fun demiplanePictures(): DemiplanePictures {
+        val source = DemiplanePortraitSource(DemiplaneClient.make(BuildConfig.VERSION_NAME, ::isOnline))
+        return DemiplanePictures { sheet ->
+            val picture = source.imageData(sheet)
+            withContext(Dispatchers.Default) { PortraitPng.scaled(picture) }
+        }
+    }
+
     fun make(): AccountSession {
         val password = PaizoAccount.password(context.noBackupFilesDir)
         val progress = RefreshProgress()

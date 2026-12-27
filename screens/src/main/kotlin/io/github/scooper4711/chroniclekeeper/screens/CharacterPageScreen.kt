@@ -45,6 +45,9 @@ class CharacterPageScreen internal constructor(
     /** The confirmation of a session's chronicle sheet and every change to the sheet. */
     val chronicle = ChronicleScreen(session)
 
+    /** Taking the portrait from the character's Demiplane sheet. */
+    val demiplane = DemiplanePortrait(session, selection, portraits)
+
     /** The page of the selected character; null while none is selected or the store has no such record. */
     val page: StateFlow<CharacterPageState?> = mutablePage.asStateFlow()
 

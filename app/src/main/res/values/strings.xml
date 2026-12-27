@@ -75,6 +75,8 @@
     <string name="choose_portrait">Choose Portrait</string>
     <string name="change_portrait">Change Portrait</string>
     <string name="paste_image">Paste Image</string>
+    <string name="use_demiplane_portrait">Use Demiplane Portrait</string>
+    <string name="use_portrait_from_demiplane">Use Portrait from Demiplane</string>
     <string name="choose_from_photos">Choose from Photos&#8230;</string>
     <string name="choose_from_files">Choose from Files&#8230;</string>
     <string name="remove_portrait">Remove Portrait</string>

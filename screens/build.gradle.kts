@@ -6,6 +6,8 @@ plugins {
 
 dependencies {
     api(project(":record"))
+    // api: the app hands in how a Demiplane sheet's portrait is read.
+    api(project(":demiplane"))
     // The stubs of paizo.com (`accountStub`, `liveAccount`) and `storeTest`.
     testImplementation(testFixtures(project(":record")))
     testImplementation(libs.coroutines.test)

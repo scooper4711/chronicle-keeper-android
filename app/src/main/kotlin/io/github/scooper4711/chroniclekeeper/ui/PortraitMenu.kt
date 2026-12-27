@@ -11,10 +11,13 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.files.PickedBytes
 import io.github.scooper4711.chroniclekeeper.files.PickedFile
@@ -33,7 +36,8 @@ data class PortraitMenuOpening(val isOpen: Boolean, val hasClipboardImage: Boole
 /**
  * The portrait's menu (`CharacterHeader.portraitMenu`): Paste Image when the clipboard holds a picture, Choose from
  * Photos and Choose from Files, and Remove Portrait when the character has one. `hasClipboardImage` is read when the
- * menu opens (see `ClipboardImage`). "Use Demiplane Portrait" and dropping a picture are left out.
+ * menu opens (see `ClipboardImage`). "Use Demiplane Portrait" shows for a character with a Demiplane sheet. Dropping a
+ * picture is left out.
  *
  * The pickers need no permission: the photo picker and the document picker hand the app the one picture the user
  * chose. Every picked picture is read off the main thread (`PickedFile.read`) and scaled off it (`PortraitImport`).
@@ -48,6 +52,8 @@ fun PortraitMenu(
     val (isOpen, hasClipboardImage) = opening
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val offer by screen.demiplane.offer.collectAsStateWithLifecycle()
+    val demiplane = offer?.takeIf { it.characterId == page.id }
     val import = remember(screen) { PortraitImport(screen) }
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { scope.importFrom(context, import, page.id, it) }
@@ -56,33 +62,38 @@ fun PortraitMenu(
         uri?.let { scope.importFrom(context, import, page.id, it) }
     }
     DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
-        for (choice in PortraitChoice.menu(hasClipboardImage, page.hasPortrait)) {
+        for (choice in PortraitChoice.menu(hasClipboardImage, demiplane != null, page.hasPortrait)) {
             val choose = {
                 onDismiss()
                 when (choice) {
                     PortraitChoice.PasteImage -> scope.paste(context, import, page.id)
+                    PortraitChoice.UseDemiplane -> screen.demiplane.use(page.id)
                     PortraitChoice.ChoosePhoto ->
                         photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     PortraitChoice.ChooseFile -> files.launch(arrayOf(IMAGES))
                     PortraitChoice.Remove -> screen.removePortrait(page.id)
                 }
             }
-            DropdownMenuItem(text = { ChoiceText(choice) }, onClick = choose)
+            // Off while the portrait is read, as the settings form's button is.
+            val isOn = choice != PortraitChoice.UseDemiplane || demiplane?.isReading == false
+            DropdownMenuItem(text = { ChoiceText(choice, isOn) }, onClick = choose, enabled = isOn)
         }
     }
 }
 
 @Composable
-private fun ChoiceText(choice: PortraitChoice) {
+private fun ChoiceText(choice: PortraitChoice, isOn: Boolean) {
     val label = when (choice) {
         PortraitChoice.PasteImage -> R.string.paste_image
+        PortraitChoice.UseDemiplane -> R.string.use_demiplane_portrait
         PortraitChoice.ChoosePhoto -> R.string.choose_from_photos
         PortraitChoice.ChooseFile -> R.string.choose_from_files
         PortraitChoice.Remove -> R.string.remove_portrait
     }
     // Remove is destructive, in the error color.
     val scheme = MaterialTheme.colorScheme
-    val color = if (choice == PortraitChoice.Remove) scheme.error else scheme.onSurface
+    // An item that is off keeps the menu's own faded color.
+    val color = if (choice == PortraitChoice.Remove) scheme.error else if (isOn) scheme.onSurface else Color.Unspecified
     Text(stringResource(label), color = color)
 }
 
