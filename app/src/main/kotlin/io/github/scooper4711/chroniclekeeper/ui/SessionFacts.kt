@@ -51,7 +51,7 @@ private fun SessionFact(fact: SessionFactState, detail: SessionDetailState, acti
         )
         when (val value = fact.value) {
             is FactValue.Line -> Text(value.text)
-            is FactValue.TrackChoice -> TrackMenu(SESSION_POSITION, detail.row, actions.row, Modifier)
+            is FactValue.TrackChoice -> TrackButton(SESSION_POSITION, detail.row, actions.row)
             is FactValue.PlayedAsChoice -> PlayedAsMenu(detail.sessionId, value.playedAs, actions.choosePregen)
             is FactValue.CreditTimingChoice -> CreditTimingMenu(detail.sessionId, value.timing, actions.chooseTiming)
             is FactValue.Gauge -> Gauge(value)
