@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Who Can Play…? lists adventures in the order of the titles it shows, so Starfinder Society's first season is in
+  order: #1-10 comes before #1-20
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

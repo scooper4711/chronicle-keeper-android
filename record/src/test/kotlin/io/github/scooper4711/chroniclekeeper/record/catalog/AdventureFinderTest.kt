@@ -114,6 +114,21 @@ class AdventureFinderTest {
     }
 
     @Test
+    fun listsAdventuresByTheTitlesItShows() {
+        val sessions = listOf(
+            "#1-20: Magic Unleashed", "Starfinder Society Scenario #1-10: Rites of Rekindling",
+            "#1-15: Ruins of the World Soul", "Starfinder Society Scenario #1-2: Mystery of the Frozen Moon"
+        ).map { SessionFactory.session(title = it, summary = "") }
+        assertEquals(
+            listOf(
+                "#1-2: Mystery of the Frozen Moon", "#1-10: Rites of Rekindling", "#1-15: Ruins of the World Soul",
+                "#1-20: Magic Unleashed"
+            ),
+            AdventureCatalog(sessions).entries.map { it.shownTitle }
+        )
+    }
+
+    @Test
     fun aRostersCatalogHoldsItsSessionsAdventures() {
         val catalog = AdventureCatalog(roster())
         assertEquals(1, catalog.search("6-04").size)
