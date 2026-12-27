@@ -43,12 +43,12 @@ class AdventureCatalog private constructor(val entries: List<AdventureEntry>) {
             return entry.withCoverArt(covers[entry.id])
         }
 
-        /** By campaign, in the sidebar's order, then by title, numbers in order ("#6-04" before "#6-10"). */
+        /** By campaign, in the sidebar's order, then by the title shown, numbers in order ("#6-04" before "#6-10"). */
         private fun compareEntries(first: AdventureEntry, second: AdventureEntry): Int {
             if (first.campaign.sortOrder != second.campaign.sortOrder) {
                 return first.campaign.sortOrder.compareTo(second.campaign.sortOrder)
             }
-            return StandardOrder.compare(first.title, second.title)
+            return StandardOrder.compare(first.shownTitle, second.shownTitle)
         }
     }
 }
