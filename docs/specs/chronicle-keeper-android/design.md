@@ -15,7 +15,9 @@
   the clipboard and PDF drawing. It depends on `record/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
+- `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and nothing of `app/`.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
+- `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
 **The rule: logic goes in `adventures/`, `record/`, `screens/` or `demiplane/`, never in a composable or a view model.**
 Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
@@ -189,7 +191,7 @@ those may change, or everyone who updates is signed out.
 | PDFKit views, Quick Look | Pages drawn by `PdfRenderer`; Open and Share hand the file to other apps; Print through `PrintManager` |
 | iCloud Drive folders (`BoonLibrary`, `ChronicleLibrary`) | The same folder layout under the app's files folder |
 | `@Observable` `CharacterStore`, actors | A plain class with `StateFlow`s, and a `Mutex` where the Swift has an actor |
-| `UserDefaults` (folded sections, the Style setting) | DataStore, on the device only |
+| `UserDefaults` (folded sections, the list's sort and filters) | `SharedPreferences`, on the device only |
 | Photo picker, pasteboards | Android's photo picker, `ClipboardManager` |
 | SF Symbols | Material Symbols as vector drawables; the app's own symbol converted from its SVG |
 | The faction emblems | This repository's own copies |
