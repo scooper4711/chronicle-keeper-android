@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper
 
+import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -30,6 +31,7 @@ import io.github.scooper4711.chroniclekeeper.ui.sheetFieldTag
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -78,6 +80,14 @@ class ChronicleSheetPictureTest {
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
             out.toByteArray()
         }
+    }
+
+    /** An app that declares the camera permission is refused the camera app's picture until it is granted. */
+    @Test
+    fun theBuiltAppDeclaresNoCameraPermission() {
+        val declared = AppLaunch.app.packageManager
+            .getPackageInfo(AppLaunch.app.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions
+        assertFalse(Manifest.permission.CAMERA in declared.orEmpty())
     }
 
     @Test
