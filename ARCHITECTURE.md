@@ -11,15 +11,13 @@ Chronicle Keeper reads a player's Organized Play record from paizo.com, works ou
 The app and what is outside it. **An arrow means "asks".**
 
 ```mermaid
-flowchart TB
-    player["Player"]
+flowchart LR
     app["Chronicle Keeper"]
     paizo["paizo.com"]
     demiplane["Demiplane"]
     files["App's own files"]
     others["PDF viewer, browser, printer"]
 
-    player --> app
     app -->|"the record"| paizo
     app -->|"a portrait, on request"| demiplane
     app --> files
