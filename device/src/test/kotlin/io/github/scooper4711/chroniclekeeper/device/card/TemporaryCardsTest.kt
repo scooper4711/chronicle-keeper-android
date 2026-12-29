@@ -10,7 +10,8 @@ import kotlin.test.assertTrue
 
 class TemporaryCardsTest {
     private val cache: File = Files.createTempDirectory("cache").toFile()
-    private val startedAt = 1_000_000L
+    private val startedAt = 10_000_000_000L
+    private val graceEnd = startedAt - TemporaryCards.PICTURE_GRACE_MILLIS
 
     @AfterTest
     fun removeTheFolder() {
@@ -43,6 +44,30 @@ class TemporaryCardsTest {
         val demo = File(cache, "Demo Boons").also { it.mkdir() }
         TemporaryCards.sweep(cache, startedAt)
         assertEquals(listOf(true, true, true, true), listOf(other, notAPdf, folder, demo).map(File::exists))
+    }
+
+    @Test
+    fun aPhotoOfASheetLeftByAnEarlierRunIsDeletedButOnlyFromItsFolder() {
+        val folder = File(cache, TemporaryCards.PICTURE_FOLDER).also { it.mkdir() }
+        val old = file("${TemporaryCards.PICTURE_FOLDER}/sheet-picture123.jpg", graceEnd - 1)
+        val fresh = file("${TemporaryCards.PICTURE_FOLDER}/sheet-picture456.jpg", startedAt)
+        val other = file("${TemporaryCards.PICTURE_FOLDER}/portrait.jpg", graceEnd - 1)
+        val outside = file("sheet-picture789.jpg", startedAt - 1)
+        TemporaryCards.sweep(cache, startedAt)
+        assertEquals(listOf(false, true, true, true), listOf(old, fresh, other, outside).map(File::exists))
+        assertTrue(folder.isDirectory)
+    }
+
+    @Test
+    fun aPhotoTakenJustBeforeTheStartIsSparedForTheCameraToHandOver() {
+        val grace = TemporaryCards.PICTURE_GRACE_MILLIS
+        val folder = "${TemporaryCards.PICTURE_FOLDER}/"
+        File(cache, TemporaryCards.PICTURE_FOLDER).mkdir()
+        val justInside = file("${folder}sheet-picture1.jpg", startedAt - grace)
+        val justOutside = file("${folder}sheet-picture2.jpg", startedAt - grace - 1)
+        TemporaryCards.sweep(cache, startedAt)
+        assertTrue(justInside.exists())
+        assertFalse(justOutside.exists())
     }
 
     @Test
