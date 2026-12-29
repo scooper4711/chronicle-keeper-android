@@ -154,10 +154,20 @@ private fun rememberTemporaryCopy(pdf: ByteArray): File? {
     return copy
 }
 
-private fun written(cacheFolder: File, pdf: ByteArray): File? = try {
-    File.createTempFile(TemporaryCards.SHEET_PREFIX, TemporaryCards.SUFFIX, cacheFolder).also { it.writeBytes(pdf) }
-} catch (_: IOException) {
-    null
+private fun written(cacheFolder: File, pdf: ByteArray): File? {
+    val file = try {
+        File.createTempFile(TemporaryCards.SHEET_PREFIX, TemporaryCards.SUFFIX, cacheFolder)
+    } catch (_: IOException) {
+        return null
+    }
+    return try {
+        file.writeBytes(pdf)
+        file
+    } catch (_: IOException) {
+        // A half-written copy of a personal sheet mustn't stay behind.
+        file.delete()
+        null
+    }
 }
 
 /** The sheet's fields in a column that scrolls (`SheetFields`). */

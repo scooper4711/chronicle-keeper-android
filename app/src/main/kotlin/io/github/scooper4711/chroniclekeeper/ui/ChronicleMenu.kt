@@ -43,13 +43,14 @@ import kotlinx.coroutines.launch
 /**
  * A session's chronicle sheet: attach a PDF, or open, share, check or remove the one it has (`ChronicleMenu`). A PDF
  * goes through the confirmation before it is kept (R1.11). Android has no scanner, so a paper sheet is a picture
- * (package E6), and no drop. `onOpen` shows the sheet's PDF.
+ * from the camera app (`rememberSheetSources`), and no drop. `onOpen` shows the sheet's PDF.
  */
 @Composable
 fun ChronicleMenu(sheet: ChronicleSheetState, screen: CharacterPageScreen, onOpen: (File) -> Unit) {
     var isOpen by rememberSaveable(sheet.sessionId) { mutableStateOf(false) }
     var asksRemoval by rememberSaveable(sheet.sessionId) { mutableStateOf(false) }
-    val pick = rememberPdfPicker(screen) { screen.chronicle.attach(sheet.characterId, sheet.sessionId, it) }
+    val attach = { pdf: ByteArray -> screen.chronicle.attach(sheet.characterId, sheet.sessionId, pdf) }
+    val sources = rememberSheetSources(screen, attach)
     val share = rememberSharer(screen)
     val run = { item: ChronicleItem ->
         val file = sheet.file
@@ -58,13 +59,13 @@ fun ChronicleMenu(sheet: ChronicleSheetState, screen: CharacterPageScreen, onOpe
             ChronicleItem.Share -> file?.let(share)
             ChronicleItem.Read, ChronicleItem.Check -> screen.chronicle.check(sheet.characterId, sheet.sessionId)
             ChronicleItem.Remove -> screen.chronicle.remove(sheet.characterId, sheet.sessionId)
-            ChronicleItem.AttachPdf -> pick()
+            ChronicleItem.AttachPdf, ChronicleItem.TakePicture -> sources.open(item)
             ChronicleItem.RemoveAsking -> asksRemoval = true
         }
     }
     Box {
         OutlinedButton(onClick = { isOpen = true }, Modifier.testTag(CHRONICLE_MENU)) { Text(sheet.menuLabel) }
-        ChronicleItems(sheet.items, isOpen, onDismiss = { isOpen = false }) { item ->
+        ChronicleItems(sheet.itemsFor(sources.hasCamera), isOpen, onDismiss = { isOpen = false }) { item ->
             isOpen = false
             run(item)
         }
@@ -73,8 +74,9 @@ fun ChronicleMenu(sheet: ChronicleSheetState, screen: CharacterPageScreen, onOpe
     if (asksRemoval && removal != null) RemovalDialog(removal, sheet, screen) { asksRemoval = false }
 }
 
+/** The sheet's menu, open or closed: the way to add a sheet for a new session draws the same one. */
 @Composable
-private fun ChronicleItems(
+fun ChronicleItems(
     items: List<ChronicleItem>,
     isOpen: Boolean,
     onDismiss: () -> Unit,

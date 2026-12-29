@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -12,6 +13,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -19,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.screens.CharacterPageScreen
 import io.github.scooper4711.chroniclekeeper.screens.ChronicleButtonState
+import io.github.scooper4711.chroniclekeeper.screens.ChronicleItem
 import io.github.scooper4711.chroniclekeeper.screens.ChronicleSheetState
 
 /** The buttons beside the adventures' titles, by session, and what a tap does: open the session's page. */
@@ -56,8 +62,17 @@ fun ChronicleButton(sessionId: String, chronicle: ChronicleButtons, modifier: Mo
  */
 @Composable
 fun AddChronicleButton(characterId: String, screen: CharacterPageScreen, modifier: Modifier = Modifier) {
-    val pick = rememberPdfPicker(screen) { screen.chronicle.addChronicle(characterId, it) }
-    OutlinedButton(onClick = pick, modifier.testTag(ADD_CHRONICLE)) { Text(ChronicleSheetState.NO_SHEET) }
+    var isOpen by rememberSaveable(characterId) { mutableStateOf(false) }
+    val sources = rememberSheetSources(screen) { screen.chronicle.addChronicle(characterId, it) }
+    Box(modifier) {
+        OutlinedButton(onClick = { isOpen = true }, Modifier.testTag(ADD_CHRONICLE)) {
+            Text(ChronicleSheetState.NO_SHEET)
+        }
+        ChronicleItems(ChronicleItem.adding(sources.hasCamera), isOpen, onDismiss = { isOpen = false }) { item ->
+            isOpen = false
+            sources.open(item)
+        }
+    }
 }
 
 fun chronicleButtonTag(sessionId: String): String = "chronicle-button.$sessionId"
