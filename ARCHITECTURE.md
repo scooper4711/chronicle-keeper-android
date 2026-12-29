@@ -15,13 +15,13 @@ flowchart LR
     app["Chronicle Keeper"]
     paizo["paizo.com"]
     demiplane["Demiplane"]
-    files["App's own files"]
     others["PDF viewer, browser, printer"]
+    files["App's own files"]
 
     app -->|"the record"| paizo
     app -->|"a portrait, on request"| demiplane
-    app --> files
     app -->|"open, share, print"| others
+    app --> files
 ```
 
 The app gives other Tableside Toolkit apps nothing and takes nothing from them while it runs. It has two things from the Apple app when it is built: the rules it is ported from, and the item prices and icons, which are bundled. How they get here is described in the kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-android-apps).
