@@ -165,7 +165,7 @@ private fun written(cacheFolder: File, pdf: ByteArray): File? {
         file
     } catch (_: IOException) {
         // A half-written copy of a personal sheet mustn't stay behind.
-        file.delete()
+        TemporaryCards.discard(file)
         null
     }
 }

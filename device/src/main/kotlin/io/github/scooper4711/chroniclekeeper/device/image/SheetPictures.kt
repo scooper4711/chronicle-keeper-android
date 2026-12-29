@@ -29,11 +29,11 @@ class SheetPictures(cacheFolder: File, private val pdfOf: (ByteArray) -> ByteArr
         try {
             val photo = withContext(Dispatchers.IO) { bytesOf(file) }
             // The photo goes before the slow part starts.
-            file.delete()
+            TemporaryCards.discard(file)
             if (photo.isEmpty()) photo else withContext(Dispatchers.Default) { pdfOf(photo) }
         } finally {
             // Also when the page went away before the photo was read.
-            file.delete()
+            TemporaryCards.discard(file)
         }
 
     private fun bytesOf(file: File): ByteArray =

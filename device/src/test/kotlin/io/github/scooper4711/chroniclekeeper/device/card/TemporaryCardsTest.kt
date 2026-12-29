@@ -19,6 +19,35 @@ class TemporaryCardsTest {
     }
 
     @Test
+    fun aCopyThatIsDoneWithIsDeleted() {
+        val sheet = file("sheet-confirming1.pdf", startedAt)
+        TemporaryCards.discard(sheet)
+        assertFalse(sheet.exists())
+        TemporaryCards.discard(sheet)
+        assertFalse(sheet.exists())
+    }
+
+    @Test
+    fun aCopyThatCantBeDeletedIsEmptied() {
+        val sheet = file("sheet-confirming2.pdf", startedAt).apply { writeText("made-up sheet") }
+        assertTrue(cache.setWritable(false))
+        try {
+            TemporaryCards.discard(sheet)
+        } finally {
+            cache.setWritable(true)
+        }
+        assertEquals("", sheet.readText())
+    }
+
+    @Test
+    fun whatCanBeNeitherDeletedNorEmptiedStopsNothing() {
+        val folder = File(cache, "sheet-confirming3.pdf").apply { mkdirs() }
+        val inside = File(folder, "kept").apply { writeText("") }
+        TemporaryCards.discard(folder)
+        assertTrue(inside.exists())
+    }
+
+    @Test
     fun copiesLeftByAnEarlierRunAreDeleted() {
         val trimmer = file("card123.pdf", startedAt - 1)
         val view = file("card-view456.pdf", startedAt - 1)

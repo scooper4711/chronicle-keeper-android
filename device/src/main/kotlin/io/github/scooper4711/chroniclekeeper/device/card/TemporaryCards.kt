@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.device.card
 
 import java.io.File
+import java.io.IOException
 
 /**
  * The temporary copies of personal PDFs in the cache folder's root: the card trimmer's, the card view's and the
@@ -43,6 +44,19 @@ object TemporaryCards {
         sweep(cacheFolder, PREFIXES, SUFFIX, startedAt)
         val spared = startedAt - PICTURE_GRACE_MILLIS
         sweep(File(cacheFolder, PICTURE_FOLDER), listOf(PICTURE_PREFIX), PICTURE_SUFFIX, spared)
+    }
+
+    /**
+     * Deletes a copy that is done with. One that can't be deleted is emptied, so that nothing personal stays in it, and
+     * `sweep` tries again at a later start.
+     */
+    fun discard(file: File) {
+        if (file.delete() || !file.exists()) return
+        try {
+            file.writeBytes(ByteArray(0))
+        } catch (_: IOException) {
+            // Not writable either: the sweep is what is left.
+        }
     }
 
     private fun sweep(folder: File, prefixes: List<String>, suffix: String, startedAt: Long) {

@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.device.image.SheetPictures
 import io.github.scooper4711.chroniclekeeper.files.PdfFolders
 import io.github.scooper4711.chroniclekeeper.screens.CharacterPageScreen
@@ -52,7 +53,7 @@ private fun rememberPictureTaker(screen: CharacterPageScreen, onPdf: (ByteArray)
         val file = waiting?.let(::File) ?: return@rememberLauncherForActivityResult
         waiting = null
         if (!isTaken) {
-            file.delete()
+            TemporaryCards.discard(file)
             return@rememberLauncherForActivityResult
         }
         scope.launch {
@@ -67,7 +68,7 @@ private fun rememberPictureTaker(screen: CharacterPageScreen, onPdf: (ByteArray)
             camera.launch(FileProvider.getUriForFile(android, PdfFolders.authority(android.packageName), file))
         } catch (_: ActivityNotFoundException) {
             waiting = null
-            file.delete()
+            TemporaryCards.discard(file)
             screen.reportFailure(PageFailure.NoCamera)
         }
     }
