@@ -272,10 +272,10 @@ Nobody but this app reads any of it. An older version may, after a downgrade, wh
 - **No syncing.** The Apple app syncs through iCloud, which Android doesn't have. The saved files are this app's own format and never travel between the two.
 - **The store has a lane of its own.** On Apple it runs on the main thread. Here saving would hold up the screen, so it runs beside it.
 - **The password is in a sealed file,** since Android has no Keychain.
-- **A sheet's values are typed.** The Apple app can read them from a PDF.
+- **A sheet's values are typed.** The Apple app can read them from a PDF or a scan.
 - **`screens` is a module.** SwiftUI keeps that state in its views. Here it is apart, so it can be tested without a device.
-- **`demiplane` is a module.** In the Apple app it is part of the networking.
-- **No covers and no search for published adventures yet,** and no painted look.
+- **`demiplane` is a module.** In the Apple app it is one file in `ChronicleKeeperKit`.
+- **No covers and no search for published adventures yet,** no one-time notice about levels, and no painted look.
 
 ## Where it should go
 
