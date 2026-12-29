@@ -1,0 +1,314 @@
+# Architecture
+
+How Chronicle Keeper for Android is put together, read from the code at commit e369387. Details and reasons are in the [design](docs/specs/chronicle-keeper-android/design.md).
+
+## In short
+
+Chronicle Keeper reads a player's Organized Play record from paizo.com, works out what it adds up to, and keeps what the player adds: gold, notes, chronicle sheets. It is a port of the [Apple app](https://github.com/scooper4711/chronicle-keeper), so the rules and their names match that app's. The rules, the reading and the saving are plain Kotlin without Android. The screens' behavior is plain Kotlin too, and what draws them is thin. Everything stays on the device: there is no server and no syncing.
+
+## Components
+
+The app and what is outside it. **An arrow means "asks".**
+
+```mermaid
+flowchart TB
+    player["Player"]
+    app["Chronicle Keeper"]
+    paizo["paizo.com"]
+    demiplane["Demiplane"]
+    files["App's own files"]
+    others["PDF viewer, browser, printer"]
+
+    player --> app
+    app -->|"the record"| paizo
+    app -->|"a portrait, on request"| demiplane
+    app --> files
+    app -->|"open, share, print"| others
+```
+
+The app gives other Tableside Toolkit apps nothing and takes nothing from them while it runs. It has two things from the Apple app when it is built: the rules it is ported from, and the item prices and icons, which are bundled. How they get here is described in the kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-android-apps).
+
+Inside, the app is five layers. **An arrow means "is built on".**
+
+```mermaid
+flowchart TB
+    draws["What draws: app, ledger-ui, sign-in"]
+    device["What Android does: device"]
+    screens["What a screen shows: screens"]
+    record["The record: record, demiplane, adventures"]
+    kit["Shared kit"]
+
+    draws --> screens
+    draws --> device
+    screens --> record
+    device --> record
+    record --> kit
+```
+
+## Dependency graph
+
+Each Gradle module and the modules it names. **An arrow means "depends on".** Test dependencies are left out.
+
+The app's own modules:
+
+```mermaid
+flowchart TB
+    app --> ledger-ui
+    app --> sign-in
+    app --> device
+    app --> screens
+    ledger-ui --> screens
+    sign-in --> screens
+    screens --> demiplane
+    screens --> record
+    device --> record
+    demiplane --> record
+    record --> adventures
+```
+
+The kit's modules, which come from [tabletop-kit-android](https://github.com/scooper4711/tabletop-kit-android):
+
+```mermaid
+flowchart TB
+    app --> about["kit-about-compose"]
+    device --> accountsAndroid["kit-accounts-android"]
+    device --> http["kit-http"]
+    record --> http
+    record --> accounts["kit-accounts"]
+    accountsAndroid --> accounts
+    accounts --> filesKit["kit-files"]
+```
+
+`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`.
+
+To make the graph again, run this in the repository's root, and again in `kit/`:
+
+```sh
+grep -E '^ *(api|implementation)\(project' */build.gradle.kts
+```
+
+## Subsystems
+
+The names are the Apple app's. Most of them are packages of the module `record`, not modules of their own.
+
+### The rules of a record
+
+What a record means. **An arrow means "uses".**
+
+```mermaid
+flowchart TB
+    rewards["Rewards"]
+    ledger["Ledger"]
+    sheets["Chronicle sheets"]
+    progress["Progress"]
+    catalog["Adventure catalog"]
+
+    rewards --> progress
+    ledger <--> progress
+    ledger <--> sheets
+    sheets <--> progress
+    progress <--> catalog
+```
+
+| Subsystem | Responsible for | Not for | Code | Runs |
+| --- | --- | --- | --- | --- |
+| Progress | Which sessions a character has, and the XP, level and reputation they add up to | Reading a page, saving | `models`, `roster`, `progress`, `rules` | Anywhere |
+| Ledger | Gold, purchases, legality, access links, item prices | Drawing the ledger | `wealth` | Anywhere |
+| Chronicle sheets | What a sheet says, checking it against its session, moving an early one to its session | The PDF itself | `sheets` | Anywhere |
+| Rewards | What a character may claim | Claiming it: the player does that on paizo.com | `rewards` | Anywhere |
+| Adventure catalog | The adventures of the player's sessions and "Who Can Play…?" | Which adventures exist in all | `catalog`, module `adventures` | Anywhere |
+
+They own no files and no state. Each is handed values and gives values back, which is why they run anywhere.
+
+### Where a record comes from and is kept
+
+Everything that reaches a site or a file. **An arrow means "calls".**
+
+```mermaid
+flowchart TB
+    store["Account store"]
+    paizo["Paizo client"]
+    storage["Storage"]
+    demo["Demo"]
+    password["Kept password (kit)"]
+
+    store --> paizo
+    store --> storage
+    store --> demo
+    store --> password
+    paizo --> password
+```
+
+| Subsystem | Responsible for | Not for | Owns | Code | Runs |
+| --- | --- | --- | --- | --- | --- |
+| Account store | Which account is shown, the record in memory, every change to it, refreshing | Rules, drawing | The state the screens watch | `store` | The store's lane |
+| Paizo client | Signing in, reading the pages, pausing between requests, trying again | Keeping what it read | paizo.com's session, in memory | `networking`, `parsing`, `card` | Called in the store's lane |
+| Storage | Writing files whole or not at all, refusing to replace one it can't read | What the values mean | The account's folder | `storage` | Called in the store's lane |
+| Demo | A made-up account for trying the app | Anything real | Nothing | `demo` | Called in the store's lane |
+
+**The store's lane** is one thread's worth of work at a time, never Android's main thread. That is what makes a refresh, a download and signing out safe beside each other.
+
+`catalog` also holds a search on Warhorn and a finder for covers. Both are ported and tested, and nothing in the app starts them yet.
+
+### Portraits from Demiplane
+
+The one other site the app reads. **An arrow means "calls".**
+
+```mermaid
+flowchart LR
+    button["Portrait button"] --> reader["DemiplanePortrait (screens)"]
+    reader --> source["DemiplanePortraitSource (demiplane)"]
+    source --> client["HTTP client of its own"]
+    reader --> storage["Portrait store"]
+```
+
+It is asked only when the player taps the button. Its client is separate from paizo.com's, so neither site sees the other's session.
+
+### The screens
+
+What the player sees and does. **An arrow means "calls".**
+
+```mermaid
+flowchart TB
+    compose["Composables: app, ledger-ui, sign-in"]
+    appScreen["AppScreen"]
+    browser["BrowserScreen and its pages"]
+    signIn["SignInScreen, PasswordScreen"]
+    lane["SessionLane"]
+    store["Account store"]
+
+    compose --> appScreen
+    appScreen --> browser
+    appScreen --> signIn
+    browser --> lane
+    signIn --> lane
+    lane --> store
+```
+
+| Subsystem | Responsible for | Not for | Owns | Runs |
+| --- | --- | --- | --- | --- |
+| Screens (`screens`) | What each screen shows, what a tap does, drafts of what is being typed | Drawing, rules | Screen state, for the app's whole run | Called from the main thread, works in the store's lane |
+| Ledger screens (`ledger-ui`) | Drawing the ledger, the purchase editor, Sell Inventory | What a line says | Nothing | Main thread |
+| Sign-in (`sign-in`) | Drawing the sign-in screen and Update Password | Sending the password | Nothing | Main thread |
+| App (`app`) | Everything else that is drawn, and joining the parts together at the start | Logic | The list's sort and filters, the folded sections | Main thread |
+| Device (`device`) | What only Android can do: the Keystore, drawing and trimming PDFs, scaling a picture, making the HTTP clients | Deciding when | Temporary card files | Off the main thread, by the caller |
+
+## How data moves
+
+### A refresh
+
+What happens when the player taps Refresh. **An arrow is a call, a dotted arrow its answer.**
+
+```mermaid
+sequenceDiagram
+    participant S as Screen
+    participant A as Account store
+    participant P as Paizo client
+    participant F as Storage
+
+    S->>A: refresh
+    A->>P: fetchAccount
+    P-->>A: characters, sessions, boons
+    A->>F: save account.json
+    A-->>S: new state to show
+    A->>P: ID card
+    A->>F: save card.pdf
+    Note over A,F: Missing boon PDFs follow one by one
+```
+
+If reading fails, the saved record stays as it was and the reason is shown. If the player signs out meanwhile, what arrives is dropped.
+
+### A change by the player
+
+What happens when the player enters gold or a note.
+
+```mermaid
+sequenceDiagram
+    participant S as Screen
+    participant A as Account store
+    participant F as Storage
+
+    S->>A: update a character's settings
+    A->>F: can both files be read?
+    A->>F: write wealth.json, then settings.json
+    A-->>S: new state to show
+```
+
+If either file can't be read, neither is written, and the player is told. A refresh never writes these two files.
+
+## Rules that hold it together
+
+- **Logic never goes in a composable.** It goes in `adventures`, `record`, `screens` or `demiplane`, where it is tested without a device.
+- **`record`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **`ledger-ui` and `sign-in` never import `app`.** What they need from it is handed in.
+- **A screen reaches the store only through `SessionLane`,** and reads it only through its flows.
+- **`adventures` never imports `record`.** It knows nothing of a player.
+- **Every saved JSON file goes through one format,** `SavedFormat`, which refuses what it doesn't know rather than losing it.
+- **The kept password is sent only through the kit's `KeptPassword`,** which stops after a refusal.
+
+## What is stored where
+
+Nobody but this app reads any of it. An older version may, after a downgrade, which is why a new field is left out of the file while it is empty.
+
+| What | Where | Owner | On signing out |
+| --- | --- | --- | --- |
+| Characters, sessions, boons as last read | `Account/account.json` | Storage | Removed |
+| ID card | `Account/card.pdf` | Storage | Removed |
+| Notes, corrections, sheet readings | `Account/settings.json` | Storage | Stays |
+| Gold and purchases | `Account/wealth.json` | Storage | Stays |
+| Reward lists, the same for everyone | `Account/rewards.json` | Storage | Stays |
+| Chronicle sheets and character sheets | `Account/Chronicles/` | Storage | Stays |
+| Boon PDFs | `Account/Boons/` | Storage | Stays |
+| Portraits | `Account/Portraits/` | Storage | Stays |
+| Email address and password | A sealed file in the no-backup folder, its key in the Android Keystore | Kit's accounts, named in `device` | Removed |
+| Whether paizo.com refused the password | An empty file beside it | Kit's accounts | Removed |
+| Sort, filters, folded sections | The app's preferences | App | Stays |
+| The demo's files | The cache folder | Demo | Not the player's |
+
+`Account/` is in the app's own files folder. Android's backup is off, so none of this leaves the device.
+
+## How it differs from the Apple app
+
+- **No syncing.** The Apple app syncs through iCloud, which Android doesn't have. The saved files are this app's own format and never travel between the two.
+- **The store has a lane of its own.** On Apple it runs on the main thread. Here saving would hold up the screen, so it runs beside it.
+- **The password is in a sealed file,** since Android has no Keychain.
+- **A sheet's values are typed.** The Apple app can read them from a PDF.
+- **`screens` is a module.** SwiftUI keeps that state in its views. Here it is apart, so it can be tested without a device.
+- **`demiplane` is a module.** In the Apple app it is part of the networking.
+- **No covers and no search for published adventures yet,** and no painted look.
+
+## Where it should go
+
+A proposal, without a date.
+
+**Why:** `record` is over our limit for one module, 5,000 lines of code. It holds two things that change for different reasons: what a record means, and where it comes from. The Apple app has the same problem and gets the same cut.
+
+**An arrow means "depends on".**
+
+```mermaid
+flowchart TB
+    screens["screens"]
+    device["device"]
+    demiplane["demiplane"]
+    account["account (new)"]
+    record["record: the rules only"]
+    adventures["adventures"]
+
+    screens --> demiplane
+    screens --> account
+    device --> account
+    demiplane --> account
+    account --> record
+    record --> adventures
+```
+
+| Module | Holds | Lines today |
+| --- | --- | --- |
+| `record` | Progress, Ledger, Chronicle sheets, Rewards, the catalog without its searches | 3,162 |
+| `account` | Account store, Paizo client, Storage, Demo, the searches and covers | 3,377 |
+
+- **What it buys besides size:** a rule can't reach the network or a file by accident, because `record` would no longer have either.
+- **What is in the way:** little. Nothing in the lower half names anything in the upper half. Two things become visible that are hidden today, `MovedSessions` and `NumberedSessions`.
+- **Package names stay,** so some packages would lie in two modules. A move that also renames can't be reviewed as a move.
+- **The demo goes with `account`,** not in a module of its own as on Apple: the account store starts it, and it is made of the store's and the client's types.
+- **`app` is near the limit too.** New screens go in modules of their own, as `ledger-ui` and `sign-in` did.
