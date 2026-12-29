@@ -110,13 +110,13 @@ flowchart TB
     progress <--> catalog
 ```
 
-| Subsystem | Responsible for | Not for | Code | Runs |
+| Subsystem | Responsible for | Not for | Module | Runs |
 | --- | --- | --- | --- | --- |
-| Progress | Which sessions a character has, and the XP, level and reputation they add up to | Reading a page, saving | `models`, `roster`, `progress`, `rules` | Anywhere |
-| Ledger | Gold, purchases, legality, access links, item prices | Drawing the ledger | `wealth` | Anywhere |
-| Chronicle sheets | What a sheet says, checking it against its session, moving an early one to its session | The PDF itself | `sheets` | Anywhere |
-| Rewards | What a character may claim | Claiming it: the player does that on paizo.com | `rewards` | Anywhere |
-| Adventure catalog | The adventures of the player's sessions and "Who Can Play…?" | Which adventures exist in all | `catalog`, module `adventures` | Anywhere |
+| Progress | Which sessions a character has, and the XP, level and reputation they add up to | Reading a page, saving | `record`: `models`, `roster`, `progress`, `rules` | Anywhere |
+| Ledger | Gold, purchases, legality, access links, item prices | Drawing the ledger | `record`: `wealth` | Anywhere |
+| Chronicle sheets | What a sheet says, checking it against its session, moving an early one to its session | The PDF itself | `record`: `sheets` | Anywhere |
+| Rewards | What a character may claim | Claiming it: the player does that on paizo.com | `record`: `rewards` | Anywhere |
+| Adventure catalog | The adventures of the player's sessions and "Who Can Play…?" | Which adventures exist in all | `record`: `catalog`; `adventures` | Anywhere |
 
 They own no files and no state. Each is handed values and gives values back, which is why they run anywhere.
 
@@ -139,12 +139,12 @@ flowchart TB
     paizo --> password
 ```
 
-| Subsystem | Responsible for | Not for | Owns | Code | Runs |
+| Subsystem | Responsible for | Not for | Owns | Module | Runs |
 | --- | --- | --- | --- | --- | --- |
-| Account store | Which account is shown, the record in memory, every change to it, refreshing | Rules, drawing | The state the screens watch | `store` | The store's lane |
-| Paizo client | Signing in, reading the pages, pausing between requests, trying again | Keeping what it read | paizo.com's session, in memory | `networking`, `parsing`, `card` | Called in the store's lane |
-| Storage | Writing files whole or not at all, refusing to replace one it can't read | What the values mean | The account's folder | `storage` | Called in the store's lane |
-| Demo | A made-up account for trying the app | Anything real | Nothing | `demo` | Called in the store's lane |
+| Account store | Which account is shown, the record in memory, every change to it, refreshing | Rules, drawing | The state the screens watch | `record`: `store` | The store's lane |
+| Paizo client | Signing in, reading the pages, pausing between requests, trying again | Keeping what it read | paizo.com's session, in memory | `record`: `networking`, `parsing`, `card` | Called in the store's lane |
+| Storage | Writing files whole or not at all, refusing to replace one it can't read | What the values mean | The account's folder | `record`: `storage` | Called in the store's lane |
+| Demo | A made-up account for trying the app | Anything real | Nothing | `record`: `demo` | Called in the store's lane |
 
 **The store's lane** is one thread's worth of work at a time, never Android's main thread. That is what makes a refresh, a download and signing out safe beside each other.
 
@@ -155,7 +155,7 @@ flowchart TB
 The one other site the app reads. **An arrow means "calls".**
 
 ```mermaid
-flowchart LR
+flowchart TB
     button["Portrait button"] --> reader["DemiplanePortrait (screens)"]
     reader --> source["DemiplanePortraitSource (demiplane)"]
     source --> client["HTTP client of its own"]
@@ -185,13 +185,13 @@ flowchart TB
     lane --> store
 ```
 
-| Subsystem | Responsible for | Not for | Owns | Runs |
-| --- | --- | --- | --- | --- |
-| Screens (`screens`) | What each screen shows, what a tap does, drafts of what is being typed | Drawing, rules | Screen state, for the app's whole run | Called from the main thread, works in the store's lane |
-| Ledger screens (`ledger-ui`) | Drawing the ledger, the purchase editor, Sell Inventory | What a line says | Nothing | Main thread |
-| Sign-in (`sign-in`) | Drawing the sign-in screen and Update Password | Sending the password | Nothing | Main thread |
-| App (`app`) | Everything else that is drawn, and joining the parts together at the start | Logic | The list's sort and filters, the folded sections | Main thread |
-| Device (`device`) | What only Android can do: the Keystore, drawing and trimming PDFs, scaling a picture, making the HTTP clients | Deciding when | Temporary card files | Off the main thread, by the caller |
+| Subsystem | Responsible for | Not for | Owns | Module | Runs |
+| --- | --- | --- | --- | --- | --- |
+| Screens | What each screen shows, what a tap does, drafts of what is being typed | Drawing, rules | Screen state, for the app's whole run | `screens` | Called from the main thread, works in the store's lane |
+| Ledger screens | Drawing the ledger, the purchase editor, Sell Inventory | What a line says | Nothing | `ledger-ui` | Main thread |
+| Sign-in | Drawing the sign-in screen and Update Password | Sending the password | Nothing | `sign-in` | Main thread |
+| App | Everything else that is drawn, and joining the parts together at the start | Logic | The list's sort and filters, the folded sections | `app` | Main thread |
+| Device | What only Android can do: the Keystore, drawing and trimming PDFs, scaling a picture, making the HTTP clients | Deciding when | Temporary card files | `device` | Off the main thread, by the caller |
 
 ## How data moves
 
