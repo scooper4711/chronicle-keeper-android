@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.device.pdf
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.device.image.UprightPicture
 import java.io.ByteArrayOutputStream
@@ -34,7 +35,8 @@ class ChroniclePdfRendererTest {
             val file = files.file("picture.pdf").apply { writeBytes(ChroniclePdf.of(picture)) }
             PdfPageRenderer.open(file).use { renderer ->
                 assertEquals(listOf(page), renderer.pageSizes)
-                assertEquals(0x808080, renderer.render(0, 200).getPixel(100, 100) and 0xFFFFFF)
+                // Android 10 draws the gray one shade darker than Android 17.
+                assertEquals(128f, Color.red(renderer.render(0, 200).getPixel(100, 100)).toFloat(), 1f)
             }
         }
     }
