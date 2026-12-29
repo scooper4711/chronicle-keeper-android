@@ -58,7 +58,7 @@ class SheetPhotoTest {
     fun aPhotoTaggedAsTurnedComesOutUpright() {
         val turned = upright(photo(400, 300, ExifInterface.ORIENTATION_ROTATE_90))
         assertEquals(300 to 400, sizeOf(turned))
-        assertEquals(ExifInterface.ORIENTATION_NORMAL, PhotoOrientation.of(turned.jpeg))
+        assertEquals(ExifInterface.ORIENTATION_UNDEFINED, PhotoOrientation.of(turned.jpeg))
     }
 
     @Test
@@ -79,12 +79,14 @@ class SheetPhotoTest {
         ExifInterface(file).apply {
             setAttribute(ExifInterface.TAG_MODEL, NOTE)
             setAttribute(ExifInterface.TAG_USER_COMMENT, NOTE)
+            setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, TIME)
             setLatLong(1.0, 2.0)
             saveAttributes()
         }
-        assertTrue("The photo itself has no note", NOTE in latin1(file.readBytes()))
+        val noted = latin1(file.readBytes())
+        assertTrue("The photo itself has no note", NOTE in noted && TIME in noted)
         val picture = upright(file.readBytes())
-        assertFalse(NOTE in latin1(picture.jpeg))
+        assertFalse(NOTE in latin1(picture.jpeg) || TIME in latin1(picture.jpeg))
         assertNull(ExifInterface(picture.jpeg.inputStream()).latLong)
     }
 
@@ -98,5 +100,6 @@ class SheetPhotoTest {
 
     private companion object {
         const val NOTE = "made-up note"
+        const val TIME = "2001:02:03 04:05:06"
     }
 }
