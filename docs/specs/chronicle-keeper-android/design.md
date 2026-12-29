@@ -186,7 +186,7 @@ those may change, or everyone who updates is signed out.
 | --- | --- |
 | `URLSessionHTTPClient` | OkHttp, with cookies kept in memory only |
 | `KeychainCredentialStore` | A key in the Android Keystore that encrypts a small file in the app's no-backup folder; it stays on the device |
-| `ChroniclePDF` (pictures into a PDF) | `android.graphics.pdf.PdfDocument` |
+| `ChroniclePDF` (pictures into a PDF) | `ChroniclePdf`, which writes the one-page PDF itself: `PdfDocument` would store the picture without its JPEG compression |
 | `OrganizedPlayCardTrimmer` (PDF boxes) | The page drawn with `PdfRenderer`, trimmed by ink as the Swift does |
 | PDFKit views, Quick Look | Pages drawn by `PdfRenderer`; Open and Share hand the file to other apps; Print through `PrintManager` |
 | iCloud Drive folders (`BoonLibrary`, `ChronicleLibrary`) | The same folder layout under the app's files folder |
@@ -203,6 +203,14 @@ them, and each of their test suites, its row in `port-notes.tsv`; until then the
 A sheet is a PDF, or a photo the device's camera app hands back, and the user types its values (A2.2). What the
 Apple app does with a read value (`SheetReading`, `SheetDraft`, `SheetChecker`) is ported and fed with the typed
 ones.
+
+The camera app writes the photo to a file in the cache folder (`Sheet Pictures`) that the app hands it through its
+`FileProvider`, so no permission is needed; `CAMERA` must not be declared either, as Android refuses the request of
+an app that declares it and hasn't been granted it. `SheetPictures` reads the photo and deletes it, `SheetPhoto`
+turns it upright, cuts it to 3,072 pixels and writes a new JPEG from the pixels alone, so nothing the camera noted
+(place, time, device) reaches the PDF. The PDF then goes the way of a chosen one. `TemporaryCards.sweep` deletes a
+photo left by a process that ended, at the next start, unless it is less than 15 minutes old: Android may end the
+app while the camera is open, and the photo's result then arrives after the start.
 
 The app's manifest turns Android's backup off, and its extraction rules leave everything out of a transfer to a
 new device (A2.3). Android's backup holds 25 MB per app and nothing above that, which chronicle sheets pass.

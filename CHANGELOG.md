@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Take a picture of a paper chronicle sheet: Take a Picture… is beside Attach PDF…, for an adventure in the list and
+  under Add Chronicle…. The picture is kept as the adventure's sheet, and you type its values
+
 ### Fixed
 - Who Can Play…? lists adventures in the order of the titles it shows, so Starfinder Society's first season is in
   order: #1-10 comes before #1-20

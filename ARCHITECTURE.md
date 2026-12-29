@@ -189,7 +189,7 @@ flowchart TB
 | Ledger screens | Drawing the ledger, the purchase editor, Sell Inventory | What a line says | Nothing | `ledger-ui` | Main thread |
 | Sign-in | Drawing the sign-in screen and Update Password | Sending the password | Nothing | `sign-in` | Main thread |
 | App | Everything else that is drawn, and joining the parts together at the start | Logic | The list's sort and filters, the folded sections | `app` | Main thread |
-| Device | What only Android can do: the Keystore, drawing and trimming PDFs, scaling a picture, making the HTTP clients | Deciding when | Temporary card files | `device` | Off the main thread, by the caller |
+| Device | What only Android can do: the Keystore, drawing, trimming and writing PDFs, scaling a picture, making the HTTP clients | Deciding when | Temporary card files | `device` | Off the main thread, by the caller |
 
 ## How data moves
 
