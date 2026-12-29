@@ -1,6 +1,6 @@
 # Chronicle Keeper for Android Privacy Policy
 
-Effective December 27, 2026. This policy covers Chronicle Keeper for Android phones and tablets.
+Effective December 29, 2026. This policy covers Chronicle Keeper for Android phones and tablets.
 
 - **Your paizo.com account.** When you sign in, the app sends the email address and the password you typed to paizo.com, and only to paizo.com, over https. It then reads your characters and sessions from your account there.
 - **On your device.** The app keeps your email address and password on the device, encrypted with a key in the Android Keystore, in a folder that is left out of backups. What it reads from paizo.com is saved on the device too, and the app makes no backups of it. paizo.com's session cookies are kept in memory only, never written to the device, and are gone when the app closes. When paizo.com has refused the password, the app keeps a note of that beside it, so that it doesn't send it again; the note holds nothing of your account and is in no backup. Signing out deletes the email address and the password, and forgets paizo.com's session.
