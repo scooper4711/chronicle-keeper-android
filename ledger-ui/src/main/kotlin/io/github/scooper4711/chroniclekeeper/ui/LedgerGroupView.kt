@@ -117,7 +117,7 @@ private fun Editor(purchase: Purchase, context: LedgerLineContext) {
     context.slots.editor(purchase, { context.screen.save(context.characterId, it) }, { context.screen.close() })
 }
 
-/** A group's name in bold across all the columns, with the character's level there for an adventure. */
+/** A group's name in bold across all the columns, with an adventure's levels in words under it. */
 @Composable
 private fun GroupTitle(group: LedgerGroupState, isFolded: Boolean, onToggle: () -> Unit) {
     val turn by animateFloatAsState(if (isFolded) 0f else OPEN_DEGREES, label = "ledger chevron")
@@ -141,15 +141,18 @@ private fun GroupTitle(group: LedgerGroupState, isFolded: Boolean, onToggle: () 
                 group.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold
             )
-            group.levelText?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
         }
-        if (isFolded) {
-            Text(
-                group.summary, Modifier.padding(start = 24.dp), style = tabular(MaterialTheme.typography.bodySmall),
-                color = quiet()
-            )
-        }
+        group.levelText?.let { UnderTitle(it) }
+        if (isFolded) UnderTitle(group.summary)
     }
+}
+
+/** A line under a group's title, where the title starts. */
+@Composable
+private fun UnderTitle(text: String) {
+    Text(
+        text, Modifier.padding(start = 24.dp), style = tabular(MaterialTheme.typography.bodySmall), color = quiet()
+    )
 }
 
 private const val OPEN_DEGREES = 90f
