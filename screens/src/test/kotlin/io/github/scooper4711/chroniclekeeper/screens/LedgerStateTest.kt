@@ -73,7 +73,7 @@ class LedgerStateTest {
         assertEquals("3 purchases \u00B7 4 gp", start.summary)
         assertEquals("start", start.foldingKey)
         val adventure = ledger.group("9004#4")
-        assertEquals("Level 1", adventure.levelText)
+        assertEquals("Played at level 1, waits for level 3", adventure.levelText)
         assertEquals("1 purchase, 1 sale \u00B7 66 gp", adventure.summary)
         assertEquals("9004#4", adventure.foldingKey)
         assertEquals("Nothing bought or sold \u00B7 26 gp", ledger.group("9002#2").summary)

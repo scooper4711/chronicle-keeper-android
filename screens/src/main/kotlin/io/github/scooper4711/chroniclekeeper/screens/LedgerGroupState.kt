@@ -9,7 +9,7 @@ data class LedgerGroupState(
     /** The name its folding is remembered by (`LedgerGroup.foldingKey`). */
     val foldingKey: String,
     val title: String,
-    /** "Level 3" for an adventure; null for the others. */
+    /** An adventure's levels in words (`LedgerLevelText`): "Played at level 3"; null where no level is meant. */
     val levelText: String?,
     /** What the group holds, shown while it is folded: "2 purchases, 1 sale · 120 gp". */
     val summary: String,
@@ -40,13 +40,12 @@ internal object LedgerGroups {
 
     private fun group(group: LedgerGroup, firstRow: Int, context: LedgerContext): LedgerGroupState {
         val title = LedgerText.title(group)
-        val isSession = group.place is LedgerGroup.Place.Session
         val canAdd = group.place != LedgerGroup.Place.Unlisted && !group.isLocked
         return LedgerGroupState(
             id = group.id,
             foldingKey = group.foldingKey,
             title = title,
-            levelText = if (isSession) LedgerText.level(group.characterLevel) else null,
+            levelText = levelText(group),
             summary = group.foldedSummary(context.currency),
             isLocked = group.isLocked,
             firstRow = firstRow,
@@ -56,4 +55,8 @@ internal object LedgerGroups {
             rows = group.lines.map { LedgerRows.of(it, group, context) }
         )
     }
+
+    /** Null for the starting gold and the adventures no longer listed, which nobody played at a level. */
+    private fun levelText(group: LedgerGroup): String? = (group.place as? LedgerGroup.Place.Session)
+        ?.let { LedgerLevelText.of(it.progress, group.characterLevel) }
 }
