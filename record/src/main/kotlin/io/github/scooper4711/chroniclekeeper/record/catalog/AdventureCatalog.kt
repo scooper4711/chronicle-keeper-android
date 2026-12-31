@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureTitleOrder.withoutCampaign
 import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
@@ -43,12 +44,15 @@ class AdventureCatalog private constructor(val entries: List<AdventureEntry>) {
             return entry.withCoverArt(covers[entry.id])
         }
 
-        /** By campaign, in the sidebar's order, then by the title shown, numbers in order ("#6-04" before "#6-10"). */
+        /**
+         * By campaign, in the sidebar's order, then by the title shown without a campaign's code, numbers in order
+         * ("#6-04" before "#6-10").
+         */
         private fun compareEntries(first: AdventureEntry, second: AdventureEntry): Int {
             if (first.campaign.sortOrder != second.campaign.sortOrder) {
                 return first.campaign.sortOrder.compareTo(second.campaign.sortOrder)
             }
-            return StandardOrder.compare(first.shownTitle, second.shownTitle)
+            return StandardOrder.compare(withoutCampaign(first.shownTitle), withoutCampaign(second.shownTitle))
         }
     }
 }
