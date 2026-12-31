@@ -6,6 +6,7 @@ import io.github.scooper4711.chroniclekeeper.record.Fixture
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.models.SessionPoints
 import io.github.scooper4711.chroniclekeeper.record.parsing.AdventureClassifier
 import io.github.scooper4711.chroniclekeeper.record.parsing.SummaryPageParser
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
@@ -111,6 +112,31 @@ class AdventureFinderTest {
             own = emptyList()
         )
         assertEquals(listOf("#6-04: Four", "#6-10: Ten", "#1-01: Starfinder"), merged.map { it.title })
+    }
+
+    /** paizo.com's own forms, side by side on one Sessions tab: long titles, and a campaign's code in front. */
+    @Test
+    fun listsAdventuresByTheirNumbersHoweverPaizoWritesThem() {
+        val starfinder = listOf(
+            "SFS2 #2-01: The First Cut", "SFS2 #1-15: Ruins of the World Soul",
+            "Starfinder Society Scenario #1-10: Rites of Rekindling", "SFS2 #1-03: Disaster at Dreamlink Labs",
+            "Starfinder Society Scenario #1-09: Abduction"
+        ).map {
+            SessionFactory.session(title = it, summary = "", points = SessionPoints(4.0, 0.0, Campaign.Starfinder2))
+        }
+        val pathfinder = listOf(
+            "A Homemade Adventure", "Pathfinder Bounty #10: Ten", "PFS(2ed) #6-04: An Enkindled Carnival",
+            "Pathfinder Bounty #9: Nine", "#1-03: Escaping the Grave"
+        ).map { SessionFactory.session(title = it, summary = "") }
+        assertEquals(
+            listOf(
+                "#1-03: Escaping the Grave", "PFS(2ed) #6-04: An Enkindled Carnival", "A Homemade Adventure",
+                "Pathfinder Bounty #9: Nine", "Pathfinder Bounty #10: Ten",
+                "SFS2 #1-03: Disaster at Dreamlink Labs", "#1-09: Abduction", "#1-10: Rites of Rekindling",
+                "SFS2 #1-15: Ruins of the World Soul", "SFS2 #2-01: The First Cut"
+            ),
+            AdventureCatalog(starfinder + pathfinder).entries.map { it.shownTitle }
+        )
     }
 
     @Test
