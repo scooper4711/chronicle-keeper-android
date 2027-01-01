@@ -29,8 +29,8 @@ import kotlin.test.assertTrue
  * the map serializers, not by `FileCharacterRepository`.
  */
 class AppleSavedFormatTest {
-    private val withLedger = listOf("1.2.0", "1.4.0", "1.5.0")
-    private val withFullSettings = listOf("1.0.0", "1.2.0", "1.5.0")
+    private val withLedger = listOf("1.2.0", "1.4.0", "1.5.0", "1.6.0")
+    private val withFullSettings = listOf("1.0.0", "1.2.0", "1.5.0", "1.6.0")
 
     /** The session the settings hold a correction for. */
     private val session = PlayedSession(
@@ -119,6 +119,13 @@ class AppleSavedFormatTest {
         assertTrue(oldest.earnedIncome.isEmpty() && oldest.pregenLevels.isEmpty())
     }
 
+    /** What 1.6.0 added: the Chronicle number the player typed. */
+    @Test
+    fun aLedgerFrom160HasItsTypedNumber() {
+        assertEquals(mapOf("9002#2" to 7), wealth("1.6.0").chronicleNumbers)
+        assertTrue(wealth("1.5.0").chronicleNumbers.isEmpty())
+    }
+
     /** Something in every field, so the strict reader meets every key the Apple app's settings have. */
     @Test
     fun todaysCodeReadsTheSettingsAVersionWrote() {
@@ -137,7 +144,7 @@ class AppleSavedFormatTest {
     @Test
     fun aCorrectionIsFiledAsItsVersionDid() {
         assertEquals(setOf(session.id), settings("1.0.0").overrides.keys)
-        for (version in listOf("1.2.0", "1.5.0")) {
+        for (version in listOf("1.2.0", "1.5.0", "1.6.0")) {
             assertEquals(setOf(session.id, session.keyWithinCharacter), settings(version).overrides.keys, version)
         }
     }

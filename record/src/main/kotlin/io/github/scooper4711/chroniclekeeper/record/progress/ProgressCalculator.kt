@@ -41,8 +41,7 @@ class ProgressCalculator(
             xp = sheet.xp
             xpSource = XPSource.Chronicle
         }
-        val entered = override.xp
-        if (entered != null) {
+        override.xp?.let { entered ->
             xp = entered
             xpSource = XPSource.Override
         }
@@ -54,7 +53,8 @@ class ProgressCalculator(
             trackSource = trackSource, xp = xp, xpSource = xpSource, levels = levels, pregenLevel = pregen,
             offeredPregenLevels = pregens.filter { it in PREGEN_LEVELS || it == pregen },
             isPregenCredit = pregen != null || isPregenCredit(session, levels),
-            creditTiming = creditTiming(session, pregen, settings)
+            creditTiming = creditTiming(session, pregen, settings),
+            knownNumber = settings.wealth.chronicleNumbers[session.keyWithinCharacter]
         )
     }
 
@@ -94,7 +94,8 @@ class ProgressCalculator(
      * credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest, in the site's
      * order. Within a day, a date inferred from the event's last day comes after the sessions really played that
      * day, as the convention's Chronicles apply when it ends; then adventures for lower levels come first, then
-     * the site's order (newest first). Held sessions of one day apply in that order too (#54).
+     * the site's order (newest first). Chronicle numbers somebody knows beat both guesses within the day (#308
+     * there). Held sessions of one day apply in that order too (#54).
      */
     fun history(sessions: List<PlayedSession>, settings: CharacterSettings): List<SessionProgress> {
         val oldestFirst = sessions.withIndex()
@@ -102,8 +103,8 @@ class ProgressCalculator(
             .sortedWith { first, second -> compareByAge(first, second) }
             .map { it.progress }
         val applier = CreditApplier(rules, settings.startingLevel) { xp -> level(xp, settings.startingLevel) }
-        val marked = DuplicateCredits.mark(oldestFirst, settings.wealth.replays)
-        return applier.apply(marked).reversed()
+        val marked = DuplicateCredits.mark(oldestFirst.settledByNumber(), settings.wealth.replays)
+        return applier.apply(marked.numbered()).reversed()
     }
 
     /** A session's progress with its place in the site's list, which is newest first. */
