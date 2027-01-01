@@ -39,13 +39,17 @@ without what it didn't understand, and that data would be lost.
 
 One property is left out while empty, against "defaults written": `CharacterWealth.earnedIncome`
 (`@EncodeDefault(NEVER)`). Written always, every `wealth.json` would gain the key at its next save; left out, only a
-ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should
-do the same, and `pregenLevels` and `creditTimings` (R2.13) do. `creditTimings` keeps each choice as its raw text, so
-a value this version doesn't know reads as no choice and is written back as it was. 0.4.0 does so with `whenPlayed`,
-the third choice, which came after it: it goes on holding such a session, and loses nothing.
+ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should do
+the same, and `pregenLevels` and `creditTimings` (R2.13) and `chronicleNumbers` (R2.15) do. `chronicleNumbers` holds
+only the numbers the player typed, since a counted one would be wrong as soon as an older session is reported late; one
+outside 1 to 999 reads as none. `creditTimings` keeps each choice as its raw text, so a value this version doesn't know
+reads as no choice and is written back as it was. 0.4.0 does so with `whenPlayed`, the third choice, which came after
+it: it goes on holding such a session, and loses nothing.
 
-A 0.3 ledger read by 0.2.0 is called "can't be read", not "saved by a newer version", because the format number stays 1 and the unknown key is
-found later, when the content is read (`SavedFileFormat.decode`); `earnedIncome` and `pregenLevels` did the same.
+A 0.3 ledger read by 0.2.0 is called "can't be read", not "saved by a newer version", because the format number stays 1
+and the unknown key is found later, when the content is read (`SavedFileFormat.decode`); `earnedIncome` and
+`pregenLevels` did the same. So does a 0.8 ledger with a typed Chronicle number: 0.7.0 refuses it, saves nothing over
+it, and reads it again once every number is emptied.
 
 An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
 text to the second in UTC, and a sheet's day stays the text it is.

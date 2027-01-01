@@ -4,6 +4,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -14,17 +15,21 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForNoTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForTag
 import io.github.scooper4711.chroniclekeeper.AppLaunch.waitForText
+import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import io.github.scooper4711.chroniclekeeper.screens.BrowserLayout
 import io.github.scooper4711.chroniclekeeper.screens.PlayedAsState
 import io.github.scooper4711.chroniclekeeper.screens.SessionFactKind
-import io.github.scooper4711.chroniclekeeper.record.wealth.CreditTiming
 import io.github.scooper4711.chroniclekeeper.ui.CHARACTER_HEADING
+import io.github.scooper4711.chroniclekeeper.ui.CHRONICLE_NUMBER
+import io.github.scooper4711.chroniclekeeper.ui.CHRONICLE_NUMBER_REFUSED
 import io.github.scooper4711.chroniclekeeper.ui.CREDIT_TIMING
 import io.github.scooper4711.chroniclekeeper.ui.DUPLICATE_BANNER
 import io.github.scooper4711.chroniclekeeper.ui.PLAYED_AS
@@ -183,6 +188,38 @@ class SessionDetailTest {
         }
     }
 
+    /**
+     * Valeria's first session: what can't be a number is refused in words, a typed one shows in the table, kept by
+     * going back without Done, and the emptied field counts again.
+     */
+    @Test
+    fun aTypedChronicleNumberShowsInTheTableAndEmptyingItCountsAgain() {
+        openCharacter("Valeria Stonebrook")
+        openSession(FIRST_SESSION)
+        assertShows(sessionFactTag(SessionFactKind.ChronicleNumber), "Counted by the app.")
+        val field = compose.onNodeWithTag(CHRONICLE_NUMBER)
+        field.performScrollTo().performTextReplacement("0")
+        field.performImeAction()
+        compose.waitForTag(CHRONICLE_NUMBER_REFUSED)
+        assertShows(sessionFactTag(SessionFactKind.ChronicleNumber), "Counted by the app.")
+        try {
+            field.performTextReplacement("47")
+            compose.onNodeWithContentDescription(AppLaunch.text(R.string.back)).performClick()
+            compose.waitForTag(adventureRowTag(FIRST_SESSION))
+            val number = hasText("Chronicle 47", substring = true) or hasContentDescription("Chronicle number 47")
+            compose.waitUntil(TIMEOUT_MILLIS) {
+                compose.onAllNodes(number, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+        } finally {
+            if (compose.onAllNodesWithTag(SESSION_DETAIL).fetchSemanticsNodes().isEmpty()) openSession(FIRST_SESSION)
+            field.performScrollTo().performTextReplacement("")
+            field.performImeAction()
+            compose.waitUntil(TIMEOUT_MILLIS) {
+                compose.onAllNodes(hasText("Counted by the app.", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+    }
+
     private fun choose(choice: String) = choose(PLAYED_AS, playedAsChoiceTag(choice))
 
     /** Opens the menu and picks a choice once the popup has come in: tapped while it animates, a tap misses (#109). */
@@ -228,5 +265,8 @@ class SessionDetailTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+
+        /** The position of Valeria's first session, the last of her seven. */
+        const val FIRST_SESSION = 6
     }
 }

@@ -46,7 +46,7 @@ import io.github.scooper4711.chroniclekeeper.screens.AdventureRowState
 import io.github.scooper4711.chroniclekeeper.screens.DayFormats
 import kotlinx.coroutines.launch
 
-// The pieces of a session's row (`AdventureCells`), shared by the five columns and the two lines.
+// The pieces of a session's row (`AdventureCells`), shared by the six columns and the two lines.
 
 /**
  * The date. One paizo.com didn't give is marked with an info symbol (the asterisk already marks held Chronicles in
@@ -97,7 +97,7 @@ fun LevelCell(row: AdventureRowState, modifier: Modifier) {
  * list yet is in another color, says so under its title and has a badge (R1.14).
  */
 @Composable
-fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actions: RowActions) {
+fun TitleBlock(position: Int, row: AdventureRowState, status: String?, actions: RowActions) {
     val opens = stringResource(R.string.shows_session_details)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
         Column(
@@ -111,7 +111,7 @@ fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actio
             // Two lines, but the whole title at the largest text, where two lines hold little of it.
             val lines = if (isLargeText()) Int.MAX_VALUE else 2
             Text(row.title, color = ink, maxLines = lines, overflow = TextOverflow.Ellipsis)
-            row.status(formats)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
+            status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
         }
         for (badge in row.badges) SessionBadge(badge)
         ClaimSparkle(row.claimable, sessionSparkleTag(position))

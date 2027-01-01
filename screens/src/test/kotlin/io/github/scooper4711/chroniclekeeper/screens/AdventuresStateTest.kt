@@ -280,10 +280,10 @@ class AdventuresStateTest {
     }
 
     @Test
-    fun theColumnsComeFromSixHundredDpUp() {
+    fun theColumnsComeWhereTheTitleKeepsItsRoomBesideTheNumber() {
         assertTrue(AdventuresState.isWide(AdventuresState.WIDE_FROM))
         assertFalse(AdventuresState.isWide(AdventuresState.WIDE_FROM - 1))
-        assertEquals(600, AdventuresState.WIDE_FROM)
+        assertEquals(648, AdventuresState.WIDE_FROM)
     }
 
     @Test
