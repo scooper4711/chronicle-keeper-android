@@ -80,6 +80,10 @@ class PdfPageRenderer private constructor(
             try {
                 val renderer = PdfRenderer(descriptor)
                 return PdfPageRenderer(descriptor, renderer, lane, sizesOf(renderer))
+            } catch (error: IllegalStateException) {
+                // The file opened, but one of its pages is no page the renderer can load.
+                descriptor.close()
+                throw IOException("open ${file.name}: a page can't be loaded", error)
             } catch (error: IOException) {
                 descriptor.close()
                 throw error

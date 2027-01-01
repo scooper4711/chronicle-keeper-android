@@ -37,6 +37,9 @@ class CardTrimmer(private val cacheFolder: File) {
         // Whatever else the renderer or a bitmap refuses (a page under a point wide, a renderer in a bad state): the
         // card is kept as it came rather than lost to a failed refresh.
         pdf
+    } catch (_: OutOfMemoryError) {
+        // A page far larger than a Letter page: the same.
+        pdf
     }
 
     @Suppress("kotlin:S899") // A copy that can't be deleted now is swept at the next start (`TemporaryCards`).

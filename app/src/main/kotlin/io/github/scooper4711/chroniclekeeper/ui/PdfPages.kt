@@ -113,7 +113,8 @@ private fun ZoomablePages(renderer: PdfPageRenderer, modifier: Modifier) {
 }
 
 /**
- * One page: a white sheet of the page's proportions, with the drawn page in it once it is ready. A page the device
+ * One page: a white sheet of the page's proportions, with the drawn page in it once it is ready. A page far too tall
+ * for a screen is drawn small on a shorter sheet (`PdfPageSize.NARROWEST_RATIO`). A page the device
  * can't draw (too large a bitmap for the memory left, a page the renderer fails on) stays a white sheet.
  */
 @Composable
@@ -129,7 +130,7 @@ internal fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
                 it,
                 contentDescription = stringResource(R.string.page_of, index + 1, renderer.pageCount),
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds
+                contentScale = ContentScale.Fit
             )
         }
     }

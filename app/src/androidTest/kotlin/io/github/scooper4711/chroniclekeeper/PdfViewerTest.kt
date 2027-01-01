@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper
 
 import io.github.scooper4711.chroniclekeeper.record.demo.DemoBoons
+import android.graphics.pdf.PdfDocument
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.scooper4711.chroniclekeeper.device.pdf.DemoPdf
 import io.github.scooper4711.chroniclekeeper.ui.PdfViewer
+import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -83,6 +85,22 @@ class PdfViewerTest {
         compose.onNodeWithContentDescription("Open in another app").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Send this PDF").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Print this PDF").assertIsNotEnabled()
+    }
+
+    /** The made-up page is 1 point wide and 14,400 high: it took the app down with it. */
+    @Test
+    fun aPageFarTooTallForAScreenIsShownSmall() {
+        show(tallPage())
+        compose.waitUntil(TIMEOUT_MILLIS) {
+            compose.onAllNodesWithContentDescription("Page 1 of 1").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("Page 1 of 1").assertIsDisplayed()
+    }
+
+    private fun tallPage(): ByteArray {
+        val document = PdfDocument()
+        document.finishPage(document.startPage(PdfDocument.PageInfo.Builder(1, 14_400, 1).create()))
+        return ByteArrayOutputStream().also { document.writeTo(it) }.toByteArray().also { document.close() }
     }
 
     @Test

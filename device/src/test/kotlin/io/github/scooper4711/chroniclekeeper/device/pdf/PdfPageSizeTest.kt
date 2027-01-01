@@ -61,4 +61,13 @@ class PdfPageSizeTest {
         assertEquals(0.5f, PdfPageSize(100, 200).aspectRatio)
         assertEquals(612f / 792f, PdfPageSize(0, 0).aspectRatio)
     }
+
+    @Test
+    fun anImpossiblyTallPageTakesNoMoreRoomThanAScreenCanLayOut() {
+        for (page in listOf(PdfPageSize(1, 14_400), PdfPageSize(1, Int.MAX_VALUE), PdfPageSize(612, 792 * 1_000))) {
+            assertEquals(PdfPageSize.NARROWEST_RATIO, page.aspectRatio, "$page")
+            val heightOnTheWidestScreen = 5_000 / page.aspectRatio
+            assert(heightOnTheWidestScreen < 262_143) { "$page is $heightOnTheWidestScreen high" }
+        }
+    }
 }

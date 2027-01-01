@@ -6,6 +6,7 @@ import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -14,7 +15,7 @@ import kotlinx.coroutines.withContext
  * The ID card's first page as a picture (the Swift's `CardPicture`): `PdfPageRenderer` opens a file, so the PDF goes to
  * a temporary file in `cacheFolder` for the length of the drawing and is deleted on every path. The picture is
  * `PICTURE_WIDTH` pixels wide, so the card stays sharp drawn large. Null for bytes that are no PDF the renderer can
- * read or that have no page: the card then shows as a white box.
+ * read or draw, or that have no page: the card then shows as a white box.
  */
 internal object CardPicture {
     const val PICTURE_WIDTH = 1400
@@ -28,6 +29,12 @@ internal object CardPicture {
         } catch (_: IOException) {
             return null
         } catch (_: SecurityException) {
+            return null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            return null
+        } catch (_: OutOfMemoryError) {
             return null
         } finally {
             withContext(NonCancellable + Dispatchers.IO) { file.delete() }
