@@ -65,9 +65,11 @@ internal class LineReader(private val line: CSVTable.Line, private val parser: C
     fun number(column: Column, limits: ClosedRange<BigDecimal>): Cell<BigDecimal> =
         cell(column) { parser.number(it, limits) }
 
-    fun whole(column: Column, limits: IntRange): Cell<Int> {
+    /** A fraction isn't a whole number, and keeps the text the file has for it too. */
+    fun whole(column: Column, limits: IntRange): Cell<Int> = cell(column) { text ->
         val range = BigDecimal.valueOf(limits.first.toLong())..BigDecimal.valueOf(limits.last.toLong())
-        return number(column, range).map { if (it.scale() > 0) null else it.toInt() }
+        val whole = parser.number(text, range).map { if (it.scale() > 0) null else it.toInt() }
+        if (whole is Cell.Unreadable) Cell.Unreadable(text) else whole
     }
 
     fun amount(column: Column): Cell<Amount> = cell(column, parser::amount)

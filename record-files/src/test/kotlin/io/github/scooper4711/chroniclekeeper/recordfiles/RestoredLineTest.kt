@@ -91,6 +91,14 @@ class RestoredLineTest {
         for (cell in cells) assertNull(sheet("Session ID,$cell"), cell)
     }
 
+    @Test
+    fun aQuantityThatCannotBeReadKeepsItsText() {
+        for (text in listOf("1,50", "1.5", "007,5", "1000")) {
+            val row = PurchasesFile.rows(table("Purchase ID;Quantity\np2;$text\n")).first()
+            assertEquals(Cell.Unreadable(text), row.quantity)
+        }
+    }
+
     /** What is worked out from it must not overflow: here it would do so without a sign. */
     @Test
     fun theMostAFileMayBringStillAddsUp() {

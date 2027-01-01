@@ -36,15 +36,13 @@ sealed interface Cell<out T : Any> {
 
     /** The cell with its value changed; unreadable when `transform` makes nothing of it. */
     fun <Other : Any> map(transform: (T) -> Other?): Cell<Other> = when (this) {
-        is Value -> transform(value)?.let { Value(it) } ?: Unreadable(shown(value))
+        is Value -> transform(value)?.let { Value(it) } ?: Unreadable(value.toString())
         Missing -> Missing
         Empty -> Empty
         is Ambiguous -> this
         is Unreadable -> this
     }
 }
-
-private fun shown(value: Any): String = if (value is BigDecimal) value.toPlainString() else value.toString()
 
 /**
  * What the app then holds in place of `existing`, for a row whose ID the app knows: an empty cell empties it. A
