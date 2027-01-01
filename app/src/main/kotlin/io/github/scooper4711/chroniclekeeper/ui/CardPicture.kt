@@ -6,7 +6,6 @@ import io.github.scooper4711.chroniclekeeper.device.card.TemporaryCards
 import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -24,17 +23,11 @@ internal object CardPicture {
         val file = withContext(Dispatchers.IO) { written(cacheFolder, pdf) } ?: return null
         try {
             return PdfPageRenderer.open(file).use { renderer ->
-                if (renderer.pageCount == 0) null else renderer.render(0, PICTURE_WIDTH).asImageBitmap()
+                if (renderer.pageCount == 0) null else renderer.renderedOrNull(0, PICTURE_WIDTH)?.asImageBitmap()
             }
         } catch (_: IOException) {
             return null
         } catch (_: SecurityException) {
-            return null
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: RuntimeException) {
-            return null
-        } catch (_: OutOfMemoryError) {
             return null
         } finally {
             withContext(NonCancellable + Dispatchers.IO) { file.delete() }

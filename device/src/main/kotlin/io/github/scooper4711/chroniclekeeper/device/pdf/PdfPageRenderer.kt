@@ -48,6 +48,20 @@ class PdfPageRenderer private constructor(
         bitmap
     }
 
+    /**
+     * The page as `render` draws it; null for one the device can't draw (too large a bitmap for the memory left, a
+     * page the renderer fails on), which must not take the screen down with it.
+     */
+    suspend fun renderedOrNull(index: Int, columnPixels: Int): Bitmap? = try {
+        render(index, columnPixels)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: RuntimeException) {
+        null
+    } catch (_: OutOfMemoryError) {
+        null
+    }
+
     override fun close() {
         if (!isClosed.compareAndSet(false, true)) return
         // The lane's one thread finishes a page being drawn before it closes the renderer.

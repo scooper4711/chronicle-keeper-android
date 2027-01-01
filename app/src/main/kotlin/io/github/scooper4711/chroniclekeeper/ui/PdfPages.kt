@@ -45,7 +45,6 @@ import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import io.github.scooper4711.chroniclekeeper.screens.PdfViewState
 import io.github.scooper4711.chroniclekeeper.screens.PdfZoom
 import java.io.File
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -120,7 +119,7 @@ private fun ZoomablePages(renderer: PdfPageRenderer, modifier: Modifier) {
 @Composable
 internal fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
     val drawn by produceState<ImageBitmap?>(null, renderer, index, columnPixels) {
-        value = drawnOrBlank(renderer, index, columnPixels)
+        value = renderer.renderedOrNull(index, columnPixels)?.asImageBitmap()
     }
     Box(
         Modifier.fillMaxWidth().aspectRatio(renderer.pageSizes[index].aspectRatio).background(Color.White)
@@ -134,15 +133,4 @@ internal fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
             )
         }
     }
-}
-
-// Any failure but a cancellation: a page that fails to draw must not take the viewer down with it.
-private suspend fun drawnOrBlank(renderer: PdfPageRenderer, index: Int, columnPixels: Int): ImageBitmap? = try {
-    renderer.render(index, columnPixels).asImageBitmap()
-} catch (cancelled: CancellationException) {
-    throw cancelled
-} catch (_: RuntimeException) {
-    null
-} catch (_: OutOfMemoryError) {
-    null
 }
