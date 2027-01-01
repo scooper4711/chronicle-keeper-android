@@ -1,6 +1,5 @@
 package io.github.scooper4711.chroniclekeeper.screens
 
-import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.progress.SessionOverride
@@ -44,6 +43,9 @@ class CharacterPageScreen internal constructor(
 
     /** The confirmation of a session's chronicle sheet and every change to the sheet. */
     val chronicle = ChronicleScreen(session)
+
+    /** Taking the portrait from the character's Demiplane sheet. */
+    val demiplane = DemiplanePortrait(session, selection, portraits)
 
     /** The page of the selected character; null while none is selected or the store has no such record. */
     val page: StateFlow<CharacterPageState?> = mutablePage.asStateFlow()
@@ -115,13 +117,13 @@ class CharacterPageScreen internal constructor(
     /** "Mark Replay Used": a Replay covers this repeat, which then counts normally. */
     fun useReplay(characterId: String, sessionId: String) = session.act { made ->
         val store = made.store.value
-        playedSession(store, characterId, sessionId)?.let { store.useReplay(it, characterId) }
+        store.playedSession(characterId, sessionId)?.let { store.useReplay(it, characterId) }
     }
 
     /** "Remove Replay": the repeat counts for nothing again. */
     fun removeReplay(characterId: String, sessionId: String) = session.act { made ->
         val store = made.store.value
-        playedSession(store, characterId, sessionId)?.let { store.removeReplay(it, characterId) }
+        store.playedSession(characterId, sessionId)?.let { store.removeReplay(it, characterId) }
     }
 
     // The adventures table
@@ -132,7 +134,7 @@ class CharacterPageScreen internal constructor(
      */
     fun setTrackOverride(characterId: String, sessionId: String, track: Track?) = session.act { made ->
         val store = made.store.value
-        val played = playedSession(store, characterId, sessionId) ?: return@act
+        val played = store.playedSession(characterId, sessionId) ?: return@act
         store.update(characterId) { settings ->
             val override = (settings.overrideFor(played) ?: SessionOverride()).copy(track = track)
             settings.withOverride(override, played)
@@ -144,10 +146,11 @@ class CharacterPageScreen internal constructor(
      * once; a session the store no longer has changes nothing.
      */
     fun setPregenLevel(characterId: String, sessionId: String, level: Int?) =
-        changeLedger(characterId, sessionId) { wealth, key ->
-            val levels = wealth.pregenLevels
-            wealth.copy(pregenLevels = if (level == null) levels - key else levels + (key to level))
-        }
+        changeLedger(characterId, sessionId) { wealth, key -> wealth.withPregenLevel(level, key) }
+
+    /** The user typed a Chronicle's number, or emptied the field (`null`) for the app to count it. Kept at once. */
+    fun setChronicleNumber(characterId: String, sessionId: String, number: Int?) =
+        changeLedger(characterId, sessionId) { wealth, key -> wealth.withChronicleNumber(number, key) }
 
     /**
      * The user chose when a credit given at 1st level applies (`CreditTimingMenu`, R2.13). Kept at once, even when
@@ -232,10 +235,6 @@ class CharacterPageScreen internal constructor(
         return SessionPageState.Details(session.copy(chronicle = store.sheetOf(record, played)))
     }
 
-    private fun playedSession(store: CharacterStore, characterId: String, sessionId: String): PlayedSession? =
-        store.roster.value.characters.firstOrNull { it.id == characterId }
-            ?.sessions?.firstOrNull { it.id == sessionId }?.session
-
     private fun changeSettings(id: String, change: (CharacterSettings) -> CharacterSettings) =
         actOn(id) { store -> store.update(id, change) }
 
@@ -246,8 +245,14 @@ class CharacterPageScreen internal constructor(
         change: (CharacterWealth, String) -> CharacterWealth
     ) = session.act { made ->
         val store = made.store.value
-        val played = playedSession(store, characterId, sessionId) ?: return@act
+        val played = store.playedSession(characterId, sessionId) ?: return@act
         store.update(characterId) { it.copy(wealth = change(it.wealth, played.keyWithinCharacter)) }
+    }
+
+    /** As `actOn`, with the pictures of the account shown: the demo's pictures stay apart from the user's. */
+    private fun editPortrait(id: String, edit: (PortraitEditor) -> Unit) = session.act { made ->
+        val store = made.store.value
+        if (store.hasCharacter(id)) edit(PortraitEditor(id, store, portraits.of(made.mode.value)))
     }
 
     /**
@@ -255,18 +260,10 @@ class CharacterPageScreen internal constructor(
      * (a field saving as the page goes, the notes' last pause) may find another store shown: leaving the demo shows
      * the user's own, and `update` would add the demo character's settings to it, kept and never shown.
      */
-    /** As `actOn`, with the pictures of the account shown: the demo's pictures stay apart from the user's. */
-    private fun editPortrait(id: String, edit: (PortraitEditor) -> Unit) = session.act { made ->
-        val store = made.store.value
-        if (store.hasCharacter(id)) edit(PortraitEditor(id, store, portraits.of(made.mode.value)))
-    }
-
     private fun actOn(id: String, work: (CharacterStore) -> Unit) = session.act { made ->
         val store = made.store.value
         if (store.hasCharacter(id)) work(store)
     }
-
-    private fun CharacterStore.hasCharacter(id: String): Boolean = roster.value.characters.any { it.id == id }
 
     private fun saveNotes(store: CharacterStore, edit: NotesEdit) {
         // See `actOn`: notes typed just before leaving the demo stay out of the user's own store.

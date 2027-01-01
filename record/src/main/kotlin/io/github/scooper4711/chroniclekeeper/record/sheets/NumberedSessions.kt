@@ -25,7 +25,7 @@ data class NumberedSession(
  * one clear case moves: the character lists no session at "event#0" any longer, exactly one of its sessions in that
  * event has a number of 1,000 or more, and nothing is filed under that session's own key yet.
  */
-internal object NumberedSessions {
+object NumberedSessions {
     /** Keys are put in order as UTF-16 text, where the Swift orders scalars: the same for these keys. */
     fun find(record: CharacterRecord): List<NumberedSession> = readAsZero(record).filter { numbered ->
         holds(numbered.from, record.settings) && !holds(numbered.session.keyWithinCharacter, record.settings)

@@ -8,6 +8,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Take a picture of a paper chronicle sheet: Take a Picture… is beside Attach PDF…, for an adventure in the list and
+  under Add Chronicle…. The picture is kept as the adventure's sheet, and you type its values
+- Every adventure shows its Chronicle number. The app counts them, and an adventure's page lets you type the number on
+  your Chronicle; the count goes on from there. When you played more than once in a day, the numbers you typed decide
+  which adventure counts first, which can change a character's level
+
+### Changed
+- Gold & Purchases says what an adventure's level means: "Played at level 3, reached level 4" instead of "Level 4"
+
+### Fixed
+- Who Can Play…? lists scenarios in the order of their numbers, however paizo.com writes their titles: some came
+  after all the others
+
+## [0.7.0] - 2026-12-27
+
+### Added
+- A character with a Demiplane link can take its portrait from there: Use Demiplane Portrait in the portrait's menu, or
+  Use Portrait from Demiplane under the link. The app asks Demiplane only when you choose it
+
+### Changed
+- On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
+
+### Fixed
+- At the largest font sizes, the list of characters shows each name in full, under the portrait, and is wider on a
+  tablet, instead of cutting names to a few letters. On a character's page the name goes under the portrait too
+
+[0.7.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.7.0
+
+## [0.6.0] - 2026-12-26
+
+### Added
 - The sign-in screen opens About, so the privacy policy can be read before a password is typed
 - After paizo.com has refused your password, the bar at the bottom says so until you have given a new one, and Update
   Password asks for it. You no longer have to sign out, so your characters stay while it is checked
@@ -26,6 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - An amount or a character sheet's link typed without pressing Done is kept when you leave the app and swipe it away
 - The license notices list each book under its own license, and two remastered books that were missing
+
+[0.6.0]: https://github.com/scooper4711/chronicle-keeper-android/releases/tag/v0.6.0
 
 ## [0.5.1] - 2026-12-25
 

@@ -12,14 +12,13 @@ differs.
   Google account and Play services.
 - A1.2 R1.13, dropping a PDF on a session. It is how the Mac, and the iPad with the Files app, work. It may come
   later.
-- A1.3 R3.3's portrait from Demiplane. Only the link to the character sheet is kept, so the app reads no third
-  website. The portrait can come later.
+- A1.3 (Nothing any more: R3.3's portrait from Demiplane is ported, see A2.5.)
 - A1.4 R1.8's document scanner and all of R1.10, the reading of a chronicle sheet: neither a PDF's own text nor
   the text in a picture is read. The user types a sheet's values, as A2.2 says.
 - A1.5 The Mac's menus, windows and sandbox.
 - A1.6 The iCloud glue that serves R4.2: the settings sync, the settings record, the iCloud document library and its
-  watcher, and the sync state file. The pure merging of settings and wealth is ported anyway, since any later sync or
-  import needs it.
+  watcher, and the sync state file. The merging of two devices' settings and wealth is left out with it; a later sync
+  needs it.
 
 ## A2 Android's own
 
@@ -44,7 +43,16 @@ differs.
   session listed at 0 any more, exactly one of 1,000 or more in that event). On Android a PDF can be kept with no
   values, when the settings couldn't be saved at Keep, and such a PDF has no reading to follow. A reading still kept
   under 0 keeps its PDF, and nothing moves while the settings can't be read.
-- A2.5 The notice about new levels is a page over the browser, where the Apple app has a sheet. A session in it opens
+- A2.5 R3.3's portrait from Demiplane is read only when the user chooses it: the sheet's page, then its picture, each
+  asked for once. The address of each is checked before it is asked and after it answered, and the client is not
+  paizo.com's, so no cookie or account goes along. What goes wrong names Demiplane. The demo account doesn't offer
+  it, since it contacts no one.
+- A2.6 R2.15's Chronicle numbers are as in the Apple app. The table has its six columns from 648 dp (R12.11's 610
+  points); narrower, the line under the title starts with the number. The keyboard for the number has digits only.
+  A number that is refused is said aloud by TalkBack, since the cursor has left the field by then. Once a number is
+  typed, versions up to 0.7.0 can't read the ledger: they say so and leave the file as it is, until every number is
+  emptied again or the app is updated.
+- A2.7 The notice about new levels is a page over the browser, where the Apple app has a sheet. A session in it opens
   its own page in the browser, and closing that page returns to the list, brought up to date with what the user chose.
   Going to another character instead ends the notice, as Done and Back do. It comes once on each device, to a user
   whose account the app had read before it started; a new install, also on a new phone, never shows it. The app's

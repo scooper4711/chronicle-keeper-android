@@ -13,21 +13,6 @@ import java.util.Locale
  * holds `Money.format`'s, which `parse` can't read back in Arabic or Indian locales.
  */
 object MoneyEntry {
-    /** What becomes of the text typed. */
-    sealed interface Outcome {
-        /** Nothing was changed: the text is what the field showed. */
-        data object Unchanged : Outcome
-
-        /** The text was emptied: no amount. */
-        data object Cleared : Outcome
-
-        /** A new amount, with the text the field shows for it now. */
-        data class Saved(val amount: Long, val text: String) : Outcome
-
-        /** The text doesn't read as money: the field shows `text`, what it had, again. */
-        data class Refused(val text: String) : Outcome
-    }
-
     /** The field's text for `amount`; empty for none. */
     fun shown(amount: Long?, currency: Currency, locale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String =
         amount?.let { Money.editable(it, currency, locale) }.orEmpty()
@@ -38,15 +23,15 @@ object MoneyEntry {
         amount: Long?,
         currency: Currency,
         locale: Locale = Locale.getDefault(Locale.Category.FORMAT)
-    ): Outcome {
+    ): TypedOutcome<Long> {
         val trimmed = typed.trim()
         val was = shown(amount, currency, locale)
         return when {
-            trimmed == was -> Outcome.Unchanged
-            trimmed.isEmpty() -> Outcome.Cleared
+            trimmed == was -> TypedOutcome.Unchanged
+            trimmed.isEmpty() -> TypedOutcome.Cleared
             else -> Money.parse(trimmed, currency, locale)
-                ?.let { Outcome.Saved(it, Money.editable(it, currency, locale)) }
-                ?: Outcome.Refused(was)
+                ?.let { TypedOutcome.Saved(it, Money.editable(it, currency, locale)) }
+                ?: TypedOutcome.Refused(was)
         }
     }
 }

@@ -8,7 +8,7 @@ import io.github.scooper4711.chroniclekeeper.adventures.PageText
  * one is found by the other.
  */
 object DocumentFileName {
-    internal const val LONGEST = 120
+    const val LONGEST = 120
     private val space = Regex(PageText.SPACE)
 
     /** No file name can hold this character: a path with one in it is refused with an unchecked exception. */

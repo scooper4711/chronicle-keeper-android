@@ -6,16 +6,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.w3c.dom.Node
 
-/** The provider's folders (`res/xml/file_paths.xml`) are the four the app keeps PDFs in, and no others. */
+/** The provider's folders (`res/xml/file_paths.xml`) are the five the app hands files on from, and no others. */
 class PdfFoldersTest {
     @Test
-    fun thePlacesAreTheFourFoldersThePdfsAreKeptIn() {
+    fun thePlacesAreTheFiveFoldersFilesAreHandedOnFrom() {
         assertEquals(
             listOf(
                 PdfFolders.Place(PdfFolders.Root.FILES, "Account/Boons"),
                 PdfFolders.Place(PdfFolders.Root.FILES, "Account/Chronicles"),
                 PdfFolders.Place(PdfFolders.Root.CACHE, "Demo Boons"),
-                PdfFolders.Place(PdfFolders.Root.CACHE, "Demo Chronicles")
+                PdfFolders.Place(PdfFolders.Root.CACHE, "Demo Chronicles"),
+                PdfFolders.Place(PdfFolders.Root.CACHE, "Sheet Pictures")
             ),
             PdfFolders.places
         )

@@ -27,12 +27,12 @@ data class AdventuresState(
         const val EMPTY_NOTE = "No sessions on paizo.com yet."
 
         /**
-         * The narrowest a section, in dp, that gets the five columns. The Swift keeps the five columns wherever the
-         * horizontal size class isn't compact, which has no width of its own; 600 is Material's compact limit.
+         * The narrowest a section, in dp, that gets the six columns: Material's compact limit, 600, and the room the
+         * Chronicle's number takes, so that the title keeps what it had beside five.
          */
-        const val WIDE_FROM = 600
+        const val WIDE_FROM = 648
 
-        /** Whether a section `widthDp` wide gets the five columns; narrower, each session gets two lines. */
+        /** Whether a section `widthDp` wide gets the six columns; narrower, each session gets two lines. */
         fun isWide(widthDp: Int): Boolean = widthDp >= WIDE_FROM
 
         /** `claimable` is what the character may claim; each row carries the rewards its session earned. */

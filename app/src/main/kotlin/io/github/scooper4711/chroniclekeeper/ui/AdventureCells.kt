@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -38,7 +36,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -47,10 +44,9 @@ import androidx.compose.ui.unit.dp
 import io.github.scooper4711.chroniclekeeper.R
 import io.github.scooper4711.chroniclekeeper.screens.AdventureRowState
 import io.github.scooper4711.chroniclekeeper.screens.DayFormats
-import io.github.scooper4711.chroniclekeeper.screens.TrackChoice
 import kotlinx.coroutines.launch
 
-// The pieces of a session's row (`AdventureCells`), shared by the five columns and the two lines.
+// The pieces of a session's row (`AdventureCells`), shared by the six columns and the two lines.
 
 /**
  * The date. One paizo.com didn't give is marked with an info symbol (the asterisk already marks held Chronicles in
@@ -101,7 +97,7 @@ fun LevelCell(row: AdventureRowState, modifier: Modifier) {
  * list yet is in another color, says so under its title and has a badge (R1.14).
  */
 @Composable
-fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actions: RowActions) {
+fun TitleBlock(position: Int, row: AdventureRowState, status: String?, actions: RowActions) {
     val opens = stringResource(R.string.shows_session_details)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
         Column(
@@ -115,7 +111,7 @@ fun TitleBlock(position: Int, row: AdventureRowState, formats: DayFormats, actio
             // Two lines, but the whole title at the largest text, where two lines hold little of it.
             val lines = if (isLargeText()) Int.MAX_VALUE else 2
             Text(row.title, color = ink, maxLines = lines, overflow = TextOverflow.Ellipsis)
-            row.status(formats)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
+            status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet()) }
         }
         for (badge in row.badges) SessionBadge(badge)
         ClaimSparkle(row.claimable, sessionSparkleTag(position))
@@ -131,14 +127,13 @@ fun CaptionText(row: AdventureRowState) {
     }
 }
 
-/** The track the session counted on, with a menu to correct it: "Work It Out" or a track, the current one checked. */
+/** The track's menu in a row of the table, as plain text: a button in every row would be too much (`trackMenu`). */
 @Composable
 fun TrackMenu(position: Int, row: AdventureRowState, actions: RowActions, modifier: Modifier) {
-    var isOpen by rememberSaveable(row.sessionId) { mutableStateOf(false) }
     Box(modifier) {
-        Explained(row.track.help) {
+        TrackChoices(position, row, actions) { open ->
             TextButton(
-                onClick = { isOpen = true },
+                onClick = open,
                 modifier = Modifier.testTag(trackButtonTag(position)),
                 contentPadding = PaddingValues(horizontal = 4.dp)
             ) {
@@ -146,32 +141,37 @@ fun TrackMenu(position: Int, row: AdventureRowState, actions: RowActions, modifi
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null)
             }
         }
+    }
+}
+
+/** The same menu on the session's page, as a button there (`trackButton`). */
+@Composable
+fun TrackButton(position: Int, row: AdventureRowState, actions: RowActions) {
+    TrackChoices(position, row, actions) { open ->
+        ChoiceButton(row.track.label, Modifier.testTag(trackButtonTag(position)), open)
+    }
+}
+
+/** The track the session counted on, with a menu to correct it: "Work It Out" or a track, the current one checked. */
+@Composable
+private fun TrackChoices(
+    position: Int,
+    row: AdventureRowState,
+    actions: RowActions,
+    face: @Composable (open: () -> Unit) -> Unit
+) {
+    var isOpen by rememberSaveable(row.sessionId) { mutableStateOf(false) }
+    Box {
+        Explained(row.track.help) { face { isOpen = true } }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             for (choice in row.track.choices) {
-                TrackChoiceItem(position, choice) {
+                ChoiceItem(choice.text, choice.isChecked, Modifier.testTag(trackChoiceTag(position, choice.text))) {
                     isOpen = false
                     actions.chooseTrack(row, choice.track)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun TrackChoiceItem(position: Int, choice: TrackChoice, onChoose: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(choice.text) },
-        leadingIcon = {
-            if (choice.isChecked) {
-                Icon(Icons.Default.Check, contentDescription = null)
-            } else {
-                Box(Modifier.width(24.dp))
-            }
-        },
-        onClick = onChoose,
-        modifier = Modifier.testTag(trackChoiceTag(position, choice.text))
-            .semantics { selected = choice.isChecked }
-    )
 }
 
 /**

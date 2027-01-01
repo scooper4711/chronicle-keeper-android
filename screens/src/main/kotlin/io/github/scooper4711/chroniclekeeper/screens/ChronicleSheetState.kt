@@ -25,8 +25,17 @@ enum class ChronicleItem(val title: String) {
     Remove("Remove"),
     AttachPdf("Attach PDF\u2026"),
 
+    /** A paper sheet is a photo from the camera app (no scanner on Android), which becomes the sheet's PDF. */
+    TakePicture("Take a Picture\u2026"),
+
     /** An unreported sheet is its session, so removing it asks first. */
-    RemoveAsking("Remove\u2026")
+    RemoveAsking("Remove\u2026");
+
+    companion object {
+        /** The ways to add a sheet; a picture only where the device has a camera, which the app asks the system. */
+        fun adding(hasCamera: Boolean): List<ChronicleItem> =
+            if (hasCamera) listOf(AttachPdf, TakePicture) else listOf(AttachPdf)
+    }
 }
 
 /** One warning about a sheet, with its buttons (`SheetWarningRow`): nothing is blocked, the user clears it. */
@@ -113,6 +122,11 @@ data class ChronicleSheetState(
     val invitation: String?
         get() = if (hasFile) null else INVITATION
 
+    /** The menu's items for this device: the ways to attach a sheet are `ChronicleItem.adding`'s. */
+    fun itemsFor(hasCamera: Boolean): List<ChronicleItem> = items.flatMap { item ->
+        if (item == ChronicleItem.AttachPdf) ChronicleItem.adding(hasCamera) else listOf(item)
+    }
+
     /** Whether "Check Sheet Values" opens the kept values rather than empty fields. */
     val hasReading: Boolean
         get() = summary != null
@@ -121,8 +135,8 @@ data class ChronicleSheetState(
         const val TITLE = "Chronicle Sheet"
         const val EDIT = "Edit"
 
-        /** The Swift's, without the way to scan a paper sheet or drop a PDF: Android takes neither here. */
-        const val INVITATION = "No chronicle sheet is attached. Attach the PDF from your GM."
+        /** The Swift's, without the way to scan a paper sheet or drop a PDF: Android takes a picture of it instead. */
+        const val INVITATION = "No chronicle sheet is attached. Attach the PDF from your GM, or take a picture of the paper sheet."
         const val NO_SHEET = "Add Chronicle\u2026"
 
         fun of(session: PlayedSession, record: CharacterRecord, parts: SheetParts): ChronicleSheetState {

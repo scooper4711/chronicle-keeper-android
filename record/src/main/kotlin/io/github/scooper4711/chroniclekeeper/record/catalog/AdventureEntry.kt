@@ -30,9 +30,8 @@ data class AdventureEntry internal constructor(
     /** The title's `AdventureTitle.nameKey`, worked out once: comparing entries is most of what a search does. */
     internal val nameKey: String
 ) {
-    /** The title as the app shows it (`AdventureTitle.shown`). */
-    val shownTitle: String
-        get() = AdventureTitle.shown(title)
+    /** The title as the app shows it, by which a list is in order; worked out once, as sorting asks for it often. */
+    val shownTitle: String = AdventureTitle.shown(title)
 
     /** The adventure's campaign with its code, or with its name when it has none. */
     val id: String

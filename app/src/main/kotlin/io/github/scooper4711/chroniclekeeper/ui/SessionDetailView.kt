@@ -79,11 +79,12 @@ private fun SessionDetailView(detail: SessionDetailState, screen: CharacterPageS
     }
 }
 
-/** What the facts' menus change: the track, who played the session and when its credit applies. */
+/** What the facts change: the track, who played the session, when its credit applies and its Chronicle's number. */
 private fun factActions(detail: SessionDetailState, screen: CharacterPageScreen, row: RowActions) = FactActions(
     row,
     choosePregen = { level -> screen.setPregenLevel(detail.characterId, detail.sessionId, level) },
-    chooseTiming = { timing -> screen.setCreditTiming(detail.characterId, detail.sessionId, timing) }
+    chooseTiming = { timing -> screen.setCreditTiming(detail.characterId, detail.sessionId, timing) },
+    typeNumber = { number -> screen.setChronicleNumber(detail.characterId, detail.sessionId, number) }
 )
 
 /**

@@ -61,7 +61,14 @@ data class CharacterWealth(
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @Serializable(with = SortedMapSerializer::class)
-    val creditTimings: Map<String, String> = emptyMap()
+    val creditTimings: Map<String, String> = emptyMap(),
+    /**
+     * The Chronicle numbers the player typed (#308 there), keyed like `earned`. A number the app only counts is never
+     * saved: a session reported late would make it wrong. Left out while empty, like `earnedIncome`.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @Serializable(with = TypedNumbersSerializer::class)
+    val chronicleNumbers: Map<String, Int> = emptyMap()
 ) {
     val isEmpty: Boolean
         get() = this == CharacterWealth()

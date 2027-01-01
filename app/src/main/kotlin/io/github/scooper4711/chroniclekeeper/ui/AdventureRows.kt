@@ -25,12 +25,14 @@ import io.github.scooper4711.chroniclekeeper.screens.DayFormats
 
 // The two layouts of a session (`AdventureRow`, `CompactAdventureRow`), made of the cells in AdventureCells.
 
-/** The five column titles; "Lv" says what it is for TalkBack (the Swift's help). */
+/** The six column titles; "No." and "Lv" say what they are for TalkBack (the Swift's help). */
 @Composable
 fun ColumnHeader() {
+    val numberHelp = stringResource(R.string.column_number_help)
     val levelHelp = stringResource(R.string.column_level_help)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP)) {
         HeaderText(R.string.column_date, Modifier.width(DATE_WIDTH))
+        HeaderText(R.string.column_number, Modifier.width(NUMBER_WIDTH).semantics { contentDescription = numberHelp })
         HeaderText(R.string.column_level, Modifier.width(LEVEL_WIDTH).semantics { contentDescription = levelHelp })
         HeaderText(R.string.column_adventure, Modifier.weight(1f))
         HeaderText(R.string.column_track, Modifier.width(TRACK_WIDTH))
@@ -56,9 +58,10 @@ fun WideRow(position: Int, row: AdventureRowState, formats: DayFormats, actions:
         verticalAlignment = Alignment.CenterVertically
     ) {
         DateCell(position, row, formats, Modifier.width(DATE_WIDTH))
+        ChronicleNumberCell(row, Modifier.width(NUMBER_WIDTH))
         LevelCell(row, Modifier.width(LEVEL_WIDTH))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            TitleBlock(position, row, formats, actions)
+            TitleBlock(position, row, row.status(formats), actions)
             CaptionText(row)
         }
         TrackMenu(position, row, actions, Modifier.width(TRACK_WIDTH))
@@ -74,7 +77,7 @@ fun CompactRow(position: Int, row: AdventureRowState, formats: DayFormats, actio
         Modifier.fillMaxWidth().testTag(adventureRowTag(position)),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        TitleBlock(position, row, formats, actions)
+        TitleBlock(position, row, row.statusWithNumber(formats), actions)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -113,6 +116,7 @@ private fun XpAwarded(row: AdventureRowState) {
 }
 
 private val DATE_WIDTH: Dp = 120.dp
+private val NUMBER_WIDTH: Dp = 36.dp
 private val LEVEL_WIDTH: Dp = 36.dp
 private val TRACK_WIDTH: Dp = 104.dp
 private val PROGRESS_WIDTH: Dp = 80.dp

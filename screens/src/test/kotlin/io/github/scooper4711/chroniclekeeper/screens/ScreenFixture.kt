@@ -45,7 +45,8 @@ class ScreenFixture(
         val selected: String? = null,
         val listChoices: ChoiceStore = MemoryChoiceStore(),
         val levelNoticeMark: LevelNoticeMark = MemoryLevelNoticeMark(),
-        val mark: RefusalMark = InMemoryRefusalMark()
+        val mark: RefusalMark = InMemoryRefusalMark(),
+        val demiplane: DemiplanePictures = DemiplanePictures { error("this test asks Demiplane for nothing") }
     )
 
     /** The session, once the lane has made it. */
@@ -60,7 +61,7 @@ class ScreenFixture(
             session = AccountSession(live, lane)
             session
         },
-        PortraitPlaces(PortraitStore.under(folder), PortraitStore(File(folder, DEMO_PORTRAITS))),
+        PortraitPlaces(PortraitStore.under(folder), PortraitStore(File(folder, DEMO_PORTRAITS)), setup.demiplane),
         setup.levelNoticeMark,
         setup.selected,
         setup.listChoices

@@ -13,7 +13,7 @@ import io.github.scooper4711.chroniclekeeper.record.roster.SessionDate
 import io.github.scooper4711.chroniclekeeper.record.rules.CampaignRules
 import java.time.Instant
 
-/** One session's row (`AdventureCells`): what each cell says, for the five columns and for the two-line layout. */
+/** One session's row (`AdventureCells`): what each cell says, for the six columns and for the two-line layout. */
 data class AdventureRowState(
     val sessionId: String,
     val characterId: String,
@@ -23,6 +23,9 @@ data class AdventureRowState(
     val isReported: Boolean,
     val date: SessionDate,
     val eventName: String,
+    /** The Chronicle's number, or a dash, and what TalkBack reads for it. */
+    val number: String,
+    val numberLabel: String,
     val level: LevelCellState,
     /** "Scenario", for the two-line layout. */
     val kind: String,
@@ -42,8 +45,14 @@ data class AdventureRowState(
     val claimable: List<ClaimableReward> = emptyList()
 ) {
     /** The small line right under the title (`status`); null when there is nothing to say. */
-    fun status(formats: DayFormats): String? {
-        val parts = listOfNotNull(credit.kind(formats), credit.repeated)
+    fun status(formats: DayFormats): String? = line(credit.kind(formats), credit.repeated)
+
+    /** The same line where the number has no column: it starts with "Chronicle 7" (`showsNumberUnderTitle`). */
+    fun statusWithNumber(formats: DayFormats): String? =
+        line(credit.number, credit.kind(formats), credit.repeated)
+
+    private fun line(vararg facts: String?): String? {
+        val parts = facts.filterNotNull()
         return if (parts.isEmpty()) null else parts.joinToString(" \u00B7 ")
     }
 
@@ -67,6 +76,8 @@ data class AdventureRowState(
                 isReported = progress.isReported,
                 date = progress.date,
                 eventName = session.eventName,
+                number = ChronicleNumberText.cell(progress),
+                numberLabel = ChronicleNumberText.label(progress),
                 level = LevelCellState.of(progress),
                 kind = progress.kind.displayName,
                 caption = SessionCaption.text(progress, CampaignRules(record.campaign).hasFactions),
@@ -84,13 +95,16 @@ data class AdventureRowState(
 }
 
 /**
- * The words of the small line under the title: "GM credit", or that paizo.com doesn't list the session yet, then that
- * it is a repeat. The unreported words hold the day the sheet was added, which the user's format writes.
+ * The words of the small line under the title: the Chronicle's number, "GM credit", or that paizo.com doesn't list the
+ * session yet, then that it is a repeat. The unreported words hold the day the sheet was added, which the user's
+ * format writes.
  */
 class CreditNote private constructor(
     private val isReported: Boolean,
     private val isGameMaster: Boolean,
     private val addedAt: Instant?,
+    /** "Chronicle 7"; null for a session that earned none. */
+    val number: String?,
     /** "Already played Mar 4, 2025 · needs a Replay", or "Replay of Mar 4, 2025"; null for a session that counts. */
     val repeated: String?
 ) {
@@ -110,6 +124,7 @@ class CreditNote private constructor(
                 isReported = session.isReported,
                 isGameMaster = session.isGameMaster,
                 addedAt = reading?.addedAt,
+                number = ChronicleNumberText.short(progress),
                 repeated = progress.duplicate?.let { DuplicateText.caption(it, progress.isReplayed) }
             )
         }

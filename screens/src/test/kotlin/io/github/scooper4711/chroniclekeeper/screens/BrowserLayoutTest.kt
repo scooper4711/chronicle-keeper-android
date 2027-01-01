@@ -25,4 +25,18 @@ class BrowserLayoutTest {
         assertEquals(BrowserLayout.List, BrowserLayout.of(360, empty))
         assertEquals(BrowserLayout.List, BrowserLayout.of(360, DetailState.Empty(BrowserText.NO_CHARACTERS)))
     }
+
+    @Test
+    fun theListKeepsItsWidthAtTheUsualFontSizes() {
+        assertEquals(300, BrowserLayout.listWidth(600, 1f))
+        assertEquals(300, BrowserLayout.listWidth(1280, 1.3f))
+    }
+
+    @Test
+    fun theListIsWiderAtTheLargestFontSizesButTakesNoMoreThanHalfTheWindow() {
+        assertEquals(400, BrowserLayout.listWidth(1280, 1.5f))
+        assertEquals(400, BrowserLayout.listWidth(800, 2f))
+        assertEquals(350, BrowserLayout.listWidth(700, 2f))
+        assertEquals(300, BrowserLayout.listWidth(600, 2f))
+    }
 }

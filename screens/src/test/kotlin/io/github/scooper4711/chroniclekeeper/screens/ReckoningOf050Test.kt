@@ -122,7 +122,7 @@ class ReckoningOf050Test {
             with(value.playedAs) { "$label ${choices.map { it.text to it.isChecked }}" }
         is FactValue.CreditTimingChoice ->
             with(value.timing) { "$label ${choices.map { it.text to it.isChecked }}" }
-        is FactValue.TrackChoice, is FactValue.Rewards -> null
+        is FactValue.TrackChoice, is FactValue.NumberField, is FactValue.Rewards -> null
     }
 
     private companion object {

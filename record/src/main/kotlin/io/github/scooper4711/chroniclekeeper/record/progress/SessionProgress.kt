@@ -81,6 +81,12 @@ data class SessionProgress(
      * applied as part of a batch once the character caught up to it.
      */
     val applyOrder: Int = 0,
+    /** The Chronicle's number when somebody knows it (#308 there); null when the app counts it. */
+    val knownNumber: Int? = null,
+    /** The Chronicle's number, known or counted; null for a session that earned none. */
+    val chronicleNumber: Int? = null,
+    /** The number of the Chronicle this one was counted after only because of their numbers, or null. */
+    val countedAfterNumber: Int? = null,
     /**
      * Set when the character had already earned this adventure's Chronicle (R2.12): a repeat. Unless a Replay
      * covers it, its XP, gold, access and rewards don't count.

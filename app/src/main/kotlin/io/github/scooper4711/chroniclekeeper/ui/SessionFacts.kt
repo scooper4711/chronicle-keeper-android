@@ -7,6 +7,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,13 +32,14 @@ fun SessionFacts(detail: SessionDetailState, actions: FactActions) {
 }
 
 /**
- * What the page's menus change: the track, as a row's menu does, who played the session, and when a credit given at
- * 1st level applies.
+ * What the page's menus and its field change: the track, as a row's menu does, who played the session, when a credit
+ * given at 1st level applies, and the Chronicle's number.
  */
 class FactActions(
     val row: RowActions,
     val choosePregen: (level: Int?) -> Unit,
-    val chooseTiming: (timing: CreditTiming) -> Unit
+    val chooseTiming: (timing: CreditTiming) -> Unit,
+    val typeNumber: (number: Int?) -> Unit
 )
 
 /** One fact: what it is, its value, and a sentence of explanation where the value needs one (`SessionFact`). */
@@ -51,7 +53,9 @@ private fun SessionFact(fact: SessionFactState, detail: SessionDetailState, acti
         )
         when (val value = fact.value) {
             is FactValue.Line -> Text(value.text)
-            is FactValue.TrackChoice -> TrackMenu(SESSION_POSITION, detail.row, actions.row, Modifier)
+            // Keyed, so that another session's page saves what was typed on this one.
+            is FactValue.NumberField -> key(detail.sessionId) { ChronicleNumberField(value.number, actions.typeNumber) }
+            is FactValue.TrackChoice -> TrackButton(SESSION_POSITION, detail.row, actions.row)
             is FactValue.PlayedAsChoice -> PlayedAsMenu(detail.sessionId, value.playedAs, actions.choosePregen)
             is FactValue.CreditTimingChoice -> CreditTimingMenu(detail.sessionId, value.timing, actions.chooseTiming)
             is FactValue.Gauge -> Gauge(value)

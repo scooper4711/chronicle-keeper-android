@@ -24,7 +24,7 @@ data class MovedSession(
  * Finds the moved sessions: a key a character kept something for, which it no longer lists, and which another of
  * the user's characters now does.
  */
-internal object MovedSessions {
+object MovedSessions {
     /** Keys are put in order as UTF-16 text, where the Swift orders scalars: the same for these keys. */
     fun find(characters: List<CharacterRecord>): List<MovedSession> {
         val owners = listers(characters)

@@ -6,7 +6,7 @@ plugins {
 }
 
 dependencies {
-    api(project(":record"))
-    testImplementation(testFixtures(project(":record")))
+    api(project(":account"))
+    testImplementation(testFixtures(project(":account")))
     testImplementation(libs.coroutines.test)
 }

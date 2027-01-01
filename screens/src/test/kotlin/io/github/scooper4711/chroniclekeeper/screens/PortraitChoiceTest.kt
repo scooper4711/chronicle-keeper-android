@@ -4,6 +4,7 @@ import io.github.scooper4711.chroniclekeeper.screens.PortraitChoice.ChooseFile
 import io.github.scooper4711.chroniclekeeper.screens.PortraitChoice.ChoosePhoto
 import io.github.scooper4711.chroniclekeeper.screens.PortraitChoice.PasteImage
 import io.github.scooper4711.chroniclekeeper.screens.PortraitChoice.Remove
+import io.github.scooper4711.chroniclekeeper.screens.PortraitChoice.UseDemiplane
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,7 +14,7 @@ import kotlin.test.assertTrue
 class PortraitChoiceTest {
     @Test
     fun theMenuAlwaysOffersPhotosAndFiles() {
-        val menu = PortraitChoice.menu(hasClipboardImage = false, hasPortrait = false)
+        val menu = PortraitChoice.menu(hasClipboardImage = false, hasDemiplaneSheet = false, hasPortrait = false)
         assertEquals(listOf(ChoosePhoto, ChooseFile), menu)
     }
 
@@ -21,7 +22,15 @@ class PortraitChoiceTest {
     fun pasteComesFirstAndOnlyWithAnImageOnTheClipboard() {
         assertEquals(
             listOf(PasteImage, ChoosePhoto, ChooseFile),
-            PortraitChoice.menu(hasClipboardImage = true, hasPortrait = false)
+            PortraitChoice.menu(hasClipboardImage = true, hasDemiplaneSheet = false, hasPortrait = false)
+        )
+    }
+
+    @Test
+    fun demiplaneComesAfterPasteAndOnlyWithASheetThere() {
+        assertEquals(
+            listOf(PasteImage, UseDemiplane, ChoosePhoto, ChooseFile, Remove),
+            PortraitChoice.menu(hasClipboardImage = true, hasDemiplaneSheet = true, hasPortrait = true)
         )
     }
 
@@ -29,11 +38,11 @@ class PortraitChoiceTest {
     fun removeComesLastAndOnlyWithAPicture() {
         assertEquals(
             listOf(ChoosePhoto, ChooseFile, Remove),
-            PortraitChoice.menu(hasClipboardImage = false, hasPortrait = true)
+            PortraitChoice.menu(hasClipboardImage = false, hasDemiplaneSheet = false, hasPortrait = true)
         )
         assertEquals(
             listOf(PasteImage, ChoosePhoto, ChooseFile, Remove),
-            PortraitChoice.menu(hasClipboardImage = true, hasPortrait = true)
+            PortraitChoice.menu(hasClipboardImage = true, hasDemiplaneSheet = false, hasPortrait = true)
         )
     }
 

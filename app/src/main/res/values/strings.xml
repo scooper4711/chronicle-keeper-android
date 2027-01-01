@@ -75,6 +75,8 @@
     <string name="choose_portrait">Choose Portrait</string>
     <string name="change_portrait">Change Portrait</string>
     <string name="paste_image">Paste Image</string>
+    <string name="use_demiplane_portrait">Use Demiplane Portrait</string>
+    <string name="use_portrait_from_demiplane">Use Portrait from Demiplane</string>
     <string name="choose_from_photos">Choose from Photos&#8230;</string>
     <string name="choose_from_files">Choose from Files&#8230;</string>
     <string name="remove_portrait">Remove Portrait</string>
@@ -112,6 +114,8 @@
     <!-- The adventures table (AdventuresTable, AdventureRows, AdventureCells). The Swift's words. -->
     <string name="sort">Sort</string>
     <string name="column_date">Date</string>
+    <string name="column_number">No.</string>
+    <string name="column_number_help">Chronicle number</string>
     <string name="column_level">Lv</string>
     <string name="column_level_help">The character\'s level when they played it</string>
     <string name="column_adventure">Adventure</string>

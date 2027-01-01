@@ -5,21 +5,36 @@
 - `adventures/` is the port of the Apple app's `PublishedAdventures`: how published adventures are named, numbered and
   leveled, and the covers the app ships for them. It knows nothing of the player's record, so tabletop-kit-android can
   take it once a second app needs it. That is also why its cover table goes by a campaign's short name ("PFS2").
-- `record/` is the port of the Apple app's `ChronicleKeeperKit`, file for file. It is plain Kotlin with no Android in
-  it, so its tests run on any machine in seconds. It depends on `adventures/`.
+- `record/` and `account/` are the port of the Apple app's `ChronicleKeeperKit`, file for file. Both are plain Kotlin
+  with no Android in them, so their tests run on any machine in seconds.
+  - `record/` is what a record means: levels, gold, rewards, what a chronicle sheet says. It has no network and no
+    files, and depends on `adventures/`.
+  - `account/` is where a record comes from and where it is kept: paizo.com, Warhorn's search, the saved files, the
+    store and the demo. It depends on `record/`, never the other way around, and neither do `record/`'s tests.
+  - Packages keep their names, so three lie in both. `catalog`: the searches, the covers and Warhorn are in
+    `account/`. `parsing`: the page parsers are in `account/`, `AdventureClassifier` and `AdventureLevels` in
+    `record/`. `storage`: what reads and writes files is in `account/`; `SavedFormat`, `DocumentFileName` and
+    the two serializers are in `record/`.
+  - The demo has no module of its own: `AccountSession` starts it, and it is made of the store's and the client's types.
+  - The factories that both modules' tests use are `record/`'s test fixtures; the stubs of paizo.com and the store are
+    `account/`'s.
 - `level-notice/` is the port of the Apple app's `LevelNotice`: which sessions count differently since the app knows
-  more adventures' levels, the words for it, and when the notice is due. It depends on `record/`.
+  more adventures' levels, the words for it, and when the notice is due. It depends on `account/`.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
-  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `record/` and
-  `level-notice/`.
+  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`
+  and `level-notice/`.
+- `demiplane/` asks the one other site the app reads, Demiplane, for a character's portrait. It is plain Kotlin with
+  tests, under the same gate, and depends on `account/` for its errors; `screens/` depends on it.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
-  the clipboard and PDF drawing. It depends on `record/`.
+  the clipboard and PDF drawing. It depends on `account/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
+- `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and nothing of `app/`.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
+- `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `level-notice/` or `screens/`, never in a composable or a view
-model.** Shipped code in these four uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
+**The rule: logic goes in `adventures/`, `record/`, `account/`, `screens/`, `level-notice/` or `demiplane/`, never in a composable or a view model.**
+Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
 
 ## The kit
 
@@ -38,19 +53,23 @@ without what it didn't understand, and that data would be lost.
 
 One property is left out while empty, against "defaults written": `CharacterWealth.earnedIncome`
 (`@EncodeDefault(NEVER)`). Written always, every `wealth.json` would gain the key at its next save; left out, only a
-ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should
-do the same, and `pregenLevels` and `creditTimings` (R2.13) do. `creditTimings` keeps each choice as its raw text, so
-a value this version doesn't know reads as no choice and is written back as it was. 0.4.0 does so with `whenPlayed`,
-the third choice, which came after it: it goes on holding such a session, and loses nothing.
+ledger with income changes, and 0.1.2's files are saved again as they were. A later map added to a saved type should do
+the same, and `pregenLevels` and `creditTimings` (R2.13) and `chronicleNumbers` (R2.15) do. `chronicleNumbers` holds
+only the numbers the player typed, since a counted one would be wrong as soon as an older session is reported late; one
+outside 1 to 999 reads as none. `creditTimings` keeps each choice as its raw text, so a value this version doesn't know
+reads as no choice and is written back as it was. 0.4.0 does so with `whenPlayed`, the third choice, which came after
+it: it goes on holding such a session, and loses nothing.
 
-A 0.3 ledger read by 0.2.0 is called "can't be read", not "saved by a newer version", because the format number stays 1 and the unknown key is
-found later, when the content is read (`SavedFileFormat.decode`); `earnedIncome` and `pregenLevels` did the same.
+A 0.3 ledger read by 0.2.0 is called "can't be read", not "saved by a newer version", because the format number stays 1
+and the unknown key is found later, when the content is read (`SavedFileFormat.decode`); `earnedIncome` and
+`pregenLevels` did the same. So does a 0.8 ledger with a typed Chronicle number: 0.7.0 refuses it, saves nothing over
+it, and reads it again once every number is emptied.
 
 An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
 text to the second in UTC, and a sheet's day stays the text it is.
 
 **Golden files** prove it. Each version that is released has a folder under
-`record/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
+`account/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
 file and writes it back byte for byte. Those files are never edited: a later version adds its own folder and must
 still read the old ones, because users' data has to survive an update.
 
@@ -83,9 +102,10 @@ is `../chronicle-keeper`, beside this one.
   port doesn't do yet gets a `later` row with its ticket, also where the port does it and only the test is owed. A
   source's row can't say `later`, so a source that isn't ported yet is `left-out` with a reason that starts "Not
   ported yet" and names the ticket.
-- `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `record/src/test/resources` and notes
+- `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `account/src/test/resources` and notes
   the pin beside each copy: `fixtures` (the pages and tables its tests read) and `port-vectors` (what it computes
-  for its demo account: each character's progress, wealth and rewards, and who can play what). The port's tests
+  for its demo account: each character's progress, wealth and rewards, and who can play what). One table,
+  `reward-conditions.txt`, goes to `record/`'s test fixtures, since the rules' tests read it. The port's tests
   read the same fixtures, and must arrive at the same vectors. Neither is ever edited by hand: change them
   upstream, move the pin, copy again. A change ported ahead of the pin may take the vectors its upstream commit
   changed, as they are there; `port-notes.tsv` then says which, and that the copy waits for the pin.
@@ -185,12 +205,12 @@ those may change, or everyone who updates is signed out.
 | --- | --- |
 | `URLSessionHTTPClient` | OkHttp, with cookies kept in memory only |
 | `KeychainCredentialStore` | A key in the Android Keystore that encrypts a small file in the app's no-backup folder; it stays on the device |
-| `ChroniclePDF` (pictures into a PDF) | `android.graphics.pdf.PdfDocument` |
+| `ChroniclePDF` (pictures into a PDF) | `ChroniclePdf`, which writes the one-page PDF itself: `PdfDocument` would store the picture without its JPEG compression |
 | `OrganizedPlayCardTrimmer` (PDF boxes) | The page drawn with `PdfRenderer`, trimmed by ink as the Swift does |
 | PDFKit views, Quick Look | Pages drawn by `PdfRenderer`; Open and Share hand the file to other apps; Print through `PrintManager` |
 | iCloud Drive folders (`BoonLibrary`, `ChronicleLibrary`) | The same folder layout under the app's files folder |
 | `@Observable` `CharacterStore`, actors | A plain class with `StateFlow`s, and a `Mutex` where the Swift has an actor |
-| `UserDefaults` (folded sections, the Style setting) | DataStore, on the device only |
+| `UserDefaults` (folded sections, the list's sort and filters) | `SharedPreferences`, on the device only |
 | Photo picker, pasteboards | Android's photo picker, `ClipboardManager` |
 | SF Symbols | Material Symbols as vector drawables; the app's own symbol converted from its SVG |
 | The faction emblems | This repository's own copies |
@@ -202,6 +222,14 @@ them, and each of their test suites, its row in `port-notes.tsv`; until then the
 A sheet is a PDF, or a photo the device's camera app hands back, and the user types its values (A2.2). What the
 Apple app does with a read value (`SheetReading`, `SheetDraft`, `SheetChecker`) is ported and fed with the typed
 ones.
+
+The camera app writes the photo to a file in the cache folder (`Sheet Pictures`) that the app hands it through its
+`FileProvider`, so no permission is needed; `CAMERA` must not be declared either, as Android refuses the request of
+an app that declares it and hasn't been granted it. `SheetPictures` reads the photo and deletes it, `SheetPhoto`
+turns it upright, cuts it to 3,072 pixels and writes a new JPEG from the pixels alone, so nothing the camera noted
+(place, time, device) reaches the PDF. The PDF then goes the way of a chosen one. `TemporaryCards.sweep` deletes a
+photo left by a process that ended, at the next start, unless it is less than 15 minutes old: Android may end the
+app while the camera is open, and the photo's result then arrives after the start.
 
 The app's manifest turns Android's backup off, and its extraction rules leave everything out of a transfer to a
 new device (A2.3). Android's backup holds 25 MB per app and nothing above that, which chronicle sheets pass.

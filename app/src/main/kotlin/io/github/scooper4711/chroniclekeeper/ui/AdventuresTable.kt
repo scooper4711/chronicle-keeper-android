@@ -34,7 +34,7 @@ import io.github.scooper4711.chroniclekeeper.screens.DayFormats
 
 /**
  * Every session the character has, with the track each one counted on and the XP it gave (`AdventuresTable`),
- * sortable by date or by the order credit was banked. A wide section has the five columns, a narrow one two lines per
+ * sortable by date or by the order credit was banked. A wide section has the six columns, a narrow one two lines per
  * session (`AdventuresState.WIDE_FROM`).
  *
  * The sort is kept per character across a rotation only: the Swift's `@State` isn't kept at all.

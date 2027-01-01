@@ -10,6 +10,7 @@
 SettingsSync	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsRecord	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SettingsSyncCore	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
+ChroniclePDF	as:ChroniclePdf	Written by hand in device, for the one page a picture gives; PdfDocument would store the picture uncompressed
 ICloudDocumentLibrary	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 ICloudDocumentsWatcher	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
 SyncLedgerFile	left-out	iCloud glue: Android has no sync yet (requirement A1.6)
@@ -17,10 +18,6 @@ AccountSession+Sync	left-out	iCloud glue: Android has no sync yet (requirement A
 SettingsSyncTests/SettingsRecordTests	left-out	Tests the iCloud glue (requirement A1.6)
 SettingsSyncTests/SettingsSyncCoreTests	left-out	Tests the iCloud glue (requirement A1.6)
 SettingsSyncTests/SettingsSyncRecoveryTests	left-out	Tests the iCloud glue (requirement A1.6)
-DemiplanePortraitSource	left-out	The portrait from Demiplane waits; only the link is kept (requirement A1.3)
-PortraitSourcesTests/DemiplanePortraitSourceTests	left-out	The portrait from Demiplane waits (requirement A1.3)
-PortraitSourcesTests/PortraitEditorTests/aDemiplanePortraitIsSaved	left-out	Reads Demiplane (requirement A1.3)
-PortraitSourcesTests/PortraitEditorTests/aFailedDemiplaneReadReportsTheError	left-out	Reads Demiplane (requirement A1.3)
 UnknownFields	left-out	Android has one device and no sync, so no newer build's fields to keep (requirement A1.1)
 ModelNamesTests/FactionArtTests/everyAvailableSymbolIsShipped	later	Compares the names with the emblem files, which come with the app module
 HTTPClient	as:HttpClient	Kotlin's capitals for an abbreviation
@@ -64,8 +61,9 @@ WealthMerge	left-out	Merges two devices' ledgers: Android has no sync (requireme
 SettingsMerge	left-out	Merges two devices' settings: Android has no sync (requirement A1.1)
 SettingsSyncTests/SettingsMergeTests	left-out	Tests the merging of two devices' settings; Android has no sync (requirement A1.1)
 ReplayTests/ReplayTests/replaysMergePerSession	left-out	Merges two devices' ledgers with WealthMerge; Android has no sync (requirement A1.1)
-ChroniclePDF	left-out	Draws scanned pictures into a PDF: the app module does it with PdfDocument (design, seam table)
-ChroniclePDFTests	later	Draws pictures into a PDF, which the app module does with PdfDocument (device)
+ChroniclePDFTests/ChroniclePDFTests/eachScannedPageBecomesAPageInOrder	left-out	A picture is one page: Android has no scanner that gives several (requirement A2.2)
+ChroniclePDFTests/ChroniclePDFTests/pagesThatArentJPEGsAreLeftOut	left-out	One page, whose JPEG the device module writes itself (SheetPhoto)
+ChroniclePDFTests/ChroniclePDFTests/nothingReadableMakesNoPDF	left-out	Tested on a device as SheetPhotoTest.bytesThatAreNoPictureMakeNone in device/src/androidTest, which the census doesn't read
 ImagePasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 TextPasteboard	left-out	The system pasteboard: the app module's clipboard comes with the app (device)
 OrganizedPlayCardTests/SystemTextPasteboardTests	left-out	Tested on a device as SystemClipboardTest.copyReplacesWhatAClipboardHeld in app/src/androidTest, which the census doesn't read

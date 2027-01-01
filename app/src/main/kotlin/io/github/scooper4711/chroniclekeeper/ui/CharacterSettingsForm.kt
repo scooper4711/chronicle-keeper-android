@@ -30,7 +30,7 @@ import io.github.scooper4711.chroniclekeeper.screens.SettingsFormState
 
 /**
  * What the user adds about a character: starting level, default track, a character sheet and notes
- * (`CharacterSettingsForm`). A refresh never touches these. The Swift's "Use Portrait from Demiplane" is left out.
+ * (`CharacterSettingsForm`). A refresh never touches these.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -44,6 +44,7 @@ fun CharacterSettingsForm(page: CharacterPageState, context: PageContext, modifi
             DefaultTrackField(page, context)
         }
         CharacterSheetRow(page, context)
+        DemiplaneButton(page, context)
         NotesField(page, context)
     }
 }
