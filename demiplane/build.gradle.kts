@@ -7,7 +7,7 @@ plugins {
 
 dependencies {
     // api: the client is handed in, and what goes wrong is a `PortraitError`.
-    api(project(":record"))
+    api(project(":account"))
     // The parser that sends an address also reads it here, so the two can't disagree about its host.
     implementation(libs.okhttp)
     implementation(libs.jsoup)

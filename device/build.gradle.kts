@@ -32,7 +32,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":record"))
+    implementation(project(":account"))
     // api: the store it makes is the kit's.
     api(project(":kit-accounts-android"))
     api(project(":kit-http"))
