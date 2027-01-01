@@ -93,11 +93,7 @@ class PdfPageRenderer private constructor(
             val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
             try {
                 val renderer = PdfRenderer(descriptor)
-                return PdfPageRenderer(descriptor, renderer, lane, sizesOf(renderer))
-            } catch (error: IllegalStateException) {
-                // The file opened, but one of its pages is no page the renderer can load.
-                descriptor.close()
-                throw IOException("open ${file.name}: a page can't be loaded", error)
+                return PdfPageRenderer(descriptor, renderer, lane, sizesOf(renderer, file.name))
             } catch (error: IOException) {
                 descriptor.close()
                 throw error
@@ -107,8 +103,17 @@ class PdfPageRenderer private constructor(
             }
         }
 
-        private fun sizesOf(renderer: PdfRenderer): List<PdfPageSize> = (0 until renderer.pageCount).map { index ->
-            renderer.openPage(index).use { PdfPageSize(it.width, it.height) }
+        /**
+         * Every page's size. A page that can't be loaded makes the file one that can't be read: Android is believed to
+         * throw an `IllegalStateException` then. No file we made has done it.
+         */
+        private fun sizesOf(renderer: PdfRenderer, fileName: String): List<PdfPageSize> = try {
+            (0 until renderer.pageCount).map { index ->
+                renderer.openPage(index).use { PdfPageSize(it.width, it.height) }
+            }
+        } catch (error: IllegalStateException) {
+            renderer.close()
+            throw IOException("open $fileName: a page can't be loaded", error)
         }
     }
 }

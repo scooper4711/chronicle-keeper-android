@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Who Can Play…? lists scenarios in the order of their numbers, however paizo.com writes their titles: some came
   after all the others
-- A PDF with an impossibly tall page no longer closes the app: the page is shown small
+- A PDF with an impossibly tall page could close the app. Now the page is shown small
 
 ## [0.7.0] - 2026-12-27
 

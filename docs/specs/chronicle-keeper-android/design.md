@@ -213,6 +213,10 @@ those may change, or everyone who updates is signed out.
 | The faction emblems | This repository's own copies |
 | `-demo` | A "Try the demo" button on the sign-in screen, and an intent extra for tests |
 
+A PDF's page with a size that makes no sense is where the two apps differ. The Apple app refuses it. Android's reader
+turns 0 by 0 into a Letter page and a page thinner than a point into one without a width, so this app shows a blank
+page. A page that is only very long or large is shown small in both.
+
 Nothing is read from a chronicle sheet (A1.4), so the Apple app's `PDFTextLines`, `SheetReader`,
 `SheetInterpreter` and what only serves them are not ported. The change that ports the sheets gives each of
 them, and each of their test suites, its row in `port-notes.tsv`; until then the census counts them as missing.
