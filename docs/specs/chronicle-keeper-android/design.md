@@ -18,6 +18,8 @@
   - The demo has no module of its own: `AccountSession` starts it, and it is made of the store's and the client's types.
   - The factories that both modules' tests use are `record/`'s test fixtures; the stubs of paizo.com and the store are
     `account/`'s.
+- `record-files/` is the port of the Apple app's `RecordFiles`: the CSV files of a backup and an import, to text and
+  back. It opens no file. It depends on `record/`, and nothing in the app uses it yet.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
   waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`.
 - `demiplane/` asks the one other site the app reads, Demiplane, for a character's portrait. It is plain Kotlin with
@@ -30,8 +32,9 @@
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `account/`, `screens/` or `demiplane/`, never in a composable or a view model.**
-Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
+**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `account/`, `screens/` or `demiplane/`, never in a
+composable or a view model.** Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and
+branch coverage.
 
 ## The kit
 
@@ -69,6 +72,23 @@ text to the second in UTC, and a sheet's day stays the text it is.
 `account/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
 file and writes it back byte for byte. Those files are never edited: a later version adds its own folder and must
 still read the old ones, because users' data has to survive an update.
+
+## Files for a backup and an import
+
+`record-files/` writes and reads the same files as the Apple app, whose design.md says what they hold and why ("Files
+for a backup and an import"). What one app saves, the other reads: both are held to the samples in the Apple app's
+`Tests/RecordFileSamples`. `scripts/update-record-samples.sh <commit>` copies them here. They have a pin of their own,
+beside them, since the format is newer than the commit in `PORTED_FROM`.
+
+Three things differ:
+
+- `backup.csv` names the app "Chronicle Keeper for Android".
+- A sheet's Source can be "typed", which the Apple app reads as "recognized": only the confirmation's sentence differs.
+- The archive around the files isn't here yet.
+
+The limits of a file's numbers are the limits of the app's own fields, so what is typed can always be backed up and
+read again. That is why a price, too, stops at 100,000,000 gold pieces or credits (`Money.LARGEST_AMOUNT`). Kotlin's
+numbers overflow without a sign, so a huge one would quietly make the ledger wrong.
 
 ## Following the Apple app
 

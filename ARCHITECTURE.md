@@ -34,7 +34,7 @@ flowchart TB
     device["What Android does: device"]
     screens["What a screen shows: screens"]
     account["Where a record comes from and is kept: account, demiplane"]
-    record["What a record means: record, adventures"]
+    record["What a record means: record, record-files, adventures"]
     kit["Shared kit"]
 
     draws --> screens
@@ -64,6 +64,7 @@ flowchart TB
     device --> account
     demiplane --> account
     account --> record
+    record-files --> record
     record --> adventures
 ```
 
@@ -80,7 +81,7 @@ flowchart TB
     accounts --> filesKit["kit-files"]
 ```
 
-`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`.
+`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`. Nothing in the app depends on `record-files` yet: the import and the backup that will use it come later.
 
 To make the graph again, run this in the repository's root, and again in `kit/`:
 
@@ -117,6 +118,7 @@ flowchart TB
 | Ledger | Gold, purchases, legality, access links, item prices | Drawing the ledger | `record`: `wealth` | Anywhere |
 | Chronicle sheets | What a sheet says, checking it against its session, moving an early one to its session | The PDF itself | `record`: `sheets` | Anywhere |
 | Rewards | What a character may claim | Claiming it: the player does that on paizo.com | `record`: `rewards` | Anywhere |
+| Record files | The CSV files of an import and a backup: a record to text and back, and what can't be read | Opening a file, the archive, deciding what is taken over | `record-files` | Anywhere |
 | Adventure catalog | The adventures of the player's sessions and "Who Can Play…?" | Which adventures exist in all | `record`: `catalog`; `adventures` | Anywhere |
 
 They own no files and no state. Each is handed values and gives values back, which is why they run anywhere.
@@ -239,8 +241,8 @@ If either file can't be read, neither is written, and the player is told. A refr
 
 ## Rules that hold it together
 
-- **Logic never goes in a composable.** It goes in `adventures`, `record`, `account`, `screens` or `demiplane`, where it is tested without a device.
-- **`record`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `account`, `screens` or `demiplane`, where it is tested without a device.
+- **`record`, `record-files`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
 - **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
 - **`ledger-ui` and `sign-in` never import `app`.** What they need from it is handed in.
 - **A screen reaches the store only through `SessionLane`,** and reads it only through its flows.
