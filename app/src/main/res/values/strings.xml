@@ -82,12 +82,6 @@
     <string name="remove_portrait">Remove Portrait</string>
     <string name="reputation">Reputation</string>
 
-    <!-- CollapsibleSection. -->
-    <string name="expanded">Expanded</string>
-    <string name="collapsed">Collapsed</string>
-    <string name="shows_section">Shows this section</string>
-    <string name="hides_section">Hides this section</string>
-
     <!-- The settings form (CharacterSettingsForm). -->
     <string name="notes_and_corrections">Your Notes and Corrections</string>
     <string name="starting_level">Starting level</string>

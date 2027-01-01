@@ -199,23 +199,6 @@ fun ProgressCell(
     }
 }
 
-/** What the Swift says on a hover, for a touch screen: a long press shows it, and TalkBack gets it elsewhere. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun Explained(help: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    if (help.isEmpty()) {
-        Box(modifier) { content() }
-        return
-    }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { RichTooltip { Text(help) } },
-        state = rememberTooltipState(),
-        modifier = modifier,
-        content = content
-    )
-}
-
 /** The tag of an inferred date's info button, `adventure.date.<position>`. */
 fun dateInfoTag(position: Int): String = "adventure.date.$position"
 

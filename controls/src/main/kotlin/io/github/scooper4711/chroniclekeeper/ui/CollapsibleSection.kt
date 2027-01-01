@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import io.github.scooper4711.chroniclekeeper.R
+import io.github.scooper4711.chroniclekeeper.controls.R
 import io.github.scooper4711.chroniclekeeper.screens.Folds
 
 /**
