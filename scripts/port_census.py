@@ -22,7 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = "Sources/ChronicleKeeperKit"
 TESTS = "Tests/ChronicleKeeperKitTests"
 # The kit's client was this app's port of the Swift's, and its tests kept their names.
-MODULES = ("adventures", "record", "account", "screens", "demiplane", "device", "ledger-ui", "app", "kit/http")
+MODULES = ("adventures", "record", "record-files", "account", "screens", "demiplane", "device", "ledger-ui", "app",
+           "kit/http")
 ATTRIBUTES = r"(?:@\w+(?:\([^)]*\))?\s+)*"
 # A test's attribute starts its line, after other attributes at most: "@Test" in a comment or a string is none.
 SWIFT_TEST = re.compile(r"^\s*" + ATTRIBUTES + r"@Test(?![A-Za-z0-9_])")
