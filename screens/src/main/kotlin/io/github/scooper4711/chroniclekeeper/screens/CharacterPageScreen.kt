@@ -142,10 +142,11 @@ class CharacterPageScreen internal constructor(
      * once; a session the store no longer has changes nothing.
      */
     fun setPregenLevel(characterId: String, sessionId: String, level: Int?) =
-        changeLedger(characterId, sessionId) { wealth, key ->
-            val levels = wealth.pregenLevels
-            wealth.copy(pregenLevels = if (level == null) levels - key else levels + (key to level))
-        }
+        changeLedger(characterId, sessionId) { wealth, key -> wealth.withPregenLevel(level, key) }
+
+    /** The user typed a Chronicle's number, or emptied the field (`null`) for the app to count it. Kept at once. */
+    fun setChronicleNumber(characterId: String, sessionId: String, number: Int?) =
+        changeLedger(characterId, sessionId) { wealth, key -> wealth.withChronicleNumber(number, key) }
 
     /**
      * The user chose when a credit given at 1st level applies (`CreditTimingMenu`, R2.13). Kept at once, even when
@@ -248,17 +249,17 @@ class CharacterPageScreen internal constructor(
         store.update(characterId) { it.copy(wealth = change(it.wealth, played.keyWithinCharacter)) }
     }
 
-    /**
-     * Runs `work` in the lane on the store shown now, only when it has the character `id`. A change that arrives late
-     * (a field saving as the page goes, the notes' last pause) may find another store shown: leaving the demo shows
-     * the user's own, and `update` would add the demo character's settings to it, kept and never shown.
-     */
     /** As `actOn`, with the pictures of the account shown: the demo's pictures stay apart from the user's. */
     private fun editPortrait(id: String, edit: (PortraitEditor) -> Unit) = session.act { made ->
         val store = made.store.value
         if (store.hasCharacter(id)) edit(PortraitEditor(id, store, portraits.of(made.mode.value)))
     }
 
+    /**
+     * Runs `work` in the lane on the store shown now, only when it has the character `id`. A change that arrives late
+     * (a field saving as the page goes, the notes' last pause) may find another store shown: leaving the demo shows
+     * the user's own, and `update` would add the demo character's settings to it, kept and never shown.
+     */
     private fun actOn(id: String, work: (CharacterStore) -> Unit) = session.act { made ->
         val store = made.store.value
         if (store.hasCharacter(id)) work(store)

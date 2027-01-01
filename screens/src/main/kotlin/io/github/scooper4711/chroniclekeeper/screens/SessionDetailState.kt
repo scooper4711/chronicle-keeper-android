@@ -54,6 +54,7 @@ data class SessionFactState(val kind: SessionFactKind, val value: FactValue, val
 /** The facts a session's page can have, in the order it shows them. */
 enum class SessionFactKind(val label: String) {
     Adventure("Adventure"),
+    ChronicleNumber("Chronicle Number"),
     Level("Level"),
     Track("Track"),
     PlayedAs("Played As"),
@@ -72,6 +73,9 @@ sealed interface FactValue {
     data class Line(val text: String) : FactValue
 
     data class TrackChoice(val track: TrackCellState) : FactValue
+
+    /** The field for the Chronicle's number, which says its own note. */
+    data class NumberField(val number: ChronicleNumberState) : FactValue
 
     /** The "Played As" menu (R2.13). */
     data class PlayedAsChoice(val playedAs: PlayedAsState) : FactValue
@@ -142,6 +146,9 @@ internal object SessionDetails {
         val reputation = SessionFactText.reputation(session)
         return listOfNotNull(
             SessionFactState(SessionFactKind.Adventure, FactValue.Line(SessionFactText.adventure(progress))),
+            SessionFactState(
+                SessionFactKind.ChronicleNumber, FactValue.NumberField(ChronicleNumberState.of(progress, record))
+            ),
             SessionFactState(SessionFactKind.Level, FactValue.Line(SessionFactText.level(progress)), row.level.help),
             SessionFactState(SessionFactKind.Track, FactValue.TrackChoice(row.track), row.track.help),
             playedAs(progress),

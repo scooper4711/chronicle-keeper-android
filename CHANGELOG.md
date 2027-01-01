@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Take a picture of a paper chronicle sheet: Take a Picture… is beside Attach PDF…, for an adventure in the list and
   under Add Chronicle…. The picture is kept as the adventure's sheet, and you type its values
+- Every adventure shows its Chronicle number. The app counts them, and an adventure's page lets you type the number on
+  your Chronicle; the count goes on from there. When you played more than once in a day, the numbers you typed decide
+  which adventure counts first, which can change a character's level
 
 ### Changed
 - Gold & Purchases says what an adventure's level means: "Played at level 3, reached level 4" instead of "Level 4"

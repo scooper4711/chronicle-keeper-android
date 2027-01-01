@@ -46,15 +46,16 @@ class SessionDetailStateTest {
         assertEquals(SessionDetails.GAME_MASTER, gameMaster.credit)
         assertEquals(
             listOf(
-                SessionFactKind.Adventure, SessionFactKind.Level, SessionFactKind.Track, SessionFactKind.PlayedAs,
-                SessionFactKind.Xp, SessionFactKind.Progress, SessionFactKind.Reputation, SessionFactKind.Points,
+                SessionFactKind.Adventure, SessionFactKind.ChronicleNumber, SessionFactKind.Level,
+                SessionFactKind.Track, SessionFactKind.PlayedAs, SessionFactKind.Xp, SessionFactKind.Progress,
+                SessionFactKind.Reputation, SessionFactKind.Points,
                 SessionFactKind.Event
             ),
             detail.kinds()
         )
         assertEquals(
-            listOf("Adventure", "Level", "Track", "Played As", "XP"),
-            detail.kinds().take(5).map { it.label }
+            listOf("Adventure", "Chronicle Number", "Level", "Track", "Played As", "XP"),
+            detail.kinds().take(6).map { it.label }
         )
     }
 
