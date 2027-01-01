@@ -26,21 +26,23 @@ flowchart LR
 
 The app gives other Tableside Toolkit apps nothing and takes nothing from them while it runs. It has two things from the Apple app when it is built: the rules it is ported from, and the item prices and icons, which are bundled. How they get here is described in the kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-android-apps).
 
-Inside, the app is five layers. **An arrow means "is built on".**
+Inside, the app is six layers. **An arrow means "is built on".**
 
 ```mermaid
 flowchart TB
     draws["What draws: app, ledger-ui, sign-in"]
     device["What Android does: device"]
     screens["What a screen shows: screens"]
-    record["The record: record, demiplane, adventures"]
+    account["Where a record comes from and is kept: account, demiplane"]
+    record["What a record means: record, adventures"]
     kit["Shared kit"]
 
     draws --> screens
     draws --> device
-    screens --> record
-    device --> record
-    record --> kit
+    screens --> account
+    device --> account
+    account --> record
+    account --> kit
 ```
 
 ## Dependency graph
@@ -58,9 +60,10 @@ flowchart TB
     ledger-ui --> screens
     sign-in --> screens
     screens --> demiplane
-    screens --> record
-    device --> record
-    demiplane --> record
+    screens --> account
+    device --> account
+    demiplane --> account
+    account --> record
     record --> adventures
 ```
 
@@ -71,8 +74,8 @@ flowchart TB
     app --> about["kit-about-compose"]
     device --> accountsAndroid["kit-accounts-android"]
     device --> http["kit-http"]
-    record --> http
-    record --> accounts["kit-accounts"]
+    account --> http
+    account --> accounts["kit-accounts"]
     accountsAndroid --> accounts
     accounts --> filesKit["kit-files"]
 ```
@@ -87,7 +90,7 @@ grep -E '^ *(api|implementation)\(project' */build.gradle.kts
 
 ## Subsystems
 
-The names are the Apple app's. Most of them are packages of the module `record`, not modules of their own.
+The names are the Apple app's. Most of them are packages of the modules `record` and `account`, not modules of their own. `record` is what a record means, and `account` is where it comes from and where it is kept.
 
 ### The rules of a record
 
@@ -139,10 +142,10 @@ flowchart TB
 
 | Subsystem | Responsible for | Not for | Owns | Module | Runs |
 | --- | --- | --- | --- | --- | --- |
-| Account store | Which account is shown, the record in memory, every change to it, refreshing | Rules, drawing | The state the screens watch | `record`: `store` | The store's lane |
-| Paizo client | Signing in, reading the pages, pausing between requests, trying again | Keeping what it read | paizo.com's session, in memory | `record`: `networking`, `parsing`, `card` | Called in the store's lane |
-| Storage | Writing files whole or not at all, refusing to replace one it can't read | What the values mean | The account's folder | `record`: `storage` | Called in the store's lane |
-| Demo | A made-up account for trying the app | Anything real | Nothing | `record`: `demo` | Called in the store's lane |
+| Account store | Which account is shown, the record in memory, every change to it, refreshing | Rules, drawing | The state the screens watch | `account`: `store` | The store's lane |
+| Paizo client | Signing in, reading the pages, pausing between requests, trying again | Keeping what it read | paizo.com's session, in memory | `account`: `networking`, `parsing`, `card` | Called in the store's lane |
+| Storage | Writing files whole or not at all, refusing to replace one it can't read | What the values mean | The account's folder | `account`: `storage` | Called in the store's lane |
+| Demo | A made-up account for trying the app | Anything real | Nothing | `account`: `demo` | Called in the store's lane |
 
 **The store's lane** is one thread's worth of work at a time, never Android's main thread. That is what makes a refresh, a download and signing out safe beside each other.
 
@@ -236,8 +239,9 @@ If either file can't be read, neither is written, and the player is told. A refr
 
 ## Rules that hold it together
 
-- **Logic never goes in a composable.** It goes in `adventures`, `record`, `screens` or `demiplane`, where it is tested without a device.
-- **`record`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **Logic never goes in a composable.** It goes in `adventures`, `record`, `account`, `screens` or `demiplane`, where it is tested without a device.
+- **`record`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
 - **`ledger-ui` and `sign-in` never import `app`.** What they need from it is handed in.
 - **A screen reaches the store only through `SessionLane`,** and reads it only through its flows.
 - **`adventures` never imports `record`.** It knows nothing of a player.
@@ -277,36 +281,5 @@ Nobody but this app reads any of it. An older version may, after a downgrade, wh
 
 ## Where it should go
 
-A proposal, without a date.
-
-**Why:** `record` is over our limit for one module, 5,000 lines of code. It holds two things that change for different reasons: what a record means, and where it comes from. The Apple app has the same problem and gets the same cut.
-
-**An arrow means "depends on".**
-
-```mermaid
-flowchart TB
-    screens["screens"]
-    device["device"]
-    demiplane["demiplane"]
-    account["account (new)"]
-    record["record: the rules only"]
-    adventures["adventures"]
-
-    screens --> demiplane
-    screens --> account
-    device --> account
-    demiplane --> account
-    account --> record
-    record --> adventures
-```
-
-| Module | Holds | Lines today |
-| --- | --- | --- |
-| `record` | Progress, Ledger, Chronicle sheets, Rewards, the catalog without its searches | 3,162 |
-| `account` | Account store, Paizo client, Storage, Demo, the searches and covers | 3,377 |
-
-- **What it buys besides size:** a rule can't reach the network or a file by accident, because `record` would no longer have either.
-- **What is in the way:** little. Nothing in the lower half names anything in the upper half. Two things become visible that are hidden today, `MovedSessions` and `NumberedSessions`.
-- **Package names stay,** so some packages would lie in two modules. A move that also renames can't be reviewed as a move.
-- **The demo goes with `account`,** not in a module of its own as on Apple: the account store starts it, and it is made of the store's and the client's types.
-- **`app` is near the limit too.** New screens go in modules of their own, as `ledger-ui` and `sign-in` did.
+- **`app` is near the limit for one module,** 5,000 lines of code. New screens go in modules of their own, as `ledger-ui` and `sign-in` did.
+- **Package names stayed when `account` was cut out of `record`,** so that the move could be reviewed as a move. Three packages lie in both modules: `catalog`, `parsing` and `storage`.

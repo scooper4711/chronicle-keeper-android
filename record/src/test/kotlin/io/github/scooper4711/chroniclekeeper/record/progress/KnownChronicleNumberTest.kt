@@ -1,10 +1,8 @@
 package io.github.scooper4711.chroniclekeeper.record.progress
 
 import io.github.scooper4711.chroniclekeeper.record.SessionFactory
-import io.github.scooper4711.chroniclekeeper.record.demo.DemoAccount
 import io.github.scooper4711.chroniclekeeper.record.models.Campaign
 import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
-import io.github.scooper4711.chroniclekeeper.record.roster.CharacterRoster
 import io.github.scooper4711.chroniclekeeper.record.roster.UnreportedSheet
 import io.github.scooper4711.chroniclekeeper.record.sheets.SheetReading
 import io.github.scooper4711.chroniclekeeper.record.storage.SavedFormat
@@ -84,19 +82,6 @@ class KnownChronicleNumberTest {
         val sessions = listOf(again, lower, earlier)
         assertEquals(listOf(null, 2, 1), pathfinder.history(sessions, CharacterSettings()).map { it.chronicleNumber })
         assertEquals(listOf<Int?>(3, 2, 1), pathfinder.history(sessions, replayed).map { it.chronicleNumber })
-    }
-
-    /** Without a number somebody typed, no session has moved and the count is 1, 2, 3. */
-    @Test
-    fun withoutTypedNumbersNoDemoSessionMoves() {
-        val account = DemoAccount.snapshot()
-        val roster = CharacterRoster(account.characters, account.sessions, emptyMap())
-        assertTrue(roster.characters.isNotEmpty())
-        for (record in roster.characters) {
-            assertTrue(record.sessions.all { it.countedAfterNumber == null })
-            val counted = record.sessions.reversed().mapNotNull { it.chronicleNumber }
-            assertEquals((1..counted.size).toList(), counted)
-        }
     }
 
     // Storage

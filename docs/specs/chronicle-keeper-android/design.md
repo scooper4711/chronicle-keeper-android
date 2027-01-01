@@ -5,21 +5,32 @@
 - `adventures/` is the port of the Apple app's `PublishedAdventures`: how published adventures are named, numbered and
   leveled, and the covers the app ships for them. It knows nothing of the player's record, so tabletop-kit-android can
   take it once a second app needs it. That is also why its cover table goes by a campaign's short name ("PFS2").
-- `record/` is the port of the Apple app's `ChronicleKeeperKit`, file for file. It is plain Kotlin with no Android in
-  it, so its tests run on any machine in seconds. It depends on `adventures/`.
+- `record/` and `account/` are the port of the Apple app's `ChronicleKeeperKit`, file for file. Both are plain Kotlin
+  with no Android in them, so their tests run on any machine in seconds.
+  - `record/` is what a record means: levels, gold, rewards, what a chronicle sheet says. It has no network and no
+    files, and depends on `adventures/`.
+  - `account/` is where a record comes from and where it is kept: paizo.com, Warhorn's search, the saved files, the
+    store and the demo. It depends on `record/`, never the other way around, and neither do `record/`'s tests.
+  - Packages keep their names, so three lie in both. `catalog`: the searches, the covers and Warhorn are in
+    `account/`. `parsing`: the page parsers are in `account/`, `AdventureClassifier` and `AdventureLevels` in
+    `record/`. `storage`: what reads and writes files is in `account/`; `SavedFormat`, `DocumentFileName` and
+    the two serializers are in `record/`.
+  - The demo has no module of its own: `AccountSession` starts it, and it is made of the store's and the client's types.
+  - The factories that both modules' tests use are `record/`'s test fixtures; the stubs of paizo.com and the store are
+    `account/`'s.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
-  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `record/`.
+  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`.
 - `demiplane/` asks the one other site the app reads, Demiplane, for a character's portrait. It is plain Kotlin with
-  tests, under the same gate, and depends on `record/` for its errors; `screens/` depends on it.
+  tests, under the same gate, and depends on `account/` for its errors; `screens/` depends on it.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
-  the clipboard and PDF drawing. It depends on `record/`.
+  the clipboard and PDF drawing. It depends on `account/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
 - `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and nothing of `app/`.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `screens/` or `demiplane/`, never in a composable or a view model.**
+**The rule: logic goes in `adventures/`, `record/`, `account/`, `screens/` or `demiplane/`, never in a composable or a view model.**
 Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
 
 ## The kit
@@ -55,7 +66,7 @@ An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, 
 text to the second in UTC, and a sheet's day stays the text it is.
 
 **Golden files** prove it. Each version that is released has a folder under
-`record/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
+`account/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
 file and writes it back byte for byte. Those files are never edited: a later version adds its own folder and must
 still read the old ones, because users' data has to survive an update.
 
@@ -88,9 +99,10 @@ is `../chronicle-keeper`, beside this one.
   port doesn't do yet gets a `later` row with its ticket, also where the port does it and only the test is owed. A
   source's row can't say `later`, so a source that isn't ported yet is `left-out` with a reason that starts "Not
   ported yet" and names the ticket.
-- `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `record/src/test/resources` and notes
+- `scripts/update-fixtures.sh` copies the Apple app's test data at the pin into `account/src/test/resources` and notes
   the pin beside each copy: `fixtures` (the pages and tables its tests read) and `port-vectors` (what it computes
-  for its demo account: each character's progress, wealth and rewards, and who can play what). The port's tests
+  for its demo account: each character's progress, wealth and rewards, and who can play what). One table,
+  `reward-conditions.txt`, goes to `record/`'s test fixtures, since the rules' tests read it. The port's tests
   read the same fixtures, and must arrive at the same vectors. Neither is ever edited by hand: change them
   upstream, move the pin, copy again. A change ported ahead of the pin may take the vectors its upstream commit
   changed, as they are there; `port-notes.tsv` then says which, and that the copy waits for the pin.

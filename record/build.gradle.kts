@@ -1,8 +1,8 @@
-// The port of the Apple app's ChronicleKeeperKit: the rules, the parsing and the record. No Android here.
+// What a record means: the rules of the Apple app's ChronicleKeeperKit. No Android, no network and no files here.
 plugins {
     id("tabletopkit.kotlin-module")
     id("tabletopkit.code-limits")
-    // The stubs of paizo.com and the store's test scope, which the screens' tests use too.
+    // The factories of sessions, wealth and rewards, which `account`'s tests use too.
     `java-test-fixtures`
     alias(libs.plugins.kotlin.serialization)
 }
@@ -12,30 +12,4 @@ dependencies {
     api(project(":adventures"))
     // api: the saved types' serializers and `SavedFormat.json` are part of what this module shows.
     api(libs.serialization.json)
-    // api: the client's progress is a `StateFlow`, so a module that shows it needs the library too.
-    api(libs.coroutines.core)
-    // api: the account and its store are in what this module shows, and its errors about files are the kit's.
-    api(project(":kit-accounts"))
-    // api: a client is what this module's own are made with.
-    api(project(":kit-http"))
-    implementation(libs.jsoup)
-    testImplementation(libs.coroutines.test)
-    // api: `storeTest` runs in a `TestScope`.
-    testFixturesApi(libs.coroutines.test)
-    // The stub client that the stubs of paizo.com are made of.
-    testFixturesApi(testFixtures(project(":kit-http")))
-    // The kept account in memory, which the stubs of the store are made with.
-    testFixturesApi(testFixtures(project(":kit-accounts")))
-}
-
-// The Apple app's pages, which the stubs answer with, stay where `scripts/update-fixtures.sh` copies them, and are
-// served from the test fixtures alone, so a module that tests with the stubs has them too.
-sourceSets {
-    named("testFixtures") {
-        resources.srcDir("src/test/resources")
-        resources.include("fixtures/**")
-    }
-    named("test") {
-        resources.exclude("fixtures/**")
-    }
 }

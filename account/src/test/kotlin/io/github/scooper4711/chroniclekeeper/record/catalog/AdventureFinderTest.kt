@@ -67,7 +67,7 @@ class AdventureFinderTest {
         val bountySession = assertNotNull(
             roster.characters.flatMap { it.sessions }.firstOrNull { it.kind == AdventureKind.Bounty }
         )
-        val adventure = AdventureEntry(bountySession.session.adventure, Campaign.Pathfinder2).copy(isRepeatable = true)
+        val adventure = published(bountySession.session.adventure.title, isRepeatable = true)
         val player = assertNotNull(roster.characters.firstOrNull { bountySession in it.sessions })
         assertEquals(Eligibility.AlreadyPlayed(bountySession.date), AdventureFinder.eligibility(player, adventure))
     }
