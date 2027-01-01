@@ -2,6 +2,8 @@ package io.github.scooper4711.chroniclekeeper.record.storage
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Every rule of `DocumentFileName`: a name made differently from the Apple app's is a file that isn't found. */
 class DocumentFileNameTest {
@@ -81,5 +83,17 @@ class DocumentFileNameTest {
     fun aNulCharacterBecomesADashSoThePathIsNeverRefused() {
         assertNamed("Sample-Hero", "Sample\u0000Hero")
         assertNamed("-", "\u0000")
+    }
+
+    /** The app makes a path of such a name, and deletes what is there: a stranger's file mustn't lead it elsewhere. */
+    @Test
+    fun onlyAPlainFileNameIsSafe() {
+        for (name in listOf("1234#1", "Sample Boon", "123456-2001-ab12cd34.png", "a..b", "a".repeat(120))) {
+            assertTrue(DocumentFileName.isSafe(name), name)
+        }
+        val unsafe = listOf(
+            "", ".", "..", "../x", "a/b", "/etc", "a/", ".hidden", "a.", " a", "a\n", "a:b", "a\u0000b", "a".repeat(121)
+        )
+        for (name in unsafe) assertFalse(DocumentFileName.isSafe(name), name)
     }
 }
