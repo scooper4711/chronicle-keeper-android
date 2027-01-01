@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
+import io.github.scooper4711.chroniclekeeper.device.pdf.HandMadePdf
 import java.io.ByteArrayOutputStream
 
 /** Letter pages like paizo.com's, made for the trimmer's tests: a card's worth of ink, the rest white. */
@@ -28,9 +29,9 @@ object CardPdfs {
     }
 
     /** A PDF with a page tree and no page in it, written by hand: `PdfDocument` writes none without a page. */
-    fun noPages(): ByteArray = pdfOf(
+    fun noPages(): ByteArray = HandMadePdf.of(
         listOf("<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [] /Count 0 >>")
-    ).toByteArray(Charsets.US_ASCII)
+    )
 
     /**
      * A one-page PDF written by hand whose media box starts at (100, 200) instead of (0, 0), which `PdfDocument`
@@ -49,19 +50,6 @@ object CardPdfs {
             "<< /Type /Page /Parent 2 0 R /MediaBox $box /Contents 4 0 R /Resources << >> >>",
             "<< /Length ${content.length} >>\nstream\n$content\nendstream"
         )
-        return pdfOf(objects).toByteArray(Charsets.US_ASCII)
-    }
-
-    /** The objects as a PDF file, with the cross reference table the offsets of each object give. */
-    private fun pdfOf(objects: List<String>): String {
-        val file = StringBuilder("%PDF-1.4\n")
-        val offsets = objects.mapIndexed { index, body ->
-            file.length.also { file.append("${index + 1} 0 obj\n$body\nendobj\n") }
-        }
-        val tableAt = file.length
-        file.append("xref\n0 ${objects.size + 1}\n0000000000 65535 f \n")
-        for (offset in offsets) file.append("%010d 00000 n \n".format(offset))
-        file.append("trailer\n<< /Size ${objects.size + 1} /Root 1 0 R >>\nstartxref\n$tableAt\n%%EOF\n")
-        return file.toString()
+        return HandMadePdf.of(objects)
     }
 }
