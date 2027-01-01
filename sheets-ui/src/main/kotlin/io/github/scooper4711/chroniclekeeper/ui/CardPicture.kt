@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
  * `PICTURE_WIDTH` pixels wide, so the card stays sharp drawn large. Null for bytes that are no PDF the renderer can
  * read or draw, or that have no page: the card then shows as a white box.
  */
-internal object CardPicture {
+object CardPicture {
     const val PICTURE_WIDTH = 1400
 
     suspend fun draw(cacheFolder: File, pdf: ByteArray): ImageBitmap? {

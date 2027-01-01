@@ -40,7 +40,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.scooper4711.chroniclekeeper.R
+import io.github.scooper4711.chroniclekeeper.sheetsui.R
 import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import io.github.scooper4711.chroniclekeeper.screens.PdfViewState
 import io.github.scooper4711.chroniclekeeper.screens.PdfZoom

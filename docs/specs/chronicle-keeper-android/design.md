@@ -28,7 +28,13 @@
   the clipboard and PDF drawing. It depends on `account/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
-- `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and nothing of `app/`.
+- `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and `controls/`, and nothing of `app/`.
+- `sheets-ui/` draws a chronicle sheet with its menu and its typed values, and every PDF the app shows, in Compose. It
+  also opens, shares and prints a file. It knows `screens/`, `controls/` and `device/`, and nothing of `app/`.
+- `controls/` holds the small parts that more than one of these draws with: a section that folds, a typed field, text
+  styles, and reading a file the user picked. It knows `screens/` only.
+  - The `ui` package lies in `app/`, `ledger-ui/`, `sheets-ui/` and `controls/`, and `files` in the last two: packages
+    kept their names when code moved.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 

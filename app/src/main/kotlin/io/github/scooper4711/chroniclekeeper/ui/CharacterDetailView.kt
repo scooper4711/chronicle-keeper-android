@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -20,8 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.scooper4711.chroniclekeeper.record.networking.OrganizedPlayEndpoints
 import io.github.scooper4711.chroniclekeeper.record.storage.PortraitStore
@@ -122,14 +119,6 @@ private fun Section(section: PageSection, page: CharacterPageState, context: Pag
         PageSection.Ledger -> WealthSection(page, context, slots = LedgerSlots.App)
         PageSection.Boons -> BoonsSection(page, context)
         PageSection.Settings -> CharacterSettingsForm(page, context)
-    }
-}
-
-/** A character sheet PDF on its own, over the page, in the app's PDF viewer; Back closes it. */
-@Composable
-internal fun SheetPdf(file: File, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) { PdfViewer(file, file.name, onBack = onClose) }
     }
 }
 
