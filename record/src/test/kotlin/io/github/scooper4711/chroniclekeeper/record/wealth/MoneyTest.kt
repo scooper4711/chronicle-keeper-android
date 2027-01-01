@@ -105,13 +105,18 @@ class MoneyTest {
     // Android's own tests: what the Apple app's tests leave unsaid.
 
     @Test
-    fun theLargestAmountThatFitsIsReadAndShown() {
-        assertEquals(Long.MAX_VALUE, Money.parse("92233720368547758.07", Currency.Gold, english))
-        assertEquals(Long.MAX_VALUE, Money.parse("922337203685477580.7 credits", Currency.Credits, english))
-        assertEquals(Long.MAX_VALUE, Money.parse("92233720368547758 gp 7 cp", Currency.Gold, english))
+    fun theLargestAmountIsReadAndAnythingAboveItRefused() {
+        assertEquals(10_000_000_000, Money.parse("100,000,000", Currency.Gold, english))
+        assertEquals(1_000_000_000, Money.parse("100000000 credits", Currency.Credits, english))
+        assertNull(Money.parse("100000000.01", Currency.Gold, english))
+        assertNull(Money.parse("100000000 gp 1 cp", Currency.Gold, english))
+        assertNull(Money.parse("100000000.1", Currency.Credits, english))
+    }
+
+    @Test
+    fun theLargestAmountThatFitsIsShown() {
         assertEquals("92,233,720,368,547,758.07 gp", Money.format(Long.MAX_VALUE, Currency.Gold, english))
         assertEquals("922,337,203,685,477,580.7 credits", Money.format(Long.MAX_VALUE, Currency.Credits, english))
-        assertReadsBack(Long.MAX_VALUE, english)
     }
 
     @Test
@@ -156,7 +161,7 @@ class MoneyTest {
 
     @Test
     fun readsBackWhatItFormatsInThreeLocales() {
-        val amounts = listOf(0L, 1L, 5L, 125L, 1_120L, 150_000L, 123_456_789L, 1_234_567_890L)
+        val amounts = listOf(0L, 1L, 5L, 125L, 1_120L, 150_000L, 123_456_789L, 1_000_000_000L)
         for (locale in listOf(Locale.US, Locale.GERMANY, Locale.forLanguageTag("sv-SE"))) {
             for (copper in amounts) {
                 assertReadsBack(copper, locale)
