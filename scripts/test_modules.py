@@ -2,6 +2,7 @@
 import os
 import re
 import unittest
+from functools import partial
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,6 +27,11 @@ def holds_coverage(module):
     return "tabletopkit.kotlin-module" in text(module, "build.gradle.kts")
 
 
+def is_checked(tasks, module):
+    """Whether the tasks run the module's whole check, or its code limits when it has no coverage gate."""
+    return f":{module}:check" in tasks or (not holds_coverage(module) and f":{module}:codeLimits" in tasks)
+
+
 class ModuleListsTest(unittest.TestCase):
     def assert_all(self, modules, is_listed, where):
         self.assertEqual([], [module for module in modules if not is_listed(module)], f"missing in {where}")
@@ -48,8 +54,7 @@ class ModuleListsTest(unittest.TestCase):
     def test_coverage_and_limits_are_checked_in_every_module(self):
         for where in (("Makefile",), (".github", "workflows", "ci.yml")):
             tasks = re.findall(r":[\w-]+:\w+", text(*where))
-            gate = lambda m: f":{m}:check" in tasks or (not holds_coverage(m) and f":{m}:codeLimits" in tasks)
-            self.assert_all(included_modules(), gate, where[-1])
+            self.assert_all(included_modules(), partial(is_checked, tasks), where[-1])
 
     def test_sonar_gets_the_coverage_of_every_module_with_a_gate(self):
         workflow = text(".github", "workflows", "ci.yml")
