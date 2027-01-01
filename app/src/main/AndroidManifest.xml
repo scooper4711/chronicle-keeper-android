@@ -6,14 +6,6 @@
     <!-- Only to tell "offline" from "no such host" when a request fails. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Whether some app opens PDFs, for the viewer's Open (FileActions). -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="application/pdf" />
-        </intent>
-    </queries>
-
     <application
         android:name=".ChronicleKeeperApplication"
         android:allowBackup="false"

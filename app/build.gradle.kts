@@ -132,6 +132,7 @@ dependencies {
     implementation(project(":device"))
     implementation(project(":controls"))
     implementation(project(":ledger-ui"))
+    implementation(project(":sheets-ui"))
     implementation(project(":sign-in"))
     implementation(project(":kit-about-compose"))
     implementation(platform(libs.compose.bom))

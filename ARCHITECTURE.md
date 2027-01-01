@@ -30,7 +30,7 @@ Inside, the app is six layers. **An arrow means "is built on".**
 
 ```mermaid
 flowchart TB
-    draws["What draws: app, ledger-ui, sign-in"]
+    draws["What draws: app, ledger-ui, sheets-ui, sign-in, controls"]
     device["What Android does: device"]
     screens["What a screen shows: screens"]
     account["Where a record comes from and is kept: account, demiplane"]
@@ -54,10 +54,15 @@ The app's own modules:
 ```mermaid
 flowchart TB
     app --> ledger-ui
+    app --> sheets-ui
     app --> sign-in
+    app --> controls
     app --> device
     app --> screens
-    ledger-ui --> screens
+    ledger-ui --> controls
+    sheets-ui --> controls
+    sheets-ui --> device
+    controls --> screens
     sign-in --> screens
     screens --> demiplane
     screens --> account
@@ -173,7 +178,7 @@ What the player sees and does. **An arrow means "calls".**
 
 ```mermaid
 flowchart TB
-    compose["Composables: app, ledger-ui, sign-in"]
+    compose["Composables: app, ledger-ui, sheets-ui, sign-in"]
     appScreen["AppScreen"]
     browser["BrowserScreen and its pages"]
     signIn["SignInScreen, PasswordScreen"]
@@ -192,8 +197,10 @@ flowchart TB
 | --- | --- | --- | --- | --- | --- |
 | Screens | What each screen shows, what a tap does, drafts of what is being typed | Drawing, rules | Screen state, for the app's whole run | `screens` | Called from the main thread, works in the store's lane |
 | Ledger screens | Drawing the ledger, the purchase editor, Sell Inventory | What a line says | Nothing | `ledger-ui` | Main thread |
+| Sheet screens | Drawing a chronicle sheet, its menu and its typed values, and every PDF the app shows; opening, sharing and printing a file | What a sheet says | Nothing | `sheets-ui` | Main thread |
+| Controls | Small parts that several screens draw with: a section that folds, a typed field, text styles, reading a picked file | Anything of one screen only | The folded sections | `controls` | Main thread, a picked file off it |
 | Sign-in | Drawing the sign-in screen and Update Password | Sending the password | Nothing | `sign-in` | Main thread |
-| App | Everything else that is drawn, and joining the parts together at the start | Logic | The list's sort and filters, the folded sections | `app` | Main thread |
+| App | Everything else that is drawn, and joining the parts together at the start | Logic | The list's sort and filters | `app` | Main thread |
 | Device | What only Android can do: the Keystore, drawing, trimming and writing PDFs, scaling a picture, making the HTTP clients | Deciding when | Temporary card files | `device` | Off the main thread, by the caller |
 
 ## How data moves
@@ -244,7 +251,7 @@ If either file can't be read, neither is written, and the player is told. A refr
 - **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `account`, `screens` or `demiplane`, where it is tested without a device.
 - **`record`, `record-files`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
 - **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
-- **`ledger-ui` and `sign-in` never import `app`.** What they need from it is handed in.
+- **`ledger-ui`, `sheets-ui`, `sign-in` and `controls` never import `app`,** and none of the first three imports another. What they need from it is handed in.
 - **A screen reaches the store only through `SessionLane`,** and reads it only through its flows.
 - **`adventures` never imports `record`.** It knows nothing of a player.
 - **Every saved JSON file goes through one format,** `SavedFormat`, which refuses what it doesn't know rather than losing it.
@@ -283,5 +290,5 @@ Nobody but this app reads any of it. An older version may, after a downgrade, wh
 
 ## Where it should go
 
-- **`app` is near the limit for one module,** 5,000 lines of code. New screens go in modules of their own, as `ledger-ui` and `sign-in` did.
+- **New screens go in modules of their own,** as `ledger-ui`, `sheets-ui` and `sign-in` did. A module holds at most 5,000 lines of code, and `app` has been near that before.
 - **Package names stayed when `account` was cut out of `record`,** so that the move could be reviewed as a move. Three packages lie in both modules: `catalog`, `parsing` and `storage`.
