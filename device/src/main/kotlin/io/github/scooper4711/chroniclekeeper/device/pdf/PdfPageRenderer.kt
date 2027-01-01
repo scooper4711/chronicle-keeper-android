@@ -48,6 +48,20 @@ class PdfPageRenderer private constructor(
         bitmap
     }
 
+    /**
+     * The page as `render` draws it; null for one the device can't draw (too large a bitmap for the memory left, a
+     * page the renderer fails on), which must not take the screen down with it.
+     */
+    suspend fun renderedOrNull(index: Int, columnPixels: Int): Bitmap? = try {
+        render(index, columnPixels)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: RuntimeException) {
+        null
+    } catch (_: OutOfMemoryError) {
+        null
+    }
+
     override fun close() {
         if (!isClosed.compareAndSet(false, true)) return
         // The lane's one thread finishes a page being drawn before it closes the renderer.
@@ -79,7 +93,7 @@ class PdfPageRenderer private constructor(
             val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
             try {
                 val renderer = PdfRenderer(descriptor)
-                return PdfPageRenderer(descriptor, renderer, lane, sizesOf(renderer))
+                return PdfPageRenderer(descriptor, renderer, lane, sizesOf(renderer, file.name))
             } catch (error: IOException) {
                 descriptor.close()
                 throw error
@@ -89,8 +103,17 @@ class PdfPageRenderer private constructor(
             }
         }
 
-        private fun sizesOf(renderer: PdfRenderer): List<PdfPageSize> = (0 until renderer.pageCount).map { index ->
-            renderer.openPage(index).use { PdfPageSize(it.width, it.height) }
+        /**
+         * Every page's size. A page that can't be loaded makes the file one that can't be read: Android is believed to
+         * throw an `IllegalStateException` then. No file we made has done it.
+         */
+        private fun sizesOf(renderer: PdfRenderer, fileName: String): List<PdfPageSize> = try {
+            (0 until renderer.pageCount).map { index ->
+                renderer.openPage(index).use { PdfPageSize(it.width, it.height) }
+            }
+        } catch (error: IllegalStateException) {
+            renderer.close()
+            throw IOException("open $fileName: a page can't be loaded", error)
         }
     }
 }
