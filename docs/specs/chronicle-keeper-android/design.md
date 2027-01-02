@@ -19,7 +19,9 @@
   - The factories that both modules' tests use are `record/`'s test fixtures; the stubs of paizo.com and the store are
     `account/`'s.
 - `record-files/` is the port of the Apple app's `RecordFiles`: the CSV files of a backup and an import, to text and
-  back. It opens no file. It depends on `record/`, and nothing in the app uses it yet.
+  back. It opens no file. It depends on `record/`.
+- `record-import/` is the port of the Apple app's `RecordImport`: what a player's files would change, worked out before
+  anything is written. It depends on `record-files/`, and nothing in the app uses it yet.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
   waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`.
 - `demiplane/` asks the one other site the app reads, Demiplane, for a character's portrait. It is plain Kotlin with
@@ -38,8 +40,8 @@
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `account/`, `screens/` or `demiplane/`, never in a
-composable or a view model.** Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and
+**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `record-import/`, `account/`, `screens/` or
+`demiplane/`, never in a composable or a view model.** Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and
 branch coverage.
 
 ## The kit
@@ -99,6 +101,23 @@ is never refused.
 
 The app makes a path of a portrait's name and of a waiting sheet's, and moves or deletes the file there. So both have
 to be plain names (`DocumentFileName.isPlain`), from a file and from the app's own saved data alike.
+
+## What an import would change
+
+`record-import/` works out the same as the Apple app, whose design.md has the rules ("What an import would change"):
+`RecordImport.preview` gets the files' bytes, what the app has, the player's answers and the time, and gives the preview
+with the exact values to write. Both apps are held to the cases in `import/` beside the samples above: the same files
+and answers give the same preview and the same record afterward. So a rule changes there first, with its case.
+
+What is Android's own:
+
+- `CharacterChange.appliedTo` gives the changed settings back, as the saved types here can't be changed in place. It is
+  the only way in, for the preview's own reckoning and for writing.
+- The limits are the Apple app's, so that both take the same files, though one of their reasons (the room in iCloud)
+  doesn't exist here.
+- A session that an import adds has a reading with the source "recognized", as in the Apple app. "Typed" is for a sheet
+  whose values the user typed.
+- The answers are saved by this app for itself. Only their words are the Apple app's, as the cases have them.
 
 ## Following the Apple app
 
@@ -243,9 +262,9 @@ those may change, or everyone who updates is signed out.
 | The faction emblems | This repository's own copies |
 | `-demo` | A "Try the demo" button on the sign-in screen, and an intent extra for tests |
 
-A PDF's page with a size that makes no sense is where the two apps differ. The Apple app refuses it. Android's reader
-turns 0 by 0 into a Letter page and a page thinner than a point into one without a width, so this app shows a blank
-page. A page that is only very long or large is shown small in both.
+A PDF's page with a size that makes no sense is where the two apps differ. The Apple app keeps the file, says in words
+that its page can't be shown, and offers Share. Android's reader turns 0 by 0 into a Letter page and a page thinner than
+a point into one without a width, so this app shows a blank page. A page that is only very long or large is shown small in both.
 
 Nothing is read from a chronicle sheet (A1.4), so the Apple app's `PDFTextLines`, `SheetReader`,
 `SheetInterpreter` and what only serves them are not ported. The change that ports the sheets gives each of
