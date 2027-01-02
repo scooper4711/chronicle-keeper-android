@@ -52,7 +52,7 @@ class SharedImportTest {
 
     @Test
     fun everyCaseGivesWhatTheSampleShows() {
-        assertTrue(cases().containsAll(listOf("every-value", "together")), "${cases()}")
+        assertTrue(cases().size >= 8 && "every-value" in cases(), "${cases()}")
         for (case in cases()) check(case)
     }
 
@@ -61,17 +61,23 @@ class SharedImportTest {
      * as in the app.
      */
     @Test
-    fun everyCaseTakenBackLeavesTheRecordAsItWas() {
+    fun everyCaseCanBeFinishedAndTakenBackFromWhereverItStopped() {
         for (case in cases()) {
             val after = imported(case).afterward
             val saved = json.encodeToString(tracesBetween(record.settings, after))
             for ((number, trace) in json.decodeFromString<Map<String, CharacterTrace>>(saved)) {
                 val old = record.settings[number] ?: CharacterSettings()
-                val taken = TakeBack.of(trace, after.getValue(number)) { false }
-                assertEquals(TakeBack(old, emptyList(), emptySet()), taken, "$case, $number")
-                assertEquals(after[number], trace.finished(old), "$case, $number")
-                assertEquals(after[number], trace.finished(after.getValue(number)), "$case, $number, finished twice")
+                checkBothWays(trace, old, after.getValue(number), "$case, $number")
             }
+        }
+    }
+
+    /** The record is two files, so a stop leaves the ledger without the corrections, or the other way around. */
+    private fun checkBothWays(trace: CharacterTrace, old: CharacterSettings, new: CharacterSettings, hint: String) {
+        val stops = listOf(old, new, old.copy(wealth = new.wealth), new.copy(wealth = old.wealth))
+        for ((place, stop) in stops.withIndex()) {
+            assertEquals(new, trace.finished(stop), "$hint, finished from $place")
+            assertEquals(TakeBack(old, emptyList(), emptySet()), TakeBack.of(trace, stop) { false }, "$hint, $place")
         }
     }
 
