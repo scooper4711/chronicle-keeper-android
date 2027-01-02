@@ -67,9 +67,9 @@ object SheetsFile {
     /** "1 to 4", or "1-4" as people write it. */
     private fun levels(text: String): LevelRange? {
         val (first, second) = levelsPattern.matchEntire(text)?.destructured ?: return null
-        val lowest = PageText.integer(first)
-        val highest = PageText.integer(second)
-        return if (lowest == null || highest == null || lowest > highest) null else LevelRange(lowest, highest)
+        val lowest = PageText.integer(first)?.takeIf { it in Limits.characterLevel } ?: return null
+        val highest = PageText.integer(second)?.takeIf { it in Limits.characterLevel } ?: return null
+        return if (lowest > highest) null else LevelRange(lowest, highest)
     }
 
     private fun warnings(text: String): Set<String> =

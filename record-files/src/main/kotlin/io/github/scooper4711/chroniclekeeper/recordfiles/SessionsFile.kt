@@ -80,7 +80,7 @@ object SessionsFile {
             Heading.Chronicle to number?.toString().orEmpty(),
             Heading.ChronicleFrom to if (number == null) "" else NumberOrigin.Typed.word,
             Heading.XP to override?.xp?.let(DecimalText::text).orEmpty(),
-            Heading.Track to override?.track?.displayName.orEmpty(),
+            Heading.Track to override?.track?.name.orEmpty(),
             Heading.Replay to wealth.replays[key]?.let { if (it) "Yes" else "No" }.orEmpty(),
             Heading.PregenLevel to wealth.pregenLevels[key]?.toString().orEmpty(),
             Heading.CreditApplied to wealth.creditTimings[key].orEmpty(),
@@ -135,9 +135,10 @@ object SessionsFile {
         ): CharacterSettings {
             val settled = settings.copy(wealth = restored(settings.wealth, key, currency))
             val existing = (if (session == null) null else settings.overrideFor(session)) ?: settings.overrides[key]
+                ?: SessionOverride()
             val override = SessionOverride(
-                track = track.over(existing?.track),
-                xp = xp.map { it.toDouble() }.over(existing?.xp)
+                track = track.over(existing.track),
+                xp = xp.map { it.toDouble() }.over(existing.xp)
             )
             val kept = override.takeIf { it != SessionOverride() }
             if (session != null) return settled.withOverride(kept, session)

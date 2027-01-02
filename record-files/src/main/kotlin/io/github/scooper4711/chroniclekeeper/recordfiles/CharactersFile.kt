@@ -32,7 +32,7 @@ object CharactersFile {
             Heading.Character to character.id,
             Heading.Name to character.name,
             Heading.StartingLevel to "${settings.startingLevel}",
-            Heading.Track to settings.defaultTrack.displayName,
+            Heading.Track to settings.defaultTrack.name,
             Heading.StartingGold to character.amountText(settings.wealth.startingFunds),
             Heading.SheetLink to settings.characterSheetLink,
             Heading.Notes to settings.notes,

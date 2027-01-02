@@ -26,7 +26,12 @@ internal class CellParser(table: CSVTable, numbers: List<Column>, days: List<Col
         return if (number.value?.let { it in limits } ?: true) number else Cell.Unreadable(shown)
     }
 
-    fun amount(text: String): Cell<Amount> = number(withoutUnit(text), Limits.amount, shown = text).map(::Amount)
+    fun amount(text: String): Cell<Amount> {
+        val units = number(withoutUnit(text), Limits.amount, shown = text)
+        // No currency has anything smaller than a hundredth, a copper piece.
+        val isWhole = (units.value?.stripTrailingZeros()?.scale() ?: 0) <= 2
+        return if (isWhole) units.map(::Amount) else Cell.Unreadable(text)
+    }
 
     fun day(text: String): Cell<LocalDate> =
         cell(DayText.meaning(text), text, dayOrder?.let { order -> { DayText.day(text, order) } })

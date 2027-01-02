@@ -85,7 +85,8 @@ class RestoredLineTest {
     fun aSheetThatCannotBeReadWaits() {
         val cells = listOf(
             "XP\n1234#1,four", "Scenario\n1234#1,the fair", "Played On\n1234#1,2/4/2026", "Levels\n1234#1,4 to 1",
-            "Levels\n1234#1,low", "Gold\n1234#1,lots", "Gold\n1234#1,-4", "Gold\n1234#1,100000001",
+            "Levels\n1234#1,low", "Levels\n1234#1,1 to 31", "Levels\n1234#1,0 to 4",
+            "Gold\n1234#1,lots", "Gold\n1234#1,-4", "Gold\n1234#1,100000001",
             "Added\n1234#1,yesterday", "XP\n1234#1,-1", "XP\n1234#1,1000"
         )
         for (cell in cells) assertNull(sheet("Session ID,$cell"), cell)
@@ -97,6 +98,32 @@ class RestoredLineTest {
             val row = PurchasesFile.rows(table("Purchase ID;Quantity\np2;$text\n")).first()
             assertEquals(Cell.Unreadable(text), row.quantity)
         }
+    }
+
+    @Test
+    fun aFractionOfACopperKeepsItsText() {
+        for (text in listOf("0,001", "0.001 gp")) {
+            val row = PurchasesFile.rows(table("Purchase ID;Price\np2;$text\n")).first()
+            assertEquals(Cell.Unreadable(text), row.price)
+        }
+    }
+
+    /**
+     * No way into the app takes an amount below zero. Should a record have one all the same, it is written as a text,
+     * and its line waits instead of changing anything.
+     */
+    @Test
+    fun aNegativeAmountIsNeverWrittenAsANumber() {
+        val settings = RecordFixture.settings.mapValues { (_, own) ->
+            val purchases = own.wealth.purchases.mapValues { (_, purchase) ->
+                purchase.described(purchase.item, unitPrice = -500, purchase.quantity)
+            }
+            own.copy(wealth = own.wealth.copy(purchases = purchases))
+        }
+        val data = PurchasesFile.data(RecordFixture.roster(settings).characters)
+        val row = PurchasesFile.rows(CSVTable.of(data)).first { it.purchaseID.value == "p2" }
+        assertEquals(Cell.Unreadable("'-5"), row.price)
+        assertNull(row.restored(potion, Currency.Gold))
     }
 
     /** What is worked out from it must not overflow: here it would do so without a sign. */

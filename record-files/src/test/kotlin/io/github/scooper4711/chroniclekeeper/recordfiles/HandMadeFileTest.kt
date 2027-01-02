@@ -56,11 +56,19 @@ class HandMadeFileTest {
         assertEquals(1370L, rows[0].price.value?.copper(Currency.Gold))
         assertEquals(123_400L, rows[1].price.value?.copper(Currency.Gold))
         assertEquals(Cell.Unreadable("a lot"), rows[2].price)
-        assertNull(rows[3].price.value?.copper(Currency.Gold))
+        assertEquals(Cell.Unreadable("0.001"), rows[3].price)
         val alone = "Character,Item,Price\n1,B,\"1,234\"\n"
         assertEquals(Cell.Ambiguous("1,234"), purchases(alone).first().price)
-        val answers = FileAnswers(decimalMark = NumberText.DecimalMark.Comma)
-        assertEquals("1.234", purchases(alone, answers).first().price.value.toString())
+        val point = FileAnswers(decimalMark = NumberText.DecimalMark.Point)
+        assertEquals("1234", purchases(alone, point).first().price.value.toString())
+        // No coin is worth a thousandth, so the line waits with its text.
+        val comma = FileAnswers(decimalMark = NumberText.DecimalMark.Comma)
+        assertEquals(Cell.Unreadable("1,234"), purchases(alone, comma).first().price)
+        // "1,230" has both readings, so the question is asked for it too.
+        val both = alone.replace("1,234", "1,230")
+        assertEquals(Cell.Ambiguous("1,230"), purchases(both).first().price)
+        assertEquals("1230", purchases(both, point).first().price.value.toString())
+        assertEquals("1.23", purchases(both, comma).first().price.value.toString())
     }
 
     @Test
