@@ -20,6 +20,8 @@
     `account/`'s.
 - `level-notice/` is the port of the Apple app's `LevelNotice`: which sessions count differently since the app knows
   more adventures' levels, the words for it, and when the notice is due. It depends on `account/`.
+- `record-files/` is the port of the Apple app's `RecordFiles`: the CSV files of a backup and an import, to text and
+  back. It opens no file. It depends on `record/`, and nothing in the app uses it yet.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
   waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`
   and `level-notice/`.
@@ -29,12 +31,20 @@
   the clipboard and PDF drawing. It depends on `account/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
-- `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and nothing of `app/`.
+- `ledger-ui/` draws the ledger, the purchase editor, Sell Inventory and the one-time page about changed levels
+  (`LevelNoticePage`) in Compose. It knows `screens/` and `controls/`, and nothing of `app/`.
+- `sheets-ui/` draws a chronicle sheet with its menu and its typed values, and every PDF the app shows, in Compose. It
+  also opens, shares and prints a file. It knows `screens/`, `controls/` and `device/`, and nothing of `app/`.
+- `controls/` holds the small parts that more than one of these draws with: a section that folds, a typed field, text
+  styles, and reading a file the user picked. It knows `screens/` only.
+  - The `ui` package lies in `app/`, `ledger-ui/`, `sheets-ui/` and `controls/`, and `files` in the last two: packages
+    kept their names when code moved.
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `account/`, `screens/`, `level-notice/` or `demiplane/`, never in a composable or a view model.**
-Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and branch coverage.
+**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `account/`, `level-notice/`, `screens/` or
+`demiplane/`, never in a composable or a view model.** Shipped code in these uses only Java 8's library, and each
+carries a gate of 80% line and branch coverage.
 
 ## The kit
 
@@ -72,6 +82,23 @@ text to the second in UTC, and a sheet's day stays the text it is.
 `account/src/test/resources/saved-format/<version>/` with one file per saved type, made-up data. A test reads each
 file and writes it back byte for byte. Those files are never edited: a later version adds its own folder and must
 still read the old ones, because users' data has to survive an update.
+
+## Files for a backup and an import
+
+`record-files/` writes and reads the same files as the Apple app, whose design.md says what they hold and why ("Files
+for a backup and an import"). What one app saves, the other reads: both are held to the samples in the Apple app's
+`Tests/RecordFileSamples`. `scripts/update-record-samples.sh <commit>` copies them here. They have a pin of their own,
+beside them, since the format is newer than the commit in `PORTED_FROM`.
+
+Three things differ:
+
+- `backup.csv` names the app "Chronicle Keeper for Android".
+- A sheet's Source can be "typed", which the Apple app reads as "recognized": only the confirmation's sentence differs.
+- The archive around the files isn't here yet.
+
+The limits of a file's numbers are the limits of the app's own fields, so what is typed can always be backed up and
+read again. That is why a price, too, stops at 100,000,000 gold pieces or credits (`Money.LARGEST_AMOUNT`). Kotlin's
+numbers overflow without a sign, so a huge one would quietly make the ledger wrong.
 
 ## Following the Apple app
 
@@ -215,6 +242,10 @@ those may change, or everyone who updates is signed out.
 | SF Symbols | Material Symbols as vector drawables; the app's own symbol converted from its SVG |
 | The faction emblems | This repository's own copies |
 | `-demo` | A "Try the demo" button on the sign-in screen, and an intent extra for tests |
+
+A PDF's page with a size that makes no sense is where the two apps differ. The Apple app refuses it. Android's reader
+turns 0 by 0 into a Letter page and a page thinner than a point into one without a width, so this app shows a blank
+page. A page that is only very long or large is shown small in both.
 
 Nothing is read from a chronicle sheet (A1.4), so the Apple app's `PDFTextLines`, `SheetReader`,
 `SheetInterpreter` and what only serves them are not ported. The change that ports the sheets gives each of

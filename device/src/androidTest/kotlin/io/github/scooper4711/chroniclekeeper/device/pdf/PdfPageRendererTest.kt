@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -41,6 +42,24 @@ class PdfPageRendererTest {
     fun aPageIsNeverWiderThanTheLimit() = runBlocking {
         files.pdf("boon.pdf").opened().use { renderer ->
             assertEquals(PdfPageSize.MAX_WIDTH, renderer.render(0, 4000).width)
+        }
+    }
+
+    /** What else such a page is, a small picture or a refusal, may differ between Android's versions. */
+    @Test
+    fun aPageOfAnImpossibleSizeIsDrawnSmallOrRefused() = runBlocking {
+        for (box in listOf("1 14400", "0.001 792", "14400 14400", "612 ${"9".repeat(20)}", "0 0", "-5 -5")) {
+            val file = files.file("impossible.pdf").apply { writeBytes(HandMadePdf.pageOfSize(box)) }
+            try {
+                file.opened().use { renderer ->
+                    val bitmap = renderer.render(0, 1080)
+                    val pixels = bitmap.width.toLong() * bitmap.height
+                    assertTrue("$box: ${bitmap.width} x ${bitmap.height}", pixels <= PdfPageSize.MAX_PIXELS)
+                    bitmap.recycle()
+                }
+            } catch (_: IOException) {
+                // Refused: the viewer then says that the PDF can't be shown.
+            }
         }
     }
 

@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.scooper4711.chroniclekeeper.R
+import io.github.scooper4711.chroniclekeeper.sheetsui.R
 import io.github.scooper4711.chroniclekeeper.files.FileActions
 import io.github.scooper4711.chroniclekeeper.screens.FileActionResult
 import io.github.scooper4711.chroniclekeeper.screens.PdfText

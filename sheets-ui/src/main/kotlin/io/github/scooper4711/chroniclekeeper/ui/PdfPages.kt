@@ -40,12 +40,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.scooper4711.chroniclekeeper.R
+import io.github.scooper4711.chroniclekeeper.sheetsui.R
 import io.github.scooper4711.chroniclekeeper.device.pdf.PdfPageRenderer
 import io.github.scooper4711.chroniclekeeper.screens.PdfViewState
 import io.github.scooper4711.chroniclekeeper.screens.PdfZoom
 import java.io.File
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -113,13 +112,14 @@ private fun ZoomablePages(renderer: PdfPageRenderer, modifier: Modifier) {
 }
 
 /**
- * One page: a white sheet of the page's proportions, with the drawn page in it once it is ready. A page the device
+ * One page: a white sheet of the page's proportions, with the drawn page in it once it is ready. A page far too tall
+ * for a screen is drawn small on a shorter sheet (`PdfPageSize.NARROWEST_RATIO`). A page the device
  * can't draw (too large a bitmap for the memory left, a page the renderer fails on) stays a white sheet.
  */
 @Composable
 internal fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
     val drawn by produceState<ImageBitmap?>(null, renderer, index, columnPixels) {
-        value = drawnOrBlank(renderer, index, columnPixels)
+        value = renderer.renderedOrNull(index, columnPixels)?.asImageBitmap()
     }
     Box(
         Modifier.fillMaxWidth().aspectRatio(renderer.pageSizes[index].aspectRatio).background(Color.White)
@@ -129,19 +129,8 @@ internal fun Page(renderer: PdfPageRenderer, index: Int, columnPixels: Int) {
                 it,
                 contentDescription = stringResource(R.string.page_of, index + 1, renderer.pageCount),
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds
+                contentScale = ContentScale.Fit
             )
         }
     }
-}
-
-// Any failure but a cancellation: a page that fails to draw must not take the viewer down with it.
-private suspend fun drawnOrBlank(renderer: PdfPageRenderer, index: Int, columnPixels: Int): ImageBitmap? = try {
-    renderer.render(index, columnPixels).asImageBitmap()
-} catch (cancelled: CancellationException) {
-    throw cancelled
-} catch (_: RuntimeException) {
-    null
-} catch (_: OutOfMemoryError) {
-    null
 }

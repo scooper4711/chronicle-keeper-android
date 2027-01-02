@@ -23,12 +23,18 @@ data class PdfPageSize(val width: Int, val height: Int) {
         return fitting.coerceIn(1, width)
     }
 
-    /** Width over height, for the room a page takes before it is drawn; a letter page's where the size is unknown. */
+    /**
+     * Width over height, for the room a page takes before it is drawn; a letter page's where the size is unknown. At
+     * least `NARROWEST_RATIO`: a screen can't lay out a page hundreds of times as tall as it is wide.
+     */
     val aspectRatio: Float
-        get() = if (width > 0 && height > 0) width.toFloat() / height else LETTER_RATIO
+        get() = if (width > 0 && height > 0) maxOf(NARROWEST_RATIO, width.toFloat() / height) else LETTER_RATIO
 
     companion object {
         private const val LETTER_RATIO = 612f / 792f
+
+        /** Compose refuses a height of 262,143 pixels: this keeps a page below it on a screen 5,000 pixels wide. */
+        const val NARROWEST_RATIO = 1f / 50
 
         /**
          * The widest bitmap made for a page: a tablet's column at 4x zoom would otherwise take hundreds of

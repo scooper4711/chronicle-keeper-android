@@ -20,6 +20,12 @@ object Money {
     const val COPPER_PER_SILVER = 10L
     const val COPPER_PER_CREDIT = 10L
 
+    /**
+     * The most that one amount can be, in gold pieces or credits: nobody means more, and a huge price would overflow
+     * what the ledger works out from it. A file of an import or a backup has the same limit.
+     */
+    const val LARGEST_AMOUNT = 100_000_000L
+
     private const val MINUS_SIGN = "\u2212"
 
     /** Every character Unicode calls white space, line breaks included, as `\s` matches it in Swift's regexes. */
@@ -61,8 +67,8 @@ object Money {
      * Reads what the user typed: "11.2" (gold pieces) or "11 gp 2 sp" in gold, a number of credits otherwise.
      * Numbers follow the locale: its decimal mark ("11,5" in Norwegian is 11.5) and its thousands separator,
      * which counts only before exactly three digits. A comma between digits that is neither is refused rather
-     * than guessed at. Null for anything else, including a negative amount, credits in gold and one too large for a
-     * `Long`.
+     * than guessed at. Null for anything else, including a negative amount, credits in gold and one above
+     * `LARGEST_AMOUNT`.
      */
     fun parse(text: String, currency: Currency, locale: Locale = deviceLocale()): Long? {
         val numbers = plainNumbers(text.lowercase(Locale.ROOT), locale)
@@ -70,10 +76,10 @@ object Money {
         val cleaned = trimSpaces(numbers.replace(",", ""))
         if (cleaned.isEmpty()) return null
         return when (currency) {
-            Currency.Gold -> parseGold(cleaned)
-            Currency.Credits -> withoutCreditWords(cleaned).takeIf { it.isNotEmpty() }?.let {
-                copper(it, COPPER_PER_CREDIT)
-            }
+            Currency.Gold -> parseGold(cleaned)?.takeIf { it <= LARGEST_AMOUNT * COPPER_PER_GOLD }
+            Currency.Credits -> withoutCreditWords(cleaned).takeIf { it.isNotEmpty() }
+                ?.let { copper(it, COPPER_PER_CREDIT) }
+                ?.takeIf { it <= LARGEST_AMOUNT * COPPER_PER_CREDIT }
         }
     }
 

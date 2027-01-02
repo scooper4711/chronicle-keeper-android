@@ -44,8 +44,8 @@ jobs:
 
       # The kit's skins are built with this build's versions of Kotlin and its libraries, so their tests run here
       # too; their coverage gate is the kit's own business.
-      - name: Test the record, the account, the screens and the bundle's check, with coverage and code limits, and the kit's skins
-        run: ./gradlew :adventures:check :record:check :account:check :screens:check :level-notice:check :bundle:check :demiplane:check :kit-skins:test :kit-http:test --console=plain
+      - name: Test the record, its files, the account, the screens and the bundle's check, with coverage and code limits, and the kit's skins
+        run: ./gradlew :adventures:check :record:check :record-files:check :account:check :screens:check :level-notice:check :bundle:check :demiplane:check :kit-skins:test :kit-http:test --console=plain
 
       # Sonar reads the coverage of the modules the build holds to a gate, as JaCoCo's XML; the folders are kept.
       - name: Keep the coverage for SonarCloud
@@ -55,6 +55,7 @@ jobs:
           path: |
             adventures/build/reports/jacoco/test/jacocoTestReport.xml
             record/build/reports/jacoco/test/jacocoTestReport.xml
+            record-files/build/reports/jacoco/test/jacocoTestReport.xml
             account/build/reports/jacoco/test/jacocoTestReport.xml
             screens/build/reports/jacoco/test/jacocoTestReport.xml
             level-notice/build/reports/jacoco/test/jacocoTestReport.xml
@@ -67,8 +68,8 @@ jobs:
 
       - name: Code limits, Lint and a build of the app
         run: >-
-          ./gradlew :device:codeLimits :ledger-ui:codeLimits :sign-in:codeLimits :app:codeLimits
-          :device:lintDebug :ledger-ui:lintDebug :sign-in:lintDebug :app:lintDebug :app:assembleDebug
+          ./gradlew :device:codeLimits :controls:codeLimits :ledger-ui:codeLimits :sheets-ui:codeLimits :sign-in:codeLimits :app:codeLimits
+          :device:lintDebug :controls:lintDebug :ledger-ui:lintDebug :sheets-ui:lintDebug :sign-in:lintDebug :app:lintDebug :app:assembleDebug
           --console=plain
 
       # Unsigned: R8 shrinks the app the way a release does, and fails here on what it would break.
@@ -89,7 +90,9 @@ jobs:
             device/build/reports
             bundle/build/reports
             demiplane/build/reports
+            controls/build/reports
             ledger-ui/build/reports
+            sheets-ui/build/reports
             sign-in/build/reports
             app/build/reports
           if-no-files-found: ignore
