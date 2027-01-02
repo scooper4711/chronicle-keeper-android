@@ -38,7 +38,10 @@ internal class ImportShelf(private val folder: File, private val disk: ImportDis
         val state: State?
             get() = State.entries.firstOrNull { file(it).exists() }
 
-        /** Whether the app ended between the copies and the note. What a newer version put there isn't judged. */
+        /**
+         * Whether the app ended between the copies and the note. What a newer version put there isn't judged. A file
+         * that `AtomicFile` was still writing has a name that starts with a dot.
+         */
         val hasOnlyCopies: Boolean
             get() = folder.list().orEmpty().all { it == copies.name || it == laterCopies.name || it.startsWith(".") }
 
@@ -74,10 +77,19 @@ internal class ImportShelf(private val folder: File, private val disk: ImportDis
             if (to == State.Finished) for (each in listOf(copies, laterCopies)) each.deleteRecursively()
         }
 
-        /** The note goes first: copies without one are cleared away at the next start. */
+        /**
+         * The note goes first: copies without one are cleared away at the next start. A note that can't be deleted
+         * keeps its copies, which tell the next start whether anything was written.
+         */
         fun remove() {
-            for (state in State.entries) file(state).delete()
-            folder.deleteRecursively()
+            if (isNoteDeleted()) folder.deleteRecursively()
+        }
+
+        private fun isNoteDeleted(): Boolean = try {
+            State.entries.map(::file).filter { it.exists() }.forEach(disk::delete)
+            true
+        } catch (_: IOException) {
+            false
         }
 
         private fun file(state: State) = File(folder, state.file)

@@ -39,6 +39,24 @@ class TakeBackLatestTest {
         assertEquals(ledger to emptyList(), later.texts.first() to later.notes)
     }
 
+    /** A power cut can bring the note of an undone import back. It is offered once more then, and changes nothing. */
+    @Test
+    fun undoneTwiceIsHarmless() = storeTest { scope ->
+        val desk = ImportDesk(scope, base)
+        desk.write(ImportDesk.sessions, ImportDesk.purchases)
+        val note = File(desk.folder, "Imports/000001/finished.json")
+        val text = note.readText()
+        desk.importer.takeBackLatest()
+        note.parentFile.mkdirs()
+        note.writeText(text)
+        val again = desk.restarted()
+        assertNull(again.importer.interrupted())
+        val taken = again.importer.takeBackLatest()
+        assertEquals(TakenBack(taken.note, emptyList(), emptyList()), taken)
+        again.checkOwnRecord()
+        assertEquals(emptyList(), again.notes)
+    }
+
     @Test
     fun whatWasEditedSinceStaysAndIsNamed() = storeTest { scope ->
         val desk = ImportDesk(scope, base)

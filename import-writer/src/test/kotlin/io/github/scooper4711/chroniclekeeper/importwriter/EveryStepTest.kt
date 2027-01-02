@@ -5,6 +5,7 @@ import io.github.scooper4711.chroniclekeeper.record.store.storeTest
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
 
@@ -75,6 +76,37 @@ class EveryStepTest {
         }
     }
 
+    @Test
+    fun failedWhileAnswering() = storeTest { scope ->
+        val whole = ImportDesk(scope, base)
+        val half = whole.stoppedBefore("save settings.json") { whole.writeBoth() }
+        val answers = listOf<(ImportDesk) -> Unit>(
+            { it.importer.finishInterrupted() }, { it.importer.takeBackInterrupted() }
+        )
+        for (answer in answers) {
+            val steps = half.restarted().also(answer).steps.taken
+            for (step in steps.indices) {
+                val once = half.restarted()
+                once.failAt(step) { answer(once) }
+                once.checkAfterAFailure(whole.saved)
+                val forGood = half.restarted()
+                forGood.failFrom(step) { answer(forGood) }
+                forGood.checkAfterAFailure(whole.saved)
+            }
+        }
+    }
+
+    /** Then the copies stay too, and tell the next start that nothing was written. */
+    @Test
+    fun aNoteThatCannotBeDeletedKeepsItsCopies() = storeTest { scope ->
+        val desk = ImportDesk(scope, base)
+        desk.steps.failing = { it == "save wealth.json" || it == "delete importing.json" }
+        assertFailsWith<ImportFailure.NotSaved> { desk.writeBoth() }
+        val place = listOf("", "/before", "/before/settings.json", "/before/wealth.json", "/importing.json")
+        assertEquals(place.map { "Imports/000001$it" }, desk.notes)
+        assertTrue(desk.restarted().isSettled(emptyMap()))
+    }
+
     /** From one step on, everything fails: putting the files back does too. */
     @Test
     fun aDiskThatStaysBroken() = storeTest { scope ->
@@ -82,15 +114,19 @@ class EveryStepTest {
         whole.writeBoth()
         for (step in whole.steps.taken.indices) {
             val desk = ImportDesk(scope, base)
-            desk.steps.failing = { desk.steps.taken.size > step }
-            desk.ignoringFailure { desk.writeBoth() }
-            desk.steps.failing = { false }
+            desk.failFrom(step) { desk.writeBoth() }
             desk.checkAfterAFailure(whole.saved)
         }
     }
 
     private fun ImportDesk.failAt(step: Int, work: () -> Unit) {
         steps.failing = { steps.taken.size == step + 1 }
+        ignoringFailure(work)
+        steps.failing = { false }
+    }
+
+    private fun ImportDesk.failFrom(step: Int, work: () -> Unit) {
+        steps.failing = { steps.taken.size > step }
         ignoringFailure(work)
         steps.failing = { false }
     }

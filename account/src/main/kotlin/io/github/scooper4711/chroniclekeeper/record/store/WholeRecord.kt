@@ -13,7 +13,10 @@ import java.io.File
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
 annotation class WholeRecord
 
-/** Saves every character's settings in one go. Null when it worked, and otherwise why it didn't. */
+/**
+ * Saves every character's settings in one go. Null when it worked, and otherwise why it didn't. A save that works
+ * clears the store's message, so an older one, as of a refresh, never passes for a failed save.
+ */
 @WholeRecord
 fun CharacterStore.saveWholeRecord(settings: Map<String, CharacterSettings>): String? {
     // `updateAll` says nothing of a save that had nothing to do, and would leave an older message.
