@@ -3,13 +3,19 @@ package io.github.scooper4711.chroniclekeeper.recordfiles
 import io.github.scooper4711.chroniclekeeper.adventures.PageText
 import java.time.DateTimeException
 import java.time.LocalDate
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * Dates as people and spreadsheets write them. 2/4/2026 is February 4 to some and April 2 to others, so it is
  * settled by the rest of the file's dates or asked about, never guessed.
  */
 object DayText {
-    enum class Order { MonthFirst, DayFirst }
+    @Serializable
+    enum class Order {
+        @SerialName("monthFirst") MonthFirst,
+        @SerialName("dayFirst") DayFirst
+    }
 
     fun meaning(text: String): Meaning<LocalDate> {
         val parts = Parts.of(text) ?: return Meaning.None

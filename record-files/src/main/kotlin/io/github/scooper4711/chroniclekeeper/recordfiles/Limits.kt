@@ -14,4 +14,10 @@ internal object Limits {
 
     /** In gold pieces or credits. */
     val amount = BigDecimal.ZERO..BigDecimal.valueOf(Money.LARGEST_AMOUNT)
+
+    /**
+     * The longest text of a purchase, in bytes of UTF-8, as it is stored: one letter can be many bytes. A name takes
+     * far less; a longer text is a note in the wrong column, or a broken file.
+     */
+    const val TEXT_BYTES = 500
 }

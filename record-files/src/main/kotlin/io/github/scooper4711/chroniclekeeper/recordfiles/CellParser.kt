@@ -6,9 +6,14 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
+import kotlinx.serialization.Serializable
 
 /** What the player answered where a whole file leaves a question open. */
-data class FileAnswers(val decimalMark: NumberText.DecimalMark? = null, val dayOrder: DayText.Order? = null)
+@Serializable
+data class FileAnswers(val decimalMark: NumberText.DecimalMark? = null, val dayOrder: DayText.Order? = null) {
+    /** In the order a preview asks them. */
+    enum class Question { DayOrder, DecimalMark }
+}
 
 /**
  * Reads the numbers and dates of a table. A file is written by one program, so the numbers of all its columns settle
@@ -57,6 +62,12 @@ internal class CellParser(table: CSVTable, numbers: List<Column>, days: List<Col
 /** Reads the cells of one line. */
 internal class LineReader(private val line: CSVTable.Line, private val parser: CellParser) {
     fun text(column: Column): Cell<String> = cell(column) { Cell.Value(FormulaGuard.unguarded(it)) }
+
+    /** A name or an ID, which is never long. */
+    fun shortText(column: Column): Cell<String> = cell(column) { text ->
+        val plain = FormulaGuard.unguarded(text)
+        if (plain.toByteArray().size <= Limits.TEXT_BYTES) Cell.Value(plain) else Cell.Unreadable(text)
+    }
 
     /** A text with the spaces and blank lines around it, as the player left them. */
     fun exactText(column: Column): Cell<String> {
