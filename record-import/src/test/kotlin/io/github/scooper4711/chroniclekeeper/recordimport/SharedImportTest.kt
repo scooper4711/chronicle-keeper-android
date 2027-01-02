@@ -52,19 +52,45 @@ class SharedImportTest {
 
     @Test
     fun everyCaseGivesWhatTheSampleShows() {
-        val cases = checkNotNull(folder.resolve("cases").list()).sorted()
-        assertTrue(cases.size >= 7, "$cases")
-        for (case in cases) check(case)
+        assertTrue(cases().containsAll(listOf("every-value", "together")), "${cases()}")
+        for (case in cases()) check(case)
+    }
+
+    /**
+     * The case "every-value" has each value of a session that paizo.com lists. The traces go through their saved form,
+     * as in the app.
+     */
+    @Test
+    fun everyCaseTakenBackLeavesTheRecordAsItWas() {
+        for (case in cases()) {
+            val after = imported(case).afterward
+            val saved = json.encodeToString(tracesBetween(record.settings, after))
+            for ((number, trace) in json.decodeFromString<Map<String, CharacterTrace>>(saved)) {
+                val old = record.settings[number] ?: CharacterSettings()
+                val taken = TakeBack.of(trace, after.getValue(number)) { false }
+                assertEquals(TakeBack(old, emptyList(), emptySet()), taken, "$case, $number")
+                assertEquals(after[number], trace.finished(old), "$case, $number")
+                assertEquals(after[number], trace.finished(after.getValue(number)), "$case, $number, finished twice")
+            }
+        }
     }
 
     private fun check(case: String) {
+        val (preview, afterward) = imported(case)
+        val expected = read("cases/$case/expected.json").jsonObject
+        assertEquals(expected.getValue("preview"), PreviewText.of(preview), case)
+        assertEquals(kept(expected.getValue("afterward")), afterward, case)
+    }
+
+    private fun cases(): List<String> = checkNotNull(folder.resolve("cases").list()).sorted()
+
+    private data class Imported(val preview: ImportPreview, val afterward: Map<String, CharacterSettings>)
+
+    private fun imported(case: String): Imported {
         val files = checkNotNull(folder.resolve("cases/$case").listFiles()).filter { it.extension == "csv" }
             .sortedBy { it.name }.map { ImportFile(it.name, it.readBytes()) }
         val preview = RecordImport.preview(files, record, ImportFixture.now, answers(case, files))
-        val expected = read("cases/$case/expected.json").jsonObject
-        assertEquals(expected.getValue("preview"), PreviewText.of(preview), case)
-        val afterward = preview.changes.fold(record) { changed, change -> changed.with(change) }
-        assertEquals(kept(expected.getValue("afterward")), afterward.settings, case)
+        return Imported(preview, preview.changes.fold(record) { changed, change -> changed.with(change) }.settings)
     }
 
     /** The sample names a file where the app has its ID. */

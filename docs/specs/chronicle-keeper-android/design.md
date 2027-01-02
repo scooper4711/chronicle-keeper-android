@@ -73,6 +73,10 @@ and the unknown key is found later, when the content is read (`SavedFileFormat.d
 `pregenLevels` did the same. So does a 0.8 ledger with a typed Chronicle number: 0.7.0 refuses it, saves nothing over
 it, and reads it again once every number is emptied.
 
+`SheetReading.origin` (#310 there) is absent for a chronicle sheet and "spreadsheet" for a session that an import made, so
+only a ledger with such a session gains it. 0.7.0 refuses that ledger too and saves nothing over it. A word this version
+doesn't know is kept. When the player adds a chronicle sheet to the session, the new reading has no origin.
+
 An enum is saved as its Swift raw value. A campaign is one text (`pathfinder2`, or `other:XYZ`), a date is ISO 8601
 text to the second in UTC, and a sheet's day stays the text it is.
 
@@ -118,6 +122,16 @@ What is Android's own:
 - A session that an import adds has a reading with the source "recognized", as in the Apple app. "Typed" is for a sheet
   whose values the user typed.
 - The answers are saved by this app for itself. Only their words are the Apple app's, as the cases have them.
+
+### What it changed, and undoing it
+
+`tracesBetween` keeps both the old and the new value of everything an import changes (`CharacterTrace`). The rules for
+finishing and taking back work on that alone and store nothing. They are the Apple app's ("When the app ends in the
+middle of it" and "Taking an import back" in its design.md): a value goes in only where what stood there before still
+stands, and comes out only where the import's value still stands. Every shared case is also taken back and finished.
+
+`RecordTable` lists the nine tables an import writes into once, and tracing, finishing and taking back all go through
+that list. The Apple app names each table in each of them. A test counts the fields of `CharacterTrace` against it.
 
 ## Following the Apple app
 
