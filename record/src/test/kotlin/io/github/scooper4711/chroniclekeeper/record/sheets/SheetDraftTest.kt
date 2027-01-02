@@ -71,6 +71,13 @@ class SheetDraftTest {
         assertTrue(draft().unreadableFields(Currency.Gold).isEmpty())
     }
 
+    /** An import made the session, and the player types the values of its chronicle sheet. */
+    @Test
+    fun whatIsTypedFromASheetIsNoLongerTheSpreadsheets() {
+        val imported = reading { it.copy(origin = SheetReading.SPREADSHEET) }
+        assertNull(draft(xp = "4").reading(imported, Currency.Gold).origin)
+    }
+
     /** What the user typed, then the Organized Play number and the character's part it gives ("" for none). */
     @Test
     fun aCharacterNumberIsReadInItsParts() {

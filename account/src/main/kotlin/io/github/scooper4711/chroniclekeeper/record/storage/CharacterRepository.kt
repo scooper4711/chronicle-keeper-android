@@ -45,6 +45,9 @@ interface CharacterRepository {
 
     /** The folder the files are in; null for a repository that keeps nothing on disk. */
     val folder: File?
+
+    /** The files `saveSettings` writes, in its order; none for a repository that keeps nothing on disk. */
+    val recordFiles: List<File>
 }
 
 /**
@@ -61,6 +64,8 @@ interface CharacterRepository {
  */
 class FileCharacterRepository(val directory: File) : CharacterRepository {
     override val folder: File get() = directory
+
+    override val recordFiles: List<File> get() = listOf(WEALTH_FILE, SETTINGS_FILE).map { File(directory, it) }
 
     override fun loadSnapshot(): AccountSnapshot? =
         read(AccountSnapshot.serializer(), ACCOUNT_FILE, "Loading the saved account")
@@ -189,6 +194,8 @@ class InMemoryCharacterRepository(settings: Map<String, CharacterSettings> = emp
     private var card: ByteArray? = null
 
     override val folder: File? get() = null
+
+    override val recordFiles: List<File> get() = emptyList()
 
     override fun loadSnapshot(): AccountSnapshot? = synchronized(lock) { snapshot }
 

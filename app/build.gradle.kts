@@ -150,6 +150,9 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.core)
+    // Nothing in the app imports yet; its steps on a real disk are tried on a device all the same.
+    androidTestImplementation(project(":import-writer"))
+    androidTestImplementation(testFixtures(project(":record-import")))
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
     debugImplementation(libs.compose.ui.test.manifest)

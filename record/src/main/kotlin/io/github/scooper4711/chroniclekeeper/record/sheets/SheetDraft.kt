@@ -69,7 +69,10 @@ data class SheetDraft(
     val hasCode: Boolean
         get() = codeValue != null
 
-    /** What was read, with the fields as the user left them. A field that can't be read counts as empty. */
+    /**
+     * What was read, with the fields as the user left them. A field that can't be read counts as empty. From here on it
+     * is a chronicle sheet's, also when an import had made the session.
+     */
     fun reading(correcting: SheetReading, currency: Currency): SheetReading {
         val (player, part) = numberParts ?: Pair(null, null)
         // The number is asked for only on a sheet added ahead of its report; an empty field leaves what was read.
@@ -79,7 +82,8 @@ data class SheetDraft(
             xp = xpValue,
             funds = fundsValue(currency),
             code = codeValue ?: correcting.code,
-            playedOn = day?.let { SheetDay.text(it) } ?: correcting.playedOn
+            playedOn = day?.let { SheetDay.text(it) } ?: correcting.playedOn,
+            origin = null
         )
     }
 

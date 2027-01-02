@@ -3,6 +3,8 @@
 plugins {
     id("tabletopkit.kotlin-module")
     id("tabletopkit.code-limits")
+    // The made-up record that the tests of writing an import start from too.
+    `java-test-fixtures`
     alias(libs.plugins.kotlin.serialization)
 }
 

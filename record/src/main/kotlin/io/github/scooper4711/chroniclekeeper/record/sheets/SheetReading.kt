@@ -43,7 +43,12 @@ data class SheetReading(
      * Where the PDF was filed while its session was unreported, under the library's pending folder
      * ("123456-2001/<id>"): the file follows the reading to its session.
      */
-    val pendingFile: String? = null
+    val pendingFile: String? = null,
+    /**
+     * Null for a chronicle sheet; `SPREADSHEET` for a session from an import (#310 there). Another word, from a later
+     * version, is kept as it is.
+     */
+    val origin: String? = null
 ) {
     /**
      * Where the lines came from, which says how far they can be trusted. Nothing but the confirmation screen's
@@ -68,4 +73,9 @@ data class SheetReading(
     val isEmpty: Boolean
         get() = code == null && playerNumber == null && characterPart == null && xp == null && funds == null &&
             eventCode == null
+
+    companion object {
+        /** The `origin` of a session that came from a player's own file. */
+        const val SPREADSHEET = "spreadsheet"
+    }
 }

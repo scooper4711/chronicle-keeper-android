@@ -99,7 +99,8 @@ internal class SessionFinder(private val character: CharacterRecord, private val
         val day = line.row.date.value ?: throw LineStop(WaitReason.Missing(Heading.Date.heading))
         // As the Apple app saves it, so that both give the same record.
         val reading = SheetReading(
-            code = code, source = SheetReading.Source.Recognized, playedOn = "$day", addedAt = now
+            code = code, source = SheetReading.Source.Recognized, playedOn = "$day", addedAt = now,
+            origin = SheetReading.SPREADSHEET
         )
         return SessionChange(UnreportedSheet.session(line.ownID, reading, character.summary), reading)
     }

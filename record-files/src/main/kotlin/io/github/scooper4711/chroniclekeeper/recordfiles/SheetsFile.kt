@@ -22,7 +22,7 @@ object SheetsFile {
         Character("Character"), SessionID("Session ID"), Scenario("Scenario"), PlayerNumber("Player Number"),
         CharacterPart("Character Part"), XP("XP"), Gold("Gold"), EventCode("Event Code"), Source("Source"),
         ClearedWarnings("Cleared Warnings"), Title("Title"), Levels("Levels"), PlayedOn("Played On"), Added("Added"),
-        File("File")
+        File("File"), Origin("Origin")
     }
 
     val headings: List<String> = Heading.entries.map { it.heading }
@@ -61,7 +61,8 @@ object SheetsFile {
         Heading.Levels to reading.levels?.let { "${it.lowest} to ${it.highest}" }.orEmpty(),
         Heading.PlayedOn to reading.playedOn.orEmpty(),
         Heading.Added to reading.addedAt?.let(MomentText::text).orEmpty(),
-        Heading.File to reading.pendingFile.orEmpty()
+        Heading.File to reading.pendingFile.orEmpty(),
+        Heading.Origin to reading.origin.orEmpty()
     )
 
     /** "1 to 4", or "1-4" as people write it. */
@@ -100,6 +101,9 @@ object SheetsFile {
         /** "123456-2001/<id>", and nothing that leads anywhere else. */
         val file: Cell<String> = reader.fileName(Heading.File, parts = 2)
 
+        /** "spreadsheet" for a session from an import, empty for a chronicle sheet; another word is kept as it is. */
+        val origin: Cell<String> = reader.text(Heading.Origin)
+
         /**
          * The reading as the backup has it. `existing` is the app's reading of the same session, whose values stay
          * where the file has no column for them. Null when something in the line can't be read, so that it has to
@@ -127,7 +131,8 @@ object SheetsFile {
             levels = levels.over(reading.levels),
             playedOn = playedOn.map { it.toString() }.over(reading.playedOn),
             addedAt = added.over(reading.addedAt),
-            pendingFile = file.over(reading.pendingFile)
+            pendingFile = file.over(reading.pendingFile),
+            origin = origin.over(reading.origin)
         )
 
         /** One this version doesn't know counts as the one that needs checking, as in the app's own files. */

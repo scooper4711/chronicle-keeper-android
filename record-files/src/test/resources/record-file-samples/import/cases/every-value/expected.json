@@ -1,0 +1,125 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#4" : 8
+        },
+        "earned" : {
+          "1234#2" : 500
+        },
+        "purchases" : {
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        }
+      }
+    },
+    "123456-2002" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+          "1234#5" : {
+            "track" : "slow",
+            "xp" : 1
+          },
+          "1234#5#Pip Underbough" : {
+            "track" : "slow",
+            "xp" : 1
+          }
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#5" : 3
+        },
+        "creditTimings" : {
+          "1234#5" : "atOnce"
+        },
+        "earned" : {
+          "1234#5" : 1000
+        },
+        "earnedIncome" : {
+          "1234#5" : 200
+        },
+        "pregenLevels" : {
+          "1234#5" : 2
+        },
+        "purchases" : {
+
+        },
+        "replays" : {
+          "1234#5" : true
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "7fe870465436fd25",
+        "name" : "sessions.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "sessions"
+        },
+        "unknownHeadings" : [
+
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "character" : "123456-2002",
+        "file" : "7fe870465436fd25",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold",
+            "Earned Income",
+            "Chronicle",
+            "Replay",
+            "Pregen Level",
+            "Credit Applied",
+            "Track",
+            "XP"
+          ]
+        },
+        "text" : "#6-02"
+      }
+    ],
+    "numbers" : [
+
+    ]
+  }
+}
