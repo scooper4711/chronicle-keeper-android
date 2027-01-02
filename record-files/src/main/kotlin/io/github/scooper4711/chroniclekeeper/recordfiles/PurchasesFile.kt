@@ -12,7 +12,7 @@ import java.time.Instant
 object PurchasesFile {
     const val NAME = "purchases.csv"
 
-    internal enum class Heading(override val heading: String) : Column {
+    enum class Heading(override val heading: String) : Column {
         Character("Character"), Item("Item"), Price("Price"), Quantity("Quantity"), BoughtAfter("Bought After"),
         SoldAfter("Sold After"), Level("Level"), Rarity("Rarity"), AccessKind("Access Kind"), AccessID("Access ID"),
         AccessSource("Access Source"), AccessCharacter("Access Character"), ItemID("Item ID"),
@@ -68,7 +68,7 @@ object PurchasesFile {
     /** One purchase as the file has it. The row's number is the spreadsheet's. */
     class Row internal constructor(val number: Int, reader: LineReader) {
         val character: Cell<String> = reader.text(Heading.Character)
-        val item: Cell<String> = reader.text(Heading.Item)
+        val item: Cell<String> = reader.shortText(Heading.Item)
 
         /** The price of one. */
         val price: Cell<Amount> = reader.amount(Heading.Price)
@@ -79,17 +79,42 @@ object PurchasesFile {
         val rarity: Cell<Rarity> = reader.word(Heading.Rarity, Rarity.entries)
 
         /** An `AccessLink.Kind`'s raw value, or a word a newer version wrote, kept as it is. */
-        val accessKind: Cell<String> = reader.text(Heading.AccessKind)
-        val accessID: Cell<String> = reader.text(Heading.AccessID)
-        val accessSource: Cell<String> = reader.text(Heading.AccessSource)
-        val accessCharacter: Cell<String> = reader.text(Heading.AccessCharacter)
-        val itemID: Cell<String> = reader.text(Heading.ItemID)
-        val purchaseID: Cell<String> = reader.text(Heading.PurchaseID)
+        val accessKind: Cell<String> = reader.shortText(Heading.AccessKind)
+        val accessID: Cell<String> = reader.shortText(Heading.AccessID)
+        val accessSource: Cell<String> = reader.shortText(Heading.AccessSource)
+        val accessCharacter: Cell<String> = reader.shortText(Heading.AccessCharacter)
+        val itemID: Cell<String> = reader.shortText(Heading.ItemID)
+        val purchaseID: Cell<String> = reader.shortText(Heading.PurchaseID)
         val added: Cell<Instant> = reader.moment(Heading.Added)
 
         /** The session's key, or "start". */
-        val boughtAfterID: Cell<String> = reader.text(Heading.BoughtAfterID)
-        val soldAfterID: Cell<String> = reader.text(Heading.SoldAfterID)
+        val boughtAfterID: Cell<String> = reader.shortText(Heading.BoughtAfterID)
+        val soldAfterID: Cell<String> = reader.shortText(Heading.SoldAfterID)
+
+        /** The cells that can't be taken as they are. */
+        val troubles: List<CellTrouble>
+            get() = handMadeTroubles() + listOfNotNull(
+                added.trouble(Heading.Added),
+                accessKind.trouble(Heading.AccessKind),
+                accessID.trouble(Heading.AccessID),
+                accessSource.trouble(Heading.AccessSource),
+                accessCharacter.trouble(Heading.AccessCharacter),
+                itemID.trouble(Heading.ItemID),
+                purchaseID.trouble(Heading.PurchaseID),
+                boughtAfterID.trouble(Heading.BoughtAfterID),
+                soldAfterID.trouble(Heading.SoldAfterID)
+            )
+
+        /** Those of the columns a person fills in. */
+        private fun handMadeTroubles() = listOfNotNull(
+            item.trouble(Heading.Item),
+            price.trouble(Heading.Price, FileAnswers.Question.DecimalMark),
+            quantity.trouble(Heading.Quantity, FileAnswers.Question.DecimalMark),
+            boughtAfter.trouble(Heading.BoughtAfter, FileAnswers.Question.DayOrder),
+            soldAfter.trouble(Heading.SoldAfter, FileAnswers.Question.DayOrder),
+            level.trouble(Heading.Level, FileAnswers.Question.DecimalMark),
+            rarity.trouble(Heading.Rarity)
+        )
 
         /**
          * The purchase as a row of our own backup has it. `existing` is the app's purchase with the same ID, whose
@@ -98,7 +123,7 @@ object PurchasesFile {
          */
         fun restored(existing: Purchase?, currency: Currency): Purchase? {
             val unitPrice = price.map { it.copper(currency) }
-            if (!isReadable(unitPrice)) return null
+            if (troubles.isNotEmpty() || !unitPrice.isReadable) return null
             val purchase = (existing ?: newPurchase(unitPrice.value))?.takeIf { it.id == purchaseID.value }
             return purchase?.let { linked(placed(described(it, unitPrice.value))) }
         }
@@ -126,8 +151,8 @@ object PurchasesFile {
         private fun placed(purchase: Purchase): Purchase = purchase
             .addedOn(added.value ?: purchase.addedAt)
             .movedTo(
-                boughtAfter = boughtAfterID.value?.let(PlaceWriter::key) ?: purchase.boughtAfter,
-                soldAfter = soldAfterID.map(PlaceWriter::key).over(purchase.soldAfter)
+                boughtAfter = boughtAfterID.value?.let(LedgerPlace::key) ?: purchase.boughtAfter,
+                soldAfter = soldAfterID.map(LedgerPlace::key).over(purchase.soldAfter)
             )
 
         private fun linked(purchase: Purchase): Purchase {
@@ -149,8 +174,5 @@ object PurchasesFile {
                 characterName = accessCharacter.over(same?.characterName).orEmpty()
             )
         }
-
-        private fun isReadable(unitPrice: Cell<Long>): Boolean =
-            listOf(unitPrice, item, quantity, level, rarity, boughtAfter, soldAfter, added).all { it.isReadable }
     }
 }

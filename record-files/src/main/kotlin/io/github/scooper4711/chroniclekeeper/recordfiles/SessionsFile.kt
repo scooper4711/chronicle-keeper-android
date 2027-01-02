@@ -17,7 +17,7 @@ import java.time.LocalDate
 object SessionsFile {
     const val NAME = "sessions.csv"
 
-    internal enum class Heading(override val heading: String) : Column {
+    enum class Heading(override val heading: String) : Column {
         Character("Character"), Date("Date"), Scenario("Scenario"), Title("Title"), Gold("Gold"),
         EarnedIncome("Earned Income"), Chronicle("Chronicle"), ChronicleFrom("Chronicle From"), GameMaster("GM"),
         XP("XP"), Track("Track"), Replay("Replay"), PregenLevel("Pregen Level"), CreditApplied("Credit Applied"),
@@ -124,6 +124,22 @@ object SessionsFile {
             }
 
         /**
+         * The cells that can't be taken as they are. Two aren't among them: an unknown word in Chronicle From only
+         * keeps the number out, and an adventure without a number may still be found by its title.
+         */
+        val troubles: List<CellTrouble>
+            get() = listOfNotNull(
+                date.trouble(Heading.Date, FileAnswers.Question.DayOrder),
+                gold.trouble(Heading.Gold, FileAnswers.Question.DecimalMark),
+                earnedIncome.trouble(Heading.EarnedIncome, FileAnswers.Question.DecimalMark),
+                chronicle.trouble(Heading.Chronicle, FileAnswers.Question.DecimalMark),
+                xp.trouble(Heading.XP, FileAnswers.Question.DecimalMark),
+                track.trouble(Heading.Track),
+                replay.trouble(Heading.Replay),
+                pregenLevel.trouble(Heading.PregenLevel, FileAnswers.Question.DecimalMark)
+            )
+
+        /**
          * What the player added to a session whose ID the app knows, as the backup says it: that wins, empty or not.
          * `session` is null for one that paizo.com no longer lists.
          */
@@ -134,8 +150,8 @@ object SessionsFile {
             currency: Currency
         ): CharacterSettings {
             val settled = settings.copy(wealth = restored(settings.wealth, key, currency))
-            val existing = (if (session == null) null else settings.overrideFor(session)) ?: settings.overrides[key]
-                ?: SessionOverride()
+            val existing = session?.let(settings::overrideFor)
+                ?: settings.overrides.getOrElse(key) { SessionOverride() }
             val override = SessionOverride(
                 track = track.over(existing.track),
                 xp = xp.map { it.toDouble() }.over(existing.xp)

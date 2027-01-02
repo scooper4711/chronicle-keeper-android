@@ -44,6 +44,21 @@ sealed interface Cell<out T : Any> {
     }
 }
 
+/** A cell that can't be taken as it is, and why. */
+data class CellTrouble(
+    val heading: String,
+    val text: String,
+    /** The question about the whole file that would settle it; null when it can't be read at all. */
+    val question: FileAnswers.Question? = null
+)
+
+/** Null when it says something clear. `question` is the one that settles such a cell when it means two things. */
+fun Cell<*>.trouble(column: Column, question: FileAnswers.Question? = null): CellTrouble? = when (this) {
+    Cell.Missing, Cell.Empty, is Cell.Value -> null
+    is Cell.Ambiguous -> CellTrouble(column.heading, text, question)
+    is Cell.Unreadable -> CellTrouble(column.heading, text)
+}
+
 /**
  * What the app then holds in place of `existing`, for a row whose ID the app knows: an empty cell empties it. A
  * missing column and a cell that can't be read leave it alone.

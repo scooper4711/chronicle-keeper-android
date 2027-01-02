@@ -23,6 +23,9 @@ sealed interface LedgerPlace {
         internal const val START_WORD = "start"
         private val chronicleNumber = Regex("#?([0-9]{1,3})")
 
+        /** The session's key that an ID column names; empty for the starting gold. */
+        fun key(id: String): String = if (id.equals(START_WORD, ignoreCase = true)) "" else id
+
         /** Null for a date, which needs the rest of its column, and for anything else. */
         internal fun of(text: String): LedgerPlace? {
             val number = chronicleNumber.matchEntire(text)?.let { PageText.integer(it.groupValues[1]) } ?: 0
