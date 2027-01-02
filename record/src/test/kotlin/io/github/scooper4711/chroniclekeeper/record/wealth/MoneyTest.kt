@@ -50,9 +50,18 @@ class MoneyTest {
     fun rejectsWhatGoldCannotHold() {
         val texts = listOf(
             "92233720368547758 gp 8 cp", "92233720368547758.08", "100000000000000000", "9".repeat(41),
-            "0.050000000000000000000000000000000000000000001", "5 cr", "5 credits"
+            "0.050000000000000000000000000000000000000000001", "5 cr", "5 credits",
+            "100000000.01", "100000000 gp 1 cp", "60000000 gp 60000000 gp"
         )
         for (text in texts) assertNull(Money.parse(text, Currency.Gold, english), "\"$text\"")
+    }
+
+    @Test
+    fun readsTheLargestAmount() {
+        assertEquals(10_000_000_000L, Money.parse("100000000", Currency.Gold, english))
+        assertEquals(10_000_000_000L, Money.parse("99,999,999 gp 9 sp 10 cp", Currency.Gold, english))
+        assertEquals(1_000_000_000L, Money.parse("100,000,000", Currency.Credits, english))
+        assertNull(Money.parse("100,000,000.1", Currency.Credits, english))
     }
 
     @Test

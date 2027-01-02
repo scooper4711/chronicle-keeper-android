@@ -72,10 +72,10 @@ object PurchasesFile {
 
         /** The price of one. */
         val price: Cell<Amount> = reader.amount(Heading.Price)
-        val quantity: Cell<Int> = reader.whole(Heading.Quantity, Limits.quantity)
+        val quantity: Cell<Int> = reader.whole(Heading.Quantity, Purchase.QUANTITIES)
         val boughtAfter: Cell<LedgerPlace> = reader.place(Heading.BoughtAfter)
         val soldAfter: Cell<LedgerPlace> = reader.place(Heading.SoldAfter)
-        val level: Cell<Int> = reader.whole(Heading.Level, Limits.itemLevel)
+        val level: Cell<Int> = reader.whole(Heading.Level, Purchase.LEVELS)
         val rarity: Cell<Rarity> = reader.word(Heading.Rarity, Rarity.entries)
 
         /** An `AccessLink.Kind`'s raw value, or a word a newer version wrote, kept as it is. */

@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.recordfiles
 
+import io.github.scooper4711.chroniclekeeper.record.storage.DocumentFileName
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -25,7 +26,12 @@ internal class CellParser(table: CSVTable, numbers: List<Column>, days: List<Col
         return if (number.value?.let { it in limits } ?: true) number else Cell.Unreadable(shown)
     }
 
-    fun amount(text: String): Cell<Amount> = number(withoutUnit(text), Limits.amount, shown = text).map(::Amount)
+    fun amount(text: String): Cell<Amount> {
+        val units = number(withoutUnit(text), Limits.amount, shown = text)
+        // No currency has anything smaller than a hundredth, a copper piece.
+        val isWhole = (units.value?.stripTrailingZeros()?.scale() ?: 0) <= 2
+        return if (isWhole) units.map(::Amount) else Cell.Unreadable(text)
+    }
 
     fun day(text: String): Cell<LocalDate> =
         cell(DayText.meaning(text), text, dayOrder?.let { order -> { DayText.day(text, order) } })
@@ -60,7 +66,7 @@ internal class LineReader(private val line: CSVTable.Line, private val parser: C
 
     /** A file's name below one of the backup's folders, with as many parts as such a name has. */
     fun fileName(column: Column, parts: Int): Cell<String> =
-        text(column).map { name -> name.takeIf { BackupFolder.isSafe(it, parts) } }
+        text(column).map { name -> name.takeIf { DocumentFileName.isPlain(it, parts) } }
 
     fun number(column: Column, limits: ClosedRange<BigDecimal>): Cell<BigDecimal> =
         cell(column) { parser.number(it, limits) }

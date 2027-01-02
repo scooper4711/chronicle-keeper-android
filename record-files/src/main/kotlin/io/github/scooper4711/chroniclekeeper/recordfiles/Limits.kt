@@ -8,13 +8,10 @@ import java.math.BigDecimal
  * one would overflow what is worked out from it, so its line waits like any other that can't be read.
  */
 internal object Limits {
-    val quantity = 1..999
-
-    /** No item and no character of the games is above level 30. */
-    val itemLevel = 0..30
+    /** No character of the games is above level 30. */
     val characterLevel = 1..30
     val xp = BigDecimal.ZERO..BigDecimal.valueOf(999)
 
-    /** In gold pieces or credits. A thousand purchases of 999 each at this price still add up. */
+    /** In gold pieces or credits. */
     val amount = BigDecimal.ZERO..BigDecimal.valueOf(Money.LARGEST_AMOUNT)
 }

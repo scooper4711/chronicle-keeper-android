@@ -70,6 +70,16 @@ class SheetNumberTest {
         assertTrue(SheetNumber.digitRuns("none").isEmpty())
     }
 
+    @Test
+    fun anAmountNobodyMeansIsNotRead() {
+        val texts = listOf(
+            "100000000.01", "100,000,001", "99999999999999999", "999,999,999,999,999,999", "9223372036854775807"
+        )
+        for (text in texts) assertNull(SheetNumber.funds(text, Currency.Gold), "gold of '$text'")
+        assertEquals(10_000_000_000L, SheetNumber.funds("100,000,000", Currency.Gold))
+        assertEquals(1_000_000_000L, SheetNumber.funds("100000000", Currency.Credits))
+    }
+
     // MARK: - Added for the port
 
     @Test

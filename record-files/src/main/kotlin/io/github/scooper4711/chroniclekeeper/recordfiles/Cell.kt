@@ -67,7 +67,7 @@ class Amount(units: BigDecimal) {
 
     /** Null when it has a fraction of a copper, or is more than the app can hold. */
     fun copper(currency: Currency): Long? = try {
-        units.multiply(copperPerUnit(currency)).longValueExact()
+        units.multiply(copperPerUnitOf(currency)).longValueExact()
     } catch (tooLargeOrFractional: ArithmeticException) {
         null
     }
@@ -80,9 +80,9 @@ class Amount(units: BigDecimal) {
 
     companion object {
         fun of(copper: Long, currency: Currency): Amount =
-            Amount(BigDecimal.valueOf(copper).divide(copperPerUnit(currency)))
+            Amount(BigDecimal.valueOf(copper).divide(copperPerUnitOf(currency)))
 
-        private fun copperPerUnit(currency: Currency): BigDecimal =
-            BigDecimal.valueOf(if (currency == Currency.Credits) Money.COPPER_PER_CREDIT else Money.COPPER_PER_GOLD)
+        private fun copperPerUnitOf(currency: Currency): BigDecimal =
+            BigDecimal.valueOf(Money.copperPerUnitOf(currency))
     }
 }

@@ -21,8 +21,9 @@ object Money {
     const val COPPER_PER_CREDIT = 10L
 
     /**
-     * The most that one amount can be, in gold pieces or credits: nobody means more, and a huge price would overflow
-     * what the ledger works out from it. A file of an import or a backup has the same limit.
+     * The most one amount may be, in gold pieces or credits. Sums and products of amounts aren't checked, so every
+     * way into the app refuses more than this: typing, a chronicle sheet and a file. A thousand purchases of 999 each
+     * at this price still add up. An amount that is already stored is never refused.
      */
     const val LARGEST_AMOUNT = 100_000_000L
 
@@ -35,6 +36,13 @@ object Money {
     private val decimalNumber = Regex("[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+")
     private val goldPart = Regex("^$WHITESPACE*([0-9]+(?:\\.[0-9]+)?)$WHITESPACE*(gp|sp|cp)$WHITESPACE*")
     private val copperPerUnit = mapOf("gp" to COPPER_PER_GOLD, "sp" to COPPER_PER_SILVER, "cp" to 1L)
+
+    fun copperPerUnitOf(currency: Currency): Long =
+        if (currency == Currency.Credits) COPPER_PER_CREDIT else COPPER_PER_GOLD
+
+    /** The amount; null when it is more than one may be. */
+    internal fun accepted(copper: Long, currency: Currency): Long? =
+        copper.takeIf { it <= LARGEST_AMOUNT * copperPerUnitOf(currency) }
 
     /**
      * Always in gold pieces or credits, as the chronicles give them: "11.2 gp", "0.05 gp" or "112 credits".
@@ -58,8 +66,7 @@ object Money {
     fun editable(copper: Long, currency: Currency, locale: Locale = deviceLocale()): String {
         val latin = Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
         val number = NumberFormat.getNumberInstance(latin).apply { isGroupingUsed = false }
-        val unit = if (currency == Currency.Gold) COPPER_PER_GOLD else COPPER_PER_CREDIT
-        val amount = number.format(BigDecimal.valueOf(copper).divide(BigDecimal.valueOf(unit)))
+        val amount = number.format(BigDecimal.valueOf(copper).divide(BigDecimal.valueOf(copperPerUnitOf(currency))))
         return if (currency == Currency.Gold) "$amount gp" else "$amount credits"
     }
 
@@ -75,12 +82,11 @@ object Money {
         if (digitCommaDigit.containsMatchIn(numbers)) return null
         val cleaned = trimSpaces(numbers.replace(",", ""))
         if (cleaned.isEmpty()) return null
-        return when (currency) {
-            Currency.Gold -> parseGold(cleaned)?.takeIf { it <= LARGEST_AMOUNT * COPPER_PER_GOLD }
-            Currency.Credits -> withoutCreditWords(cleaned).takeIf { it.isNotEmpty() }
-                ?.let { copper(it, COPPER_PER_CREDIT) }
-                ?.takeIf { it <= LARGEST_AMOUNT * COPPER_PER_CREDIT }
+        val amount = when (currency) {
+            Currency.Gold -> parseGold(cleaned)
+            Currency.Credits -> copper(withoutCreditWords(cleaned), COPPER_PER_CREDIT)
         }
+        return amount?.let { accepted(it, currency) }
     }
 
     /** Credits may be typed with their name ("150 cr"); in gold that name makes the text no amount at all. */

@@ -94,7 +94,11 @@ Three things differ:
 
 The limits of a file's numbers are the limits of the app's own fields, so what is typed can always be backed up and
 read again. That is why a price, too, stops at 100,000,000 gold pieces or credits (`Money.LARGEST_AMOUNT`). Kotlin's
-numbers overflow without a sign, so a huge one would quietly make the ledger wrong.
+numbers overflow without a sign, so a huge one would quietly make the ledger wrong. An amount that is stored already
+is never refused.
+
+The app makes a path of a portrait's name and of a waiting sheet's, and moves or deletes the file there. So both have
+to be plain names (`DocumentFileName.isPlain`), from a file and from the app's own saved data alike.
 
 ## Following the Apple app
 

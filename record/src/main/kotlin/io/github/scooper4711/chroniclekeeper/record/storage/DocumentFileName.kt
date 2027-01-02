@@ -28,10 +28,15 @@ object DocumentFileName {
     }
 
     /**
-     * Whether a name is one this object gives: a plain file name, which names no folder. A name read back from a
-     * saved file is asked this before it is used as a path, since a file brought in from elsewhere can say anything.
+     * Whether a name that was stored or read from a file is a plain name below its folder, `parts` deep: the app
+     * makes a path of it, and moves or deletes what is there. What `of` gives is plain, except a name with a
+     * backslash in it, or one so long that it was cut right after a space or a period; the app's own numbers and IDs
+     * are neither.
      */
-    fun isSafe(name: String): Boolean = name.isNotEmpty() && of(name) == name
+    fun isPlain(name: String, parts: Int = 1): Boolean {
+        val names = name.split("/")
+        return names.size == parts && names.all { of(it) == it } && name.none { it == '\\' || it.isISOControl() }
+    }
 
     /** Swift's `trimmingCharacters(in: .whitespacesAndNewlines + ".")`. */
     private fun trimmed(text: String): String {

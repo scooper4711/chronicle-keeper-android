@@ -90,10 +90,10 @@ data class PurchaseDraft(
     fun setPriceText(text: String): PurchaseDraft = copy(priceText = text)
 
     /** "Qty": kept between 1 and 999, as the Swift's stepper and field allow. */
-    fun setQuantity(quantity: Int): PurchaseDraft = copy(quantity = quantity.coerceIn(QUANTITIES))
+    fun setQuantity(quantity: Int): PurchaseDraft = copy(quantity = quantity.coerceIn(Purchase.QUANTITIES))
 
     /** A custom item's level, between 0 and 30. */
-    fun setLevel(level: Int): PurchaseDraft = copy(item = item.copy(level = level.coerceIn(LEVELS)))
+    fun setLevel(level: Int): PurchaseDraft = copy(item = item.copy(level = level.coerceIn(Purchase.LEVELS)))
 
     fun setRarity(rarity: Rarity): PurchaseDraft = copy(item = item.copy(rarity = rarity))
 
@@ -147,9 +147,6 @@ data class PurchaseDraft(
     }
 
     companion object {
-        val QUANTITIES = 1..999
-        val LEVELS = 0..30
-
         /** The editor opened on `initial`: an empty price for a new purchase, its own price for one edited. */
         fun of(
             initial: Purchase,

@@ -76,12 +76,8 @@ class SharedSampleTest {
             sample("by-hand/purchases-expected.json").decodeToString()
         )
         assertEquals(expected.size, rows.size)
-        expected.map(::withLimits).zip(rows).forEach { (one, other) -> assertEquals(one, other) }
+        expected.zip(rows).forEach { (one, other) -> assertEquals(one, other) }
     }
-
-    /** A price below zero can't be read (`Limits`). The samples at this pin are from before the Apple app's limits. */
-    private fun withLimits(row: Map<String, String>): Map<String, String> =
-        if (row["price"] == "value: -1") row + ("price" to "unreadable: -1") else row
 
     private fun text(cell: Cell<*>): String = when (cell) {
         Cell.Missing -> "missing"

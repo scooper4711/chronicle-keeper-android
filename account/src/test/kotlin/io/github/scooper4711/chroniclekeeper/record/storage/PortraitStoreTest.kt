@@ -150,4 +150,16 @@ class PortraitAdoptionTest {
         }
         assertEquals(File("/Portraits/123456-2001-sample.png"), store.file("123456-2001-sample.png"))
     }
+
+    /** The name is read back from a file, and an outdated picture is deleted by it. */
+    @Test
+    fun aNameOutsideThePortraitsFolderIsNeverRemovedOrWritten() {
+        val store = PortraitStore(File(base, "Portraits"))
+        store.folder.mkdirs()
+        val other = File(base, "wealth.json").apply { writeText("x") }
+        for (name in listOf("../wealth.json", other.path, "x/../../wealth.json")) store.remove(name)
+        assertTrue(other.exists())
+        store.adopt(other, "../copy.png")
+        assertFalse(File(base, "copy.png").exists())
+    }
 }

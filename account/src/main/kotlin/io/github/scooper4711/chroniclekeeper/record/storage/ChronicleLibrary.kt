@@ -31,13 +31,10 @@ class ChronicleLibrary(val folder: File, internal val clock: Clock = Clock.syste
 
     /**
      * Where a pending sheet's PDF is: "Pending/123456-2001/<id>.pdf". The name is read back from the saved settings,
-     * so one that isn't a folder and a file as `pendingFile` makes them has no place: null, where the Swift builds
-     * whatever path the name says.
+     * so one that isn't a folder and a file as `pendingFile` makes them has no place: null.
      */
-    fun pendingSheet(pendingFile: String): File? {
-        val parts = pendingFile.split("/")
-        return if (parts.size == 2 && parts.all(DocumentFileName::isSafe)) pendingPlace(pendingFile) else null
-    }
+    fun pendingSheet(pendingFile: String): File? =
+        if (DocumentFileName.isPlain(pendingFile, parts = 2)) pendingPlace(pendingFile) else null
 
     private fun pendingPlace(pendingFile: String): File = File(File(folder, PENDING_FOLDER), "$pendingFile$PDF")
 

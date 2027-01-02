@@ -252,6 +252,7 @@ If either file can't be read, neither is written, and the player is told. A refr
 - **`record`, `record-files`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
 - **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
 - **`ledger-ui`, `sheets-ui`, `sign-in` and `controls` never import `app`,** and none of the first three imports another. What they need from it is handed in.
+- **`sheets-ui` and `controls` hold what is drawn and what hands a file to Android.** What decides something (a rule, a number, a choice) goes in `screens`, which is measured. Neither gets a new file without a composable unless it talks to Android and has a test.
 - **A screen reaches the store only through `SessionLane`,** and reads it only through its flows.
 - **`adventures` never imports `record`.** It knows nothing of a player.
 - **Every saved JSON file goes through one format,** `SavedFormat`, which refuses what it doesn't know rather than losing it.
