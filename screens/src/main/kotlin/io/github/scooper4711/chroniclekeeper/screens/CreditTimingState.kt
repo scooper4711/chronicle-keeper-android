@@ -14,19 +14,12 @@ data class CreditTimingState(
     val choices: List<CreditTimingChoice>
 ) {
     companion object {
-        /**
-         * Whether the session has the choice: one that is or was held, or counts below its level. A pregen's
-         * Chronicle applied at once has it below the adventure's range, or where the range isn't known, since only
-         * the player can tell there (Apple #265).
-         */
-        fun offers(progress: SessionProgress): Boolean {
-            if (progress.wasHeld || progress.countsBelowLevel || progress.isOutOfLevelRange) return true
-            return progress.hasFirstLevelChoice && progress.levels == null
-        }
+        /** Whether the session has the choice: any whose credit has a level to wait for, above the character's. */
+        fun offers(progress: SessionProgress): Boolean = progress.heldLevel != null
 
         /** The menu for a session that has the choice (`offers`); null for any other. */
         fun of(progress: SessionProgress): CreditTimingState? {
-            val level = progress.heldLevel?.takeIf { offers(progress) } ?: return null
+            val level = progress.heldLevel ?: return null
             val isFirstLevel = progress.hasFirstLevelChoice
             // What "not held" means here.
             val early = if (isFirstLevel) CreditTiming.AtOnce else CreditTiming.WhenPlayed

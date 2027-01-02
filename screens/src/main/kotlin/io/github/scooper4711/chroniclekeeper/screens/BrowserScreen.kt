@@ -117,6 +117,10 @@ class BrowserScreen internal constructor(
         session.act(::followLives)
     }
 
+    /** The number of the character shown, before the lane has made its page; null for none. */
+    internal val selected: String?
+        get() = selection.value
+
     /** Shows the character with this number, or none; from any thread. */
     fun select(id: String?) {
         selection.value = id

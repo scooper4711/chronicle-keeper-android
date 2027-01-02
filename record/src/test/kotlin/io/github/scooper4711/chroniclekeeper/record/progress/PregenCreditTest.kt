@@ -125,8 +125,8 @@ class PregenCreditTest {
 
     // An adventure whose levels aren't known (Apple #265)
 
-    /** paizo.com gives some adventures no description, and so no levels, as Starfinder Society's #1-15. */
-    private val withoutLevels = SessionFactory.session(title = "SFS2 #1-15: Ruins of the World Soul", summary = "")
+    /** Neither paizo.com's description nor the app's table knows its levels, as for one newer than the app. */
+    private val withoutLevels = SessionFactory.session(title = "#99-15: Not Published Yet", summary = "")
 
     @Test
     fun aPregenCanBeMarkedWithoutKnownLevels() {
@@ -173,7 +173,7 @@ class PregenCreditTest {
     @Test
     fun withoutKnownLevelsGMCreditAppliesAtOnceWithoutAChoice() {
         val credit = SessionFactory.session(
-            title = "SFS2 #1-15: Ruins of the World Soul", summary = "",
+            title = "#99-15: Not Published Yet", summary = "",
             points = SessionPoints(achievementPoints = 4.0, gmCredits = 1.0, campaign = Campaign.Starfinder2)
         )
         val applied = progress(credit, pathfinder.history(listOf(credit), CharacterSettings()))

@@ -4,6 +4,11 @@ import io.github.scooper4711.chroniclekeeper.adventures.AdventureCode
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.record.models.AdventureReference
+import io.github.scooper4711.chroniclekeeper.record.models.Campaign
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSession
+import io.github.scooper4711.chroniclekeeper.record.models.PlayedSessionFields
+import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
+import io.github.scooper4711.chroniclekeeper.record.progress.ProgressCalculator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -11,6 +16,11 @@ import kotlin.test.assertNull
 class AdventureClassifierTest {
     private fun adventure(title: String, summary: String = ""): AdventureReference =
         AdventureReference(productID = "", title = title, summary = summary)
+
+    private fun titleWithLevels(adventure: AdventureReference): String {
+        val session = PlayedSession(PlayedSessionFields(adventure = adventure))
+        return ProgressCalculator(Campaign.Pathfinder2).progress(session, CharacterSettings()).titleWithLevels
+    }
 
     @Test
     fun levelRange() {
@@ -29,7 +39,8 @@ class AdventureClassifierTest {
             Triple("A Pathfinder Society Scenario designed for level 5 pregenerated characters.", 5, 5),
         )
         for ((summary, lowest, highest) in cases) {
-            assertEquals(LevelRange(lowest, highest), AdventureLevels.range(adventure("", summary)), summary)
+            val levels = AdventureLevels.range(adventure("", summary), Campaign.Pathfinder2)
+            assertEquals(LevelRange(lowest, highest), levels, summary)
         }
     }
 
@@ -47,13 +58,13 @@ class AdventureClassifierTest {
             Triple("Starfinder Free RPG Day", "", "Starfinder Free RPG Day"),
         )
         for ((title, summary, expected) in cases) {
-            assertEquals(expected, adventure(title, summary).titleWithLevels, title)
+            assertEquals(expected, titleWithLevels(adventure(title, summary)), title)
         }
     }
 
     @Test
     fun noLevelRangeWithoutADescription() {
-        assertNull(AdventureLevels.range(adventure("Starfinder Free RPG Day")))
+        assertNull(AdventureLevels.range(adventure("Starfinder Free RPG Day"), Campaign.Starfinder1))
     }
 
     @Test

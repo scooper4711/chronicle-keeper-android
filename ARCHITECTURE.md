@@ -33,7 +33,7 @@ flowchart TB
     draws["What draws: app, ledger-ui, sheets-ui, sign-in, controls"]
     device["What Android does: device"]
     screens["What a screen shows: screens"]
-    account["Where a record comes from and is kept: account, demiplane"]
+    account["Where a record comes from and is kept: account, demiplane, level-notice"]
     record["What a record means: record, record-files, adventures"]
     kit["Shared kit"]
 
@@ -65,9 +65,12 @@ flowchart TB
     controls --> screens
     sign-in --> screens
     screens --> demiplane
+    screens --> level-notice
     screens --> account
+    device --> level-notice
     device --> account
     demiplane --> account
+    level-notice --> account
     account --> record
     record-files --> record
     record --> adventures
@@ -196,7 +199,7 @@ flowchart TB
 | Subsystem | Responsible for | Not for | Owns | Module | Runs |
 | --- | --- | --- | --- | --- | --- |
 | Screens | What each screen shows, what a tap does, drafts of what is being typed | Drawing, rules | Screen state, for the app's whole run | `screens` | Called from the main thread, works in the store's lane |
-| Ledger screens | Drawing the ledger, the purchase editor, Sell Inventory | What a line says | Nothing | `ledger-ui` | Main thread |
+| Ledger screens | Drawing the ledger, the purchase editor, Sell Inventory, and the one-time page about changed levels | What a line says | Nothing | `ledger-ui` | Main thread |
 | Sheet screens | Drawing a chronicle sheet, its menu and its typed values, and every PDF the app shows; opening, sharing and printing a file | What a sheet says | Nothing | `sheets-ui` | Main thread |
 | Controls | Small parts that several screens draw with: a section that folds, a typed field, text styles, reading a picked file | Anything of one screen only | The folded sections | `controls` | Main thread, a picked file off it |
 | Sign-in | Drawing the sign-in screen and Update Password | Sending the password | Nothing | `sign-in` | Main thread |
@@ -248,8 +251,8 @@ If either file can't be read, neither is written, and the player is told. A refr
 
 ## Rules that hold it together
 
-- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `account`, `screens` or `demiplane`, where it is tested without a device.
-- **`record`, `record-files`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `account`, `level-notice`, `screens` or `demiplane`, where it is tested without a device.
+- **`record`, `record-files`, `account`, `level-notice`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
 - **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
 - **`ledger-ui`, `sheets-ui`, `sign-in` and `controls` never import `app`,** and none of the first three imports another. What they need from it is handed in.
 - **A screen reaches the store only through `SessionLane`,** and reads it only through its flows.
@@ -286,7 +289,7 @@ Nobody but this app reads any of it. An older version may, after a downgrade, wh
 - **A sheet's values are typed.** The Apple app can read them from a PDF or a scan.
 - **`screens` is a module.** SwiftUI keeps that state in its views. Here it is apart, so it can be tested without a device.
 - **`demiplane` is a module.** In the Apple app it is one file in `ChronicleKeeperKit`.
-- **No covers and no search for published adventures yet,** no one-time notice about levels, and no painted look.
+- **No covers and no search for published adventures yet,** and no painted look.
 
 ## Where it should go
 

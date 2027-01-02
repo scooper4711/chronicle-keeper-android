@@ -1,6 +1,7 @@
 package io.github.scooper4711.chroniclekeeper.record.catalog
 
 import io.github.scooper4711.chroniclekeeper.adventures.AdventureKind
+import io.github.scooper4711.chroniclekeeper.adventures.AdventureRow
 import io.github.scooper4711.chroniclekeeper.adventures.CoverTable
 import io.github.scooper4711.chroniclekeeper.adventures.LevelRange
 import io.github.scooper4711.chroniclekeeper.adventures.WarhornName
@@ -152,7 +153,7 @@ class WarhornScenarioTest {
         for ((code, campaign) in WarhornScenario.campaigns) {
             assertEquals(code, campaign.shortName)
             val cover = "https://cdn.paizo.com/$code.jpg"
-            val table = CoverTable(listOf(CoverTable.Row(code, "Adventure: Sample Gathering", cover)))
+            val table = CoverTable(listOf(AdventureRow(code, "Adventure: Sample Gathering", cover = cover)))
             assertEquals(cover, table.cover("Sample Gathering", campaign.shortName))
         }
     }

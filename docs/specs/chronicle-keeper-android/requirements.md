@@ -52,3 +52,9 @@ differs.
   A number that is refused is said aloud by TalkBack, since the cursor has left the field by then. Once a number is
   typed, versions up to 0.7.0 can't read the ledger: they say so and leave the file as it is, until every number is
   emptied again or the app is updated.
+- A2.7 The notice about new levels is a page over the browser, where the Apple app has a sheet. A session in it opens
+  its own page in the browser, and closing that page returns to the list, brought up to date with what the user chose.
+  Going to another character instead ends the notice, as Done and Back do. It comes once on each device, to a user
+  whose account the app had read before it started; a new install, also on a new phone, never shows it. The app's
+  preferences keep that it was on the screen, or that there was nothing to list. While the user's own settings can't
+  be read it waits for another start.

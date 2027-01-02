@@ -129,6 +129,31 @@ class PurchaseEditorTest {
         waitForGold(1_300L)
     }
 
+    /** Proves an amount typed just before another character is chosen is its own character's, and not the other's. */
+    @Test
+    fun goldTypedBeforeAnotherCharacterIsChosenStaysWithItsOwn() {
+        open()
+        choose(zix)
+        val before = amounts()
+        choose(valeria)
+        typeGold("16")
+        choose(zix)
+        compose.waitForIdle()
+        assertEquals(before, amounts())
+        choose(valeria)
+        waitForGold(1_600L)
+        choose(zix)
+        assertEquals(before, amounts())
+    }
+
+    private fun choose(character: String) {
+        AppLaunch.app.appScreen.browser.select(character)
+        compose.waitUntil(TIMEOUT_MILLIS) { screen.page.value?.id == character }
+    }
+
+    private fun amounts() =
+        ledger()?.groups.orEmpty().flatMap { it.rows }.filterIsInstance<OpeningRow>().map { it.field?.amount }
+
     /** Proves an amount typed without Done is kept when the app goes to the background, where it can be swiped away. */
     @Test
     fun goldTypedIsKeptWhenTheAppGoesToTheBackground() {

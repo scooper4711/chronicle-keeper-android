@@ -92,6 +92,6 @@ class AccessLinkOptions(roster: CharacterRoster, buyer: CharacterRecord, kind: A
     private fun chronicles(character: CharacterRecord, index: AccessLinkIndex): List<AccessLinkOption> =
         character.sessions.filter { it.counts }.map { progress ->
             val link = AccessLink(progress.session, character)
-            AccessLinkOption(link, progress.session.adventure.titleWithLevels, progress.date.day, index.uses(link))
+            AccessLinkOption(link, progress.titleWithLevels, progress.date.day, index.uses(link))
         }
 }

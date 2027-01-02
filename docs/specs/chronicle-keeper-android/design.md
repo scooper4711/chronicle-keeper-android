@@ -18,17 +18,21 @@
   - The demo has no module of its own: `AccountSession` starts it, and it is made of the store's and the client's types.
   - The factories that both modules' tests use are `record/`'s test fixtures; the stubs of paizo.com and the store are
     `account/`'s.
+- `level-notice/` is the port of the Apple app's `LevelNotice`: which sessions count differently since the app knows
+  more adventures' levels, the words for it, and when the notice is due. It depends on `account/`.
 - `record-files/` is the port of the Apple app's `RecordFiles`: the CSV files of a backup and an import, to text and
   back. It opens no file. It depends on `record/`, and nothing in the app uses it yet.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
-  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`.
+  waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`
+  and `level-notice/`.
 - `demiplane/` asks the one other site the app reads, Demiplane, for a character's portrait. It is plain Kotlin with
   tests, under the same gate, and depends on `account/` for its errors; `screens/` depends on it.
 - `device/` is the Android side of each seam the Swift code has as a protocol, such as the credential store, files,
   the clipboard and PDF drawing. It depends on `account/`.
 - `sign-in/` is the sign-in screen and Update Password in Compose. It knows `screens/` and nothing of `app/`, which hands in what is the
   app's own, such as the About button.
-- `ledger-ui/` draws the ledger, the purchase editor and Sell Inventory in Compose. It knows `screens/` and `controls/`, and nothing of `app/`.
+- `ledger-ui/` draws the ledger, the purchase editor, Sell Inventory and the one-time page about changed levels
+  (`LevelNoticePage`) in Compose. It knows `screens/` and `controls/`, and nothing of `app/`.
 - `sheets-ui/` draws a chronicle sheet with its menu and its typed values, and every PDF the app shows, in Compose. It
   also opens, shares and prints a file. It knows `screens/`, `controls/` and `device/`, and nothing of `app/`.
 - `controls/` holds the small parts that more than one of these draws with: a section that folds, a typed field, text
@@ -38,9 +42,9 @@
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `account/`, `screens/` or `demiplane/`, never in a
-composable or a view model.** Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and
-branch coverage.
+**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `account/`, `level-notice/`, `screens/` or
+`demiplane/`, never in a composable or a view model.** Shipped code in these uses only Java 8's library, and each
+carries a gate of 80% line and branch coverage.
 
 ## The kit
 
