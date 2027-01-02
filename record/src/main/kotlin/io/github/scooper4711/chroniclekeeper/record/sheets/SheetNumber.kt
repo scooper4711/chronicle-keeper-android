@@ -28,20 +28,14 @@ internal object SheetNumber {
     /**
      * An amount of gold or credits in copper: "220", "+ 220", "11.2 gp", "1,234" or "176.00". Sheets are filled in
      * by GMs everywhere, so the decimal mark may be a point or a comma: a mark before exactly three digits
-     * separates thousands, one before one or two digits is the decimal mark. "14 gp 4 sp" isn't one clean number.
-     * An amount too large for a `Long` is null (the Swift would stop there).
+     * separates thousands, one before one or two digits is the decimal mark. "14 gp 4 sp" isn't one clean number,
+     * and nobody means more than `Money.LARGEST_AMOUNT`.
      */
     fun funds(text: String, currency: Currency): Long? {
         val cleaned = withoutUnit(withoutSign(text.lowercase(Locale.ROOT)), currency)
-        val unit = if (currency == Currency.Credits) Money.COPPER_PER_CREDIT else Money.COPPER_PER_GOLD
-        if (thousandsPattern.matches(cleaned)) {
-            return cleaned.filter { it in '0'..'9' }.toLongOrNull()?.let { times(it, unit) }
-        }
-        val match = amountPattern.matchEntire(cleaned) ?: return null
-        val whole = match.groupValues[1].toLongOrNull() ?: return null
-        val fraction = match.groupValues[2].padEnd(2, '0')
-        val copperTimesHundred = times(whole, 100)?.plus(fraction.toLong())?.let { times(it, unit) } ?: return null
-        return if (copperTimesHundred % 100 == 0L) copperTimesHundred / 100 else null
+        if (thousandsPattern.matches(cleaned)) return copper(cleaned.filter { it in '0'..'9' }, "", currency)
+        val (whole, fraction) = amountPattern.matchEntire(cleaned)?.destructured ?: return null
+        return copper(whole, fraction, currency)
     }
 
     /** The runs of digits in a line, left to right: "123456 (a bullet) 2001" is 123456 and 2001. */
@@ -51,6 +45,14 @@ internal object SheetNumber {
     fun eventCode(text: String): String? {
         val cleaned = text.filter { it !in " ,." }
         return if (cleaned.length >= 3 && cleaned.all { it in '0'..'9' }) cleaned else null
+    }
+
+    /** Compared with the largest amount before anything is worked out from it, as that could overflow. */
+    private fun copper(whole: String, fraction: String, currency: Currency): Long? {
+        val units = whole.toLongOrNull()?.takeIf { it <= Money.LARGEST_AMOUNT } ?: return null
+        val copperTimesHundred =
+            (units * 100 + fraction.padEnd(2, '0').toLong()) * Money.copperPerUnitOf(currency)
+        return if (copperTimesHundred % 100 == 0L) Money.accepted(copperTimesHundred / 100, currency) else null
     }
 
     /** The sheet prints a "+" before the boxes a GM adds to, which recognition may read with the number. */
@@ -63,11 +65,5 @@ internal object SheetNumber {
         val units = if (currency == Currency.Credits) listOf("credits", "credit", "cr") else listOf("gp")
         val unit = units.firstOrNull { text.endsWith(it) } ?: ""
         return PageText.trimmedOfSpaces(text.dropLast(unit.length))
-    }
-
-    private fun times(value: Long, factor: Long): Long? = try {
-        Math.multiplyExact(value, factor)
-    } catch (overflow: ArithmeticException) {
-        null
     }
 }

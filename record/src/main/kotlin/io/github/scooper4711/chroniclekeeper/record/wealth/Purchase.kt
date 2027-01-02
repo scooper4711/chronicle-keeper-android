@@ -123,6 +123,10 @@ data class Purchase private constructor(
          */
         val DISTANT_PAST: Instant = Instant.parse("0001-01-01T00:00:00Z")
 
+        /** What the editor and a file take. No item of the games is above level 30. */
+        val QUANTITIES = 1..999
+        val LEVELS = 0..30
+
         /** A new purchase; `addedAt` is cut to the whole second, so it reads back equal from the saved file. */
         operator fun invoke(
             id: String = UUID.randomUUID().toString(),

@@ -3,6 +3,7 @@ package io.github.scooper4711.chroniclekeeper.record.storage
 import io.github.scooper4711.chroniclekeeper.record.models.Track
 import io.github.scooper4711.chroniclekeeper.record.progress.CharacterSettings
 import io.github.scooper4711.chroniclekeeper.record.wealth.CharacterWealth
+import io.github.scooper4711.chroniclekeeper.record.wealth.Money
 import io.github.scooper4711.chroniclekeeper.record.wealth.WealthFactory
 import java.io.File
 import kotlin.test.Test
@@ -51,6 +52,18 @@ class WealthFileTest {
         assertTrue("sample-rope" in text("wealth.json"))
         val loaded = assertNotNull(repository.loadSettings()[number])
         assertTrue(loaded.notes == "n" && loaded.wealth.purchases["sample-rope"] != null)
+    }
+
+    /** Only what comes in is limited (`Money.LARGEST_AMOUNT`): a record is read as it was saved. */
+    @Test
+    fun aStoredAmountAboveTheLargestIsReadUnchanged() {
+        val large = Money.LARGEST_AMOUNT * Money.COPPER_PER_GOLD + 1
+        val rope = WealthFactory.purchase("sample-rope", price = large)
+        val wealth = CharacterWealth(earned = mapOf("1234#1" to large)).add(rope)
+        repository.saveSettings(mapOf(number to CharacterSettings(wealth = wealth)))
+        val loaded = assertNotNull(repository.loadSettings()[number]).wealth
+        assertEquals(large, loaded.purchases["sample-rope"]?.unitPrice)
+        assertEquals(mapOf("1234#1" to large), loaded.earned)
     }
 
     @Test
