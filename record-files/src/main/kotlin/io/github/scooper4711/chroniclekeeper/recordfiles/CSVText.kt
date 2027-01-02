@@ -98,7 +98,7 @@ object CSVText {
 }
 
 /** White space as Unicode counts it, line breaks and the non-breaking spaces included. */
-internal fun Char.isSpace(): Boolean =
+fun Char.isSpace(): Boolean =
     Character.isWhitespace(this) || Character.isSpaceChar(this) || this == '\u0085'
 
 internal fun String.withoutSpacesAround(): String = trim { it.isSpace() }

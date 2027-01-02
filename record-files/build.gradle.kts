@@ -3,6 +3,7 @@
 plugins {
     id("tabletopkit.kotlin-module")
     id("tabletopkit.code-limits")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {

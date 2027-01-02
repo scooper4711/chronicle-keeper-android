@@ -26,13 +26,11 @@ internal class PlaceWriter(character: CharacterRecord) {
 
     companion object {
         fun id(key: String): String = key.ifEmpty { LedgerPlace.START_WORD }
-
-        fun key(id: String): String = if (id.equals(LedgerPlace.START_WORD, ignoreCase = true)) "" else id
     }
 }
 
 /** The day a session was played on, as paizo.com dates it: midnight on the United States' west coast. */
-internal object PaizoDay {
+object PaizoDay {
     private val zone: ZoneId = ZoneId.of("America/Los_Angeles")
 
     /** Empty for a session without a date. */

@@ -34,7 +34,7 @@ flowchart TB
     device["What Android does: device"]
     screens["What a screen shows: screens"]
     account["Where a record comes from and is kept: account, demiplane"]
-    record["What a record means: record, record-files, adventures"]
+    record["What a record means: record, record-files, record-import, adventures"]
     kit["Shared kit"]
 
     draws --> screens
@@ -69,6 +69,7 @@ flowchart TB
     device --> account
     demiplane --> account
     account --> record
+    record-import --> record-files
     record-files --> record
     record --> adventures
 ```
@@ -86,7 +87,7 @@ flowchart TB
     accounts --> filesKit["kit-files"]
 ```
 
-`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`. Nothing in the app depends on `record-files` yet: the import and the backup that will use it come later.
+`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`. Nothing in the app depends on `record-import`, or through it on `record-files`, yet: the screens of the import and the backup come later.
 
 To make the graph again, run this in the repository's root, and again in `kit/`:
 
@@ -124,6 +125,7 @@ flowchart TB
 | Chronicle sheets | What a sheet says, checking it against its session, moving an early one to its session | The PDF itself | `record`: `sheets` | Anywhere |
 | Rewards | What a character may claim | Claiming it: the player does that on paizo.com | `record`: `rewards` | Anywhere |
 | Record files | The CSV files of an import and a backup: a record to text and back, and what can't be read | Opening a file, the archive, deciding what is taken over | `record-files` | Anywhere |
+| Import | What a player's own files would change: which character, session and purchase a line means, what it waits for, and the exact values to write | Saving, asking, the words | `record-import` | Anywhere |
 | Adventure catalog | The adventures of the player's sessions and "Who Can Play…?" | Which adventures exist in all | `record`: `catalog`; `adventures` | Anywhere |
 
 They own no files and no state. Each is handed values and gives values back, which is why they run anywhere.
@@ -248,8 +250,8 @@ If either file can't be read, neither is written, and the player is told. A refr
 
 ## Rules that hold it together
 
-- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `account`, `screens` or `demiplane`, where it is tested without a device.
-- **`record`, `record-files`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `record-import`, `account`, `screens` or `demiplane`, where it is tested without a device.
+- **`record`, `record-files`, `record-import`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
 - **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
 - **`ledger-ui`, `sheets-ui`, `sign-in` and `controls` never import `app`,** and none of the first three imports another. What they need from it is handed in.
 - **`sheets-ui` and `controls` hold what is drawn and what hands a file to Android.** What decides something (a rule, a number, a choice) goes in `screens`, which is measured. Neither gets a new file without a composable unless it talks to Android and has a test.

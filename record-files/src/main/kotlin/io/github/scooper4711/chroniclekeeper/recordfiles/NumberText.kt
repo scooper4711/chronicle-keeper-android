@@ -1,15 +1,18 @@
 package io.github.scooper4711.chroniclekeeper.recordfiles
 
 import java.math.BigDecimal
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * Numbers as people and spreadsheets write them: 13.7, 13,70, 1,234.50 and 1.234,50. What could mean two things is
  * never guessed: "1,234" is settled by the rest of the file's numbers or asked about.
  */
 object NumberText {
+    @Serializable
     enum class DecimalMark(val char: Char) {
-        Point('.'),
-        Comma(',');
+        @SerialName(".") Point('.'),
+        @SerialName(",") Comma(',');
 
         internal val other: DecimalMark
             get() = if (this == Point) Comma else Point
