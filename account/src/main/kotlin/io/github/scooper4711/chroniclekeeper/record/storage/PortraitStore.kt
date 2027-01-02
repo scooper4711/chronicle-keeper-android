@@ -17,8 +17,8 @@ import java.util.UUID
  * Android's image classes are; it hands the PNG's bytes to `save`.
  */
 class PortraitStore(val folder: File) {
-    /** The file with this name in the folder; null for an empty name. */
-    fun file(fileName: String): File? = if (DocumentFileName.isSafe(fileName)) File(folder, fileName) else null
+    /** The file with this name; null for no name, and for anything but a plain name in the portraits' folder. */
+    fun file(fileName: String): File? = if (DocumentFileName.isPlain(fileName)) File(folder, fileName) else null
 
     /**
      * Saves a portrait the app module has scaled and encoded as a PNG, and returns the file name to remember. Every

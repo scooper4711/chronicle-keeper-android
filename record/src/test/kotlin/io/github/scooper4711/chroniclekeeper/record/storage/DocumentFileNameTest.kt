@@ -87,13 +87,23 @@ class DocumentFileNameTest {
 
     /** The app makes a path of such a name, and deletes what is there: a stranger's file mustn't lead it elsewhere. */
     @Test
-    fun onlyAPlainFileNameIsSafe() {
+    fun aNameThatLeadsNowhereElseIsPlain() {
         for (name in listOf("1234#1", "Sample Boon", "123456-2001-ab12cd34.png", "a..b", "a".repeat(120))) {
-            assertTrue(DocumentFileName.isSafe(name), name)
+            assertTrue(DocumentFileName.isPlain(name), name)
         }
-        val unsafe = listOf(
-            "", ".", "..", "../x", "a/b", "/etc", "a/", ".hidden", "a.", " a", "a\n", "a:b", "a\u0000b", "a".repeat(121)
+        val others = listOf(
+            "", ".", "..", "../x", "a/b", "/etc", "a/", ".hidden", "a.", " a", "a\n", "a:b", "a\u0000b", "a\u0007b",
+            "a\\b", "a".repeat(121)
         )
-        for (name in unsafe) assertFalse(DocumentFileName.isSafe(name), name)
+        for (name in others) assertFalse(DocumentFileName.isPlain(name), name)
+    }
+
+    @Test
+    fun aNameBelowAFolderHasAsManyPartsAsAskedFor() {
+        assertTrue(DocumentFileName.isPlain("123456-2001/a", parts = 2))
+        assertFalse(DocumentFileName.isPlain("123456-2001/a"))
+        for (name in listOf("", "a", "a/", "/a", "a/b/c", "../a", "a/..", "a/b\\c")) {
+            assertFalse(DocumentFileName.isPlain(name, parts = 2), name)
+        }
     }
 }

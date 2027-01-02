@@ -1,5 +1,6 @@
 package io.github.scooper4711.chroniclekeeper.recordfiles
 
+import io.github.scooper4711.chroniclekeeper.record.storage.DocumentFileName
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -60,7 +61,7 @@ internal class LineReader(private val line: CSVTable.Line, private val parser: C
 
     /** A file's name below one of the backup's folders, with as many parts as such a name has. */
     fun fileName(column: Column, parts: Int): Cell<String> =
-        text(column).map { name -> name.takeIf { BackupFolder.isSafe(it, parts) } }
+        text(column).map { name -> name.takeIf { DocumentFileName.isPlain(it, parts) } }
 
     fun number(column: Column, limits: ClosedRange<BigDecimal>): Cell<BigDecimal> =
         cell(column) { parser.number(it, limits) }
