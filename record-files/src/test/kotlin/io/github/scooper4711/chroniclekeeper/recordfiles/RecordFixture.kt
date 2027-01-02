@@ -96,7 +96,9 @@ internal object RecordFixture {
         earned = mapOf("1234#1" to 1370, "1234#2" to 0, "99#7" to 123450),
         purchases = listOf(sword, potion, rope).associateBy { it.id },
         sheetReadings = mapOf(
-            "1234#1" to reading, "unreported/abc" to SheetReading(source = SheetReading.Source.Recognized)
+            "1234#1" to reading,
+            "unreported/abc" to
+                SheetReading(source = SheetReading.Source.Recognized, origin = SheetReading.SPREADSHEET)
         ),
         replays = mapOf("1234#3" to true),
         earnedIncome = mapOf("1234#1" to 200),
