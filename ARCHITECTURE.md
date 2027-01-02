@@ -35,6 +35,7 @@ flowchart TB
     screens["What a screen shows: screens"]
     account["Where a record comes from and is kept: account, demiplane"]
     record["What a record means: record, record-files, record-import, adventures"]
+    writer["Writing an import, and undoing it: import-writer"]
     kit["Shared kit"]
 
     draws --> screens
@@ -43,6 +44,8 @@ flowchart TB
     device --> account
     account --> record
     account --> kit
+    writer --> account
+    writer --> record
 ```
 
 ## Dependency graph
@@ -69,6 +72,8 @@ flowchart TB
     device --> account
     demiplane --> account
     account --> record
+    import-writer --> account
+    import-writer --> record-import
     record-import --> record-files
     record-files --> record
     record --> adventures
@@ -87,7 +92,7 @@ flowchart TB
     accounts --> filesKit["kit-files"]
 ```
 
-`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`. Nothing in the app depends on `record-import`, or through it on `record-files`, yet: the screens of the import and the backup come later.
+`bundle` isn't in the app. It is a check that runs in every build and stops one whose item prices or icons the app couldn't read. It depends on `record` and `kit-skins`. Nothing in the app depends on `import-writer`, or through it on `record-import` and `record-files`, yet: the screens of the import and the backup come later.
 
 To make the graph again, run this in the repository's root, and again in `kit/`:
 
@@ -141,7 +146,9 @@ flowchart TB
     storage["Storage"]
     demo["Demo"]
     password["Kept password (kit)"]
+    writer["Import writer"]
 
+    writer --> store
     store --> paizo
     store --> storage
     store --> demo
@@ -154,6 +161,7 @@ flowchart TB
 | Account store | Which account is shown, the record in memory, every change to it, refreshing | Rules, drawing | The state the screens watch | `account`: `store` | The store's lane |
 | Paizo client | Signing in, reading the pages, pausing between requests, trying again | Keeping what it read | paizo.com's session, in memory | `account`: `networking`, `parsing`, `card` | Called in the store's lane |
 | Storage | Writing files whole or not at all, refusing to replace one it can't read | What the values mean | The account's folder | `account`: `storage` | Called in the store's lane |
+| Import writer | Writing an import into the record all at once, keeping what undoes the last five, and finishing one that was cut short | What a line means, asking the player | The `Imports` folder | `import-writer` | The store's lane |
 | Demo | A made-up account for trying the app | Anything real | Nothing | `account`: `demo` | Called in the store's lane |
 
 **The store's lane** is one thread's worth of work at a time, never Android's main thread. That is what makes a refresh, a download and signing out safe beside each other.
@@ -250,8 +258,8 @@ If either file can't be read, neither is written, and the player is told. A refr
 
 ## Rules that hold it together
 
-- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `record-import`, `account`, `screens` or `demiplane`, where it is tested without a device.
-- **`record`, `record-files`, `record-import`, `account`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
+- **Logic never goes in a composable.** It goes in `adventures`, `record`, `record-files`, `record-import`, `account`, `import-writer`, `screens` or `demiplane`, where it is tested without a device.
+- **`record`, `record-files`, `record-import`, `account`, `import-writer`, `screens`, `demiplane` and `adventures` never import Android.** What they need from it is handed in.
 - **`record` never imports `account`,** and its tests don't either. So a rule can't reach the network or a file by accident.
 - **`ledger-ui`, `sheets-ui`, `sign-in` and `controls` never import `app`,** and none of the first three imports another. What they need from it is handed in.
 - **`sheets-ui` and `controls` hold what is drawn and what hands a file to Android.** What decides something (a rule, a number, a choice) goes in `screens`, which is measured. Neither gets a new file without a composable unless it talks to Android and has a test.

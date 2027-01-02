@@ -21,7 +21,9 @@
 - `record-files/` is the port of the Apple app's `RecordFiles`: the CSV files of a backup and an import, to text and
   back. It opens no file. It depends on `record/`.
 - `record-import/` is the port of the Apple app's `RecordImport`: what a player's files would change, worked out before
-  anything is written. It depends on `record-files/`, and nothing in the app uses it yet.
+  anything is written. It depends on `record-files/`.
+- `import-writer/` is the port of the Apple app's `ImportWriter`: it writes an import into the record, finishes one that
+  was cut short, and takes one back. It depends on `account/` and `record-import/`, and nothing in the app uses it yet.
 - `screens/` holds what each screen shows and what the user does to it: what the SwiftUI views keep in state, the
   waits before a search, the drafts of editors. It is plain Kotlin with tests too, and depends on `account/`.
 - `demiplane/` asks the one other site the app reads, Demiplane, for a character's portrait. It is plain Kotlin with
@@ -40,8 +42,8 @@
 - `app/` is Jetpack Compose and Material 3, and thin: it joins `screens/` and `device/`.
 - `bundle/` isn't in the app: it is the build's check that the app can read the item prices and icons it ships.
 
-**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `record-import/`, `account/`, `screens/` or
-`demiplane/`, never in a composable or a view model.** Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and
+**The rule: logic goes in `adventures/`, `record/`, `record-files/`, `record-import/`, `account/`, `import-writer/`,
+`screens/` or `demiplane/`, never in a composable or a view model.** Shipped code in these uses only Java 8's library, and each carries a gate of 80% line and
 branch coverage.
 
 ## The kit
@@ -132,6 +134,51 @@ stands, and comes out only where the import's value still stands. Every shared c
 
 `RecordTable` lists the nine tables an import writes into once, and tracing, finishing and taking back all go through
 that list. The Apple app names each table in each of them. A test counts the fields of `CharacterTrace` against it.
+
+## Writing an import, and undoing it
+
+`import-writer/` follows "Writing an import", "When the app ends in the middle of it" and "Taking an import back" in the
+Apple app's design.md. Nothing in the app calls it yet. `RecordImporter.interrupted` has to be asked at the app's start,
+before anything refreshes or saves.
+
+**What is stored.** `Imports` in the account's folder has a numbered folder for each import. In it is the note, a saved
+file like the others (`SavedFileFormat`, format 1), whose name says how far the import is: `importing.json`,
+`finished.json` or `taking-back.json`. The byte copies of the record's files are beside it, in `before` and
+`before-the-rest`, until the import is finished. A note that a newer version wrote, or that can't be read, is left alone
+and not offered.
+
+**An undo doesn't survive a new phone.** Android's backup has only the files its rules name, and `Imports` isn't one of
+them: an import can be undone on this device only. When half an import comes to another phone that way, nothing asks
+about it, and importing the same files again fills in the rest.
+
+**Each step is on the disk before the next one starts.** Writing a file through to the disk doesn't do that for its name,
+which is in the folder. So folders are synced too, by opening them with `FileChannel` and `force`:
+
+1. The copies, and their folder.
+2. The note, its folder, `Imports` and the account's folder. Only then does the record change.
+3. The record's two files, and their folder. Only then is the note marked as finished.
+4. The mark, and the note's folder. Then the copies go.
+
+If a power cut loses the mark, the next start asks, and both answers leave a whole record. The same holds when a step
+fails: either the record is as it was and nothing waits, or the next start asks. The tests stop the app, and fail the
+disk, at every step.
+
+**While the question is open, the app goes on as usual.** A refresh may file the imported session under its report, and
+the player may change anything. Only another import, and undoing an earlier one, have to wait. Finishing and undoing
+work from the note, value by value, on the record as it is by then. They never go back to the byte copies, which would
+lose what came since. The copies have two uses: telling at the start whether the import wrote anything at all, and
+putting the files back when a save fails. The first is asked before anything else can write. If something did write
+first, the files differ from the copies and the player is asked, which is safe with either answer.
+
+When a folder can't be synced, the import fails before the record changes. It never goes on without.
+
+**The last five imports of each player are kept.** A second player who signs in on the same device is never offered the
+first one's, and pushes none of them out.
+
+**Only `import-writer/` writes the whole record.** What it needs of the store is marked `@WholeRecord`, which doesn't
+compile elsewhere without an opt-in. Swift's `package` says the same in the Apple app.
+
+There is no check of the size in iCloud, as the record isn't there.
 
 ## Following the Apple app
 
